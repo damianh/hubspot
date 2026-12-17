@@ -70,7 +70,7 @@ internal sealed class TableOutputFormatter : IOutputFormatter
                 sb.Append("  ");
             }
 
-            sb.Append(new string('-', widths[i]));
+            sb.Append('-', widths[i]);
         }
 
         writer.WriteLine(sb.ToString().TrimEnd());

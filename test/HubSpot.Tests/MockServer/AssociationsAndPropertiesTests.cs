@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace DamianH.HubSpot.MockServer;
 
@@ -126,6 +127,40 @@ public class AssociationsAndPropertiesTests : IAsyncLifetime
             createRequest);
 
         response.EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task AssociationsV4_ListObjectAssociations_ShouldReturnAssociations()
+    {
+        var fromObjectType = "0-69";
+        var fromObjectId = "subscription-123";
+        var toObjectType = "2-41484489";
+        var toObjectId = "dealhub-456";
+        var createRequest = new
+        {
+            inputs = new[]
+            {
+                new
+                {
+                    from = new { id = fromObjectId },
+                    to = new { id = toObjectId },
+                    types = new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 1 } }
+                }
+            }
+        };
+
+        var createResponse = await _httpClient.PostAsJsonAsync(
+            $"/crm/v4/associations/{fromObjectType}/{toObjectType}/batch/create",
+            createRequest);
+        createResponse.EnsureSuccessStatusCode();
+
+        var response = await _httpClient.GetAsync(
+            $"/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/{toObjectType}");
+        response.EnsureSuccessStatusCode();
+
+        using var result = await response.Content.ReadFromJsonAsync<JsonDocument>();
+        result.ShouldNotBeNull();
+        result.RootElement.GetProperty("results")[0].GetProperty("toObjectId").GetString().ShouldBe(toObjectId);
     }
 
     // Properties V3 Tests

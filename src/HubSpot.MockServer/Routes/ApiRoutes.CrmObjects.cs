@@ -710,6 +710,7 @@ internal static partial class ApiRoutes
                         "GT" => string.Compare(value, filterValue, StringComparison.Ordinal) > 0,
                         "GTE" => string.Compare(value, filterValue, StringComparison.Ordinal) >= 0,
                         "CONTAINS_TOKEN" => value?.Contains(filterValue ?? "", StringComparison.OrdinalIgnoreCase) == true,
+                        "IN" => value != null && filter.Values?.Contains(value, StringComparer.Ordinal) == true,
                         _ => true
                     };
                 });
