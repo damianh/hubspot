@@ -111,4 +111,44 @@ public class CrmGenericObjectsTests : IAsyncLifetime
         apples!.Results.Count.ShouldBe(1);
         oranges!.Results.Count.ShouldBe(1);
     }
+
+    [Fact]
+    public async Task Can_search_custom_objects_with_in_filter_values()
+    {
+        var customObjectType = "custom_licenses";
+        foreach (var licenseId in new[] { "license-1", "license-2", "license-3" })
+        {
+            await _client.Crm.V3.Objects[customObjectType].PostAsync(new SimplePublicObjectInputForCreate
+            {
+                Properties = new SimplePublicObjectInputForCreate_properties
+                {
+                    AdditionalData = new Dictionary<string, object> { { "license_id", licenseId } }
+                }
+            });
+        }
+
+        var result = await _client.Crm.V3.Objects[customObjectType].Search.PostAsync(new PublicObjectSearchRequest
+        {
+            FilterGroups =
+            [
+                new FilterGroup
+                {
+                    Filters =
+                    [
+                        new Filter
+                        {
+                            PropertyName = "license_id",
+                            Operator = Filter_operator.IN,
+                            Values = ["license-1", "license-3"]
+                        }
+                    ]
+                }
+            ]
+        });
+
+        result.ShouldNotBeNull();
+        result.Results.Count.ShouldBe(2);
+        result.Results.Select(item => item.Properties.AdditionalData["license_id"] as string)
+            .ShouldBe(["license-1", "license-3"], ignoreOrder: true);
+    }
 }

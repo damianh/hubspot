@@ -282,6 +282,36 @@ internal static partial class ApiRoutes
             var group = app.MapGroup("/crm/v4/associations")
                 .WithTags("Associations V4");
 
+            // Get associations for a single object
+            app.MapGet("/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/{toObjectType}", (
+                [FromRoute] string fromObjectType,
+                [FromRoute] string fromObjectId,
+                [FromRoute] string toObjectType,
+                AssociationRepository repo) =>
+            {
+                var associations = repo.GetAssociations(fromObjectType, fromObjectId, toObjectType);
+
+                var response = new
+                {
+                    results = associations.Select(a => new
+                    {
+                        toObjectId = a.ToObjectId,
+                        associationTypes = new[]
+                        {
+                            new
+                            {
+                                category = "HUBSPOT_DEFINED",
+                                typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
+                                label = a.AssociationLabel ?? a.AssociationTypeId
+                            }
+                        }
+                    }).ToArray(),
+                    paging = (object?)null
+                };
+
+                return Results.Ok(response);
+            });
+
             // V4 batch read - similar to V3 but with enhanced label support
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
                 [FromRoute] string fromObjectType,

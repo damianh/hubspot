@@ -19,6 +19,7 @@ internal class Filter
     public required string PropertyName { get; set; }
     public string? Operator { get; set; }
     public string? Value { get; set; }
+    public List<string>? Values { get; set; }
 }
 
 internal class Sort
