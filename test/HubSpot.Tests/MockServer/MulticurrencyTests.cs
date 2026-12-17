@@ -7,7 +7,7 @@ namespace DamianH.HubSpot.MockServer;
 public class MulticurrencyTests : IAsyncLifetime
 {
     private HubSpotMockServer? _server;
-    private HubSpotSettingsMulticurrencyV3Client? _client;
+    private HubSpotSettingsMulticurrencyV3Client _client = null!;
 
     public async ValueTask InitializeAsync()
     {
@@ -41,8 +41,9 @@ public class MulticurrencyTests : IAsyncLifetime
         var codes = await _client.Settings.V3.Currencies.Codes.GetAsync();
 
         codes.ShouldNotBeNull();
-        codes.Results.ShouldNotBeNull();
-        codes.Results.ShouldNotBeEmpty();
+        var results = codes!.Results;
+        results.ShouldNotBeNull();
+        results!.ShouldNotBeEmpty();
     }
 
     [Fact]
@@ -51,8 +52,9 @@ public class MulticurrencyTests : IAsyncLifetime
         var rates = await _client.Settings.V3.Currencies.ExchangeRates.GetAsync();
 
         rates.ShouldNotBeNull();
-        rates.Results.ShouldNotBeNull();
-        rates.Results.ShouldNotBeEmpty();
+        var results = rates!.Results;
+        results.ShouldNotBeNull();
+        results!.ShouldNotBeEmpty();
     }
 
     [Fact]

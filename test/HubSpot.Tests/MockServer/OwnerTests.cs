@@ -204,12 +204,12 @@ public class OwnerTests : IAsyncLifetime
         });
 
         result.ShouldNotBeNull();
-        result.Paging?.Next.ShouldNotBeNull();
-        
-        var nextPage = result.Paging!.Next;
-        nextPage.After.ShouldNotBeNullOrWhiteSpace();
-        nextPage.Link.ShouldNotBeNullOrWhiteSpace();
-        nextPage.Link.ShouldContain("after=");
+        var nextPage = result!.Paging?.Next;
+        nextPage.ShouldNotBeNull();
+        var page = nextPage!;
+        page.After.ShouldNotBeNullOrWhiteSpace();
+        page.Link.ShouldNotBeNullOrWhiteSpace();
+        page.Link.ShouldContain("after=");
     }
 
     [Fact]

@@ -7,7 +7,7 @@ namespace DamianH.HubSpot.MockServer;
 public class TaxRatesTests : IAsyncLifetime
 {
     private HubSpotMockServer? _server;
-    private HubSpotSettingsTaxRatesV1Client? _client;
+    private HubSpotSettingsTaxRatesV1Client _client = null!;
 
     public async ValueTask InitializeAsync()
     {
@@ -33,8 +33,9 @@ public class TaxRatesTests : IAsyncLifetime
         var groups = await _client.TaxRates.V1.TaxRates.GetAsync();
 
         groups.ShouldNotBeNull();
-        groups.Results.ShouldNotBeNull();
-        groups.Results.ShouldNotBeEmpty();
+        var results = groups!.Results;
+        results.ShouldNotBeNull();
+        results!.ShouldNotBeEmpty();
     }
 
     [Fact]
@@ -43,7 +44,8 @@ public class TaxRatesTests : IAsyncLifetime
         var groups = await _client.TaxRates.V1.TaxRates.GetAsync();
 
         groups.ShouldNotBeNull();
-        groups.Results.ShouldNotBeNull();
-        groups.Results.Count.ShouldBeGreaterThan(0);
+        var results = groups!.Results;
+        results.ShouldNotBeNull();
+        results!.Count.ShouldBeGreaterThan(0);
     }
 }

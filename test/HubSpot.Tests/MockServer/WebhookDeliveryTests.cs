@@ -18,7 +18,7 @@ public class WebhookDeliveryTests : IAsyncLifetime
     private HubSpotWebhooksWebhooksV3Client _webhookClient = null!;
     private WebhookReceiver _receiver = null!;
 
-    private const string AppId = "12345";
+    private const int AppId = 12345;
 
     public async ValueTask InitializeAsync()
     {
