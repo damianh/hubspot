@@ -30,15 +30,16 @@ public class HubSpotRepositoryTests
         var found = _sut.TryRead(createdHubSpotObject.Id, out var readHubSpotObject);
 
         found.ShouldBeTrue();
+        readHubSpotObject.ShouldNotBeNull();
+        var actual = readHubSpotObject!;
         var now = _timeProvider.GetUtcNow();
-        //readHubSpotObject!.Id.Value.ShouldNotBeNullOrEmpty();
-        readHubSpotObject.Archived.ShouldBeFalse();
-        readHubSpotObject.ArchivedAt.ShouldBeNull();
-        readHubSpotObject.CreatedAt.ShouldBe(now);
-        readHubSpotObject.UpdatedAt.ShouldBe(now);
-        readHubSpotObject.Properties.Count.ShouldBe(2);
-        readHubSpotObject.Properties[PropertyNames.CrmCompany.Name].CurrentValue.ShouldBe("Foo");
-        readHubSpotObject.Properties[PropertyNames.CrmCompany.Domain].CurrentValue.ShouldBe("example.com");
+        actual.Archived.ShouldBeFalse();
+        actual.ArchivedAt.ShouldBeNull();
+        actual.CreatedAt.ShouldBe(now);
+        actual.UpdatedAt.ShouldBe(now);
+        actual.Properties.Count.ShouldBe(2);
+        actual.Properties[PropertyNames.CrmCompany.Name].CurrentValue.ShouldBe("Foo");
+        actual.Properties[PropertyNames.CrmCompany.Domain].CurrentValue.ShouldBe("example.com");
     }
 
     [Fact]
