@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: false
+      retry_version:
+        description: 'Existing release version to retry (for example 26.12.1)'
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: release
@@ -20,6 +25,7 @@ jobs:
     permissions:
       contents: write
       packages: write
+      id-token: write
     
     steps:
     - uses: actions/checkout@v5
@@ -39,6 +45,18 @@ jobs:
         import os
         import re
         import subprocess
+
+        retry_version = "${{ inputs.retry_version }}".strip()
+        if retry_version:
+            if not re.fullmatch(r"v?\d+\.\d+\.\d+", retry_version):
+                raise SystemExit("retry_version must use YY.M.REVISION")
+            version = retry_version.removeprefix("v")
+            with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                output.write(f"version={version}\n")
+            with open(os.environ["GITHUB_ENV"], "a") as environment:
+                environment.write(f"VERSION={version}\n")
+            print(f"Retry release version: {version}")
+            raise SystemExit(0)
 
         now = datetime.datetime.now(datetime.timezone.utc)
         prefix = f"{now.year % 100}.{now.month}"
@@ -66,6 +84,7 @@ jobs:
       run: dotnet pack hubspot.slnx --configuration Release --no-build --output ./packages -p:Version="$VERSION"
 
     - name: Create and push tag
+      if: ${{ inputs.retry_version == '' }}
       run: |
         TAG="v$VERSION"
         git config user.name "github-actions[bot]"
@@ -78,10 +97,17 @@ jobs:
         dotnet nuget add source --username ${{ github.repository_owner }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" || true
         dotnet nuget push "./packages/*.nupkg" --source "github" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
     
+    - name: NuGet login
+      if: ${{ inputs.push_to_nuget }}
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: damianh
+
     - name: Push to NuGet.org
       if: ${{ inputs.push_to_nuget }}
       run: |
-        dotnet nuget push "./packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_ORG_APIKEY }} --skip-duplicate
+        dotnet nuget push "./packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --skip-duplicate
     
     - name: Upload packages as artifacts
       uses: actions/upload-artifact@v4
