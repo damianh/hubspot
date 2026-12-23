@@ -1,3 +1,4 @@
+using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Repositories.List;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -32,17 +33,23 @@ internal static partial class ApiRoutes
 
         lists.MapPost("/", (
             [FromBody] System.Text.Json.JsonElement request,
-            ListRepository repo) =>
+            ListRepository repo,
+            DynamicListEngine dynamicListEngine) =>
         {
             var list = new ListDefinition
             {
                 Name = request.GetProperty("name").GetString(),
                 ObjectTypeId = request.TryGetProperty("objectTypeId", out var oti) ? oti.GetString() : "0-1",
                 ProcessingType = request.TryGetProperty("processingType", out var pt) ? pt.GetString() : "MANUAL",
-                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? System.Text.Json.JsonSerializer.Deserialize<object>(fb.GetRawText()) : null
+                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? fb.Clone() : null
             };
 
             var created = repo.CreateList(list);
+            if (created.Id is not null && string.Equals(created.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+            {
+                dynamicListEngine.EvaluateList(created.Id);
+            }
+
             return Results.Ok(new
             {
                 listId = created.Id,
@@ -80,18 +87,24 @@ internal static partial class ApiRoutes
         lists.MapPatch("/{listId}", (
             string listId,
             [FromBody] System.Text.Json.JsonElement request,
-            ListRepository repo) =>
+            ListRepository repo,
+            DynamicListEngine dynamicListEngine) =>
         {
             var updates = new ListDefinition
             {
                 Name = request.TryGetProperty("name", out var name) ? name.GetString() : null,
-                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? System.Text.Json.JsonSerializer.Deserialize<object>(fb.GetRawText()) : null
+                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? fb.Clone() : null
             };
 
             var updated = repo.UpdateList(listId, updates);
             if (updated == null)
             {
                 return Results.NotFound();
+            }
+
+            if (updated.Id is not null && string.Equals(updated.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+            {
+                dynamicListEngine.EvaluateList(updated.Id);
             }
 
             return Results.Ok(new

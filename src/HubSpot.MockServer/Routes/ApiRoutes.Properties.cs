@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.PropertyValidation;
 using Microsoft.AspNetCore.Builder;
@@ -24,6 +25,7 @@ internal static partial class ApiRoutes
             displayOrder = p.DisplayOrder,
             calculated = p.Calculated,
             calculationFormula = p.CalculationFormula,
+            rollup = p.Rollup,
             modificationMetadata = new { readOnlyValue = p.ReadOnlyValue, readOnlyDefinition = p.ReadOnlyDefinition },
             createdAt = p.CreatedAt,
             updatedAt = p.UpdatedAt
@@ -170,8 +172,10 @@ internal static partial class ApiRoutes
             group.MapPost("", (
                 [FromRoute] string objectType,
                 [FromBody] CreatePropertyRequest request,
-                ObjectTypeRegistry registry) =>
+                ObjectTypeRegistry registry,
+                CalculatedPropertyEngine calcEngine) =>
             {
+                var isCalc = (request.Calculated ?? false) || !string.IsNullOrWhiteSpace(request.CalculationFormula) || request.Rollup is not null;
                 var property = registry.CreateProperty(
                     objectType,
                     request.Name,
@@ -181,8 +185,14 @@ internal static partial class ApiRoutes
                     request.GroupName,
                     request.Description,
                     ParseOptions(request.Options),
-                    calculated: request.Calculated ?? false,
-                    calculationFormula: request.CalculationFormula);
+                    calculated: isCalc,
+                    calculationFormula: request.CalculationFormula,
+                    rollup: request.Rollup);
+
+                if (isCalc)
+                {
+                    calcEngine.RecalculateAllForProperty(objectType, property.Name);
+                }
 
                 return Results.Created($"/crm/v3/properties/{objectType}/{property.Name}", FormatProperty(property));
             });
@@ -332,7 +342,8 @@ internal static partial class ApiRoutes
             string? Description = null,
             JsonElement? Options = null,
             bool? Calculated = null,
-            string? CalculationFormula = null);
+            string? CalculationFormula = null,
+            RollupConfig? Rollup = null);
 
         private record UpdatePropertyRequest(
             string? Label = null,

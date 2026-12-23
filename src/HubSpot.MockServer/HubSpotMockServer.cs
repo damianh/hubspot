@@ -1,5 +1,6 @@
 using DamianH.HubSpot.MockServer.Commands;
 using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
 using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Storage;
@@ -41,6 +42,10 @@ public class HubSpotMockServer : IAsyncDisposable
     public DomainEventBus Events => _app.Services.GetRequiredService<DomainEventBus>();
 
     public SimulatorOutbox Outbox => _app.Services.GetRequiredService<SimulatorOutbox>();
+
+    public CalculatedPropertyEngine CalculatedProperties => _app.Services.GetRequiredService<CalculatedPropertyEngine>();
+
+    public WorkflowEngine Workflows => _app.Services.GetRequiredService<WorkflowEngine>();
 
     public static Task<HubSpotMockServer> StartNew() => StartNew(null);
 

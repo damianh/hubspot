@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using DamianH.HubSpot.MockServer.Apis.Models;
 using DamianH.HubSpot.MockServer.Commands;
 using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
 using DamianH.HubSpot.MockServer.Objects;
 using DamianH.HubSpot.MockServer.Query;
@@ -84,6 +85,19 @@ public static class HubSpotSimulatorExtensions
             .AddSingleton<DomainEventBus>()
             .AddSingleton<SimulatorOutbox>()
             .AddSingleton<CommandBus>()
+            .AddSingleton<CalculatedPropertyEngine>()
+            .AddSingleton<DynamicListEngine>()
+            .AddSingleton(sp => new WorkflowEngine(
+                sp.GetRequiredService<ObjectTypeRegistry>(),
+                sp.GetRequiredService<CrmRecordStore>(),
+                sp.GetRequiredService<AssociationGraph>(),
+                sp.GetRequiredService<FilterCompiler>(),
+                sp.GetRequiredService<CommandBus>(),
+                sp.GetRequiredService<DomainEventBus>(),
+                sp.GetRequiredService<SimulatorOutbox>(),
+                sp.GetRequiredService<ListRepository>(),
+                sp.GetRequiredService<SimulatorClock>(),
+                sp.GetRequiredService<IHttpClientFactory>()))
             .AddSingleton<PortalState>()
             .AddSingleton<WebhookEventChannel>()
             .AddSingleton(sp => new WebhookDeliveryService(
@@ -155,10 +169,15 @@ public static class HubSpotSimulatorExtensions
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<ObjectTypeRegistry>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<CrmRecordStore>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<AssociationGraph>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<ListRepository>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<WorkflowEngine>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<DomainEventBus>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<SimulatorOutbox>());
 
         // Event subscribers
+        services.AddSingleton<IDomainEventSubscriber>(sp => sp.GetRequiredService<CalculatedPropertyEngine>());
+        services.AddSingleton<IDomainEventSubscriber>(sp => sp.GetRequiredService<DynamicListEngine>());
+        services.AddSingleton<IDomainEventSubscriber>(sp => sp.GetRequiredService<WorkflowEngine>());
         services.AddSingleton<IDomainEventSubscriber>(sp => sp.GetRequiredService<WebhookDeliveryService>());
 
         services.AddEndpointsApiExplorer();
