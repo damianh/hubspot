@@ -23,6 +23,9 @@
         <button type="button" class="hs-devtools-tab @(Tab == "policies" ? "active" : "")" @onclick='() => SetTab("policies")'>
             Policies &amp; Faults
         </button>
+        <button type="button" class="hs-devtools-tab @(Tab == "extensions" ? "active" : "")" @onclick='() => SetTab("extensions")'>
+            Extensions (@State.Metadata.Extensions.Count)
+        </button>
 
         <div style="margin-left: auto; display: flex; gap: 6px; align-items: center;">
             <button type="button" class="hs-devtools-tab" @onclick="RefreshActiveTabAsync">↻ Refresh</button>
@@ -241,6 +244,53 @@
                 </div>
             </div>
         }
+        else if (Tab == "extensions")
+        {
+            <div class="hs-grid-2">
+                <div>
+                    <div style="font-weight: 700; margin-bottom: 6px; color: #fff;">Registered UI Extensions (@State.Metadata.Extensions.Count)</div>
+                    <table class="hs-devtools-table">
+                        <thead>
+                            <tr><th>App</th><th>UID</th><th>Location</th><th>Objects</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ext in State.Metadata.Extensions)
+                            {
+                                <tr>
+                                    <td class="hs-mono">@ext.AppId</td>
+                                    <td class="hs-mono">@ext.Uid</td>
+                                    <td class="hs-mono">@ext.Location</td>
+                                    <td class="hs-mono">@(ext.ObjectTypes.Count == 0 ? "*" : string.Join(", ", ext.ObjectTypes))</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div>
+                    <div class="hs-flex-between" style="margin-bottom: 6px;">
+                        <span style="font-weight: 700; color: #fff;">Proxy &amp; Extension Logs (@_extLogs.Count)</span>
+                        <button type="button" class="hs-btn hs-btn-sm" @onclick="ClearExtLogsAsync">Clear</button>
+                    </div>
+                    <table class="hs-devtools-table">
+                        <thead>
+                            <tr><th>Time</th><th>Kind</th><th>App</th><th>Status</th><th>Message</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in _extLogs)
+                            {
+                                <tr>
+                                    <td class="hs-mono">@log.Timestamp.ToString("HH:mm:ss")</td>
+                                    <td class="hs-mono">@log.Kind</td>
+                                    <td class="hs-mono">@log.AppId</td>
+                                    <td class="hs-mono">@(log.StatusCode?.ToString() ?? log.Level)</td>
+                                    <td>@log.Message</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
     </div>
 </section>
 
@@ -251,6 +301,7 @@
     private List<WebhookDeliveryDto> _webhooks = [];
     private List<OutboxEmailDto> _emails = [];
     private List<OutboxTimelineDto> _timeline = [];
+    private List<ExtensionLogDto> _extLogs = [];
     private string _importJson = string.Empty;
 
     private bool _rlEnabled;
@@ -299,11 +350,22 @@
             _emails = await Api.GetOutboxEmailsAsync();
             _timeline = await Api.GetOutboxTimelineAsync();
         }
+        else if (Tab == "extensions")
+        {
+            await State.RefreshMetadataAsync();
+            _extLogs = await Api.GetExtensionLogsAsync();
+        }
         else if (Tab is "clock" or "policies" or "snapshots")
         {
             await State.RefreshMetadataAsync();
             SyncRateLimitFields();
         }
+    }
+
+    private async Task ClearExtLogsAsync()
+    {
+        await Api.ClearExtensionLogsAsync();
+        _extLogs = [];
     }
 
     private async Task ReplayWebhookAsync(string id)

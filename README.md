@@ -113,6 +113,46 @@ public class MyTests : IAsyncLifetime
 }
 ```
 
+### Running the Standalone HubSpot Simulator (Web UI + Container)
+
+`src/HubSpot.Simulator` hosts the full in-memory simulator alongside a **HubSpot Canvas Blazor WebAssembly UI** (zero Node/npm build step) and supports `.NET` SDK container publishing.
+
+```bash
+# Run locally with the default SaaS CRM seed pack (http://localhost:8080)
+dotnet run --project src/HubSpot.Simulator -- --port 8080 --seed saas-crm
+
+# Load a saved JSON portal snapshot, enable rate limiting, and mount local UI Extensions
+dotnet run --project src/HubSpot.Simulator -- \
+  --port 8080 \
+  --snapshot ./fixtures/portal.json \
+  --rate-limit true \
+  --extensions ./path/to/my-hubspot-app/src/app
+```
+
+**Supported CLI flags & environment variables:**
+- `--port` / `HUBSPOT_SIM_PORT` (default `8080`)
+- `--seed` / `HUBSPOT_SIM_SEED` (`saas-crm`, `empty`)
+- `--snapshot` / `HUBSPOT_SIM_SNAPSHOT` (path to JSON portal snapshot)
+- `--strict-validation` / `HUBSPOT_SIM_STRICT_VALIDATION` (default `true`)
+- `--rate-limit` / `HUBSPOT_SIM_RATE_LIMIT` (default `false`)
+- `--extensions` / `HUBSPOT_SIM_EXTENSIONS` (directory containing `app-hsmeta.json` and `*-hsmeta.json`)
+- `--portal-id` / `HUBSPOT_SIM_PORTAL_ID`
+
+**Publish & run as a container (no Dockerfile required):**
+```bash
+dotnet publish src/HubSpot.Simulator --os linux --arch x64 -p:PublishProfile=DefaultContainer
+docker run --rm -p 8080:8080 -e HUBSPOT_SIM_SEED=saas-crm hubspot-simulator:latest
+```
+
+**Simulator Control Plane (`/_sim/*`):**
+- `GET/POST /_sim/snapshot`, `POST /_sim/reset?seed=...`, `GET /_sim/seeds`
+- `GET /_sim/clock`, `POST /_sim/clock/freeze|advance|set|resume`
+- `GET /_sim/events`, `GET /_sim/events/stream` (live SSE stream with `CorrelationId`/`CausationId`)
+- `GET /_sim/webhooks/deliveries`, `POST /_sim/webhooks/deliveries/{id}/replay`, `GET /_sim/outbox/emails|timeline`
+- `GET/POST/PUT/DELETE /_sim/workflows`
+- `GET/PUT /_sim/policies/ratelimit`, `GET/POST/DELETE /_sim/policies/faults`
+- `GET/POST/DELETE /_sim/extensions`, `POST /_sim/extensions/proxy` (faithful Web Worker `hubspot.fetch()` proxy with allowlists, header stripping, v3 HMAC signing, and legacy CRM card proxying)
+
 ## Building & Testing
 
 ### Prerequisites

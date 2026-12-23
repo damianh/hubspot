@@ -5,6 +5,7 @@ using DamianH.HubSpot.MockServer.ControlPlane;
 using DamianH.HubSpot.MockServer.Core;
 using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
+using DamianH.HubSpot.MockServer.Extensions;
 using DamianH.HubSpot.MockServer.Objects;
 using DamianH.HubSpot.MockServer.Policies;
 using DamianH.HubSpot.MockServer.Query;
@@ -103,6 +104,14 @@ public static class HubSpotSimulatorExtensions
                 sp.GetRequiredService<IHttpClientFactory>()))
             .AddSingleton<TokenBucketRateLimiter>()
             .AddSingleton<FaultInjectionStore>()
+            .AddSingleton<UiExtensionRegistry>()
+            .AddSingleton(sp => new ExtensionFetchProxy(
+                sp.GetRequiredService<UiExtensionRegistry>(),
+                sp.GetRequiredService<IHttpClientFactory>(),
+                sp.GetRequiredService<HubSpotSimulatorOptions>(),
+                sp.GetRequiredService<TimeProvider>(),
+                sp.GetRequiredService<CrmRecordStore>(),
+                sp.GetRequiredService<CrmCardRepository>()))
             .AddSingleton(sp => new SeedCatalog(
                 sp.GetRequiredService<PortalState>(),
                 sp.GetRequiredService<ObjectTypeRegistry>(),
@@ -189,6 +198,7 @@ public static class HubSpotSimulatorExtensions
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<OwnerRepository>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<TimelineRepository>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<CrmCardRepository>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<UiExtensionRegistry>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<DomainEventBus>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<SimulatorOutbox>());
 
@@ -237,8 +247,9 @@ public static class HubSpotSimulatorExtensions
 
         ApiRoutes.RegisterV202609RouteAliases(app);
 
-        // Simulator control plane (/_sim/*)
+        // Simulator control plane (/_sim/*) and UI Extensions
         ControlPlaneRoutes.MapControlPlane(app);
+        ExtensionRoutes.MapExtensions(app);
 
         // Standard CRM objects
         ApiRoutes.RegisterCrmCompanies(app);

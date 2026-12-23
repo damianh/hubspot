@@ -6,13 +6,12 @@
     <AssemblyName>HubSpot.Simulator</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsTrimmable>false</IsTrimmable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <PackageReadmeFile />
     <PackageReadmePath />
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
     <ContainerRepository>hubspot-simulator</ContainerRepository>
     <ContainerImageTag>latest</ContainerImageTag>
-    <NoWarn>$(NoWarn);CA1031;CA1305;CA1307;CA1308;CA1848;CA1849;CA2007;IL2026</NoWarn>
+    <NoWarn>$(NoWarn);CA1031;CA1062;CA1305;CA1307;CA1308;CA1515;CA1848;CA1849;CA2007;IL2026</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

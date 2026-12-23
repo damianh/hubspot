@@ -414,6 +414,22 @@ public sealed class SimulatorApiClient(HttpClient http)
         return resp.IsSuccessStatusCode;
     }
 
+    public async Task<List<ExtensionLogDto>> GetExtensionLogsAsync(int limit = 100)
+    {
+        var doc = await http.GetFromJsonAsync<JsonElement>($"/_sim/extensions/logs?limit={limit}", JsonOptions);
+        return doc.TryGetProperty("results", out var r) ? r.Deserialize<List<ExtensionLogDto>>(JsonOptions) ?? [] : [];
+    }
+
+    public Task ClearExtensionLogsAsync() => http.DeleteAsync("/_sim/extensions/logs");
+
+    public async Task<List<LegacyCardResultDto>> GetLegacyCardsAsync(string objectTypeId, string objectId)
+    {
+        var doc = await http.GetFromJsonAsync<JsonElement>(
+            $"/_sim/extensions/legacy-cards?objectTypeId={Uri.EscapeDataString(objectTypeId)}&objectId={Uri.EscapeDataString(objectId)}",
+            JsonOptions);
+        return doc.TryGetProperty("results", out var r) ? r.Deserialize<List<LegacyCardResultDto>>(JsonOptions) ?? [] : [];
+    }
+
     private static async Task<string> ExtractErrorAsync(HttpResponseMessage resp)
     {
         var body = await resp.Content.ReadAsStringAsync();

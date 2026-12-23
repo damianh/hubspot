@@ -52,13 +52,13 @@ public static class SimulatorHostBuilder
 
     internal static ParsedSimArgs ParseArguments(string[] args)
     {
-        int? port = ParseIntEnv("HUBSPOT_SIM_PORT");
-        string? seed = Environment.GetEnvironmentVariable("HUBSPOT_SIM_SEED");
-        string? snapshot = Environment.GetEnvironmentVariable("HUBSPOT_SIM_SNAPSHOT");
-        bool? strict = ParseBoolEnv("HUBSPOT_SIM_STRICT_VALIDATION");
-        bool? rateLimit = ParseBoolEnv("HUBSPOT_SIM_RATE_LIMIT");
-        string? extensions = Environment.GetEnvironmentVariable("HUBSPOT_SIM_EXTENSIONS");
-        long? portalId = ParseLongEnv("HUBSPOT_SIM_PORTAL_ID");
+        var port = ParseIntEnv("HUBSPOT_SIM_PORT");
+        var seed = Environment.GetEnvironmentVariable("HUBSPOT_SIM_SEED");
+        var snapshot = Environment.GetEnvironmentVariable("HUBSPOT_SIM_SNAPSHOT");
+        var strict = ParseBoolEnv("HUBSPOT_SIM_STRICT_VALIDATION");
+        var rateLimit = ParseBoolEnv("HUBSPOT_SIM_RATE_LIMIT");
+        var extensions = Environment.GetEnvironmentVariable("HUBSPOT_SIM_EXTENSIONS");
+        var portalId = ParseLongEnv("HUBSPOT_SIM_PORTAL_ID");
 
         for (var i = 0; i < args.Length; i++)
         {

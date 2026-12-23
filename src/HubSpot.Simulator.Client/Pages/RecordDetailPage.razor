@@ -161,6 +161,12 @@ else
                     </div>
                 }
 
+                <UiExtensionSlot Location="crm.record.tab"
+                                 ObjectTypeId="@ObjectTypeId"
+                                 RecordId="@RecordId"
+                                 Properties="@_record.Properties"
+                                 OnPropertiesRefreshRequested="LoadRecordAsync" />
+
                 <div class="hs-card">
                     <div class="hs-card-header">
                         <span>Recent Activities</span>
@@ -270,6 +276,14 @@ else
                     }
                 </div>
             }
+
+            <UiExtensionSlot Location="crm.record.sidebar"
+                             ObjectTypeId="@ObjectTypeId"
+                             RecordId="@RecordId"
+                             Properties="@_record.Properties"
+                             OnPropertiesRefreshRequested="LoadRecordAsync" />
+
+            <LegacyCrmCardSlot ObjectTypeId="@ObjectTypeId" RecordId="@RecordId" />
         </section>
     </div>
 }

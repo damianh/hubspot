@@ -21,6 +21,7 @@ public sealed class SimulatorState(SimulatorApiClient api, IJSRuntime js) : IAsy
 
     public string? PreviewObjectTypeId { get; private set; }
     public string? PreviewRecordId { get; private set; }
+    public IframeModalState? ActiveIframeModal { get; private set; }
 
     public event Action? OnChanged;
     public event Action<DomainEventDto>? OnDomainEvent;
@@ -87,6 +88,26 @@ public sealed class SimulatorState(SimulatorApiClient api, IJSRuntime js) : IAsy
         PreviewRecordId = null;
         NotifyChanged();
     }
+
+    public void OpenIframeModal(IframeModalState modal)
+    {
+        ActiveIframeModal = modal;
+        NotifyChanged();
+    }
+
+    public void CloseIframeModal()
+    {
+        ActiveIframeModal = null;
+        NotifyChanged();
+    }
+
+    public List<UiExtensionMeta> GetExtensionsForSlot(string location, string? objectTypeId = null) =>
+        Metadata.Extensions
+            .Where(e => string.Equals(e.Location, location, StringComparison.OrdinalIgnoreCase))
+            .Where(e => string.IsNullOrWhiteSpace(objectTypeId) ||
+                        e.ObjectTypes.Count == 0 ||
+                        e.ObjectTypes.Any(o => o == "*" || string.Equals(o, objectTypeId, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
 
     public void ToggleDevTools(string? tab = null)
     {

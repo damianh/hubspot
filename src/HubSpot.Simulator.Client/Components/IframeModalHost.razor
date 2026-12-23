@@ -1,0 +1,66 @@
+@implements IDisposable
+@inject SimulatorState State
+@inject IJSRuntime JS
+
+@if (State.ActiveIframeModal is { } modal)
+{
+    <div class="hs-backdrop center" @onclick="Close">
+        <div class="hs-modal" style="width: @(Math.Min(modal.Width + 32, 960))px; max-width: 94vw;" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>@modal.Title</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color: #fff;" @onclick="Close">✕</button>
+            </div>
+            <div style="padding: 0; background: #fff;">
+                @if (!string.IsNullOrWhiteSpace(modal.HtmlPreview))
+                {
+                    <iframe title="@modal.Title"
+                            sandbox="allow-scripts allow-forms"
+                            srcdoc="@modal.HtmlPreview"
+                            style="width: 100%; height: @(modal.Height)px; border: 0; display: block;"></iframe>
+                }
+                else
+                {
+                    <iframe title="@modal.Title"
+                            sandbox="allow-scripts allow-forms allow-same-origin"
+                            src="@modal.Uri"
+                            style="width: 100%; height: @(modal.Height)px; border: 0; display: block;"></iframe>
+                }
+            </div>
+            <div class="hs-modal-footer">
+                <span class="hs-muted" style="font-size: 11px; margin-right: auto;">
+                    Sandboxed &lt;iframe&gt; opened via <code>actions.openIframeModal()</code> — listens for <code>postMessage(&#123; action: "DONE" | "CANCEL" &#125;)</code>
+                </span>
+                <button type="button" class="hs-btn" @onclick="Close">Close</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private DotNetObjectReference<IframeModalHost>? _ref;
+
+    protected override async Task OnInitializedAsync()
+    {
+        State.OnChanged += HandleChanged;
+        _ref = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("hubSpotExtHost.registerIframeCloseBridge", _ref);
+    }
+
+    [JSInvokable]
+    public Task OnIframePostMessageClose(string payloadJson)
+    {
+        State.CloseIframeModal();
+        State.ShowToast("Iframe modal closed via postMessage", "info");
+        return Task.CompletedTask;
+    }
+
+    private void Close() => State.CloseIframeModal();
+
+    private void HandleChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        State.OnChanged -= HandleChanged;
+        _ref?.Dispose();
+    }
+}

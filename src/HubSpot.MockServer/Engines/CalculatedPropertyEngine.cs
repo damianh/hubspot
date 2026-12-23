@@ -511,9 +511,8 @@ public sealed class CalculatedPropertyEngine(
             return null;
         }
 
-        private static object? InvokeFunction(string name, List<object?> args)
-        {
-            return name.ToUpperInvariant() switch
+        private static object? InvokeFunction(string name, List<object?> args) =>
+            name.ToUpperInvariant() switch
             {
                 "IF" => args.Count >= 3 ? (ToBool(args[0]) ? args[1] : args[2]) : null,
                 "CONCAT" => string.Concat(args.Select(ToStr)),
@@ -540,7 +539,6 @@ public sealed class CalculatedPropertyEngine(
                     : 0m,
                 _ => null
             };
-        }
 
         private static bool TryParseDate(object? val, out DateTimeOffset dto)
         {

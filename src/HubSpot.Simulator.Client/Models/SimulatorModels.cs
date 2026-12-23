@@ -14,8 +14,10 @@ public sealed class UiMetadataResponse
     public int ListCount { get; set; }
     public int WorkflowCount { get; set; }
     public RateLimitConfigDto RateLimit { get; set; } = new();
-    public List<FaultRuleDto> FaultRules { get; set; } = [];
+    public List<FaultRuleDto> Faults { get; set; } = [];
+    public List<FaultRuleDto> FaultRules => Faults;
     public List<SeedInfoDto> Seeds { get; set; } = [];
+    public List<UiExtensionMeta> Extensions { get; set; } = [];
 }
 
 public sealed class ClockState
@@ -283,4 +285,52 @@ public sealed class ToastMessage
     public string? Title { get; init; }
     public string Message { get; init; } = string.Empty;
     public string Type { get; init; } = "info";
+}
+
+public sealed class UiExtensionMeta
+{
+    public string AppId { get; set; } = string.Empty;
+    public string Uid { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string Location { get; set; } = string.Empty;
+    public List<string> ObjectTypes { get; set; } = [];
+    public bool IsBuiltIn { get; set; }
+    public string BundleUrl { get; set; } = string.Empty;
+}
+
+public sealed class ExtensionLogDto
+{
+    public string Id { get; set; } = string.Empty;
+    public DateTimeOffset Timestamp { get; set; }
+    public string AppId { get; set; } = string.Empty;
+    public string? ExtensionUid { get; set; }
+    public string Kind { get; set; } = string.Empty;
+    public string Level { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+    public string? Method { get; set; }
+    public string? TargetUrl { get; set; }
+    public int? StatusCode { get; set; }
+    public long? DurationMs { get; set; }
+    public string? ErrorSource { get; set; }
+}
+
+public sealed class LegacyCardResultDto
+{
+    public string AppId { get; set; } = string.Empty;
+    public string CardId { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public int Status { get; set; }
+    public bool Ok { get; set; }
+    public JsonElement? Data { get; set; }
+    public string? Error { get; set; }
+}
+
+public sealed class IframeModalState
+{
+    public string Title { get; set; } = "External Modal";
+    public string Uri { get; set; } = "about:blank";
+    public string? HtmlPreview { get; set; }
+    public int Width { get; set; } = 720;
+    public int Height { get; set; } = 480;
 }

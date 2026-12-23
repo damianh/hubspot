@@ -2,6 +2,7 @@ using System.Text.Json;
 using DamianH.HubSpot.MockServer.Core;
 using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
+using DamianH.HubSpot.MockServer.Extensions;
 using DamianH.HubSpot.MockServer.Policies;
 using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.List;
@@ -283,7 +284,8 @@ internal static class ControlPlaneRoutes
             WorkflowEngine workflows,
             TokenBucketRateLimiter rateLimiter,
             FaultInjectionStore faultStore,
-            SeedCatalog seeds) =>
+            SeedCatalog seeds,
+            UiExtensionRegistry extensions) =>
         {
             var objectTypes = registry.ListObjectTypes()
                 .Select(ot => new
@@ -328,7 +330,18 @@ internal static class ControlPlaneRoutes
                 workflows = workflows.GetAllWorkflows(),
                 rateLimit = rateLimiter.GetConfig(),
                 faults = faultStore.GetRules(),
-                seeds = seeds.ListSeeds()
+                seeds = seeds.ListSeeds(),
+                extensions = extensions.ListExtensions().Select(e => new
+                {
+                    appId = e.AppId,
+                    uid = e.Uid,
+                    name = e.Name,
+                    description = e.Description,
+                    location = e.Location,
+                    objectTypes = e.ObjectTypes,
+                    isBuiltIn = e.IsBuiltIn,
+                    bundleUrl = $"/_sim/extensions/bundle/{Uri.EscapeDataString(e.AppId)}/{Uri.EscapeDataString(e.Uid)}"
+                })
             });
         });
     }

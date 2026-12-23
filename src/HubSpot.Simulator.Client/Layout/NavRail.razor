@@ -93,6 +93,27 @@
         }
     </NavLink>
 
+    @if (AppPages.Count > 0)
+    {
+        @if (!_collapsed)
+        {
+            <div class="hs-nav-section-label">Apps &amp; Extensions</div>
+        }
+        @foreach (var appExt in AppPages)
+        {
+            var href = appExt.Location == "settings"
+                ? $"/settings/apps/{appExt.AppId}/{appExt.Uid}"
+                : $"/apps/{appExt.AppId}/home/{appExt.Uid}";
+            <NavLink class="hs-nav-item" href="@href">
+                <span class="hs-nav-icon">⬡</span>
+                @if (!_collapsed)
+                {
+                    <span>@appExt.Name</span>
+                }
+            </NavLink>
+        }
+    }
+
     @if (!_collapsed)
     {
         <div class="hs-nav-section-label">Platform</div>
@@ -132,6 +153,11 @@
 
     private List<ObjectTypeMeta> CustomObjectTypes =>
         State.Metadata.ObjectTypes.Where(o => o.IsCustom).ToList();
+
+    private List<UiExtensionMeta> AppPages =>
+        State.Metadata.Extensions
+            .Where(e => e.Location is "home.page" or "settings")
+            .ToList();
 
     private static string GetIcon(string objectTypeId) => objectTypeId switch
     {

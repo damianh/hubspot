@@ -13,12 +13,10 @@ internal static partial class ApiRoutes
 {
     internal static class Associations
     {
-        private static object FormatEdgeResults(IReadOnlyList<AssociationEdge> edges)
-        {
-            // Group edges by target object id so multiple labels/types on the same pair group cleanly
-            return edges
+        private static object[] FormatEdgeResults(IReadOnlyList<AssociationEdge> edges) =>
+            edges
                 .GroupBy(e => e.ToObjectId, StringComparer.Ordinal)
-                .Select(g => new
+                .Select(object (g) => new
                 {
                     toObjectId = g.Key,
                     associationTypes = g.Select(e => new
@@ -29,21 +27,20 @@ internal static partial class ApiRoutes
                     }).ToArray()
                 })
                 .ToArray();
-        }
 
         private static object FormatBatchReadResponse(
             Dictionary<string, IReadOnlyList<AssociationEdge>> batch,
             TimeProvider timeProvider) => new
-        {
-            status = "COMPLETE",
-            results = batch.Select(kvp => new
             {
-                from = new { id = kvp.Key },
-                to = FormatEdgeResults(kvp.Value)
-            }).ToArray(),
-            startedAt = timeProvider.GetUtcNow().UtcDateTime,
-            completedAt = timeProvider.GetUtcNow().UtcDateTime
-        };
+                status = "COMPLETE",
+                results = batch.Select(kvp => new
+                {
+                    from = new { id = kvp.Key },
+                    to = FormatEdgeResults(kvp.Value)
+                }).ToArray(),
+                startedAt = timeProvider.GetUtcNow().UtcDateTime,
+                completedAt = timeProvider.GetUtcNow().UtcDateTime
+            };
 
         internal static void RegisterAssociationsV3(WebApplication app)
         {

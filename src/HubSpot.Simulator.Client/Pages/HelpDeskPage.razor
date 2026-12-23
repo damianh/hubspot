@@ -89,6 +89,17 @@
                     </div>
                 }
             </div>
+
+            <UiExtensionSlot Location="helpdesk.sidebar"
+                             ObjectTypeId="0-5"
+                             RecordId="@_selected.Id"
+                             Properties="@_selected.Properties"
+                             OnPropertiesRefreshRequested="LoadTicketsAsync" />
+            <UiExtensionSlot Location="crm.record.sidebar"
+                             ObjectTypeId="0-5"
+                             RecordId="@_selected.Id"
+                             Properties="@_selected.Properties"
+                             OnPropertiesRefreshRequested="LoadTicketsAsync" />
         }
     </section>
 </div>

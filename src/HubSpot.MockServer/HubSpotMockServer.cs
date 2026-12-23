@@ -2,6 +2,7 @@ using DamianH.HubSpot.MockServer.Commands;
 using DamianH.HubSpot.MockServer.Core;
 using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
+using DamianH.HubSpot.MockServer.Extensions;
 using DamianH.HubSpot.MockServer.Policies;
 using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Seeds;
@@ -54,6 +55,8 @@ public class HubSpotMockServer : IAsyncDisposable
     public TokenBucketRateLimiter RateLimiter => _app.Services.GetRequiredService<TokenBucketRateLimiter>();
 
     public FaultInjectionStore Faults => _app.Services.GetRequiredService<FaultInjectionStore>();
+
+    public UiExtensionRegistry Extensions => _app.Services.GetRequiredService<UiExtensionRegistry>();
 
     public static Task<HubSpotMockServer> StartNew() => StartNew(null);
 

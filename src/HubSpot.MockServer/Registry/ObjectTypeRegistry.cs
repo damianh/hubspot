@@ -33,10 +33,7 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
 
     public string SnapshotKey => "objectTypeRegistry";
 
-    private void SeedDefaults()
-    {
-        ObjectTypeCatalog.SeedStandardObjects(this, _timeProvider.GetUtcNow());
-    }
+    private void SeedDefaults() => ObjectTypeCatalog.SeedStandardObjects(this, _timeProvider.GetUtcNow());
 
     internal void SeedObjectType(ObjectTypeDefinition definition)
     {

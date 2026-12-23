@@ -272,10 +272,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         return resumed;
     }
 
-    private void OnClockAdvanced(DateTimeOffset newNow)
-    {
-        ProcessDueDelays();
-    }
+    private void OnClockAdvanced(DateTimeOffset newNow) => ProcessDueDelays();
 
     private WorkflowExecutionLogEntry ExecuteWorkflow(
         WorkflowDefinition wf,
@@ -608,9 +605,9 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         }
     }
 
-    public void ImportSnapshot(JsonElement snapshot)
+    public void ImportSnapshot(JsonElement state)
     {
-        var data = snapshot.Deserialize<WorkflowSnapshot>();
+        var data = state.Deserialize<WorkflowSnapshot>();
         if (data is null) return;
 
         lock (_lock)

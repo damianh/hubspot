@@ -1,0 +1,211 @@
+@using System.Text.Json
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject SimulatorState State
+@inject SimulatorApiClient Api
+@inject NavigationManager Nav
+
+@foreach (var ext in MatchingExtensions)
+{
+    var key = InstanceKey(ext);
+    <div style="margin-bottom: 12px;">
+        @if (ShowHeader)
+        {
+            <div class="hs-flex-between" style="margin-bottom: 6px;">
+                <span style="font-size: 12px; font-weight: 700; color: var(--hs-obsidian);">@ext.Name</span>
+                <span class="hs-tag hs-tag-calypso" style="font-size: 10px;">Web Worker</span>
+            </div>
+        }
+
+        @if (_errors.TryGetValue(key, out var err))
+        {
+            <div class="hs-card" style="border-color: var(--hs-danger);">
+                <div style="color: var(--hs-danger); font-weight: 700;">Extension Error (@ext.Uid)</div>
+                <div class="hs-mono" style="font-size: 11px; margin-top: 4px;">@err</div>
+            </div>
+        }
+        else if (_trees.TryGetValue(key, out var tree))
+        {
+            <UiExtensionNodeRenderer Node="tree" Location="@Location" Properties="Properties"
+                                     OnInvokeEvent="ev => HandleInvokeAsync(key, ev.HandlerId, ev.Payload)" />
+        }
+        else
+        {
+            <div class="hs-card hs-muted" style="font-size: 12px;">Mounting @ext.Name in isolated Web Worker...</div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Location { get; set; } = string.Empty;
+    [Parameter] public string? ObjectTypeId { get; set; }
+    [Parameter] public string? RecordId { get; set; }
+    [Parameter] public string? AppIdFilter { get; set; }
+    [Parameter] public string? UidFilter { get; set; }
+    [Parameter] public Dictionary<string, string?>? Properties { get; set; }
+    [Parameter] public bool ShowHeader { get; set; } = true;
+    [Parameter] public EventCallback OnPropertiesRefreshRequested { get; set; }
+
+    private readonly Dictionary<string, JsonElement> _trees = new();
+    private readonly Dictionary<string, string> _errors = new();
+    private readonly Dictionary<string, DotNetObjectReference<SlotBridge>> _bridges = new();
+    private string _mountedSignature = string.Empty;
+
+    private List<UiExtensionMeta> MatchingExtensions =>
+        State.GetExtensionsForSlot(Location, ObjectTypeId)
+            .Where(e => string.IsNullOrWhiteSpace(AppIdFilter) || string.Equals(e.AppId, AppIdFilter, StringComparison.OrdinalIgnoreCase))
+            .Where(e => string.IsNullOrWhiteSpace(UidFilter) || string.Equals(e.Uid, UidFilter, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var sig = $"{Location}|{ObjectTypeId}|{RecordId}|{AppIdFilter}|{UidFilter}|{MatchingExtensions.Count}";
+        if (sig != _mountedSignature)
+        {
+            _mountedSignature = sig;
+            await MountAllAsync();
+        }
+        else
+        {
+            await UpdateContextsAsync();
+        }
+    }
+
+    private string InstanceKey(UiExtensionMeta ext) => $"{Location}:{ext.AppId}:{ext.Uid}:{ObjectTypeId}:{RecordId}";
+
+    private string BuildContextJson(UiExtensionMeta ext) =>
+        JsonSerializer.Serialize(new
+        {
+            location = Location,
+            portal = new { id = State.Metadata.PortalId },
+            user = new { id = 1, email = "sim@local.hubspot.test", firstName = "Simulator", lastName = "User" },
+            extension = new { appId = ext.AppId, uid = ext.Uid, name = ext.Name },
+            crm = string.IsNullOrEmpty(ObjectTypeId) ? null : new
+            {
+                objectTypeId = ObjectTypeId,
+                objectId = RecordId,
+                properties = Properties ?? new Dictionary<string, string?>()
+            }
+        });
+
+    private async Task MountAllAsync()
+    {
+        await UnmountAllAsync();
+        foreach (var ext in MatchingExtensions)
+        {
+            var key = InstanceKey(ext);
+            var bridge = new SlotBridge(this, key);
+            var dotNetRef = DotNetObjectReference.Create(bridge);
+            _bridges[key] = dotNetRef;
+            await JS.InvokeVoidAsync("hubSpotExtHost.mountExtension", key, ext.BundleUrl, BuildContextJson(ext), dotNetRef);
+        }
+    }
+
+    private async Task UpdateContextsAsync()
+    {
+        foreach (var ext in MatchingExtensions)
+        {
+            var key = InstanceKey(ext);
+            if (_bridges.ContainsKey(key))
+            {
+                await JS.InvokeVoidAsync("hubSpotExtHost.updateContext", key, BuildContextJson(ext));
+            }
+        }
+    }
+
+    private async Task UnmountAllAsync()
+    {
+        foreach (var (key, dotNetRef) in _bridges)
+        {
+            try { await JS.InvokeVoidAsync("hubSpotExtHost.unmountExtension", key); } catch { }
+            dotNetRef.Dispose();
+        }
+        _bridges.Clear();
+        _trees.Clear();
+        _errors.Clear();
+    }
+
+    private async Task HandleInvokeAsync(string instanceKey, string handlerId, string? payload)
+    {
+        var payloadJson = payload is null ? null : JsonSerializer.Serialize(payload);
+        await JS.InvokeVoidAsync("hubSpotExtHost.invokeHandler", instanceKey, handlerId, payloadJson);
+    }
+
+    internal void HandleTreeUpdated(string key, string treeJson)
+    {
+        _errors.Remove(key);
+        _trees[key] = JsonSerializer.Deserialize<JsonElement>(treeJson);
+        InvokeAsync(StateHasChanged);
+    }
+
+    internal void HandleError(string key, string message)
+    {
+        _errors[key] = message;
+        InvokeAsync(StateHasChanged);
+    }
+
+    internal async Task HandleActionAsync(string action, string payloadJson)
+    {
+        var doc = JsonSerializer.Deserialize<JsonElement>(payloadJson);
+        switch (action)
+        {
+            case "addAlert":
+                var msg = doc.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "";
+                var title = doc.TryGetProperty("title", out var t) ? t.GetString() : null;
+                var type = doc.TryGetProperty("type", out var ty) ? ty.GetString() ?? "info" : "info";
+                State.ShowToast(msg, type, title);
+                break;
+
+            case "copyTextToClipboard":
+                var text = doc.TryGetProperty("text", out var txt) ? txt.GetString() ?? "" : "";
+                await JS.InvokeVoidAsync("hubSpotSim.copyToClipboard", text);
+                break;
+
+            case "navigateTo":
+                var url = doc.TryGetProperty("url", out var u) ? u.GetString() : null;
+                if (!string.IsNullOrWhiteSpace(url)) Nav.NavigateTo(url);
+                break;
+
+            case "openIframeModal":
+                State.OpenIframeModal(new IframeModalState
+                {
+                    Title = doc.TryGetProperty("title", out var mt) ? mt.GetString() ?? "External Modal" : "External Modal",
+                    Uri = doc.TryGetProperty("uri", out var mu) ? mu.GetString() ?? "about:blank" : "about:blank",
+                    HtmlPreview = doc.TryGetProperty("htmlPreview", out var hp) ? hp.GetString() : null,
+                    Width = doc.TryGetProperty("width", out var mw) && mw.TryGetInt32(out var w) ? w : 720,
+                    Height = doc.TryGetProperty("height", out var mh) && mh.TryGetInt32(out var h) ? h : 480
+                });
+                break;
+        }
+    }
+
+    internal async Task<string> HandleRpcAsync(string type, string payloadJson)
+    {
+        if (type == "refreshObjectProperties")
+        {
+            if (OnPropertiesRefreshRequested.HasDelegate)
+            {
+                await OnPropertiesRefreshRequested.InvokeAsync();
+            }
+            return JsonSerializer.Serialize(Properties ?? new Dictionary<string, string?>());
+        }
+
+        if (type == "fetchCrmObjectProperties" && !string.IsNullOrEmpty(ObjectTypeId) && !string.IsNullOrEmpty(RecordId))
+        {
+            var record = await Api.GetObjectAsync(ObjectTypeId, RecordId);
+            return JsonSerializer.Serialize(record?.Properties ?? new Dictionary<string, string?>());
+        }
+
+        return "{}";
+    }
+
+    public async ValueTask DisposeAsync() => await UnmountAllAsync();
+
+    public sealed class SlotBridge(UiExtensionSlot owner, string key)
+    {
+        [JSInvokable] public Task OnTreeUpdated(string treeJson) { owner.HandleTreeUpdated(key, treeJson); return Task.CompletedTask; }
+        [JSInvokable] public Task OnExtensionError(string message) { owner.HandleError(key, message); return Task.CompletedTask; }
+        [JSInvokable] public Task OnExtensionAction(string action, string payloadJson) => owner.HandleActionAsync(action, payloadJson);
+        [JSInvokable] public Task<string> OnExtensionRpc(string type, string payloadJson) => owner.HandleRpcAsync(type, payloadJson);
+    }
+}

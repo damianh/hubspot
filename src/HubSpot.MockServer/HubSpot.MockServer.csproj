@@ -27,7 +27,8 @@
     <!-- CA1508: Dead code — some branches are defensive null checks -->
     <!-- IDE0011: Add braces — style preference handled by editorconfig -->
     <!-- AD0001: Analyzer crash — not our fault -->
-    <NoWarn>$(NoWarn);CA1305;CA5394;CA1308;CA1002;CA1307;CA1309;CA1310;CA1862;CA1304;CA1311;CA1805;CA1822;CA2227;CA1056;CA1860;CA1826;CA1816;CA1001;CA1508;IDE0011;AD0001</NoWarn>
+    <!-- CA1000/CA1003/CA1024/CA1031/CA1054/CA1062/CA2234: simulator internal APIs, string URLs, resilient catch-all engine execution -->
+    <NoWarn>$(NoWarn);CA1305;CA5394;CA1308;CA1002;CA1307;CA1309;CA1310;CA1862;CA1304;CA1311;CA1805;CA1822;CA2227;CA1056;CA1860;CA1826;CA1816;CA1001;CA1508;IDE0011;AD0001;CA1000;CA1003;CA1024;CA1031;CA1054;CA1062;CA2234</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
