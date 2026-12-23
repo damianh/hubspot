@@ -1,36 +1,58 @@
-using System.Net.Http.Json;
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DamianH.HubSpot.MockServer.Apis.Models;
+using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Events;
+using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.Webhook;
 using Microsoft.Extensions.Hosting;
 
 namespace DamianH.HubSpot.MockServer.Webhooks;
 
-internal sealed class WebhookDeliveryService(
-    WebhookEventChannel channel,
-    WebhookRepository webhookRepository,
-    IHttpClientFactory httpClientFactory) : BackgroundService
+public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubscriber
 {
-    // Maps route segment → HubSpot object type prefix used in event type strings
+    private readonly WebhookEventChannel _channel;
+    private readonly WebhookRepository _webhookRepository;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly SimulatorOutbox _outbox;
+    private readonly ObjectTypeRegistry _registry;
+    private readonly TimeProvider _timeProvider;
+    private readonly HubSpotSimulatorOptions _options;
+
     private static readonly Dictionary<string, string> ObjectTypeMap = new(StringComparer.OrdinalIgnoreCase)
     {
+        ["0-1"] = "contact",
         ["contacts"] = "contact",
+        ["0-2"] = "company",
         ["companies"] = "company",
         ["0-3"] = "deal",
         ["deals"] = "deal",
+        ["0-5"] = "ticket",
         ["tickets"] = "ticket",
+        ["0-7"] = "product",
         ["products"] = "product",
+        ["0-8"] = "line_item",
         ["line_items"] = "line_item",
         ["line-items"] = "line_item",
+        ["0-14"] = "quote",
         ["quotes"] = "quote",
+        ["0-48"] = "call",
         ["calls"] = "call",
+        ["0-49"] = "email",
         ["emails"] = "email",
+        ["0-47"] = "meeting",
         ["meetings"] = "meeting",
+        ["0-46"] = "note",
         ["notes"] = "note",
+        ["0-27"] = "task",
         ["tasks"] = "task",
+        ["0-18"] = "communication",
         ["communications"] = "communication",
+        ["0-116"] = "postal_mail",
         ["postal_mail"] = "postal_mail",
+        ["0-19"] = "feedback_submission",
         ["feedback_submissions"] = "feedback_submission",
     };
 
@@ -42,12 +64,85 @@ internal sealed class WebhookDeliveryService(
 
     private long _eventIdCounter;
 
+    internal WebhookDeliveryService(
+        WebhookEventChannel channel,
+        WebhookRepository webhookRepository,
+        IHttpClientFactory httpClientFactory,
+        SimulatorOutbox outbox,
+        ObjectTypeRegistry registry,
+        TimeProvider timeProvider,
+        HubSpotSimulatorOptions options)
+    {
+        _channel = channel;
+        _webhookRepository = webhookRepository;
+        _httpClientFactory = httpClientFactory;
+        _outbox = outbox;
+        _registry = registry;
+        _timeProvider = timeProvider;
+        _options = options;
+    }
+
+    public int Order => 900;
+
+    public void OnEvent(DomainEvent domainEvent, EventDispatchContext context)
+    {
+        if (string.IsNullOrEmpty(domainEvent.ObjectTypeId) || string.IsNullOrEmpty(domainEvent.RecordId))
+        {
+            return;
+        }
+
+        var objectName = MapObjectType(domainEvent.ObjectTypeId);
+
+        WebhookEvent? mapped = domainEvent.EventType switch
+        {
+            "record.created" => new ObjectCreatedEvent(
+                objectName,
+                domainEvent.RecordId,
+                domainEvent.OccurredAt,
+                domainEvent.Data ?? new Dictionary<string, string?>()),
+            "record.propertyChanged" when domainEvent.Data is not null &&
+                                          domainEvent.Data.TryGetValue("propertyName", out var propName) &&
+                                          !string.IsNullOrEmpty(propName) =>
+                new ObjectPropertyChangedEvent(
+                    objectName,
+                    domainEvent.RecordId,
+                    domainEvent.OccurredAt,
+                    propName,
+                    domainEvent.Data.GetValueOrDefault("oldValue"),
+                    domainEvent.Data.GetValueOrDefault("newValue")),
+            "record.deleted" => new ObjectDeletedEvent(objectName, domainEvent.RecordId, domainEvent.OccurredAt),
+            _ => null
+        };
+
+        if (mapped is not null)
+        {
+            _channel.Writer.TryWrite(mapped);
+        }
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await foreach (var webhookEvent in channel.Reader.ReadAllAsync(stoppingToken))
+        await foreach (var webhookEvent in _channel.Reader.ReadAllAsync(stoppingToken))
         {
             await DeliverAsync(webhookEvent, stoppingToken);
         }
+    }
+
+    public async Task<WebhookDeliveryLogEntry?> ReplayAsync(string deliveryId, CancellationToken cancellationToken = default)
+    {
+        var original = _outbox.GetWebhookDelivery(deliveryId);
+        if (original is null)
+        {
+            return null;
+        }
+
+        return await SendSignedPayloadAsync(
+            original.AppId,
+            original.TargetUrl,
+            original.RequestBody,
+            original.AttemptNumber + 1,
+            original.CorrelationId,
+            cancellationToken);
     }
 
     private async Task DeliverAsync(WebhookEvent webhookEvent, CancellationToken cancellationToken)
@@ -55,15 +150,15 @@ internal sealed class WebhookDeliveryService(
         var hubSpotObjectType = MapObjectType(webhookEvent.ObjectType);
         var occurredAtMs = webhookEvent.OccurredAt.ToUnixTimeMilliseconds();
 
-        foreach (var appId in webhookRepository.GetAppIds())
+        foreach (var appId in _webhookRepository.GetAppIds())
         {
-            var settings = webhookRepository.GetSettings(appId);
+            var settings = _webhookRepository.GetSettings(appId);
             if (settings?.TargetUrl is not { Length: > 0 } targetUrl)
             {
                 continue;
             }
 
-            var subscriptions = webhookRepository.ListSubscriptions(appId).Results ?? [];
+            var subscriptions = _webhookRepository.ListSubscriptions(appId).Results ?? [];
             var payloads = new List<WebhookEventPayload>();
 
             foreach (var subscription in subscriptions)
@@ -83,10 +178,8 @@ internal sealed class WebhookDeliveryService(
 
                 if (expectedEventTypeName is null) continue;
 
-                // Case-insensitive match against subscription event type enum name
                 if (!string.Equals(eventTypeName, expectedEventTypeName, StringComparison.OrdinalIgnoreCase))
                 {
-                    // Also handle generic "object.*" subscriptions
                     var genericExpected = webhookEvent switch
                     {
                         ObjectCreatedEvent => "ObjectCreation",
@@ -103,7 +196,6 @@ internal sealed class WebhookDeliveryService(
 
                 if (webhookEvent is ObjectPropertyChangedEvent propEvent)
                 {
-                    // Filter by propertyName if subscription specifies one
                     if (!string.IsNullOrEmpty(subscription.PropertyName) &&
                         !string.Equals(subscription.PropertyName, propEvent.PropertyName, StringComparison.OrdinalIgnoreCase))
                     {
@@ -149,22 +241,111 @@ internal sealed class WebhookDeliveryService(
 
             if (payloads.Count == 0) continue;
 
-            try
+            var bodyJson = JsonSerializer.Serialize(payloads, SerializerOptions);
+            var maxAttempts = Math.Max(1, _options.WebhookMaxRetryAttempts);
+            for (var attempt = 0; attempt < maxAttempts; attempt++)
             {
-                var client = httpClientFactory.CreateClient(nameof(WebhookDeliveryService));
-                await client.PostAsJsonAsync(targetUrl, payloads, SerializerOptions, cancellationToken);
-            }
-            catch (HttpRequestException)
-            {
-                // Best-effort delivery — don't crash the service on transient failures
-            }
-            catch (TaskCanceledException)
-            {
-                // Delivery timed out — ignore
+                var result = await SendSignedPayloadAsync(appId, targetUrl, bodyJson, attempt, null, cancellationToken);
+                if (result.Succeeded)
+                {
+                    break;
+                }
+
+                if (attempt + 1 < maxAttempts && _options.WebhookRetryBaseDelay > TimeSpan.Zero)
+                {
+                    try
+                    {
+                        await Task.Delay(_options.WebhookRetryBaseDelay * (attempt + 1), _timeProvider, cancellationToken);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
+                }
             }
         }
     }
 
-    private static string MapObjectType(string routeObjectType) =>
-        ObjectTypeMap.TryGetValue(routeObjectType, out var mapped) ? mapped : routeObjectType;
+    private async Task<WebhookDeliveryLogEntry> SendSignedPayloadAsync(
+        string appId,
+        string targetUrl,
+        string bodyJson,
+        int attemptNumber,
+        string? correlationId,
+        CancellationToken cancellationToken)
+    {
+        var timestampMs = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
+        var signature = WebhookSignatureV3.Compute(_options.WebhookClientSecret, "POST", targetUrl, bodyJson, timestampMs);
+
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["X-HubSpot-Request-Timestamp"] = timestampMs,
+            ["X-HubSpot-Signature-v3"] = signature,
+            ["X-HubSpot-Signature-Version"] = "v3"
+        };
+
+        int? statusCode = null;
+        string? responseBody = null;
+        string? error = null;
+        var succeeded = false;
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient(nameof(WebhookDeliveryService));
+            using var request = new HttpRequestMessage(HttpMethod.Post, targetUrl)
+            {
+                Content = new StringContent(bodyJson, Encoding.UTF8, "application/json")
+            };
+            foreach (var (k, v) in headers)
+            {
+                request.Headers.TryAddWithoutValidation(k, v);
+            }
+
+            using var response = await client.SendAsync(request, cancellationToken);
+            statusCode = (int)response.StatusCode;
+            responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            succeeded = response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException ex)
+        {
+            error = ex.Message;
+        }
+        catch (TaskCanceledException ex)
+        {
+            error = ex.Message;
+        }
+
+        var entry = new WebhookDeliveryLogEntry(
+            Guid.NewGuid().ToString("N"),
+            appId,
+            targetUrl,
+            bodyJson,
+            headers,
+            statusCode,
+            responseBody,
+            attemptNumber,
+            succeeded,
+            error,
+            _timeProvider.GetUtcNow(),
+            correlationId);
+
+        _outbox.RecordWebhookDelivery(entry);
+        return entry;
+    }
+
+    private string MapObjectType(string routeOrCanonical)
+    {
+        if (ObjectTypeMap.TryGetValue(routeOrCanonical, out var mapped))
+        {
+            return mapped;
+        }
+
+        var def = _registry.GetObjectType(routeOrCanonical);
+        if (def is not null && ObjectTypeMap.TryGetValue(def.ObjectTypeId, out var fromCanonical))
+        {
+            return fromCanonical;
+        }
+
+        return def?.Name ?? routeOrCanonical;
+    }
 }

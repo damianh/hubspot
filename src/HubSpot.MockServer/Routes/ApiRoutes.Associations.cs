@@ -1,4 +1,8 @@
-using DamianH.HubSpot.MockServer.Repositories.Association;
+using System.Globalization;
+using System.Text.Json.Serialization;
+using DamianH.HubSpot.MockServer.Commands;
+using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,57 +13,61 @@ internal static partial class ApiRoutes
 {
     internal static class Associations
     {
-        /// <summary>
-        /// Register CRM Associations V3 API routes
-        /// </summary>
+        private static object FormatEdgeResults(IReadOnlyList<AssociationEdge> edges)
+        {
+            // Group edges by target object id so multiple labels/types on the same pair group cleanly
+            return edges
+                .GroupBy(e => e.ToObjectId, StringComparer.Ordinal)
+                .Select(g => new
+                {
+                    toObjectId = g.Key,
+                    associationTypes = g.Select(e => new
+                    {
+                        category = e.Category,
+                        typeId = e.TypeId,
+                        label = e.Label ?? e.TypeId.ToString(CultureInfo.InvariantCulture)
+                    }).ToArray()
+                })
+                .ToArray();
+        }
+
+        private static object FormatBatchReadResponse(
+            Dictionary<string, IReadOnlyList<AssociationEdge>> batch,
+            TimeProvider timeProvider) => new
+        {
+            status = "COMPLETE",
+            results = batch.Select(kvp => new
+            {
+                from = new { id = kvp.Key },
+                to = FormatEdgeResults(kvp.Value)
+            }).ToArray(),
+            startedAt = timeProvider.GetUtcNow().UtcDateTime,
+            completedAt = timeProvider.GetUtcNow().UtcDateTime
+        };
+
         internal static void RegisterAssociationsV3(WebApplication app)
         {
             var group = app.MapGroup("/crm/v3/associations")
                 .WithTags("Associations V3");
 
-            // Batch read associations
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchReadRequest request,
-                AssociationRepository repo,
+                AssociationGraph graph,
                 TimeProvider timeProvider) =>
             {
-                var results = repo.GetAssociationsBatch(request.Inputs.Select(i => i.Id), fromObjectType, toObjectType);
-
-                var response = new
-                {
-                    status = "COMPLETE",
-                    results = results.Select(kvp => new
-                    {
-                        from = new { id = kvp.Key },
-                        to = kvp.Value.Select(a => new
-                        {
-                            toObjectId = a.ToObjectId,
-                            associationTypes = new[]
-                            {
-                                new
-                                {
-                                    category = "HUBSPOT_DEFINED",
-                                    typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                    label = a.AssociationLabel ?? a.AssociationTypeId
-                                }
-                            }
-                        }).ToArray()
-                    }).ToArray(),
-                    startedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
+                var results = graph.GetAssociationsBatch(request.Inputs.Select(i => i.Id), fromObjectType, toObjectType);
+                return Results.Ok(FormatBatchReadResponse(results, timeProvider));
             });
 
-            // Batch create associations
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/create", (
+                HttpContext context,
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchCreateRequestV3? request,
-                AssociationRepository repo,
+                AssociationGraph graph,
+                CommandBus commandBus,
                 TimeProvider timeProvider) =>
             {
                 if (request == null || request.Inputs == null || request.Inputs.Length == 0)
@@ -67,317 +75,247 @@ internal static partial class ApiRoutes
                     return Results.BadRequest(new { error = "Request body is required and must contain inputs" });
                 }
 
-                var inputs = request.Inputs.Select(i => (
-                    i.From.Id,
-                    i.To.Id,
-                    i.Type,
-                    (string?)null
-                ));
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                var created = new List<AssociationEdge>();
+                foreach (var item in request.Inputs)
+                {
+                    var typeId = graph.ResolveTypeId(fromObjectType, toObjectType, item.Type);
+                    created.Add(commandBus.CreateAssociation(
+                        fromObjectType, item.From.Id, toObjectType, item.To.Id, typeId, null, null, attribution));
+                }
 
-                var created = repo.CreateBatch(inputs, fromObjectType, toObjectType);
-
-                var response = new
+                return Results.Ok(new
                 {
                     status = "COMPLETE",
                     results = created.Select(a => new
                     {
                         from = new { id = a.FromObjectId },
-                        to = new[]
-                        {
-                            new
-                            {
-                                toObjectId = a.ToObjectId,
-                                associationTypes = new[]
-                                {
-                                    new
-                                    {
-                                        category = "HUBSPOT_DEFINED",
-                                        typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                        label = a.AssociationLabel ?? a.AssociationTypeId
-                                    }
-                                }
-                            }
-                        }
+                        to = FormatEdgeResults([a])
                     }).ToArray(),
                     startedAt = timeProvider.GetUtcNow().UtcDateTime,
                     completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
+                });
             });
 
-            // Batch archive (delete) associations
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", (
+                HttpContext context,
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchArchiveRequestV3 request,
-                AssociationRepository repo,
-                TimeProvider timeProvider) =>
+                AssociationGraph graph,
+                CommandBus commandBus) =>
             {
-                var inputs = request.Inputs.Select(i => (
-                    i.From.Id,
-                    i.To.Id,
-                    i.Type
-                ));
-
-                repo.DeleteBatch(inputs, fromObjectType, toObjectType);
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                foreach (var item in request.Inputs)
+                {
+                    var typeId = graph.ResolveTypeId(fromObjectType, toObjectType, item.Type);
+                    commandBus.DeleteAssociation(fromObjectType, item.From.Id, toObjectType, item.To.Id, typeId, attribution);
+                }
 
                 return Results.NoContent();
             });
 
-            // Get associations for a single object
             group.MapGet("/{fromObjectType}/{fromObjectId}/{toObjectType}", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string fromObjectId,
                 [FromRoute] string toObjectType,
-                AssociationRepository repo) =>
+                AssociationGraph graph) =>
             {
-                var associations = repo.GetAssociations(fromObjectType, fromObjectId, toObjectType);
-
-                var response = new
-                {
-                    results = associations.Select(a => new
-                    {
-                        toObjectId = a.ToObjectId,
-                        associationTypes = new[]
-                        {
-                            new
-                            {
-                                category = "HUBSPOT_DEFINED",
-                                typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                label = a.AssociationLabel ?? a.AssociationTypeId
-                            }
-                        }
-                    }).ToArray(),
-                    paging = (object?)null
-                };
-
-                return Results.Ok(response);
+                var edges = graph.GetAssociations(fromObjectType, fromObjectId, toObjectType);
+                return Results.Ok(new { results = FormatEdgeResults(edges), paging = (object?)null });
             });
 
-            // Create association for a single object
             group.MapPut("/{fromObjectType}/{fromObjectId}/{toObjectType}/{toObjectId}", (
+                HttpContext context,
                 [FromRoute] string fromObjectType,
                 [FromRoute] string fromObjectId,
                 [FromRoute] string toObjectType,
                 [FromRoute] string toObjectId,
                 [FromBody] CreateAssociationRequest request,
-                AssociationRepository repo) =>
+                AssociationGraph graph,
+                CommandBus commandBus) =>
             {
-                var association = repo.Create(
+                var typeId = graph.ResolveTypeId(fromObjectType, toObjectType, request.AssociationTypeId);
+                var edge = commandBus.CreateAssociation(
                     fromObjectType,
                     fromObjectId,
                     toObjectType,
                     toObjectId,
-                    request.AssociationTypeId,
-                    request.AssociationCategory == "USER_DEFINED" ? request.AssociationTypeId : null);
+                    typeId,
+                    request.AssociationCategory,
+                    request.AssociationCategory == "USER_DEFINED" ? request.AssociationTypeId : null,
+                    ChangeAttribution.FromHttpContext(context));
 
-                var response = new
+                return Results.Ok(new
                 {
                     fromObjectTypeId = fromObjectType,
-                    fromObjectId = association.FromObjectId,
+                    fromObjectId = edge.FromObjectId,
                     toObjectTypeId = toObjectType,
-                    toObjectId = association.ToObjectId,
-                    labels = new[] { association.AssociationLabel }.Where(l => l != null).ToArray()
-                };
-
-                return Results.Ok(response);
+                    toObjectId = edge.ToObjectId,
+                    labels = new[] { edge.Label }.Where(l => l != null).ToArray()
+                });
             });
 
-            // Delete association for a single object
             group.MapDelete("/{fromObjectType}/{fromObjectId}/{toObjectType}/{toObjectId}", (
+                HttpContext context,
                 [FromRoute] string fromObjectType,
                 [FromRoute] string fromObjectId,
                 [FromRoute] string toObjectType,
                 [FromRoute] string toObjectId,
-                AssociationRepository repo) =>
+                CommandBus commandBus) =>
             {
-                // Default association type if not specified
-                repo.Delete(fromObjectType, fromObjectId, toObjectType, toObjectId, "1");
+                commandBus.DeleteAssociation(fromObjectType, fromObjectId, toObjectType, toObjectId, null, ChangeAttribution.FromHttpContext(context));
                 return Results.NoContent();
             });
 
-            // Also register routes under /crm/v3/objects pattern for compatibility
             var objectsGroup = app.MapGroup("/crm/v3/objects/{objectType}/{objectId}/associations")
                 .WithTags("Associations V3 (Objects)");
 
-            // PUT /crm/v3/objects/{objectType}/{objectId}/associations/{toObjectType}/{toObjectId}/{associationTypeId}
             objectsGroup.MapPut("/{toObjectType}/{toObjectId}/{associationTypeId}", (
+                HttpContext context,
                 [FromRoute] string objectType,
                 [FromRoute] string objectId,
                 [FromRoute] string toObjectType,
                 [FromRoute] string toObjectId,
                 [FromRoute] string associationTypeId,
-                AssociationRepository repo) =>
+                AssociationGraph graph,
+                CommandBus commandBus) =>
             {
-                var association = repo.Create(
-                    objectType,
-                    objectId,
-                    toObjectType,
-                    toObjectId,
-                    associationTypeId,
-                    null);
+                var typeId = graph.ResolveTypeId(objectType, toObjectType, associationTypeId);
+                var edge = commandBus.CreateAssociation(
+                    objectType, objectId, toObjectType, toObjectId, typeId, null, null, ChangeAttribution.FromHttpContext(context));
 
-                var response = new
+                return Results.Ok(new
                 {
                     fromObjectTypeId = objectType,
-                    fromObjectId = association.FromObjectId,
+                    fromObjectId = edge.FromObjectId,
                     toObjectTypeId = toObjectType,
-                    toObjectId = association.ToObjectId,
-                    labels = new[] { association.AssociationLabel }.Where(l => l != null).ToArray()
-                };
-
-                return Results.Ok(response);
+                    toObjectId = edge.ToObjectId,
+                    labels = new[] { edge.Label }.Where(l => l != null).ToArray()
+                });
             });
 
-            // GET /crm/v3/objects/{objectType}/{objectId}/associations/{toObjectType}
             objectsGroup.MapGet("/{toObjectType}", (
                 [FromRoute] string objectType,
                 [FromRoute] string objectId,
                 [FromRoute] string toObjectType,
-                AssociationRepository repo) =>
+                AssociationGraph graph) =>
             {
-                var associations = repo.GetAssociations(objectType, objectId, toObjectType);
-
-                var response = new
-                {
-                    results = associations.Select(a => new
-                    {
-                        toObjectId = a.ToObjectId,
-                        associationTypes = new[]
-                        {
-                            new
-                            {
-                                category = "HUBSPOT_DEFINED",
-                                typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                label = a.AssociationLabel ?? a.AssociationTypeId
-                            }
-                        }
-                    }).ToArray(),
-                    paging = (object?)null
-                };
-
-                return Results.Ok(response);
+                var edges = graph.GetAssociations(objectType, objectId, toObjectType);
+                return Results.Ok(new { results = FormatEdgeResults(edges), paging = (object?)null });
             });
 
-            // DELETE /crm/v3/objects/{objectType}/{objectId}/associations/{toObjectType}/{toObjectId}/{associationTypeId}
             objectsGroup.MapDelete("/{toObjectType}/{toObjectId}/{associationTypeId}", (
+                HttpContext context,
                 [FromRoute] string objectType,
                 [FromRoute] string objectId,
                 [FromRoute] string toObjectType,
                 [FromRoute] string toObjectId,
                 [FromRoute] string associationTypeId,
-                AssociationRepository repo) =>
+                AssociationGraph graph,
+                CommandBus commandBus) =>
             {
-                repo.Delete(objectType, objectId, toObjectType, toObjectId, associationTypeId);
+                var typeId = graph.ResolveTypeId(objectType, toObjectType, associationTypeId);
+                commandBus.DeleteAssociation(objectType, objectId, toObjectType, toObjectId, typeId, ChangeAttribution.FromHttpContext(context));
                 return Results.NoContent();
             });
         }
 
-        /// <summary>
-        /// Register CRM Associations V4 API routes
-        /// </summary>
         internal static void RegisterAssociationsV4(WebApplication app)
         {
             var group = app.MapGroup("/crm/v4/associations")
                 .WithTags("Associations V4");
 
-            // Get associations for a single object
             app.MapGet("/crm/v4/objects/{objectType}/{objectId}/associations/{toObjectType}", ListObjectAssociations);
 
-            // V4 batch read - similar to V3 but with enhanced label support
+            app.MapPut("/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/{toObjectType}/{toObjectId}", (
+                HttpContext context,
+                [FromRoute] string fromObjectType,
+                [FromRoute] string fromObjectId,
+                [FromRoute] string toObjectType,
+                [FromRoute] string toObjectId,
+                [FromBody] AssociationType[] types,
+                CommandBus commandBus) =>
+            {
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                var edges = new List<AssociationEdge>();
+                foreach (var t in types)
+                {
+                    edges.Add(commandBus.CreateAssociation(
+                        fromObjectType, fromObjectId, toObjectType, toObjectId, t.AssociationTypeId, t.AssociationCategory, null, attribution));
+                }
+
+                return Results.Ok(new
+                {
+                    fromObjectTypeId = fromObjectType,
+                    fromObjectId,
+                    toObjectTypeId = toObjectType,
+                    toObjectId,
+                    labels = edges.Select(e => e.Label).Where(l => l != null).ToArray()
+                });
+            });
+
+            app.MapDelete("/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/{toObjectType}/{toObjectId}", (
+                HttpContext context,
+                [FromRoute] string fromObjectType,
+                [FromRoute] string fromObjectId,
+                [FromRoute] string toObjectType,
+                [FromRoute] string toObjectId,
+                CommandBus commandBus) =>
+            {
+                commandBus.DeleteAssociation(fromObjectType, fromObjectId, toObjectType, toObjectId, null, ChangeAttribution.FromHttpContext(context));
+                return Results.NoContent();
+            });
+
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchReadRequest request,
-                AssociationRepository repo,
+                AssociationGraph graph,
                 TimeProvider timeProvider) =>
             {
-                var results = repo.GetAssociationsBatch(request.Inputs.Select(i => i.Id), fromObjectType, toObjectType);
-
-                var response = new
-                {
-                    status = "COMPLETE",
-                    results = results.Select(kvp => new
-                    {
-                        from = new { id = kvp.Key },
-                        to = kvp.Value.Select(a => new
-                        {
-                            toObjectId = a.ToObjectId,
-                            associationTypes = new[]
-                            {
-                                new
-                                {
-                                    category = "HUBSPOT_DEFINED",
-                                    typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                    label = a.AssociationLabel ?? a.AssociationTypeId
-                                }
-                            }
-                        }).ToArray()
-                    }).ToArray(),
-                    startedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
+                var results = graph.GetAssociationsBatch(request.Inputs.Select(i => i.Id), fromObjectType, toObjectType);
+                return Results.Ok(FormatBatchReadResponse(results, timeProvider));
             });
 
-            // V4 batch create
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/create", (
+                HttpContext context,
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchCreateRequest request,
-                AssociationRepository repo,
+                CommandBus commandBus,
                 TimeProvider timeProvider) =>
             {
-                var inputs = request.Inputs.Select(i => (
-                    i.From.Id,
-                    i.To.Id,
-                    i.Types[0].AssociationTypeId.ToString(),
-                    i.Types[0].AssociationCategory == "USER_DEFINED" ? i.Types[0].AssociationTypeId.ToString() : null
-                ));
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                var created = new List<AssociationEdge>();
+                foreach (var item in request.Inputs)
+                {
+                    foreach (var t in item.Types)
+                    {
+                        created.Add(commandBus.CreateAssociation(
+                            fromObjectType, item.From.Id, toObjectType, item.To.Id, t.AssociationTypeId, t.AssociationCategory, null, attribution));
+                    }
+                }
 
-                var created = repo.CreateBatch(inputs, fromObjectType, toObjectType);
-
-                var response = new
+                return Results.Ok(new
                 {
                     status = "COMPLETE",
                     results = created.Select(a => new
                     {
                         from = new { id = a.FromObjectId },
-                        to = new[]
-                        {
-                            new
-                            {
-                                toObjectId = a.ToObjectId,
-                                associationTypes = new[]
-                                {
-                                    new
-                                    {
-                                        category = "HUBSPOT_DEFINED",
-                                        typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                        label = a.AssociationLabel ?? a.AssociationTypeId
-                                    }
-                                }
-                            }
-                        }
+                        to = FormatEdgeResults([a])
                     }).ToArray(),
                     startedAt = timeProvider.GetUtcNow().UtcDateTime,
                     completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
+                });
             });
 
-            // V4 batch labels - manage association labels
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/labels", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
-                [FromBody] BatchLabelsRequest request,
-                AssociationRepository repo) =>
+                [FromBody] BatchLabelsRequest request) =>
             {
-                // For simplicity, just return success
-                var response = new
+                return Results.Ok(new
                 {
                     status = "COMPLETE",
                     results = request.Inputs.Select(i => new
@@ -386,106 +324,102 @@ internal static partial class ApiRoutes
                         to = new { id = i.To.Id },
                         labels = i.Labels
                     }).ToArray()
-                };
-
-                return Results.Ok(response);
+                });
             });
 
-            // V4 batch archive
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", (
+                HttpContext context,
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchArchiveRequest request,
-                AssociationRepository repo) =>
+                CommandBus commandBus) =>
             {
-                var inputs = request.Inputs.Select(i => (
-                    i.From.Id,
-                    i.To.Id,
-                    i.Types[0].AssociationTypeId.ToString()
-                ));
-
-                repo.DeleteBatch(inputs, fromObjectType, toObjectType);
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                foreach (var item in request.Inputs)
+                {
+                    if (item.Types.Length == 0)
+                    {
+                        commandBus.DeleteAssociation(fromObjectType, item.From.Id, toObjectType, item.To.Id, null, attribution);
+                    }
+                    else
+                    {
+                        foreach (var t in item.Types)
+                        {
+                            commandBus.DeleteAssociation(fromObjectType, item.From.Id, toObjectType, item.To.Id, t.AssociationTypeId, attribution);
+                        }
+                    }
+                }
 
                 return Results.NoContent();
             });
 
-            // V4 association schema/definitions endpoints
             var schemaGroup = app.MapGroup("/crm/v4/associations/{fromObjectType}/{toObjectType}/labels")
                 .WithTags("Association Schemas V4");
 
-            // Get all association type definitions
             schemaGroup.MapGet("", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
-                AssociationRepository repo) =>
+                AssociationGraph graph) =>
             {
-                var types = repo.GetAssociationTypes(fromObjectType, toObjectType);
-
-                var response = new
+                var types = graph.GetAssociationTypes(fromObjectType, toObjectType);
+                return Results.Ok(new
                 {
                     results = types.Select(t => new
                     {
                         category = t.Category,
-                        typeId = int.Parse(t.Id),
-                        label = t.Name
+                        typeId = t.TypeId,
+                        label = t.Label ?? t.Name
                     }).ToArray()
-                };
-
-                return Results.Ok(response);
+                });
             });
 
-            // Create association type definition
             schemaGroup.MapPost("", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] CreateAssociationTypeRequest request,
-                AssociationRepository repo) =>
+                AssociationGraph graph) =>
             {
-                var definition = repo.CreateAssociationType(request.Label ?? request.Name!, "USER_DEFINED");
+                var spec = graph.CreateCustomAssociationType(
+                    fromObjectType,
+                    toObjectType,
+                    request.Name ?? request.Label ?? "custom_association",
+                    request.Label ?? request.Name);
 
-                var response = new
+                return Results.Created($"/crm/v4/associations/{fromObjectType}/{toObjectType}/labels/{spec.TypeId}", new
                 {
-                    category = "USER_DEFINED",
-                    typeId = int.Parse(definition.Id),
-                    label = definition.Name
-                };
-
-                return Results.Created($"/crm/v4/associations/{fromObjectType}/{toObjectType}/labels/{definition.Id}", response);
+                    category = spec.Category,
+                    typeId = spec.TypeId,
+                    label = spec.Label ?? spec.Name
+                });
             });
 
-            // Update association type definition
             schemaGroup.MapPut("/{associationTypeId}", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromRoute] string associationTypeId,
                 [FromBody] UpdateAssociationTypeRequest request,
-                AssociationRepository repo) =>
+                AssociationGraph graph) =>
             {
-                var type = repo.GetAssociationType(associationTypeId);
-                if (type == null)
-                {
-                    return Results.NotFound();
-                }
+                if (!int.TryParse(associationTypeId, out var typeId)) return Results.NotFound();
+                var updated = graph.UpdateCustomAssociationType(typeId, request.Label);
+                if (updated is null) return Results.NotFound();
 
-                var response = new
+                return Results.Ok(new
                 {
-                    category = type.Category,
-                    typeId = int.Parse(type.Id),
-                    label = request.Label ?? type.Name
-                };
-
-                return Results.Ok(response);
+                    category = updated.Category,
+                    typeId = updated.TypeId,
+                    label = updated.Label ?? updated.Name
+                });
             });
 
-            // Delete association type definition
             schemaGroup.MapDelete("/{associationTypeId}", (
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromRoute] string associationTypeId,
-                AssociationRepository repo) =>
+                AssociationGraph graph) =>
             {
-                var deleted = repo.DeleteAssociationType(associationTypeId);
-                return deleted ? Results.NoContent() : Results.NotFound();
+                if (!int.TryParse(associationTypeId, out var typeId)) return Results.NotFound();
+                return graph.DeleteCustomAssociationType(typeId) ? Results.NoContent() : Results.NotFound();
             });
         }
 
@@ -498,7 +432,7 @@ internal static partial class ApiRoutes
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] CreateAssociationTypeRequest request,
-                AssociationRepository repo) =>
+                AssociationGraph graph) =>
             {
                 var label = request.Label ?? request.Name;
                 if (string.IsNullOrWhiteSpace(label))
@@ -506,31 +440,31 @@ internal static partial class ApiRoutes
                     return Results.BadRequest("An association label is required.");
                 }
 
-                var definition = repo.CreateAssociationType(label, "USER_DEFINED");
+                var spec = graph.CreateCustomAssociationType(fromObjectType, toObjectType, label, label);
                 return Results.Created(
-                    $"/crm/associations/2026-09/{fromObjectType}/{toObjectType}/labels/{definition.Id}",
+                    $"/crm/associations/2026-09/{fromObjectType}/{toObjectType}/labels/{spec.TypeId}",
                     new
                     {
                         results = new[]
                         {
                             new
                             {
-                                definition.Category,
-                                typeId = int.Parse(definition.Id),
-                                label = definition.Name
+                                category = spec.Category,
+                                typeId = spec.TypeId,
+                                label = spec.Label ?? spec.Name
                             }
                         }
                     });
             });
 
-            group.MapPut("", ([FromBody] UpdateAssociationLabelRequest request, AssociationRepository repo) =>
+            group.MapPut("", ([FromBody] UpdateAssociationLabelRequest request, AssociationGraph graph) =>
             {
                 if (request.AssociationTypeId is null || string.IsNullOrWhiteSpace(request.Label))
                 {
                     return Results.BadRequest("An association type ID and label are required.");
                 }
 
-                return repo.UpdateCustomAssociationType(request.AssociationTypeId.Value.ToString(), request.Label)
+                return graph.UpdateCustomAssociationType(request.AssociationTypeId.Value, request.Label) is not null
                     ? Results.NoContent()
                     : Results.NotFound();
             });
@@ -540,207 +474,63 @@ internal static partial class ApiRoutes
             [FromRoute] string objectType,
             [FromRoute] string objectId,
             [FromRoute] string toObjectType,
-            AssociationRepository repo)
+            AssociationGraph graph)
         {
-            var associations = repo.GetAssociations(objectType, objectId, toObjectType);
-            return Results.Ok(new
+            var edges = graph.GetAssociations(objectType, objectId, toObjectType);
+            return Results.Ok(new { results = FormatEdgeResults(edges), paging = (object?)null });
+        }
+
+        internal static void RegisterAssociationsV202509(WebApplication app) =>
+            RegisterAssociationsV202509Group(app, "/crm/v202509/associations", "Associations V202509");
+
+        internal static void RegisterAssociationsV202509AtKiotaPath(WebApplication app) =>
+            RegisterAssociationsV202509Group(app, "/crm/associations/2025-09", "Associations V202509 (Kiota Path)");
+
+        private static void RegisterAssociationsV202509Group(WebApplication app, string basePath, string tag)
+        {
+            var group = app.MapGroup(basePath).WithTags(tag);
+
+            group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
+                [FromRoute] string fromObjectType,
+                [FromRoute] string toObjectType,
+                [FromBody] BatchReadRequest request,
+                AssociationGraph graph,
+                TimeProvider timeProvider) =>
             {
-                results = associations.Select(a => new
+                var results = graph.GetAssociationsBatch(request.Inputs.Select(i => i.Id), fromObjectType, toObjectType);
+                return Results.Ok(FormatBatchReadResponse(results, timeProvider));
+            });
+
+            group.MapPost("/{fromObjectType}/{toObjectType}/batch/create", (
+                HttpContext context,
+                [FromRoute] string fromObjectType,
+                [FromRoute] string toObjectType,
+                [FromBody] BatchCreateRequest request,
+                CommandBus commandBus,
+                TimeProvider timeProvider) =>
+            {
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                var created = new List<AssociationEdge>();
+                foreach (var item in request.Inputs)
                 {
-                    toObjectId = a.ToObjectId,
-                    associationTypes = new[]
+                    foreach (var t in item.Types)
                     {
-                        new
-                        {
-                            category = "HUBSPOT_DEFINED",
-                            typeId = int.TryParse(a.AssociationTypeId, out var typeId) ? typeId : 0,
-                            label = a.AssociationLabel ?? a.AssociationTypeId
-                        }
+                        created.Add(commandBus.CreateAssociation(
+                            fromObjectType, item.From.Id, toObjectType, item.To.Id, t.AssociationTypeId, t.AssociationCategory, null, attribution));
                     }
-                }).ToArray(),
-                paging = (object?)null
-            });
-        }
+                }
 
-        /// <summary>
-        /// Register CRM Associations V202509 API routes
-        /// </summary>
-        internal static void RegisterAssociationsV202509(WebApplication app)
-        {
-            var group = app.MapGroup("/crm/v202509/associations")
-                .WithTags("Associations V202509");
-
-            // V202509 uses same structure as V4, route to V4 implementation
-            group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
-                [FromRoute] string fromObjectType,
-                [FromRoute] string toObjectType,
-                [FromBody] BatchReadRequest request,
-                AssociationRepository repo,
-                TimeProvider timeProvider) =>
-            {
-                var results = repo.GetAssociationsBatch(request.Inputs.Select(i => i.Id), fromObjectType, toObjectType);
-
-                var response = new
-                {
-                    status = "COMPLETE",
-                    results = results.Select(kvp => new
-                    {
-                        from = new { id = kvp.Key },
-                        to = kvp.Value.Select(a => new
-                        {
-                            toObjectId = a.ToObjectId,
-                            associationTypes = new[]
-                            {
-                                new
-                                {
-                                    category = "HUBSPOT_DEFINED",
-                                    typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                    label = a.AssociationLabel ?? a.AssociationTypeId
-                                }
-                            }
-                        }).ToArray()
-                    }).ToArray(),
-                    startedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
-            });
-
-            group.MapPost("/{fromObjectType}/{toObjectType}/batch/create", (
-                [FromRoute] string fromObjectType,
-                [FromRoute] string toObjectType,
-                [FromBody] BatchCreateRequest request,
-                AssociationRepository repo,
-                TimeProvider timeProvider) =>
-            {
-                var inputs = request.Inputs.Select(i => (
-                    i.From.Id,
-                    i.To.Id,
-                    i.Types[0].AssociationTypeId.ToString(),
-                    i.Types[0].AssociationCategory == "USER_DEFINED" ? i.Types[0].AssociationTypeId.ToString() : (string?)null
-                ));
-
-                var created = repo.CreateBatch(inputs, fromObjectType, toObjectType);
-
-                var response = new
+                return Results.Ok(new
                 {
                     status = "COMPLETE",
                     results = created.Select(a => new
                     {
                         from = new { id = a.FromObjectId },
-                        to = new[]
-                        {
-                            new
-                            {
-                                toObjectId = a.ToObjectId,
-                                associationTypes = new[]
-                                {
-                                    new
-                                    {
-                                        category = "HUBSPOT_DEFINED",
-                                        typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                        label = a.AssociationLabel ?? a.AssociationTypeId
-                                    }
-                                }
-                            }
-                        }
+                        to = FormatEdgeResults([a])
                     }).ToArray(),
                     startedAt = timeProvider.GetUtcNow().UtcDateTime,
                     completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
-            });
-
-            group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", ArchiveAssociationsV202509);
-        }
-
-        internal static void RegisterAssociationsV202509AtKiotaPath(WebApplication app)
-        {
-            var group = app.MapGroup("/crm/associations/2025-09")
-                .WithTags("Associations V202509 (Kiota Path)");
-
-            group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
-                [FromRoute] string fromObjectType,
-                [FromRoute] string toObjectType,
-                [FromBody] BatchReadRequest request,
-                AssociationRepository repo,
-                TimeProvider timeProvider) =>
-            {
-                var results = repo.GetAssociationsBatch(request.Inputs.Select(i => i.Id), fromObjectType, toObjectType);
-
-                var response = new
-                {
-                    status = "COMPLETE",
-                    results = results.Select(kvp => new
-                    {
-                        from = new { id = kvp.Key },
-                        to = kvp.Value.Select(a => new
-                        {
-                            toObjectId = a.ToObjectId,
-                            associationTypes = new[]
-                            {
-                                new
-                                {
-                                    category = "HUBSPOT_DEFINED",
-                                    typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                    label = a.AssociationLabel ?? a.AssociationTypeId
-                                }
-                            }
-                        }).ToArray()
-                    }).ToArray(),
-                    startedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
-            });
-
-            group.MapPost("/{fromObjectType}/{toObjectType}/batch/create", (
-                [FromRoute] string fromObjectType,
-                [FromRoute] string toObjectType,
-                [FromBody] BatchCreateRequest request,
-                AssociationRepository repo,
-                TimeProvider timeProvider) =>
-            {
-                var inputs = request.Inputs.Select(i => (
-                    i.From.Id,
-                    i.To.Id,
-                    i.Types[0].AssociationTypeId.ToString(),
-                    i.Types[0].AssociationCategory == "USER_DEFINED" ? i.Types[0].AssociationTypeId.ToString() : (string?)null
-                ));
-
-                var created = repo.CreateBatch(inputs, fromObjectType, toObjectType);
-
-                var response = new
-                {
-                    status = "COMPLETE",
-                    results = created.Select(a => new
-                    {
-                        from = new { id = a.FromObjectId },
-                        to = new[]
-                        {
-                            new
-                            {
-                                toObjectId = a.ToObjectId,
-                                associationTypes = new[]
-                                {
-                                    new
-                                    {
-                                        category = "HUBSPOT_DEFINED",
-                                        typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                        label = a.AssociationLabel ?? a.AssociationTypeId
-                                    }
-                                }
-                            }
-                        }
-                    }).ToArray(),
-                    startedAt = timeProvider.GetUtcNow().UtcDateTime,
-                    completedAt = timeProvider.GetUtcNow().UtcDateTime
-                };
-
-                return Results.Ok(response);
+                });
             });
 
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", ArchiveAssociationsV202509);
@@ -759,75 +549,67 @@ internal static partial class ApiRoutes
             return Results.NoContent();
         }
 
-        // Request/Response models
         private record BatchReadRequest
         {
-            [System.Text.Json.Serialization.JsonPropertyName("inputs")]
+            [JsonPropertyName("inputs")]
             public ObjectIdInput[] Inputs { get; init; } = [];
         }
 
         private record ObjectIdInput
         {
-            [System.Text.Json.Serialization.JsonPropertyName("id")]
+            [JsonPropertyName("id")]
             public string Id { get; init; } = string.Empty;
         }
 
-        // V3 models (simpler format with type as string)
         private record BatchCreateRequestV3
         {
-            [System.Text.Json.Serialization.JsonPropertyName("inputs")]
+            [JsonPropertyName("inputs")]
             public AssociationInputV3[] Inputs { get; init; } = [];
         }
 
         private record AssociationInputV3
         {
-            [System.Text.Json.Serialization.JsonPropertyName("from")]
+            [JsonPropertyName("from")]
             public ObjectIdInput From { get; init; } = new();
-
-            [System.Text.Json.Serialization.JsonPropertyName("to")]
+            [JsonPropertyName("to")]
             public ObjectIdInput To { get; init; } = new();
-
-            [System.Text.Json.Serialization.JsonPropertyName("type")]
+            [JsonPropertyName("type")]
             public string Type { get; init; } = string.Empty;
         }
 
         private record BatchArchiveRequestV3
         {
-            [System.Text.Json.Serialization.JsonPropertyName("inputs")]
+            [JsonPropertyName("inputs")]
             public AssociationInputV3[] Inputs { get; init; } = [];
         }
 
-        // V4 models (more complex with Types array)
         private record BatchCreateRequest
         {
-            [System.Text.Json.Serialization.JsonPropertyName("inputs")]
+            [JsonPropertyName("inputs")]
             public AssociationInput[] Inputs { get; init; } = [];
         }
 
         private record AssociationInput
         {
-            [System.Text.Json.Serialization.JsonPropertyName("from")]
+            [JsonPropertyName("from")]
             public ObjectIdInput From { get; init; } = new();
-
-            [System.Text.Json.Serialization.JsonPropertyName("to")]
+            [JsonPropertyName("to")]
             public ObjectIdInput To { get; init; } = new();
-
-            [System.Text.Json.Serialization.JsonPropertyName("types")]
+            [JsonPropertyName("types")]
             public AssociationType[] Types { get; init; } = [];
         }
 
         private record AssociationType
         {
-            [System.Text.Json.Serialization.JsonPropertyName("associationCategory")]
+            [JsonPropertyName("associationCategory")]
             public string AssociationCategory { get; init; } = string.Empty;
-
-            [System.Text.Json.Serialization.JsonPropertyName("associationTypeId")]
+            [JsonPropertyName("associationTypeId")]
             public int AssociationTypeId { get; init; }
         }
 
         private record BatchArchiveRequest
         {
-            [System.Text.Json.Serialization.JsonPropertyName("inputs")]
+            [JsonPropertyName("inputs")]
             public AssociationInput[] Inputs { get; init; } = [];
         }
 
@@ -854,12 +636,9 @@ internal static partial class ApiRoutes
 
         private record BatchLabelsRequest(LabelInput[] Inputs);
         private record LabelInput(ObjectIdInput From, ObjectIdInput To, string[] Labels);
-
         private record CreateAssociationRequest(string AssociationTypeId, string AssociationCategory);
-
         private record CreateAssociationTypeRequest(string? Name, string? Label);
         private record UpdateAssociationTypeRequest(string Label);
         private record UpdateAssociationLabelRequest(int? AssociationTypeId, string? Label);
     }
 }
-

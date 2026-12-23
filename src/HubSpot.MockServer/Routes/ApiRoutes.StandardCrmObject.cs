@@ -1,6 +1,9 @@
 using DamianH.HubSpot.MockServer.Apis.Models;
-using DamianH.HubSpot.MockServer.Objects;
-using DamianH.HubSpot.MockServer.Webhooks;
+using DamianH.HubSpot.MockServer.Commands;
+using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Query;
+using DamianH.HubSpot.MockServer.Registry;
+using DamianH.HubSpot.MockServer.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,14 +12,6 @@ namespace DamianH.HubSpot.MockServer.Routes;
 
 internal static partial class ApiRoutes
 {
-    /// <summary>
-    /// Registers standard CRUD endpoints for a CRM object type.
-    /// This follows the HubSpot pattern: /crm/v3/objects/{objectType}
-    /// </summary>
-    /// <param name="app">The web application</param>
-    /// <param name="route">The route path (e.g., "companies", "contacts", "0-3" for deals)</param>
-    /// <param name="tag">The OpenAPI tag name for documentation</param>
-    /// <param name="idParameterName">The name of the ID parameter (e.g., "companyId", "contactId")</param>
     internal static void RegisterStandardCrmObject(
         WebApplication app,
         string route,
@@ -26,9 +21,11 @@ internal static partial class ApiRoutes
         var group = app.MapGroup($"/crm/v3/objects/{route}")
             .WithTags(tag);
 
-        // GET /crm/v3/objects/{objectType} - List objects
+        // GET /crm/v3/objects/{objectType}
         group.MapGet("", (
-            HubSpotObjectRepository repo,
+            ObjectTypeRegistry registry,
+            CrmRecordStore store,
+            AssociationGraph associationsGraph,
             int limit = 10,
             string? after = null,
             bool archived = false,
@@ -36,61 +33,33 @@ internal static partial class ApiRoutes
             string[]? propertiesWithHistory = null,
             string[]? associations = null) =>
         {
-            int? afterId = null;
-            if (!string.IsNullOrEmpty(after) && int.TryParse(after, out var parsedAfter))
-            {
-                afterId = parsedAfter;
-            }
+            var canonicalTypeId = registry.ResolveOrFallback(route);
+            var (items, nextAfter) = store.List(canonicalTypeId, limit, after, archived);
 
-            var objects = repo.List(limit, afterId, archived);
-
-            var results = objects.Select(obj =>
-            {
-                var filteredProperties = properties is null || properties.Length == 0
-                    ? obj.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue)
-                    : obj.Properties
-                        .Where(p => properties.Contains(p.Key))
-                        .ToDictionary(p => p.Key, p => p.Value.CurrentValue);
-
-                return new SimplePublicObject
-                {
-                    Id = obj.Id.Value.ToString(),
-                    CreatedAt = obj.CreatedAt,
-                    UpdatedAt = obj.UpdatedAt,
-                    Properties = filteredProperties,
-                    Archived = obj.Archived,
-                    ArchivedAt = obj.ArchivedAt
-                };
-            }).ToList();
+            var results = items
+                .Select(r => CrmRouteHelpers.ToSimplePublicObject(r, associationsGraph, properties, propertiesWithHistory, associations))
+                .ToList();
 
             var response = new CollectionResponseSimplePublicObject
             {
-                Results = results
+                Results = results,
+                Paging = nextAfter is not null ? new Paging { Next = new NextPage { After = nextAfter } } : null
             };
-
-            if (results.Count == limit)
-            {
-                var lastId = results.Last().Id;
-                response.Paging = new Paging
-                {
-                    Next = new NextPage
-                    {
-                        After = lastId
-                    }
-                };
-            }
 
             return Results.Ok(response);
         });
 
-        // GET /crm/v3/objects/{objectType}/{objectId} - Get object by ID
+        // GET /crm/v3/objects/{objectType}/{objectId}
         group.MapGet($"/{{{idParameterName}}}", (
             HttpContext context,
-            HubSpotObjectRepository repo,
+            ObjectTypeRegistry registry,
+            CrmRecordStore store,
+            AssociationGraph associationsGraph,
             string[]? properties = null,
             string[]? propertiesWithHistory = null,
             string[]? associations = null,
-            bool archived = false) =>
+            bool archived = false,
+            string? idProperty = null) =>
         {
             var objectId = context.Request.RouteValues[idParameterName]?.ToString();
             if (string.IsNullOrEmpty(objectId))
@@ -98,106 +67,54 @@ internal static partial class ApiRoutes
                 return Results.BadRequest();
             }
 
-            var id = HubSpotObjectId.From(objectId);
-            var found = repo.TryRead(id, out var hubSpotObject);
+            var canonicalTypeId = registry.ResolveOrFallback(route);
+            var record = !string.IsNullOrWhiteSpace(idProperty) && !string.Equals(idProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase)
+                ? store.FindByProperty(canonicalTypeId, idProperty, objectId, archived)
+                : store.TryGet(canonicalTypeId, objectId, archived);
 
-            if (!found || hubSpotObject!.Archived)
+            if (record is null || record.Archived != archived)
             {
                 return Results.NotFound();
             }
 
-            var filteredProperties = properties is null || properties.Length == 0
-                ? hubSpotObject!.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue)
-                : hubSpotObject!.Properties
-                    .Where(p => properties.Contains(p.Key))
-                    .ToDictionary(p => p.Key, p => p.Value.CurrentValue);
+            return Results.Ok(CrmRouteHelpers.ToSimplePublicObject(record, associationsGraph, properties, propertiesWithHistory, associations));
+        });
 
-            Dictionary<string, List<ValueWithTimestamp>>? historyProperties = null;
-            if (propertiesWithHistory != null && propertiesWithHistory.Length > 0)
+        // POST /crm/v3/objects/{objectType}
+        group.MapPost("", (
+            HttpContext context,
+            [FromBody] SimplePublicObjectInputForCreate inputForCreate,
+            CommandBus commandBus,
+            AssociationGraph associationsGraph) =>
+        {
+            var attribution = ChangeAttribution.FromHttpContext(context);
+            var inlineAssocs = CrmRouteHelpers.ParseInlineAssociations(inputForCreate.Associations);
+            var result = commandBus.CreateRecord(
+                route,
+                CrmRouteHelpers.ToNullableDictionary(inputForCreate.Properties),
+                inlineAssocs,
+                attribution);
+
+            if (!result.IsSuccess)
             {
-                historyProperties = new Dictionary<string, List<ValueWithTimestamp>>();
-                foreach (var propName in propertiesWithHistory)
-                {
-                    if (hubSpotObject!.Properties.TryGetValue(propName, out var property))
-                    {
-                        historyProperties[propName] = property.History
-                            .Select(h => new ValueWithTimestamp
-                            {
-                                Value = h.Value,
-                                Timestamp = h.Timestamp,
-                                SourceId = "API",
-                                SourceType = "API",
-                                SourceLabel = "API"
-                            })
-                            .ToList();
-                    }
-                }
+                return result.ValidationError is not null
+                    ? CrmRouteHelpers.ToErrorResult(result.ValidationError)
+                    : Results.BadRequest();
             }
 
-            var simplePublicObject = new SimplePublicObject
-            {
-                Id = hubSpotObject!.Id.Value.ToString(),
-                CreatedAt = hubSpotObject.CreatedAt,
-                UpdatedAt = hubSpotObject.UpdatedAt,
-                Properties = filteredProperties,
-                PropertiesWithHistory = historyProperties,
-                Archived = hubSpotObject.Archived,
-                ArchivedAt = hubSpotObject.ArchivedAt
-            };
-            return Results.Ok(simplePublicObject);
+            var dto = CrmRouteHelpers.ToSimplePublicObject(result.Value!, associationsGraph);
+            return Results.Created($"/crm/v3/objects/{route}/{dto.Id}", dto);
         });
 
-        // POST /crm/v3/objects/{objectType} - Create object
-        group.MapPost("", (
-            [FromBody] SimplePublicObjectInputForCreate inputForCreate,
-            HubSpotObjectRepository repo,
-            WebhookEventChannel webhookChannel,
-            TimeProvider timeProvider) =>
-        {
-            var hubSpotAssociations = inputForCreate.Associations
-                .Select(association => new
-                {
-                    Association = association,
-                    To = new HubSpotAssociationTo(association.To.Id)
-                })
-                .Select(to => new
-                {
-                    To = to,
-                    AssociationTypes = to.Association
-                        .Types
-                        .Select(t => new HubSpotAssociationType(t.AssociationTypeId, t.AssociationCategory ?? string.Empty))
-                        .ToArray()
-                })
-                .Select(t => new HubSpotAssociation(t.To.To, t.AssociationTypes))
-                .ToList();
-
-            var newHubSpotObject = new NewHubSpotObject(inputForCreate.Properties, hubSpotAssociations);
-            var hubSpotObject = repo.Create(newHubSpotObject);
-
-            var objectIdStr = hubSpotObject.Id.Value.ToString();
-            var properties = hubSpotObject.Properties.ToDictionary(p => p.Key, p => (string?)p.Value.CurrentValue);
-            webhookChannel.Writer.TryWrite(new ObjectCreatedEvent(route, objectIdStr, timeProvider.GetUtcNow(), properties));
-
-            var simplePublicObject = new SimplePublicObject
-            {
-                Id = objectIdStr,
-                CreatedAt = hubSpotObject.CreatedAt,
-                UpdatedAt = hubSpotObject.UpdatedAt,
-                Properties = hubSpotObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue),
-                Archived = hubSpotObject.Archived,
-                ArchivedAt = hubSpotObject.ArchivedAt
-            };
-
-            return Results.Created($"/crm/v3/objects/{route}/{simplePublicObject.Id}", simplePublicObject);
-        });
-
-        // PATCH /crm/v3/objects/{objectType}/{objectId} - Update object
+        // PATCH /crm/v3/objects/{objectType}/{objectId}
         group.MapPatch($"/{{{idParameterName}}}", (
             HttpContext context,
-            HubSpotObjectRepository repo,
-            WebhookEventChannel webhookChannel,
-            TimeProvider timeProvider,
-            [FromBody] SimplePublicObjectInput inputForUpdate) =>
+            [FromBody] SimplePublicObjectInput inputForUpdate,
+            ObjectTypeRegistry registry,
+            CrmRecordStore store,
+            CommandBus commandBus,
+            AssociationGraph associationsGraph,
+            string? idProperty = null) =>
         {
             var objectId = context.Request.RouteValues[idParameterName]?.ToString();
             if (string.IsNullOrEmpty(objectId))
@@ -205,64 +122,37 @@ internal static partial class ApiRoutes
                 return Results.BadRequest();
             }
 
-            var id = HubSpotObjectId.From(objectId);
-            var found = repo.TryRead(id, out var hubSpotObject);
-
-            if (!found)
+            var canonicalTypeId = registry.ResolveOrFallback(route);
+            var resolvedId = objectId;
+            if (!string.IsNullOrWhiteSpace(idProperty) && !string.Equals(idProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase))
             {
-                return Results.NotFound();
+                var found = store.FindByProperty(canonicalTypeId, idProperty, objectId);
+                if (found is null) return Results.NotFound();
+                resolvedId = found.Id;
             }
 
-            foreach (var (key, value) in inputForUpdate.Properties)
+            var attribution = ChangeAttribution.FromHttpContext(context);
+            var result = commandBus.UpdateRecord(
+                canonicalTypeId,
+                resolvedId,
+                CrmRouteHelpers.ToNullableDictionary(inputForUpdate.Properties),
+                attribution);
+
+            if (result.NotFound) return Results.NotFound();
+            if (!result.IsSuccess)
             {
-                if (hubSpotObject!.Properties.TryGetValue(key, out var property))
-                {
-                    property.NewValue = value;
-                }
-                else
-                {
-                    var hubSpotProperty = new HubSpotObjectProperty(key, [])
-                    {
-                        NewValue = value
-                    };
-                    hubSpotObject!.Properties.Add(key, hubSpotProperty);
-                }
+                return result.ValidationError is not null
+                    ? CrmRouteHelpers.ToErrorResult(result.ValidationError)
+                    : Results.BadRequest();
             }
 
-            // Capture dirty properties before update commits them
-            var changedProperties = hubSpotObject!.Properties.Values
-                .Where(p => p.IsDirty)
-                .Select(p => (p.Name, OldValue: p.CurrentValue, NewValue: p.NewValue))
-                .ToList();
-
-            repo.Update(hubSpotObject!);
-            repo.TryRead(hubSpotObject!.Id, out var updatedHubSpotObject);
-
-            var now = timeProvider.GetUtcNow();
-            foreach (var (propName, oldValue, newValue) in changedProperties)
-            {
-                webhookChannel.Writer.TryWrite(new ObjectPropertyChangedEvent(
-                    route, objectId, now, propName, oldValue, newValue));
-            }
-
-            var simplePublicObject = new SimplePublicObject
-            {
-                Id = updatedHubSpotObject!.Id.Value.ToString(),
-                CreatedAt = updatedHubSpotObject.CreatedAt,
-                UpdatedAt = updatedHubSpotObject.UpdatedAt,
-                Properties = updatedHubSpotObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue),
-                Archived = updatedHubSpotObject.Archived,
-                ArchivedAt = updatedHubSpotObject.ArchivedAt
-            };
-            return Results.Ok(simplePublicObject);
+            return Results.Ok(CrmRouteHelpers.ToSimplePublicObject(result.Value!, associationsGraph));
         });
 
-        // DELETE /crm/v3/objects/{objectType}/{objectId} - Archive object
+        // DELETE /crm/v3/objects/{objectType}/{objectId}
         group.MapDelete($"/{{{idParameterName}}}", (
             HttpContext context,
-            HubSpotObjectRepository repo,
-            WebhookEventChannel webhookChannel,
-            TimeProvider timeProvider) =>
+            CommandBus commandBus) =>
         {
             var objectId = context.Request.RouteValues[idParameterName]?.ToString();
             if (string.IsNullOrEmpty(objectId))
@@ -270,177 +160,67 @@ internal static partial class ApiRoutes
                 return Results.BadRequest();
             }
 
-            var id = HubSpotObjectId.From(objectId);
-            var archived = repo.Archive(id);
-
-            if (!archived)
-            {
-                return Results.NotFound();
-            }
-
-            webhookChannel.Writer.TryWrite(new ObjectDeletedEvent(route, objectId, timeProvider.GetUtcNow()));
-
-            return Results.NoContent();
+            var result = commandBus.ArchiveRecord(route, objectId, ChangeAttribution.FromHttpContext(context));
+            return result.NotFound ? Results.NotFound() : Results.NoContent();
         });
 
-        // POST /crm/v3/objects/{objectType}/search - Search objects
+        // POST /crm/v3/objects/{objectType}/search
         group.MapPost("/search", (
             [FromBody] PublicObjectSearchRequest request,
-            HubSpotObjectRepository repo) =>
+            ObjectTypeRegistry registry,
+            CrmRecordStore store,
+            FilterCompiler compiler,
+            AssociationGraph associationsGraph) =>
         {
-            var allObjects = repo.List(10000, null, false);
+            var canonicalTypeId = registry.ResolveOrFallback(route);
+            var all = store.GetAll(canonicalTypeId, archived: false);
+            var execution = compiler.Execute(canonicalTypeId, all, CrmRouteHelpers.ToSearchQuerySpec(request));
 
-            var filtered = allObjects.Where(obj =>
-            {
-                if (request.FilterGroups == null || request.FilterGroups.Count == 0)
-                {
-                    return true;
-                }
-
-                return request.FilterGroups.Any(group =>
-                {
-                    if (group.Filters == null || group.Filters.Count == 0)
-                    {
-                        return true;
-                    }
-
-                    return group.Filters.All(filter =>
-                    {
-                        if (!obj.Properties.TryGetValue(filter.PropertyName, out var property))
-                        {
-                            return false;
-                        }
-
-                        var value = property.CurrentValue;
-                        var filterValue = filter.Value;
-
-                        return filter.Operator?.ToUpperInvariant() switch
-                        {
-                            "EQ" => value == filterValue,
-                            "NEQ" => value != filterValue,
-                            "LT" => string.Compare(value, filterValue, StringComparison.Ordinal) < 0,
-                            "LTE" => string.Compare(value, filterValue, StringComparison.Ordinal) <= 0,
-                            "GT" => string.Compare(value, filterValue, StringComparison.Ordinal) > 0,
-                            "GTE" => string.Compare(value, filterValue, StringComparison.Ordinal) >= 0,
-                            "CONTAINS_TOKEN" => value?.Contains(filterValue ?? "", StringComparison.OrdinalIgnoreCase) == true,
-                            _ => true
-                        };
-                    });
-                });
-            }).ToList();
-
-            var sorted = request.Sorts != null && request.Sorts.Count > 0
-                ? filtered.OrderBy(obj =>
-                {
-                    var sortProperty = request.Sorts[0].PropertyName;
-                    return obj.Properties.TryGetValue(sortProperty, out var prop) ? prop.CurrentValue : "";
-                }).ToList()
-                : filtered;
-
-            var limit = request.Limit ?? 10;
-            var after = request.After != null && int.TryParse(request.After, out var afterId) ? afterId : (int?)null;
-
-            var paged = after.HasValue
-                ? sorted.SkipWhile(obj => obj.Id!.Value != after.Value).Skip(1).Take(limit).ToList()
-                : sorted.Take(limit).ToList();
-
-            var results = paged.Select(obj =>
-            {
-                var filteredProperties = request.Properties is null || request.Properties.Count == 0
-                    ? obj.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue)
-                    : obj.Properties
-                        .Where(p => request.Properties.Contains(p.Key))
-                        .ToDictionary(p => p.Key, p => p.Value.CurrentValue);
-
-                return new SimplePublicObjectWithAssociations
-                {
-                    Id = obj.Id.Value.ToString(),
-                    CreatedAt = obj.CreatedAt,
-                    UpdatedAt = obj.UpdatedAt,
-                    Archived = obj.Archived,
-                    Properties = filteredProperties,
-                    Associations = new Dictionary<string, object>()
-                };
-            }).ToList();
+            var results = execution.Results
+                .Select(r => CrmRouteHelpers.ToSimplePublicObjectWithAssociations(r, associationsGraph, request.Properties))
+                .ToList();
 
             var response = new CollectionResponseWithTotalSimplePublicObjectWithAssociations
             {
                 Results = results,
-                Total = filtered.Count,
-                Paging = results.Count == limit
-                    ? new Paging
-                    {
-                        Next = new NextPage
-                        {
-                            After = results[^1].Id
-                        }
-                    }
-                    : null
+                Total = execution.Total,
+                Paging = execution.NextAfter is not null ? new Paging { Next = new NextPage { After = execution.NextAfter } } : null
             };
 
             return Results.Ok(response);
         });
 
-        // POST /crm/v3/objects/{objectType}/merge - Merge objects
+        // POST /crm/v3/objects/{objectType}/merge
         group.MapPost("/merge", (
+            HttpContext context,
             [FromBody] PublicMergeInput input,
-            HubSpotObjectRepository repo) =>
+            CommandBus commandBus,
+            AssociationGraph associationsGraph) =>
         {
-            var primaryId = HubSpotObjectId.From(input.PrimaryObjectId);
-            var mergeId = HubSpotObjectId.From(input.ObjectIdToMerge);
+            var result = commandBus.MergeRecords(
+                route,
+                input.PrimaryObjectId,
+                input.ObjectIdToMerge,
+                ChangeAttribution.FromHttpContext(context));
 
-            if (!repo.TryRead(primaryId, out var primaryObject))
+            if (result.NotFound || !result.IsSuccess)
             {
                 return Results.NotFound();
             }
 
-            if (!repo.TryRead(mergeId, out var mergeObject))
-            {
-                return Results.NotFound();
-            }
-
-            // Merge properties from secondary into primary
-            foreach (var (key, value) in mergeObject!.Properties)
-            {
-                if (!primaryObject!.Properties.ContainsKey(key))
-                {
-                    primaryObject.Properties.Add(key, new HubSpotObjectProperty(key, []) { NewValue = value.CurrentValue });
-                }
-            }
-
-            repo.Update(primaryObject!);
-            repo.Archive(mergeId);
-
-            var merged = new SimplePublicObject
-            {
-                Id = primaryObject!.Id.Value.ToString(),
-                CreatedAt = primaryObject.CreatedAt,
-                UpdatedAt = primaryObject.UpdatedAt,
-                Properties = primaryObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue),
-                Archived = primaryObject.Archived,
-                ArchivedAt = primaryObject.ArchivedAt
-            };
-
-            return Results.Ok(merged);
+            return Results.Ok(CrmRouteHelpers.ToSimplePublicObject(result.Value!, associationsGraph));
         });
 
-        // POST /crm/v3/objects/{objectType}/gdpr-delete - GDPR delete object
+        // POST /crm/v3/objects/{objectType}/gdpr-delete
         group.MapPost("/gdpr-delete", (
+            HttpContext context,
             [FromBody] PublicGdprDeleteInput input,
-            HubSpotObjectRepository repo) =>
+            CommandBus commandBus) =>
         {
-            var objectId = HubSpotObjectId.From(input.ObjectId);
-            var archived = repo.Archive(objectId);
-
-            if (!archived)
-            {
-                return Results.NotFound();
-            }
-
-            return Results.NoContent();
+            var result = commandBus.ArchiveRecord(route, input.ObjectId, ChangeAttribution.FromHttpContext(context));
+            return result.NotFound ? Results.NotFound() : Results.NoContent();
         });
 
-        // Register batch operations
         RegisterStandardCrmObjectBatchOperations(app, route, tag);
     }
 }

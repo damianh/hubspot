@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DamianH.HubSpot.MockServer.Repositories.PropertyDefinition;
+using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.PropertyValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -11,6 +11,62 @@ internal static partial class ApiRoutes
 {
     internal static partial class Properties
     {
+        private static object FormatProperty(PropertyMetadata p) => new
+        {
+            name = p.Name,
+            label = p.Label,
+            type = p.Type,
+            fieldType = p.FieldType,
+            groupName = p.GroupName,
+            description = p.Description,
+            options = p.Options?.Select(o => new { label = o.Label, value = o.Value, displayOrder = o.DisplayOrder, hidden = o.Hidden }).ToArray(),
+            hidden = p.Hidden,
+            displayOrder = p.DisplayOrder,
+            calculated = p.Calculated,
+            calculationFormula = p.CalculationFormula,
+            modificationMetadata = new { readOnlyValue = p.ReadOnlyValue, readOnlyDefinition = p.ReadOnlyDefinition },
+            createdAt = p.CreatedAt,
+            updatedAt = p.UpdatedAt
+        };
+
+        private static List<PropertyOptionMetadata>? ParseOptions(JsonElement? optionsElement)
+        {
+            if (optionsElement is null || optionsElement.Value.ValueKind != JsonValueKind.Array)
+            {
+                return null;
+            }
+
+            var list = new List<PropertyOptionMetadata>();
+            var order = 0;
+            foreach (var item in optionsElement.Value.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.String)
+                {
+                    var val = item.GetString();
+                    if (!string.IsNullOrEmpty(val))
+                    {
+                        list.Add(new PropertyOptionMetadata { Label = val, Value = val, DisplayOrder = order++ });
+                    }
+                }
+                else if (item.ValueKind == JsonValueKind.Object)
+                {
+                    var value = item.TryGetProperty("value", out var v) ? v.GetString() : null;
+                    var label = item.TryGetProperty("label", out var l) ? l.GetString() : value;
+                    if (!string.IsNullOrEmpty(value))
+                    {
+                        list.Add(new PropertyOptionMetadata
+                        {
+                            Label = label ?? value,
+                            Value = value,
+                            DisplayOrder = item.TryGetProperty("displayOrder", out var d) && d.TryGetInt32(out var ord) ? ord : order++
+                        });
+                    }
+                }
+            }
+
+            return list;
+        }
+
         internal static void RegisterPropertyValidationsV3(WebApplication app)
         {
             var group = app.MapGroup("/crm/v3/properties/{objectType}/{propertyName}/validations")
@@ -22,10 +78,26 @@ internal static partial class ApiRoutes
                 return Results.Ok(new { results = validations });
             });
 
-            group.MapPost("", async (string objectType, string propertyName, JsonElement body, PropertyValidationRepository repo) =>
+            group.MapPost("", async (string objectType, string propertyName, JsonElement body, PropertyValidationRepository repo, ObjectTypeRegistry registry) =>
             {
                 var validation = await repo.CreateValidationAsync(objectType, propertyName, body);
                 var validationId = validation.TryGetProperty("id", out var id) ? id.GetString() : "";
+
+                // Also register rule into ObjectTypeRegistry for live write enforcement
+                var ruleType = body.TryGetProperty("ruleType", out var rt) ? rt.GetString() : null;
+                var ruleArgs = body.TryGetProperty("ruleArguments", out var ra) && ra.ValueKind == JsonValueKind.Array
+                    ? ra.EnumerateArray().Select(x => x.ToString()).FirstOrDefault() ?? string.Empty
+                    : string.Empty;
+                if (!string.IsNullOrEmpty(ruleType))
+                {
+                    registry.CreateValidationRule(
+                        objectType,
+                        propertyName,
+                        ruleType,
+                        ruleArgs,
+                        $"Validation failed for {propertyName} ({ruleType})");
+                }
+
                 return Results.Created($"/crm/v3/properties/{objectType}/{propertyName}/validations/{validationId}", validation);
             });
 
@@ -84,49 +156,23 @@ internal static partial class ApiRoutes
             });
         }
 
-        /// <summary>
-        /// Register CRM Properties V3 API routes
-        /// </summary>
         internal static void RegisterPropertiesV3(WebApplication app)
         {
             var group = app.MapGroup("/crm/v3/properties/{objectType}")
                 .WithTags("Properties V3");
 
-            // Get all properties for an object type
-            group.MapGet("", (
-                [FromRoute] string objectType,
-                PropertyDefinitionRepository repo) =>
+            group.MapGet("", ([FromRoute] string objectType, ObjectTypeRegistry registry) =>
             {
-                var properties = repo.GetProperties(objectType);
-
-                var response = new
-                {
-                    results = properties.Select(p => new
-                    {
-                        name = p.Name,
-                        label = p.Label,
-                        type = p.Type,
-                        fieldType = p.FieldType,
-                        groupName = p.GroupName,
-                        description = p.Description,
-                        options = p.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                        hidden = p.Hidden,
-                        displayOrder = p.DisplayOrder,
-                        createdAt = p.CreatedAt,
-                        updatedAt = p.UpdatedAt
-                    }).ToArray()
-                };
-
-                return Results.Ok(response);
+                var properties = registry.GetProperties(objectType);
+                return Results.Ok(new { results = properties.Select(FormatProperty).ToArray() });
             });
 
-            // Create a new property
             group.MapPost("", (
                 [FromRoute] string objectType,
                 [FromBody] CreatePropertyRequest request,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var property = repo.CreateProperty(
+                var property = registry.CreateProperty(
                     objectType,
                     request.Name,
                     request.Label,
@@ -134,115 +180,56 @@ internal static partial class ApiRoutes
                     request.FieldType,
                     request.GroupName,
                     request.Description,
-                    request.Options);
+                    ParseOptions(request.Options),
+                    calculated: request.Calculated ?? false,
+                    calculationFormula: request.CalculationFormula);
 
-                var response = new
-                {
-                    name = property.Name,
-                    label = property.Label,
-                    type = property.Type,
-                    fieldType = property.FieldType,
-                    groupName = property.GroupName,
-                    description = property.Description,
-                    options = property.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                    hidden = property.Hidden,
-                    displayOrder = property.DisplayOrder,
-                    createdAt = property.CreatedAt,
-                    updatedAt = property.UpdatedAt
-                };
-
-                return Results.Created($"/crm/v3/properties/{objectType}/{property.Name}", response);
+                return Results.Created($"/crm/v3/properties/{objectType}/{property.Name}", FormatProperty(property));
             });
 
-            // Get a specific property
             group.MapGet("/{propertyName}", (
                 [FromRoute] string objectType,
                 [FromRoute] string propertyName,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var property = repo.GetProperty(objectType, propertyName);
-                if (property == null)
-                {
-                    return Results.NotFound();
-                }
-
-                var response = new
-                {
-                    name = property.Name,
-                    label = property.Label,
-                    type = property.Type,
-                    fieldType = property.FieldType,
-                    groupName = property.GroupName,
-                    description = property.Description,
-                    options = property.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                    hidden = property.Hidden,
-                    displayOrder = property.DisplayOrder,
-                    createdAt = property.CreatedAt,
-                    updatedAt = property.UpdatedAt
-                };
-
-                return Results.Ok(response);
+                var property = registry.GetProperty(objectType, propertyName);
+                return property is null ? Results.NotFound() : Results.Ok(FormatProperty(property));
             });
 
-            // Update a property
             group.MapPatch("/{propertyName}", (
                 [FromRoute] string objectType,
                 [FromRoute] string propertyName,
                 [FromBody] UpdatePropertyRequest request,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var property = repo.UpdateProperty(
+                var property = registry.UpdateProperty(
                     objectType,
                     propertyName,
                     request.Label,
                     request.Description,
-                    request.GroupName);
+                    request.GroupName,
+                    ParseOptions(request.Options),
+                    request.CalculationFormula);
 
-                if (property == null)
-                {
-                    return Results.NotFound();
-                }
-
-                var response = new
-                {
-                    name = property.Name,
-                    label = property.Label,
-                    type = property.Type,
-                    fieldType = property.FieldType,
-                    groupName = property.GroupName,
-                    description = property.Description,
-                    options = property.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                    hidden = property.Hidden,
-                    displayOrder = property.DisplayOrder,
-                    createdAt = property.CreatedAt,
-                    updatedAt = property.UpdatedAt
-                };
-
-                return Results.Ok(response);
+                return property is null ? Results.NotFound() : Results.Ok(FormatProperty(property));
             });
 
-            // Delete a property
             group.MapDelete("/{propertyName}", (
                 [FromRoute] string objectType,
                 [FromRoute] string propertyName,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var deleted = repo.DeleteProperty(objectType, propertyName);
+                var deleted = registry.DeleteProperty(objectType, propertyName);
                 return deleted ? Results.NoContent() : Results.NotFound();
             });
 
-            // Property Groups endpoints
             var groupsGroup = app.MapGroup("/crm/v3/properties/{objectType}/groups")
                 .WithTags("Property Groups V3");
 
-            // Get all property groups
-            groupsGroup.MapGet("", (
-                [FromRoute] string objectType,
-                PropertyDefinitionRepository repo) =>
+            groupsGroup.MapGet("", ([FromRoute] string objectType, ObjectTypeRegistry registry) =>
             {
-                var groups = repo.GetGroups(objectType);
-
-                var response = new
+                var groups = registry.GetPropertyGroups(objectType);
+                return Results.Ok(new
                 {
                     results = groups.Select(g => new
                     {
@@ -252,112 +239,74 @@ internal static partial class ApiRoutes
                         createdAt = g.CreatedAt,
                         updatedAt = g.UpdatedAt
                     }).ToArray()
-                };
-
-                return Results.Ok(response);
+                });
             });
 
-            // Create property group
             groupsGroup.MapPost("", (
                 [FromRoute] string objectType,
                 [FromBody] CreatePropertyGroupRequest request,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var group = repo.CreateGroup(
-                    objectType,
-                    request.Name,
-                    request.Label,
-                    request.DisplayOrder);
-
-                var response = new
+                var grp = registry.CreatePropertyGroup(objectType, request.Name, request.Label, request.DisplayOrder);
+                return Results.Created($"/crm/v3/properties/{objectType}/groups/{grp.Name}", new
                 {
-                    name = group.Name,
-                    label = group.Label,
-                    displayOrder = group.DisplayOrder,
-                    createdAt = group.CreatedAt,
-                    updatedAt = group.UpdatedAt
-                };
-
-                return Results.Created($"/crm/v3/properties/{objectType}/groups/{group.Name}", response);
+                    name = grp.Name,
+                    label = grp.Label,
+                    displayOrder = grp.DisplayOrder,
+                    createdAt = grp.CreatedAt,
+                    updatedAt = grp.UpdatedAt
+                });
             });
 
-            // Get specific group
             groupsGroup.MapGet("/{groupName}", (
                 [FromRoute] string objectType,
                 [FromRoute] string groupName,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var group = repo.GetGroup(objectType, groupName);
-                if (group == null)
-                {
-                    return Results.NotFound();
-                }
-
-                var response = new
-                {
-                    name = group.Name,
-                    label = group.Label,
-                    displayOrder = group.DisplayOrder,
-                    createdAt = group.CreatedAt,
-                    updatedAt = group.UpdatedAt
-                };
-
-                return Results.Ok(response);
+                var grp = registry.GetPropertyGroup(objectType, groupName);
+                return grp is null
+                    ? Results.NotFound()
+                    : Results.Ok(new
+                    {
+                        name = grp.Name,
+                        label = grp.Label,
+                        displayOrder = grp.DisplayOrder,
+                        createdAt = grp.CreatedAt,
+                        updatedAt = grp.UpdatedAt
+                    });
             });
 
-            // Delete property group
             groupsGroup.MapDelete("/{groupName}", (
                 [FromRoute] string objectType,
                 [FromRoute] string groupName,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var deleted = repo.DeleteGroup(objectType, groupName);
-                return deleted ? Results.NoContent() : Results.NotFound();
+                return registry.DeletePropertyGroup(objectType, groupName) ? Results.NoContent() : Results.NotFound();
             });
         }
 
-        /// <summary>
-        /// Register CRM Properties V202509 API routes
-        /// </summary>
-        internal static void RegisterPropertiesV202509(WebApplication app)
+        internal static void RegisterPropertiesV202509(WebApplication app) =>
+            RegisterPropertiesV202509Group(app, "/crm/v202509/properties/{objectType}", "Properties V202509");
+
+        internal static void RegisterPropertiesV202509AtKiotaPath(WebApplication app) =>
+            RegisterPropertiesV202509Group(app, "/crm/properties/2025-09/{objectType}", "Properties V202509 (Kiota Path)");
+
+        private static void RegisterPropertiesV202509Group(WebApplication app, string basePath, string tag)
         {
-            var group = app.MapGroup("/crm/v202509/properties/{objectType}")
-                .WithTags("Properties V202509");
+            var group = app.MapGroup(basePath).WithTags(tag);
 
-            // Same implementation as V3
-            group.MapGet("", (
-                [FromRoute] string objectType,
-                PropertyDefinitionRepository repo) =>
+            group.MapGet("", ([FromRoute] string objectType, ObjectTypeRegistry registry) =>
             {
-                var properties = repo.GetProperties(objectType);
-
-                var response = new
-                {
-                    results = properties.Select(p => new
-                    {
-                        name = p.Name,
-                        label = p.Label,
-                        type = p.Type,
-                        fieldType = p.FieldType,
-                        groupName = p.GroupName,
-                        description = p.Description,
-                        options = p.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                        hidden = p.Hidden,
-                        displayOrder = p.DisplayOrder,
-                        createdAt = p.CreatedAt,
-                        updatedAt = p.UpdatedAt
-                    }).ToArray()
-                };
-
-                return Results.Ok(response);
+                var properties = registry.GetProperties(objectType);
+                return Results.Ok(new { results = properties.Select(FormatProperty).ToArray() });
             });
 
             group.MapPost("", (
                 [FromRoute] string objectType,
                 [FromBody] CreatePropertyRequest request,
-                PropertyDefinitionRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var property = repo.CreateProperty(
+                var property = registry.CreateProperty(
                     objectType,
                     request.Name,
                     request.Label,
@@ -365,94 +314,15 @@ internal static partial class ApiRoutes
                     request.FieldType,
                     request.GroupName,
                     request.Description,
-                    request.Options);
+                    ParseOptions(request.Options),
+                    calculated: request.Calculated ?? false,
+                    calculationFormula: request.CalculationFormula);
 
-                var response = new
-                {
-                    name = property.Name,
-                    label = property.Label,
-                    type = property.Type,
-                    fieldType = property.FieldType,
-                    groupName = property.GroupName,
-                    description = property.Description,
-                    options = property.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                    hidden = property.Hidden,
-                    displayOrder = property.DisplayOrder,
-                    createdAt = property.CreatedAt,
-                    updatedAt = property.UpdatedAt
-                };
-
-                return Results.Created($"/crm/v202509/properties/{objectType}/{property.Name}", response);
+                var pathPrefix = basePath.Replace("{objectType}", objectType, StringComparison.Ordinal);
+                return Results.Created($"{pathPrefix}/{property.Name}", FormatProperty(property));
             });
         }
 
-        internal static void RegisterPropertiesV202509AtKiotaPath(WebApplication app)
-        {
-            var group = app.MapGroup("/crm/properties/2025-09/{objectType}")
-                .WithTags("Properties V202509 (Kiota Path)");
-
-            group.MapGet("", (
-                [FromRoute] string objectType,
-                PropertyDefinitionRepository repo) =>
-            {
-                var properties = repo.GetProperties(objectType);
-
-                var response = new
-                {
-                    results = properties.Select(p => new
-                    {
-                        name = p.Name,
-                        label = p.Label,
-                        type = p.Type,
-                        fieldType = p.FieldType,
-                        groupName = p.GroupName,
-                        description = p.Description,
-                        options = p.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                        hidden = p.Hidden,
-                        displayOrder = p.DisplayOrder,
-                        createdAt = p.CreatedAt,
-                        updatedAt = p.UpdatedAt
-                    }).ToArray()
-                };
-
-                return Results.Ok(response);
-            });
-
-            group.MapPost("", (
-                [FromRoute] string objectType,
-                [FromBody] CreatePropertyRequest request,
-                PropertyDefinitionRepository repo) =>
-            {
-                var property = repo.CreateProperty(
-                    objectType,
-                    request.Name,
-                    request.Label,
-                    request.Type,
-                    request.FieldType,
-                    request.GroupName,
-                    request.Description,
-                    request.Options);
-
-                var response = new
-                {
-                    name = property.Name,
-                    label = property.Label,
-                    type = property.Type,
-                    fieldType = property.FieldType,
-                    groupName = property.GroupName,
-                    description = property.Description,
-                    options = property.Options?.Select(o => new { label = o, value = o }).ToArray(),
-                    hidden = property.Hidden,
-                    displayOrder = property.DisplayOrder,
-                    createdAt = property.CreatedAt,
-                    updatedAt = property.UpdatedAt
-                };
-
-                return Results.Created($"/crm/properties/2025-09/{objectType}/{property.Name}", response);
-            });
-        }
-
-        // Request models
         private record CreatePropertyRequest(
             string Name,
             string Label,
@@ -460,12 +330,16 @@ internal static partial class ApiRoutes
             string FieldType,
             string? GroupName = null,
             string? Description = null,
-            string[]? Options = null);
+            JsonElement? Options = null,
+            bool? Calculated = null,
+            string? CalculationFormula = null);
 
         private record UpdatePropertyRequest(
             string? Label = null,
             string? Description = null,
-            string? GroupName = null);
+            string? GroupName = null,
+            JsonElement? Options = null,
+            string? CalculationFormula = null);
 
         private record CreatePropertyGroupRequest(
             string Name,

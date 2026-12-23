@@ -1,3 +1,4 @@
+using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.Schema;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -9,144 +10,142 @@ internal static partial class ApiRoutes
 {
     internal static void RegisterSchemasApi(WebApplication app)
     {
-        // Register both URL patterns - the API uses /crm-object-schemas/v3/schemas
-        // but some older references use /crm/v3/schemas
         RegisterSchemas(app, "/crm-object-schemas/v3/schemas");
         RegisterSchemas(app, "/crm/v3/schemas");
     }
+
+    private static object FormatSchema(ObjectTypeRegistry registry, ObjectTypeDefinition def) => new
+    {
+        id = def.ObjectTypeId,
+        objectTypeId = def.ObjectTypeId,
+        name = def.Name,
+        fullyQualifiedName = $"p_{def.Name}",
+        labels = new Dictionary<string, string>
+        {
+            ["singular"] = def.SingularLabel,
+            ["plural"] = def.PluralLabel
+        },
+        primaryDisplayProperty = def.PrimaryDisplayProperty,
+        requiredProperties = def.RequiredProperties,
+        searchableProperties = def.SearchableProperties,
+        secondaryDisplayProperties = def.SecondaryDisplayProperties,
+        properties = registry.GetProperties(def.ObjectTypeId).Select(p => new
+        {
+            name = p.Name,
+            label = p.Label,
+            type = p.Type,
+            fieldType = p.FieldType,
+            groupName = p.GroupName,
+            description = p.Description,
+            options = p.Options?.Select(o => new { label = o.Label, value = o.Value, displayOrder = o.DisplayOrder, hidden = o.Hidden }).ToArray(),
+            displayOrder = p.DisplayOrder,
+            createdAt = p.CreatedAt,
+            updatedAt = p.UpdatedAt
+        }).ToArray(),
+        associations = registry.GetSchemaAssociationDefinitions(def.ObjectTypeId).Select(a => new
+        {
+            id = a.Id,
+            fromObjectTypeId = a.FromObjectTypeId,
+            toObjectTypeId = a.ToObjectTypeId,
+            name = a.Name,
+            label = a.Label,
+            createdAt = a.CreatedAt,
+            updatedAt = a.CreatedAt
+        }).ToArray(),
+        createdAt = def.CreatedAt,
+        updatedAt = def.UpdatedAt,
+        archived = def.Archived
+    };
 
     private static void RegisterSchemas(WebApplication app, string basePath)
     {
         var v3 = app.MapGroup(basePath);
 
-        // GET /crm/v3/schemas
-        v3.MapGet("", ([FromServices] SchemaRepository schemaRepo, bool? archived) =>
+        v3.MapGet("", ([FromServices] ObjectTypeRegistry registry, bool? archived) =>
         {
-            var schemas = schemaRepo.ListSchemas(archived ?? false);
+            var schemas = registry.ListObjectTypes(includeArchived: archived ?? false, customOnly: true)
+                .Select(d => FormatSchema(registry, d))
+                .ToArray();
             return Results.Ok(new { results = schemas });
         });
 
-        // GET /crm/v3/schemas/{objectType}
-        v3.MapGet("{objectType}", (SchemaRepository schemaRepo, string objectType) =>
+        v3.MapGet("{objectType}", (ObjectTypeRegistry registry, string objectType) =>
         {
-            var schema = schemaRepo.GetSchema(objectType);
-            if (schema == null)
+            var def = registry.GetObjectType(objectType);
+            if (def is null || def.Archived)
             {
                 return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
             }
 
-            var properties = schemaRepo.GetProperties(objectType);
-            var associations = schemaRepo.GetAssociationDefinitions(objectType);
-
-            return Results.Ok(new
-            {
-                id = schema.Id,
-                name = schema.Name,
-                labels = schema.Labels,
-                primaryDisplayProperty = schema.PrimaryDisplayProperty,
-                requiredProperties = schema.RequiredProperties,
-                searchableProperties = schema.SearchableProperties,
-                secondaryDisplayProperties = schema.SecondaryDisplayProperties,
-                properties = properties,
-                associations = associations,
-                createdAt = schema.CreatedAt,
-                updatedAt = schema.UpdatedAt,
-                archived = schema.Archived
-            });
+            return Results.Ok(FormatSchema(registry, def));
         });
 
-        // POST /crm/v3/schemas
-        v3.MapPost("", (SchemaRepository schemaRepo, [FromBody] SchemaCreateRequest request) =>
+        v3.MapPost("", (ObjectTypeRegistry registry, [FromBody] SchemaCreateRequest request) =>
         {
-            var schema = schemaRepo.CreateSchema(
-                request.Name,
-                request.Labels,
-                request.PrimaryDisplayProperty,
-                request.RequiredProperties,
-                request.SearchableProperties,
-                request.SecondaryDisplayProperties
-            );
-
-            // Add properties if provided
-            if (request.Properties != null)
+            var singular = request.Labels.TryGetValue("singular", out var s) ? s : request.Name;
+            var plural = request.Labels.TryGetValue("plural", out var p) ? p : $"{singular}s";
+            var props = request.Properties?.Select(pr => new PropertyMetadata
             {
-                foreach (var prop in request.Properties)
+                ObjectTypeId = request.Name,
+                Name = pr.Name,
+                Label = pr.Label,
+                Type = pr.Type,
+                FieldType = pr.FieldType,
+                GroupName = pr.GroupName ?? $"{request.Name}_information",
+                Description = pr.Description,
+                Options = pr.Options?.Select(o => new PropertyOptionMetadata
                 {
-                    schemaRepo.AddProperty(
-                        request.Name,
-                        prop.Name,
-                        prop.Label,
-                        prop.Type,
-                        prop.FieldType,
-                        prop.GroupName,
-                        prop.Description,
-                        prop.Options,
-                        prop.DisplayOrder
-                    );
-                }
-            }
+                    Label = o.Label,
+                    Value = o.Value,
+                    DisplayOrder = o.DisplayOrder ?? 0,
+                    Hidden = o.Hidden
+                }).ToList() ?? [],
+                DisplayOrder = pr.DisplayOrder ?? 0
+            }).ToList();
 
-            var properties = schemaRepo.GetProperties(request.Name);
-            var associations = schemaRepo.GetAssociationDefinitions(request.Name);
-
-            return Results.Created($"{basePath}/{schema.Name}", new
-            {
-                id = schema.Id,
-                name = schema.Name,
-                labels = schema.Labels,
-                primaryDisplayProperty = schema.PrimaryDisplayProperty,
-                requiredProperties = schema.RequiredProperties,
-                searchableProperties = schema.SearchableProperties,
-                secondaryDisplayProperties = schema.SecondaryDisplayProperties,
-                properties = properties,
-                associations = associations,
-                createdAt = schema.CreatedAt,
-                updatedAt = schema.UpdatedAt,
-                archived = schema.Archived
-            });
-        });
-
-        // PATCH /crm/v3/schemas/{objectType}
-        v3.MapPatch("{objectType}", (SchemaRepository schemaRepo, string objectType, [FromBody] SchemaUpdateRequest request) =>
-        {
-            var schema = schemaRepo.UpdateSchema(
-                objectType,
-                request.Labels,
+            var def = registry.CreateCustomSchema(
+                request.Name,
+                singular,
+                plural,
                 request.PrimaryDisplayProperty,
                 request.RequiredProperties,
                 request.SearchableProperties,
-                request.SecondaryDisplayProperties
-            );
+                request.SecondaryDisplayProperties,
+                props);
 
-            if (schema == null)
+            return Results.Created($"{basePath}/{def.Name}", FormatSchema(registry, def));
+        });
+
+        v3.MapPatch("{objectType}", (ObjectTypeRegistry registry, string objectType, [FromBody] SchemaUpdateRequest request) =>
+        {
+            string? singular = null;
+            string? plural = null;
+            if (request.Labels is not null)
+            {
+                request.Labels.TryGetValue("singular", out singular);
+                request.Labels.TryGetValue("plural", out plural);
+            }
+
+            var def = registry.UpdateCustomSchema(
+                objectType,
+                singular,
+                plural,
+                request.PrimaryDisplayProperty,
+                request.RequiredProperties,
+                request.SearchableProperties,
+                request.SecondaryDisplayProperties);
+
+            if (def is null)
             {
                 return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
             }
 
-            var properties = schemaRepo.GetProperties(objectType);
-            var associations = schemaRepo.GetAssociationDefinitions(objectType);
-
-            return Results.Ok(new
-            {
-                id = schema.Id,
-                name = schema.Name,
-                labels = schema.Labels,
-                primaryDisplayProperty = schema.PrimaryDisplayProperty,
-                requiredProperties = schema.RequiredProperties,
-                searchableProperties = schema.SearchableProperties,
-                secondaryDisplayProperties = schema.SecondaryDisplayProperties,
-                properties = properties,
-                associations = associations,
-                createdAt = schema.CreatedAt,
-                updatedAt = schema.UpdatedAt,
-                archived = schema.Archived
-            });
+            return Results.Ok(FormatSchema(registry, def));
         });
 
-        // DELETE /crm/v3/schemas/{objectType}
-        v3.MapDelete("{objectType}", (SchemaRepository schemaRepo, string objectType) =>
+        v3.MapDelete("{objectType}", (ObjectTypeRegistry registry, string objectType) =>
         {
-            var deleted = schemaRepo.DeleteSchema(objectType);
+            var deleted = registry.DeleteCustomSchema(objectType);
             if (!deleted)
             {
                 return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
@@ -155,26 +154,27 @@ internal static partial class ApiRoutes
             return Results.NoContent();
         });
 
-        // Association definitions
         var associations = v3.MapGroup("/{objectType}/associations");
 
-        // POST {basePath}/{objectType}/associations
-        associations.MapPost("", (SchemaRepository schemaRepo, string objectType, [FromBody] AssociationDefinitionRequest request) =>
+        associations.MapPost("", (ObjectTypeRegistry registry, string objectType, [FromBody] AssociationDefinitionRequest request) =>
         {
-            var definition = schemaRepo.CreateAssociationDefinition(
+            if (registry.GetObjectType(objectType) is null)
+            {
+                return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
+            }
+
+            var definition = registry.CreateSchemaAssociationDefinition(
                 objectType,
                 request.ToObjectType,
                 request.Name,
-                request.Label
-            );
+                request.Label);
 
             return Results.Created($"{basePath}/{objectType}/associations/{definition.Id}", definition);
         });
 
-        // DELETE {basePath}/{objectType}/associations/{associationId}
-        associations.MapDelete("{associationId}", (SchemaRepository schemaRepo, string objectType, string associationId) =>
+        associations.MapDelete("{associationId}", (ObjectTypeRegistry registry, string objectType, string associationId) =>
         {
-            var deleted = schemaRepo.DeleteAssociationDefinition(objectType, associationId);
+            var deleted = registry.DeleteSchemaAssociationDefinition(objectType, associationId);
             return !deleted
                 ? Results.NotFound(new { message = $"Association definition not found: {associationId}" })
                 : Results.NoContent();
