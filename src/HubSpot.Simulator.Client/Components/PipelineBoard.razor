@@ -1,0 +1,157 @@
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+
+<div class="hs-toolbar" style="background: var(--hs-canvas);">
+    <label class="hs-label" style="margin: 0;">Pipeline:</label>
+    <select class="hs-select" style="width: 240px;" value="@_selectedPipelineId" @onchange="e => _selectedPipelineId = e.Value?.ToString()">
+        @foreach (var p in Meta.Pipelines.OrderBy(p => p.DisplayOrder))
+        {
+            <option value="@p.Id">@p.Label</option>
+        }
+    </select>
+    <span class="hs-muted">Drag cards across stages or use the stage selector on a card to trigger real PATCH CRM_UI updates.</span>
+</div>
+
+@if (ActivePipeline is not null)
+{
+    <div class="hs-kanban">
+        @foreach (var stage in ActivePipeline.Stages.OrderBy(s => s.DisplayOrder))
+        {
+            var laneRecords = GetLaneRecords(stage.Id);
+            var totalAmount = laneRecords
+                .Select(r => decimal.TryParse(r.Properties.GetValueOrDefault("amount"), out var d) ? d : 0m)
+                .Sum();
+
+            <div class="hs-kanban-lane @(_dragOverStageId == stage.Id ? "drag-over" : "")"
+                 ondragover="event.preventDefault();"
+                 @ondragenter="() => _dragOverStageId = stage.Id"
+                 @ondragleave="() => { if (_dragOverStageId == stage.Id) _dragOverStageId = null; }"
+                 @ondrop="() => DropOnStageAsync(stage.Id)">
+
+                <div class="hs-kanban-lane-header">
+                    <span>@stage.Label</span>
+                    <span class="hs-tag">@laneRecords.Count</span>
+                </div>
+
+                <div class="hs-kanban-cards">
+                    @foreach (var rec in laneRecords)
+                    {
+                        <div class="hs-kanban-card"
+                             draggable="true"
+                             @ondragstart="() => _draggingRecordId = rec.Id"
+                             @ondragend="() => { _draggingRecordId = null; _dragOverStageId = null; }">
+
+                            <div class="hs-flex-between">
+                                <a class="hs-kanban-card-title" href="/objects/@Meta.ObjectTypeId/@rec.Id">
+                                    @State.GetRecordDisplayName(Meta, rec)
+                                </a>
+                                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" @onclick="() => State.OpenPreview(Meta.ObjectTypeId, rec.Id)">👁</button>
+                            </div>
+
+                            <div class="hs-kanban-card-meta">
+                                @if (decimal.TryParse(rec.Properties.GetValueOrDefault("amount"), out var amt))
+                                {
+                                    <span>Amount: <strong>@amt.ToString("C0")</strong></span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(rec.Properties.GetValueOrDefault("closedate")))
+                                {
+                                    <span>Close date: @rec.Properties.GetValueOrDefault("closedate")</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(rec.Properties.GetValueOrDefault("hs_ticket_priority")))
+                                {
+                                    <span class="hs-tag hs-tag-warning" style="width: fit-content; margin-top: 3px;">@rec.Properties.GetValueOrDefault("hs_ticket_priority")</span>
+                                }
+                            </div>
+
+                            <div style="margin-top: 8px;">
+                                <select class="hs-select" style="font-size: 11px; padding: 3px 6px;"
+                                        value="@stage.Id"
+                                        @onchange="e => MoveRecordStageAsync(rec.Id, e.Value?.ToString())">
+                                    @foreach (var s in ActivePipeline.Stages.OrderBy(st => st.DisplayOrder))
+                                    {
+                                        <option value="@s.Id">→ @s.Label</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="hs-kanban-lane-footer">
+                    @if (Meta.ObjectTypeId == "0-3")
+                    {
+                        <span>Total: <strong>@totalAmount.ToString("C0")</strong></span>
+                    }
+                    else
+                    {
+                        <span>@laneRecords.Count @(laneRecords.Count == 1 ? Meta.SingularLabel : Meta.PluralLabel)</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public ObjectTypeMeta Meta { get; set; } = default!;
+    [Parameter, EditorRequired] public List<CrmRecordDto> Records { get; set; } = [];
+    [Parameter] public EventCallback OnMoved { get; set; }
+
+    private string? _selectedPipelineId;
+    private string? _draggingRecordId;
+    private string? _dragOverStageId;
+
+    private PipelineMeta? ActivePipeline =>
+        Meta.Pipelines.FirstOrDefault(p => p.Id == _selectedPipelineId)
+        ?? Meta.Pipelines.OrderBy(p => p.DisplayOrder).FirstOrDefault();
+
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrEmpty(_selectedPipelineId) || !Meta.Pipelines.Any(p => p.Id == _selectedPipelineId))
+        {
+            _selectedPipelineId = Meta.Pipelines.OrderBy(p => p.DisplayOrder).FirstOrDefault()?.Id;
+        }
+    }
+
+    private List<CrmRecordDto> GetLaneRecords(string stageId)
+    {
+        var pipeProp = Meta.PipelinePropertyName ?? "pipeline";
+        var stageProp = Meta.StagePropertyName ?? "dealstage";
+        return Records.Where(r =>
+        {
+            var p = r.Properties.GetValueOrDefault(pipeProp);
+            var s = r.Properties.GetValueOrDefault(stageProp);
+            var pipeMatch = string.IsNullOrEmpty(p) || string.Equals(p, ActivePipeline?.Id, StringComparison.OrdinalIgnoreCase);
+            return pipeMatch && string.Equals(s, stageId, StringComparison.OrdinalIgnoreCase);
+        }).ToList();
+    }
+
+    private async Task DropOnStageAsync(string stageId)
+    {
+        _dragOverStageId = null;
+        if (!string.IsNullOrEmpty(_draggingRecordId))
+        {
+            await MoveRecordStageAsync(_draggingRecordId, stageId);
+            _draggingRecordId = null;
+        }
+    }
+
+    private async Task MoveRecordStageAsync(string recordId, string? targetStageId)
+    {
+        if (string.IsNullOrWhiteSpace(targetStageId)) return;
+        var stageProp = Meta.StagePropertyName ?? "dealstage";
+        var (ok, _, err) = await Api.UpdateObjectAsync(Meta.ObjectTypeId, recordId, new Dictionary<string, string?>
+        {
+            [stageProp] = targetStageId
+        });
+        if (ok)
+        {
+            State.ShowToast("Stage updated via CRM_UI", "success");
+            await OnMoved.InvokeAsync();
+        }
+        else
+        {
+            State.ShowToast(err ?? "Failed to move stage", "danger");
+        }
+    }
+}

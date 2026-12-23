@@ -1,0 +1,270 @@
+@page "/automation/workflows"
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+
+<PageTitle>Workflows — HubSpot Simulator</PageTitle>
+
+<div class="hs-page-header">
+    <div class="hs-page-header-row">
+        <h1 class="hs-page-title">Workflows <span class="hs-record-count">@_workflows.Count workflows</span></h1>
+        <div class="hs-flex">
+            <button type="button" class="hs-btn" @onclick="LoadAsync">↻ Refresh</button>
+            <button type="button" class="hs-btn hs-btn-primary" @onclick="() => _showCreate = true">+ Create Workflow</button>
+        </div>
+    </div>
+</div>
+
+<div class="hs-table-wrap">
+    <div class="hs-table-card" style="margin-bottom: 16px;">
+        <table class="hs-table">
+            <thead>
+                <tr>
+                    <th>Workflow Name</th>
+                    <th>Object</th>
+                    <th>Trigger</th>
+                    <th>Actions</th>
+                    <th>Status</th>
+                    <th>Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (_workflows.Count == 0)
+                {
+                    <tr><td colspan="6" class="hs-muted" style="padding: 18px;">No workflows configured yet.</td></tr>
+                }
+                else
+                {
+                    @foreach (var wf in _workflows)
+                    {
+                        <tr>
+                            <td style="font-weight: 600;">@wf.Name</td>
+                            <td class="hs-mono">@wf.ObjectTypeId</td>
+                            <td class="hs-mono">@wf.Trigger.Type @(wf.Trigger.PropertyName is not null ? $"({wf.Trigger.PropertyName}={wf.Trigger.ExpectedValue})" : "")</td>
+                            <td>@string.Join(" → ", wf.Actions.Select(a => a.Type))</td>
+                            <td><span class="hs-tag @(wf.Enabled ? "hs-tag-success" : "")">@(wf.Enabled ? "ON" : "OFF")</span></td>
+                            <td>
+                                <div class="hs-flex">
+                                    <button type="button" class="hs-btn hs-btn-sm" @onclick="() => ToggleWorkflowAsync(wf)">@(wf.Enabled ? "Pause" : "Enable")</button>
+                                    <button type="button" class="hs-btn hs-btn-sm" @onclick="() => OpenEnroll(wf)">Enroll</button>
+                                    <button type="button" class="hs-btn hs-btn-danger hs-btn-sm" @onclick="() => DeleteWorkflowAsync(wf.Id)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="hs-card">
+        <div class="hs-card-header">Recent Workflow Executions (@_executions.Count)</div>
+        @if (_executions.Count == 0)
+        {
+            <div class="hs-muted">No executions recorded yet.</div>
+        }
+        else
+        {
+            <table class="hs-table">
+                <thead>
+                    <tr>
+                        <th>Started</th>
+                        <th>Workflow</th>
+                        <th>Record</th>
+                        <th>Status</th>
+                        <th>Log</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ex in _executions)
+                    {
+                        <tr>
+                            <td class="hs-mono">@ex.StartedAt.ToString("HH:mm:ss")</td>
+                            <td>@ex.WorkflowName</td>
+                            <td><a href="/objects/@ex.ObjectTypeId/@ex.ObjectId">@ex.ObjectTypeId/@ex.ObjectId</a></td>
+                            <td><span class="hs-tag @(ex.Status == "COMPLETED" ? "hs-tag-success" : "hs-tag-warning")">@ex.Status</span></td>
+                            <td class="hs-mono" style="font-size: 11px;">@string.Join(" | ", ex.Logs)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+@if (_showCreate)
+{
+    <div class="hs-backdrop center" @onclick="() => _showCreate = false">
+        <div class="hs-modal" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>Create Simulator Workflow</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _showCreate = false">✕</button>
+            </div>
+            <div class="hs-modal-body">
+                <div class="hs-field">
+                    <label class="hs-label">Workflow Name</label>
+                    <input class="hs-input" @bind="_newName" placeholder="e.g. Auto-welcome new leads" />
+                </div>
+                <div class="hs-grid-2">
+                    <div class="hs-field">
+                        <label class="hs-label">Object Type</label>
+                        <select class="hs-select" @bind="_newObjectTypeId">
+                            <option value="0-1">Contacts (0-1)</option>
+                            <option value="0-2">Companies (0-2)</option>
+                            <option value="0-3">Deals (0-3)</option>
+                            <option value="0-5">Tickets (0-5)</option>
+                        </select>
+                    </div>
+                    <div class="hs-field">
+                        <label class="hs-label">Trigger</label>
+                        <select class="hs-select" @bind="_newTriggerType">
+                            <option value="RECORD_CREATED">Record Created</option>
+                            <option value="PROPERTY_CHANGED">Property Changed</option>
+                        </select>
+                    </div>
+                </div>
+                @if (_newTriggerType == "PROPERTY_CHANGED")
+                {
+                    <div class="hs-grid-2">
+                        <div class="hs-field"><label class="hs-label">Trigger Property</label><input class="hs-input" @bind="_newTriggerProp" placeholder="dealstage" /></div>
+                        <div class="hs-field"><label class="hs-label">Expected Value (optional)</label><input class="hs-input" @bind="_newTriggerVal" placeholder="closedwon" /></div>
+                    </div>
+                }
+                <div class="hs-grid-3">
+                    <div class="hs-field">
+                        <label class="hs-label">Action</label>
+                        <select class="hs-select" @bind="_newActionType">
+                            <option value="SET_PROPERTY">Set Property</option>
+                            <option value="SEND_EMAIL">Send Email (Outbox)</option>
+                            <option value="CREATE_TASK">Create Task</option>
+                        </select>
+                    </div>
+                    <div class="hs-field"><label class="hs-label">Property / Subject</label><input class="hs-input" @bind="_newActionProp" placeholder="hs_lead_status" /></div>
+                    <div class="hs-field"><label class="hs-label">Value / Body</label><input class="hs-input" @bind="_newActionVal" placeholder="IN_PROGRESS" /></div>
+                </div>
+            </div>
+            <div class="hs-modal-footer">
+                <button type="button" class="hs-btn" @onclick="() => _showCreate = false">Cancel</button>
+                <button type="button" class="hs-btn hs-btn-primary" @onclick="CreateWorkflowAsync">Save Workflow</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_enrollingWf is not null)
+{
+    <div class="hs-backdrop center" @onclick="() => _enrollingWf = null">
+        <div class="hs-modal" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>Enroll Record in @_enrollingWf.Name</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _enrollingWf = null">✕</button>
+            </div>
+            <div class="hs-modal-body">
+                <div class="hs-field">
+                    <label class="hs-label">Record ID (@_enrollingWf.ObjectTypeId)</label>
+                    <input class="hs-input" @bind="_enrollRecordId" placeholder="e.g. 1" />
+                </div>
+            </div>
+            <div class="hs-modal-footer">
+                <button type="button" class="hs-btn" @onclick="() => _enrollingWf = null">Cancel</button>
+                <button type="button" class="hs-btn hs-btn-primary" @onclick="RunEnrollAsync">Enroll Now</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<WorkflowDto> _workflows = [];
+    private List<WorkflowExecutionDto> _executions = [];
+    private bool _showCreate;
+    private string _newName = string.Empty;
+    private string _newObjectTypeId = "0-1";
+    private string _newTriggerType = "RECORD_CREATED";
+    private string _newTriggerProp = string.Empty;
+    private string _newTriggerVal = string.Empty;
+    private string _newActionType = "SET_PROPERTY";
+    private string _newActionProp = "hs_lead_status";
+    private string _newActionVal = "OPEN";
+
+    private WorkflowDto? _enrollingWf;
+    private string _enrollRecordId = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await State.EnsureInitializedAsync();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _workflows = await Api.GetWorkflowsAsync();
+        _executions = await Api.GetWorkflowExecutionsAsync();
+    }
+
+    private async Task CreateWorkflowAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_newName)) return;
+        var wf = new WorkflowDto
+        {
+            Name = _newName,
+            ObjectTypeId = _newObjectTypeId,
+            Enabled = true,
+            Trigger = new WorkflowTriggerDto
+            {
+                Type = _newTriggerType,
+                PropertyName = string.IsNullOrWhiteSpace(_newTriggerProp) ? null : _newTriggerProp,
+                ExpectedValue = string.IsNullOrWhiteSpace(_newTriggerVal) ? null : _newTriggerVal
+            },
+            Actions =
+            [
+                new WorkflowActionDto
+                {
+                    Type = _newActionType,
+                    PropertyName = _newActionType == "SET_PROPERTY" ? _newActionProp : null,
+                    Value = _newActionType == "SET_PROPERTY" ? _newActionVal : null,
+                    Subject = _newActionType != "SET_PROPERTY" ? _newActionProp : null,
+                    Body = _newActionType != "SET_PROPERTY" ? _newActionVal : null
+                }
+            ]
+        };
+
+        if (await Api.CreateWorkflowAsync(wf))
+        {
+            _showCreate = false;
+            _newName = string.Empty;
+            State.ShowToast("Workflow created", "success");
+            await State.RefreshMetadataAsync();
+            await LoadAsync();
+        }
+    }
+
+    private async Task ToggleWorkflowAsync(WorkflowDto wf)
+    {
+        wf.Enabled = !wf.Enabled;
+        await Api.UpdateWorkflowAsync(wf.Id, wf);
+        await LoadAsync();
+    }
+
+    private async Task DeleteWorkflowAsync(string id)
+    {
+        await Api.DeleteWorkflowAsync(id);
+        await State.RefreshMetadataAsync();
+        await LoadAsync();
+    }
+
+    private void OpenEnroll(WorkflowDto wf) { _enrollingWf = wf; _enrollRecordId = string.Empty; }
+
+    private async Task RunEnrollAsync()
+    {
+        if (_enrollingWf is null || string.IsNullOrWhiteSpace(_enrollRecordId)) return;
+        if (await Api.EnrollWorkflowAsync(_enrollingWf.Id, _enrollRecordId.Trim()))
+        {
+            _enrollingWf = null;
+            State.ShowToast("Record enrolled in workflow", "success");
+            await LoadAsync();
+        }
+        else
+        {
+            State.ShowToast("Record not found for enrollment", "danger");
+        }
+    }
+}

@@ -1,0 +1,62 @@
+@inherits LayoutComponentBase
+@inject SimulatorState State
+@implements IDisposable
+
+<div class="hs-shell">
+    <NavRail />
+
+    <div class="hs-main-col">
+        <TopHeader OnQuickCreate="OpenQuickCreate" />
+
+        <main class="hs-workspace">
+            @Body
+        </main>
+
+        @if (State.DevToolsOpen)
+        {
+            <DevToolsDrawer />
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(State.PreviewObjectTypeId) && !string.IsNullOrEmpty(State.PreviewRecordId))
+{
+    <RecordPreviewDrawer ObjectTypeId="@State.PreviewObjectTypeId" RecordId="@State.PreviewRecordId" />
+}
+
+@if (!string.IsNullOrEmpty(_quickCreateObjectTypeId))
+{
+    <CreateRecordModal ObjectTypeId="@_quickCreateObjectTypeId"
+                       OnClose="() => _quickCreateObjectTypeId = null"
+                       OnCreated="HandleQuickCreated" />
+}
+
+<ToastHost />
+
+@code {
+    private string? _quickCreateObjectTypeId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        State.OnChanged += HandleStateChanged;
+        await State.EnsureInitializedAsync();
+    }
+
+    private void OpenQuickCreate(string objectTypeId)
+    {
+        _quickCreateObjectTypeId = objectTypeId;
+    }
+
+    private async Task HandleQuickCreated(CrmRecordDto _)
+    {
+        _quickCreateObjectTypeId = null;
+        await State.RefreshMetadataAsync();
+    }
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        State.OnChanged -= HandleStateChanged;
+    }
+}

@@ -27,6 +27,7 @@
     <ProjectReference Include="..\..\tool\Generate\Generate.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.KiotaClient\HubSpot.KiotaClient.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.MockServer\HubSpot.MockServer.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.Simulator\HubSpot.Simulator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

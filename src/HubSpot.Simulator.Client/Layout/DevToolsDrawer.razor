@@ -1,0 +1,391 @@
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+@inject IJSRuntime Js
+
+<section class="hs-devtools">
+    <div class="hs-devtools-bar">
+        <span class="hs-sim-chip">SIMULATOR DEVTOOLS</span>
+        <button type="button" class="hs-devtools-tab @(Tab == "events" ? "active" : "")" @onclick='() => SetTab("events")'>
+            Events (@State.LiveEvents.Count)
+        </button>
+        <button type="button" class="hs-devtools-tab @(Tab == "webhooks" ? "active" : "")" @onclick='() => SetTab("webhooks")'>
+            Webhooks (@_webhooks.Count)
+        </button>
+        <button type="button" class="hs-devtools-tab @(Tab == "outbox" ? "active" : "")" @onclick='() => SetTab("outbox")'>
+            Outbox (@(_emails.Count + _timeline.Count))
+        </button>
+        <button type="button" class="hs-devtools-tab @(Tab == "clock" ? "active" : "")" @onclick='() => SetTab("clock")'>
+            Clock @(State.Metadata.Clock.IsFrozen ? "❄" : "●")
+        </button>
+        <button type="button" class="hs-devtools-tab @(Tab == "snapshots" ? "active" : "")" @onclick='() => SetTab("snapshots")'>
+            Snapshots &amp; Seeds
+        </button>
+        <button type="button" class="hs-devtools-tab @(Tab == "policies" ? "active" : "")" @onclick='() => SetTab("policies")'>
+            Policies &amp; Faults
+        </button>
+
+        <div style="margin-left: auto; display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="hs-devtools-tab" @onclick="RefreshActiveTabAsync">↻ Refresh</button>
+            <button type="button" class="hs-devtools-tab" @onclick="() => State.ToggleDevTools()">✕ Close</button>
+        </div>
+    </div>
+
+    <div class="hs-devtools-body">
+        @if (Tab == "events")
+        {
+            <div class="hs-flex" style="margin-bottom: 8px;">
+                <input class="hs-devtools-input" style="width: 240px;" placeholder="Filter event type or object..." @bind="_eventFilter" @bind:event="oninput" />
+                @if (!string.IsNullOrEmpty(_selectedCorrelationId))
+                {
+                    <span class="hs-tag hs-tag-calypso">Correlation: @_selectedCorrelationId[..Math.Min(12, _selectedCorrelationId.Length)]</span>
+                    <button type="button" class="hs-btn hs-btn-sm" @onclick="() => _selectedCorrelationId = null">Clear trace</button>
+                }
+                <span class="hs-muted" style="color: #8CA3BA;">Click a row to trace its CorrelationId causation chain.</span>
+            </div>
+            <table class="hs-devtools-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Event</th>
+                        <th>Target</th>
+                        <th>Property</th>
+                        <th>Source</th>
+                        <th>Depth</th>
+                        <th>CorrelationId</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ev in FilteredEvents)
+                    {
+                        var isTrace = !string.IsNullOrEmpty(_selectedCorrelationId) && ev.CorrelationId == _selectedCorrelationId;
+                        <tr class="@(isTrace ? "highlighted" : "")" style="cursor: pointer;" @onclick="() => _selectedCorrelationId = ev.CorrelationId">
+                            <td>@ev.OccurredAt.ToString("HH:mm:ss.fff")</td>
+                            <td style="color: #7DD3FC;">@ev.EventType</td>
+                            <td>@ev.ObjectTypeId/@ev.ObjectId</td>
+                            <td>@ev.PropertyName</td>
+                            <td>@ev.SourceType</td>
+                            <td>@ev.Depth</td>
+                            <td>@(ev.CorrelationId.Length > 12 ? ev.CorrelationId[..12] : ev.CorrelationId)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else if (Tab == "webhooks")
+        {
+            @if (_webhooks.Count == 0)
+            {
+                <div style="color: #8CA3BA; padding: 12px;">No webhook deliveries recorded yet. Register an app subscription via <code>/webhooks/v3/{appId}/subscriptions</code>.</div>
+            }
+            else
+            {
+                <table class="hs-devtools-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>App</th>
+                            <th>Event</th>
+                            <th>Target URL</th>
+                            <th>Status</th>
+                            <th>Attempt</th>
+                            <th>Duration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var wh in _webhooks)
+                        {
+                            <tr>
+                                <td>@wh.Timestamp.ToString("HH:mm:ss")</td>
+                                <td>@wh.AppId</td>
+                                <td>@wh.EventType</td>
+                                <td>@wh.TargetUrl</td>
+                                <td style="color: @(wh.Succeeded ? "#00BDA5" : "#F2545B");">@(wh.StatusCode?.ToString() ?? wh.ErrorMessage ?? "ERR")</td>
+                                <td>@wh.Attempt</td>
+                                <td>@(wh.DurationMs)ms</td>
+                                <td><button type="button" class="hs-btn hs-btn-sm" @onclick="() => ReplayWebhookAsync(wh.DeliveryId)">Replay</button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        }
+        else if (Tab == "outbox")
+        {
+            <div class="hs-grid-2">
+                <div>
+                    <div style="font-weight: 700; margin-bottom: 6px;">Captured Emails (@_emails.Count)</div>
+                    @if (_emails.Count == 0)
+                    {
+                        <div style="color: #8CA3BA;">No captured emails yet.</div>
+                    }
+                    else
+                    {
+                        @foreach (var em in _emails)
+                        {
+                            <div style="padding: 8px; border: 1px solid #33475B; border-radius: 4px; margin-bottom: 6px; background: #141D26;">
+                                <div><strong>@em.Subject</strong> <span style="color: #8CA3BA;">→ @em.To</span></div>
+                                <div style="color: #B0C1D4; margin-top: 3px;">@em.Body</div>
+                            </div>
+                        }
+                    }
+                </div>
+                <div>
+                    <div style="font-weight: 700; margin-bottom: 6px;">Custom Timeline Events (@_timeline.Count)</div>
+                    @if (_timeline.Count == 0)
+                    {
+                        <div style="color: #8CA3BA;">No timeline events captured yet.</div>
+                    }
+                    else
+                    {
+                        @foreach (var tl in _timeline)
+                        {
+                            <div style="padding: 8px; border: 1px solid #33475B; border-radius: 4px; margin-bottom: 6px; background: #141D26;">
+                                <div><strong>@tl.Header</strong> <span style="color: #8CA3BA;">(@tl.ObjectTypeId/@tl.ObjectId)</span></div>
+                                <div style="color: #B0C1D4;">@tl.Body</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        }
+        else if (Tab == "clock")
+        {
+            <div class="hs-flex" style="flex-wrap: wrap; gap: 10px; align-items: center;">
+                <div>
+                    <div style="color: #8CA3BA; font-size: 11px;">Simulated UTC Clock</div>
+                    <div class="hs-mono" style="font-size: 16px; font-weight: 700;">
+                        @State.Metadata.Clock.Now.ToString("yyyy-MM-dd HH:mm:ss") UTC
+                        <span class="hs-tag @(State.Metadata.Clock.IsFrozen ? "hs-tag-warning" : "hs-tag-success")">
+                            @(State.Metadata.Clock.IsFrozen ? "FROZEN" : "LIVE")
+                        </span>
+                    </div>
+                </div>
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="FreezeClockAsync">❄ Freeze</button>
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="ResumeClockAsync">▶ Resume</button>
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="() => AdvanceClockAsync(minutes: 15)">+15m</button>
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="() => AdvanceClockAsync(hours: 1)">+1h</button>
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="() => AdvanceClockAsync(days: 1)">+1d</button>
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="() => AdvanceClockAsync(days: 7)">+7d</button>
+            </div>
+            <p style="color: #8CA3BA; margin-top: 10px;">
+                Advancing the simulator clock deterministically triggers pending workflow delays and refills rate-limit buckets.
+            </p>
+        }
+        else if (Tab == "snapshots")
+        {
+            <div class="hs-grid-2">
+                <div>
+                    <div style="font-weight: 700; margin-bottom: 8px;">Seed Catalog &amp; Reset</div>
+                    <div class="hs-flex" style="flex-wrap: wrap;">
+                        @foreach (var seed in State.Metadata.Seeds)
+                        {
+                            <button type="button" class="hs-btn hs-btn-sm" title="@seed.Description" @onclick="() => ApplySeedAsync(seed.Name)">
+                                Seed: @seed.Name
+                            </button>
+                        }
+                        <button type="button" class="hs-btn hs-btn-danger hs-btn-sm" @onclick="() => ApplySeedAsync(null)">Reset Empty</button>
+                        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="DownloadSnapshotAsync">↓ Export JSON Snapshot</button>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-weight: 700; margin-bottom: 6px;">Import Portal Snapshot JSON</div>
+                    <textarea class="hs-devtools-input" style="width: 100%; height: 110px; font-family: var(--hs-font-mono);" placeholder="Paste exported PortalSnapshot JSON here..." @bind="_importJson"></textarea>
+                    <div style="margin-top: 6px;">
+                        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="ImportSnapshotAsync">↑ Restore Snapshot</button>
+                    </div>
+                </div>
+            </div>
+        }
+        else if (Tab == "policies")
+        {
+            <div class="hs-grid-2">
+                <div>
+                    <div style="font-weight: 700; margin-bottom: 8px;">Rate Limiter</div>
+                    <div class="hs-flex" style="flex-wrap: wrap; gap: 8px;">
+                        <label style="display: flex; align-items: center; gap: 6px;">
+                            <input type="checkbox" @bind="_rlEnabled" /> Enable 429 limits
+                        </label>
+                        <label>Burst: <input type="number" class="hs-devtools-input" style="width: 70px;" @bind="_rlBurst" /></label>
+                        <label>Window ms: <input type="number" class="hs-devtools-input" style="width: 85px;" @bind="_rlWindowMs" /></label>
+                        <label>Daily: <input type="number" class="hs-devtools-input" style="width: 90px;" @bind="_rlDaily" /></label>
+                    </div>
+                    <div class="hs-flex" style="margin-top: 8px;">
+                        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="SaveRateLimitAsync">Apply Rate Limit</button>
+                        <button type="button" class="hs-btn hs-btn-sm" @onclick="ResetRateLimitAsync">Reset Buckets</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="font-weight: 700; margin-bottom: 6px;">Fault Injection Rules (@State.Metadata.FaultRules.Count)</div>
+                    <div class="hs-flex" style="flex-wrap: wrap; margin-bottom: 8px;">
+                        <input class="hs-devtools-input" style="width: 170px;" placeholder="/crm/v3/objects/*" @bind="_faultPath" />
+                        <select class="hs-devtools-input" @bind="_faultMethod">
+                            <option value="">ANY</option>
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PATCH">PATCH</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                        <input type="number" class="hs-devtools-input" style="width: 66px;" placeholder="503" @bind="_faultStatus" />
+                        <input type="number" class="hs-devtools-input" style="width: 70px;" placeholder="ms" @bind="_faultLatency" />
+                        <button type="button" class="hs-btn hs-btn-danger hs-btn-sm" @onclick="AddFaultAsync">+ Fault</button>
+                    </div>
+                    @foreach (var f in State.Metadata.FaultRules)
+                    {
+                        <div class="hs-flex-between" style="padding: 4px 8px; background: #141D26; border-radius: 3px; margin-bottom: 4px;">
+                            <span class="hs-mono">@(f.Method ?? "*") @f.PathPattern → HTTP @f.StatusCode @(f.LatencyMs > 0 ? $"({f.LatencyMs}ms)" : "")</span>
+                            <button type="button" class="hs-btn hs-btn-sm" @onclick="() => DeleteFaultAsync(f.Id)">✕</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    private string Tab => State.DevToolsTab;
+    private string _eventFilter = string.Empty;
+    private string? _selectedCorrelationId;
+    private List<WebhookDeliveryDto> _webhooks = [];
+    private List<OutboxEmailDto> _emails = [];
+    private List<OutboxTimelineDto> _timeline = [];
+    private string _importJson = string.Empty;
+
+    private bool _rlEnabled;
+    private int _rlBurst = 100;
+    private int _rlWindowMs = 10000;
+    private int _rlDaily = 250000;
+
+    private string _faultPath = "/crm/v3/objects/*";
+    private string _faultMethod = "GET";
+    private int _faultStatus = 503;
+    private int _faultLatency;
+
+    private IEnumerable<DomainEventDto> FilteredEvents =>
+        string.IsNullOrWhiteSpace(_eventFilter)
+            ? State.LiveEvents
+            : State.LiveEvents.Where(e =>
+                e.EventType.Contains(_eventFilter, StringComparison.OrdinalIgnoreCase) ||
+                (e.ObjectTypeId?.Contains(_eventFilter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.ObjectId?.Contains(_eventFilter, StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        SyncRateLimitFields();
+        await RefreshActiveTabAsync();
+    }
+
+    private void SyncRateLimitFields()
+    {
+        _rlEnabled = State.Metadata.RateLimit.Enabled;
+        _rlBurst = State.Metadata.RateLimit.BurstMax;
+        _rlWindowMs = State.Metadata.RateLimit.BurstIntervalMs;
+        _rlDaily = State.Metadata.RateLimit.DailyMax;
+    }
+
+    private async Task SetTab(string tab)
+    {
+        State.DevToolsTab = tab;
+        await RefreshActiveTabAsync();
+    }
+
+    private async Task RefreshActiveTabAsync()
+    {
+        if (Tab == "webhooks") _webhooks = await Api.GetWebhookDeliveriesAsync();
+        else if (Tab == "outbox")
+        {
+            _emails = await Api.GetOutboxEmailsAsync();
+            _timeline = await Api.GetOutboxTimelineAsync();
+        }
+        else if (Tab is "clock" or "policies" or "snapshots")
+        {
+            await State.RefreshMetadataAsync();
+            SyncRateLimitFields();
+        }
+    }
+
+    private async Task ReplayWebhookAsync(string id)
+    {
+        if (await Api.ReplayWebhookAsync(id))
+        {
+            State.ShowToast("Webhook replayed", "success");
+            _webhooks = await Api.GetWebhookDeliveriesAsync();
+        }
+    }
+
+    private async Task FreezeClockAsync() { await Api.FreezeClockAsync(); await State.RefreshMetadataAsync(); }
+    private async Task ResumeClockAsync() { await Api.ResumeClockAsync(); await State.RefreshMetadataAsync(); }
+    private async Task AdvanceClockAsync(int minutes = 0, int hours = 0, int days = 0)
+    {
+        await Api.AdvanceClockAsync(minutes: minutes, hours: hours, days: days);
+        await State.RefreshMetadataAsync();
+        State.ShowToast("Simulator clock advanced", "info");
+    }
+
+    private async Task ApplySeedAsync(string? seed)
+    {
+        await Api.ResetPortalAsync(seed);
+        await State.RefreshMetadataAsync();
+        State.ShowToast(seed is null ? "Portal reset to empty" : $"Seed pack '{seed}' loaded", "success");
+    }
+
+    private async Task DownloadSnapshotAsync()
+    {
+        var json = await Api.ExportSnapshotJsonAsync();
+        await Js.InvokeVoidAsync("hubSpotSim.downloadTextFile", $"hubspot-portal-{State.Metadata.PortalId}-snapshot.json", json, "application/json");
+        State.ShowToast("Portal snapshot downloaded", "success");
+    }
+
+    private async Task ImportSnapshotAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_importJson)) return;
+        var (ok, err) = await Api.ImportSnapshotJsonAsync(_importJson);
+        if (ok)
+        {
+            _importJson = string.Empty;
+            await State.RefreshMetadataAsync();
+            State.ShowToast("Portal snapshot restored", "success");
+        }
+        else
+        {
+            State.ShowToast(err ?? "Snapshot import failed", "danger");
+        }
+    }
+
+    private async Task SaveRateLimitAsync()
+    {
+        await Api.UpdateRateLimitAsync(_rlEnabled, _rlBurst, _rlWindowMs, _rlDaily);
+        await State.RefreshMetadataAsync();
+        State.ShowToast("Rate limiter configuration updated", "success");
+    }
+
+    private async Task ResetRateLimitAsync()
+    {
+        await Api.ResetRateLimitBucketsAsync();
+        await State.RefreshMetadataAsync();
+        State.ShowToast("Rate limit buckets refilled", "info");
+    }
+
+    private async Task AddFaultAsync()
+    {
+        await Api.AddFaultRuleAsync(new FaultRuleDto
+        {
+            PathPattern = _faultPath,
+            Method = string.IsNullOrWhiteSpace(_faultMethod) ? null : _faultMethod,
+            StatusCode = _faultStatus,
+            LatencyMs = _faultLatency,
+            ErrorMessage = "Injected via Simulator DevTools",
+            Enabled = true
+        });
+        await State.RefreshMetadataAsync();
+        State.ShowToast("Fault injection rule added", "warning");
+    }
+
+    private async Task DeleteFaultAsync(string id)
+    {
+        await Api.DeleteFaultRuleAsync(id);
+        await State.RefreshMetadataAsync();
+    }
+}

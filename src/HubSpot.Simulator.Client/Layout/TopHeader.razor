@@ -1,0 +1,152 @@
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+@inject NavigationManager Nav
+
+<header class="hs-topbar">
+    <div class="hs-global-search">
+        <span class="hs-global-search-icon">⌕</span>
+        <input type="text"
+               placeholder="Search HubSpot contacts, companies, deals, tickets..."
+               value="@_query"
+               @oninput="HandleSearchInput"
+               @onfocus="() => _searchFocused = true"
+               @onblur="HandleBlur" />
+
+        @if (_searchFocused && !string.IsNullOrWhiteSpace(_query))
+        {
+            <div class="hs-search-dropdown">
+                @if (_searching)
+                {
+                    <div style="padding: 10px 12px;" class="hs-muted">Searching...</div>
+                }
+                else if (_hits.Count == 0)
+                {
+                    <div style="padding: 10px 12px;" class="hs-muted">No matching records found.</div>
+                }
+                else
+                {
+                    @foreach (var hit in _hits)
+                    {
+                        <div class="hs-search-hit" @onmousedown="() => JumpTo(hit)">
+                            <div>
+                                <div style="font-weight: 600;">@hit.Title</div>
+                                <div class="hs-muted" style="font-size: 11px;">@hit.Subtitle</div>
+                            </div>
+                            <span class="hs-tag hs-tag-calypso">@hit.ObjectLabel</span>
+                        </div>
+                    }
+                }
+            </div>
+        }
+    </div>
+
+    <div style="position: relative;">
+        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="() => _showCreateMenu = !_showCreateMenu">
+            + Quick Create
+        </button>
+        @if (_showCreateMenu)
+        {
+            <div class="hs-search-dropdown" style="width: 190px; right: 0; left: auto; top: 32px;">
+                @foreach (var ot in State.Metadata.ObjectTypes.Where(o => o.ObjectTypeId is "0-1" or "0-2" or "0-3" or "0-5" || o.IsCustom))
+                {
+                    <div class="hs-search-hit" @onclick="() => TriggerQuickCreate(ot.ObjectTypeId)">
+                        <span>New @ot.SingularLabel</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="hs-topbar-right">
+        @if (State.Metadata.RateLimit.Enabled)
+        {
+            <span class="hs-tag hs-tag-warning" title="Rate limiting active">RL: @State.Metadata.RateLimit.BurstRemaining/@State.Metadata.RateLimit.BurstMax</span>
+        }
+        @if (State.Metadata.FaultRules.Any(r => r.Enabled))
+        {
+            <span class="hs-tag hs-tag-danger" title="Active fault injection rules">Faults: @State.Metadata.FaultRules.Count(r => r.Enabled)</span>
+        }
+        <span class="hs-portal-pill" title="Simulated HubSpot Portal ID">Portal #@State.Metadata.PortalId</span>
+        <button type="button" class="hs-devtools-toggle" @onclick='() => State.ToggleDevTools()'>
+            <span class="hs-devtools-dot @(State.Metadata.Clock.IsFrozen ? "frozen" : "")"></span>
+            <span class="hs-mono">@State.Metadata.Clock.Now.ToString("yyyy-MM-dd HH:mm") UTC</span>
+            @if (State.UnreadEventCount > 0)
+            {
+                <span class="hs-tag hs-tag-lorax" style="padding: 0 5px;">@State.UnreadEventCount</span>
+            }
+        </button>
+    </div>
+</header>
+
+@code {
+    [Parameter] public EventCallback<string> OnQuickCreate { get; set; }
+
+    private string _query = string.Empty;
+    private bool _searchFocused;
+    private bool _searching;
+    private bool _showCreateMenu;
+    private List<SearchHit> _hits = [];
+
+    private async Task HandleSearchInput(ChangeEventArgs e)
+    {
+        _query = e.Value?.ToString() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(_query) || _query.Length < 2)
+        {
+            _hits.Clear();
+            return;
+        }
+
+        _searching = true;
+        StateHasChanged();
+        try
+        {
+            var targets = new[] { "0-1", "0-2", "0-3", "0-5" };
+            var results = new List<SearchHit>();
+            foreach (var otId in targets)
+            {
+                var meta = State.GetObjectType(otId);
+                if (meta is null) continue;
+                var resp = await Api.SearchObjectsAsync(otId, query: _query, limit: 4);
+                foreach (var rec in resp.Results)
+                {
+                    results.Add(new SearchHit(
+                        otId,
+                        rec.Id,
+                        State.GetRecordDisplayName(meta, rec),
+                        rec.Properties.GetValueOrDefault("email")
+                            ?? rec.Properties.GetValueOrDefault("domain")
+                            ?? rec.Properties.GetValueOrDefault("dealstage")
+                            ?? $"ID #{rec.Id}",
+                        meta.SingularLabel));
+                }
+            }
+            _hits = results;
+        }
+        finally
+        {
+            _searching = false;
+        }
+    }
+
+    private void JumpTo(SearchHit hit)
+    {
+        _searchFocused = false;
+        _query = string.Empty;
+        _hits.Clear();
+        Nav.NavigateTo($"/objects/{hit.ObjectTypeId}/{hit.RecordId}");
+    }
+
+    private async Task TriggerQuickCreate(string objectTypeId)
+    {
+        _showCreateMenu = false;
+        await OnQuickCreate.InvokeAsync(objectTypeId);
+    }
+
+    private async Task HandleBlur()
+    {
+        await Task.Delay(160);
+        _searchFocused = false;
+    }
+
+    private sealed record SearchHit(string ObjectTypeId, string RecordId, string Title, string Subtitle, string ObjectLabel);
+}

@@ -82,6 +82,14 @@ internal sealed class SimulatorPolicyMiddleware(
         path.StartsWith("/sim/", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("/css/", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("/js/", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/objects", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/lists", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/help-desk", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/automation/workflows", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/apps/", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/settings/objects", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/settings/apps", StringComparison.OrdinalIgnoreCase) ||
+        path == "/settings" ||
         path == "/" ||
         path == "/index.html" ||
         path == "/favicon.ico";

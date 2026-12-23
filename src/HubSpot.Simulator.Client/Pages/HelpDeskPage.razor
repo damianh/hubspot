@@ -1,0 +1,170 @@
+@page "/help-desk"
+@page "/help-desk/tickets/{TicketId}"
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+@inject NavigationManager Nav
+
+<PageTitle>Help Desk — HubSpot Simulator</PageTitle>
+
+<div class="hs-page-header">
+    <div class="hs-page-header-row">
+        <h1 class="hs-page-title">Help Desk <span class="hs-record-count">@_tickets.Count tickets</span></h1>
+        <button type="button" class="hs-btn hs-btn-primary" @onclick="() => _showCreate = true">+ Create Ticket</button>
+    </div>
+</div>
+
+<div class="hs-helpdesk-grid">
+    <section style="background: var(--hs-surface); border-right: 1px solid var(--hs-border); overflow-y: auto;">
+        <div style="padding: 10px 12px; border-bottom: 1px solid var(--hs-border);">
+            <input class="hs-input" placeholder="Filter tickets..." @bind="_filter" @bind:event="oninput" />
+        </div>
+        @foreach (var t in FilteredTickets)
+        {
+            var isSelected = _selected?.Id == t.Id;
+            <div class="hs-ticket-row @(isSelected ? "selected" : "")" @onclick="() => SelectTicket(t)">
+                <div style="font-weight: 600;">@(t.Properties.GetValueOrDefault("subject") ?? $"Ticket #{t.Id}")</div>
+                <div class="hs-flex-between hs-muted" style="font-size: 11px; margin-top: 4px;">
+                    <span>Stage: @(t.Properties.GetValueOrDefault("hs_pipeline_stage") ?? "—")</span>
+                    @if (!string.IsNullOrEmpty(t.Properties.GetValueOrDefault("hs_ticket_priority")))
+                    {
+                        <span class="hs-tag hs-tag-warning">@t.Properties.GetValueOrDefault("hs_ticket_priority")</span>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+
+    <section style="padding: 16px; overflow-y: auto;">
+        @if (_selected is null)
+        {
+            <div class="hs-empty-state">Select a ticket from the inbox to inspect or reply.</div>
+        }
+        else
+        {
+            <div class="hs-card">
+                <div class="hs-flex-between" style="margin-bottom: 10px;">
+                    <div>
+                        <h2 style="margin: 0; font-size: 17px;">@(_selected.Properties.GetValueOrDefault("subject") ?? $"Ticket #{_selected.Id}")</h2>
+                        <div class="hs-muted hs-mono" style="font-size: 11px;">0-5 / @_selected.Id</div>
+                    </div>
+                    <a class="hs-btn hs-btn-sm" href="/objects/0-5/@_selected.Id">Open full record ↗</a>
+                </div>
+                <p>@(_selected.Properties.GetValueOrDefault("content") ?? "(No description)")</p>
+            </div>
+
+            <div class="hs-card">
+                <div class="hs-card-header">Log Ticket Reply / Note</div>
+                <div class="hs-field">
+                    <textarea class="hs-textarea" rows="3" @bind="_replyText" placeholder="Write a response or internal note..."></textarea>
+                </div>
+                <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="PostReplyAsync">Post Reply</button>
+            </div>
+        }
+    </section>
+
+    <section style="background: var(--hs-surface); border-left: 1px solid var(--hs-border); padding: 14px; overflow-y: auto;">
+        @if (_selected is not null)
+        {
+            <div class="hs-card">
+                <div class="hs-card-header">Ticket Details</div>
+                <div class="hs-field">
+                    <label class="hs-label">Priority</label>
+                    <select class="hs-select" value="@(_selected.Properties.GetValueOrDefault("hs_ticket_priority") ?? "")" @onchange="@(e => UpdateTicketPropAsync(_selected.Id, "hs_ticket_priority", e.Value?.ToString()))">
+                        <option value="">—</option>
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+                @if (_ticketMeta?.Pipelines.FirstOrDefault() is { } pipe)
+                {
+                    <div class="hs-field">
+                        <label class="hs-label">Status / Stage</label>
+                        <select class="hs-select" value="@(_selected.Properties.GetValueOrDefault("hs_pipeline_stage") ?? "")" @onchange="@(e => UpdateTicketPropAsync(_selected.Id, "hs_pipeline_stage", e.Value?.ToString()))">
+                            @foreach (var s in pipe.Stages.OrderBy(st => st.DisplayOrder))
+                            {
+                                <option value="@s.Id">@s.Label</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@if (_showCreate)
+{
+    <CreateRecordModal ObjectTypeId="0-5" OnClose="() => _showCreate = false" OnCreated="HandleTicketCreatedAsync" />
+}
+
+@code {
+    [Parameter] public string? TicketId { get; set; }
+
+    private ObjectTypeMeta? _ticketMeta;
+    private List<CrmRecordDto> _tickets = [];
+    private CrmRecordDto? _selected;
+    private string _filter = string.Empty;
+    private string _replyText = string.Empty;
+    private bool _showCreate;
+
+    private IEnumerable<CrmRecordDto> FilteredTickets =>
+        string.IsNullOrWhiteSpace(_filter)
+            ? _tickets
+            : _tickets.Where(t => (t.Properties.GetValueOrDefault("subject") ?? string.Empty).Contains(_filter, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await State.EnsureInitializedAsync();
+        _ticketMeta = State.GetObjectType("0-5");
+        await LoadTicketsAsync();
+    }
+
+    private async Task LoadTicketsAsync()
+    {
+        var resp = await Api.SearchObjectsAsync("0-5", limit: 100);
+        _tickets = resp.Results;
+        _selected = !string.IsNullOrEmpty(TicketId)
+            ? _tickets.FirstOrDefault(t => t.Id == TicketId) ?? _tickets.FirstOrDefault()
+            : _tickets.FirstOrDefault();
+    }
+
+    private void SelectTicket(CrmRecordDto t)
+    {
+        _selected = t;
+        Nav.NavigateTo($"/help-desk/tickets/{t.Id}");
+    }
+
+    private async Task UpdateTicketPropAsync(string id, string prop, string? val)
+    {
+        var (ok, _, err) = await Api.UpdateObjectAsync("0-5", id, new Dictionary<string, string?> { [prop] = val });
+        if (ok)
+        {
+            State.ShowToast("Ticket updated", "success");
+            await LoadTicketsAsync();
+        }
+        else
+        {
+            State.ShowToast(err ?? "Failed to update ticket", "danger");
+        }
+    }
+
+    private async Task PostReplyAsync()
+    {
+        if (_selected is null || string.IsNullOrWhiteSpace(_replyText)) return;
+        var (ok, note, _) = await Api.CreateObjectAsync("notes", new Dictionary<string, string?> { ["hs_note_body"] = _replyText });
+        if (ok && note is not null)
+        {
+            await Api.CreateDefaultAssociationAsync("0-5", _selected.Id, "notes", note.Id);
+            _replyText = string.Empty;
+            State.ShowToast("Ticket note logged", "success");
+        }
+    }
+
+    private async Task HandleTicketCreatedAsync(CrmRecordDto _)
+    {
+        _showCreate = false;
+        await State.RefreshMetadataAsync();
+        await LoadTicketsAsync();
+    }
+}

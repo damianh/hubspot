@@ -1,0 +1,286 @@
+using System.Text.Json;
+
+namespace DamianH.HubSpot.Simulator.Client.Models;
+
+public sealed class UiMetadataResponse
+{
+    public long PortalId { get; set; }
+    public string PortalTimezone { get; set; } = "UTC";
+    public string DataHostingLocation { get; set; } = "na1";
+    public bool StrictValidation { get; set; }
+    public ClockState Clock { get; set; } = new();
+    public List<ObjectTypeMeta> ObjectTypes { get; set; } = [];
+    public List<OwnerDto> Owners { get; set; } = [];
+    public int ListCount { get; set; }
+    public int WorkflowCount { get; set; }
+    public RateLimitConfigDto RateLimit { get; set; } = new();
+    public List<FaultRuleDto> FaultRules { get; set; } = [];
+    public List<SeedInfoDto> Seeds { get; set; } = [];
+}
+
+public sealed class ClockState
+{
+    public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+    public bool IsFrozen { get; set; }
+}
+
+public sealed class ObjectTypeMeta
+{
+    public string ObjectTypeId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string SingularLabel { get; set; } = string.Empty;
+    public string PluralLabel { get; set; } = string.Empty;
+    public string RouteSegment { get; set; } = string.Empty;
+    public bool IsCustom { get; set; }
+    public string? PrimaryDisplayProperty { get; set; }
+    public List<string> SecondaryDisplayProperties { get; set; } = [];
+    public List<string> RequiredProperties { get; set; } = [];
+    public List<string> SearchableProperties { get; set; } = [];
+    public bool SupportsPipelines { get; set; }
+    public string? PipelinePropertyName { get; set; }
+    public string? StagePropertyName { get; set; }
+    public int RecordCount { get; set; }
+    public List<PropertyMeta> Properties { get; set; } = [];
+    public List<PipelineMeta> Pipelines { get; set; } = [];
+}
+
+public sealed class PropertyMeta
+{
+    public string Name { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public string Type { get; set; } = "string";
+    public string FieldType { get; set; } = "text";
+    public string GroupName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public bool Calculated { get; set; }
+    public string? CalculationFormula { get; set; }
+    public bool ReadOnlyValue { get; set; }
+    public List<PropertyOptionMeta> Options { get; set; } = [];
+}
+
+public sealed class PropertyOptionMeta
+{
+    public string Label { get; set; } = string.Empty;
+    public string Value { get; set; } = string.Empty;
+    public int DisplayOrder { get; set; }
+}
+
+public sealed class PipelineMeta
+{
+    public string Id { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public int DisplayOrder { get; set; }
+    public List<PipelineStageMeta> Stages { get; set; } = [];
+}
+
+public sealed class PipelineStageMeta
+{
+    public string Id { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public int DisplayOrder { get; set; }
+    public Dictionary<string, string>? Metadata { get; set; }
+}
+
+public sealed class OwnerDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public string FullName => $"{FirstName} {LastName}".Trim();
+}
+
+public sealed class CrmRecordDto
+{
+    public string Id { get; set; } = string.Empty;
+    public Dictionary<string, string?> Properties { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<PropertyVersionDto>>? PropertiesWithHistory { get; set; }
+    public DateTimeOffset? CreatedAt { get; set; }
+    public DateTimeOffset? UpdatedAt { get; set; }
+    public bool Archived { get; set; }
+}
+
+public sealed class PropertyVersionDto
+{
+    public string? Value { get; set; }
+    public DateTimeOffset Timestamp { get; set; }
+    public string SourceType { get; set; } = string.Empty;
+    public string? SourceId { get; set; }
+}
+
+public sealed class CrmListResponse
+{
+    public int Total { get; set; }
+    public List<CrmRecordDto> Results { get; set; } = [];
+    public PagingDto? Paging { get; set; }
+}
+
+public sealed class PagingDto
+{
+    public PagingNextDto? Next { get; set; }
+}
+
+public sealed class PagingNextDto
+{
+    public string? After { get; set; }
+}
+
+public sealed class AssociationV4ResultDto
+{
+    public long ToObjectId { get; set; }
+    public List<AssociationTypeTagDto> AssociationTypes { get; set; } = [];
+}
+
+public sealed class AssociationTypeTagDto
+{
+    public string Category { get; set; } = "HUBSPOT_DEFINED";
+    public int TypeId { get; set; }
+    public string? Label { get; set; }
+}
+
+public sealed class SimFilterCondition
+{
+    public string PropertyName { get; set; } = string.Empty;
+    public string Operator { get; set; } = "EQ";
+    public string Value { get; set; } = string.Empty;
+}
+
+public sealed class DomainEventDto
+{
+    public string EventId { get; set; } = string.Empty;
+    public string EventType { get; set; } = string.Empty;
+    public string? ObjectTypeId { get; set; }
+    public string? ObjectId { get; set; }
+    public string? PropertyName { get; set; }
+    public string? SourceType { get; set; }
+    public string CorrelationId { get; set; } = string.Empty;
+    public string? CausationId { get; set; }
+    public int Depth { get; set; }
+    public DateTimeOffset OccurredAt { get; set; }
+    public JsonElement? Payload { get; set; }
+}
+
+public sealed class WebhookDeliveryDto
+{
+    public string DeliveryId { get; set; } = string.Empty;
+    public string AppId { get; set; } = string.Empty;
+    public string TargetUrl { get; set; } = string.Empty;
+    public string EventType { get; set; } = string.Empty;
+    public int Attempt { get; set; }
+    public int? StatusCode { get; set; }
+    public bool Succeeded { get; set; }
+    public string? ErrorMessage { get; set; }
+    public string? SignatureV3 { get; set; }
+    public long DurationMs { get; set; }
+    public DateTimeOffset Timestamp { get; set; }
+    public string? PayloadJson { get; set; }
+}
+
+public sealed class OutboxEmailDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string To { get; set; } = string.Empty;
+    public string From { get; set; } = string.Empty;
+    public string Subject { get; set; } = string.Empty;
+    public string Body { get; set; } = string.Empty;
+    public DateTimeOffset SentAt { get; set; }
+    public string? Source { get; set; }
+}
+
+public sealed class OutboxTimelineDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string ObjectTypeId { get; set; } = string.Empty;
+    public string ObjectId { get; set; } = string.Empty;
+    public string Header { get; set; } = string.Empty;
+    public string? Body { get; set; }
+    public DateTimeOffset Timestamp { get; set; }
+}
+
+public sealed class RateLimitConfigDto
+{
+    public bool Enabled { get; set; }
+    public int BurstMax { get; set; } = 100;
+    public int BurstIntervalMs { get; set; } = 10000;
+    public int DailyMax { get; set; } = 250000;
+    public int BurstRemaining { get; set; }
+    public int DailyRemaining { get; set; }
+}
+
+public sealed class FaultRuleDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string PathPattern { get; set; } = "*";
+    public string? Method { get; set; }
+    public int? StatusCode { get; set; }
+    public int LatencyMs { get; set; }
+    public string? ErrorMessage { get; set; }
+    public int? RemainingCount { get; set; }
+    public bool Enabled { get; set; } = true;
+}
+
+public sealed class SeedInfoDto
+{
+    public string Name { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+}
+
+public sealed class WorkflowDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string ObjectTypeId { get; set; } = "0-1";
+    public bool Enabled { get; set; } = true;
+    public bool AllowReEnrollment { get; set; }
+    public WorkflowTriggerDto Trigger { get; set; } = new();
+    public List<WorkflowActionDto> Actions { get; set; } = [];
+}
+
+public sealed class WorkflowTriggerDto
+{
+    public string Type { get; set; } = "RECORD_CREATED";
+    public string? PropertyName { get; set; }
+    public string? ExpectedValue { get; set; }
+}
+
+public sealed class WorkflowActionDto
+{
+    public string Type { get; set; } = "SET_PROPERTY";
+    public string? PropertyName { get; set; }
+    public string? Value { get; set; }
+    public int DelaySeconds { get; set; }
+    public string? TargetUrl { get; set; }
+    public string? Subject { get; set; }
+    public string? Body { get; set; }
+    public string? ListId { get; set; }
+}
+
+public sealed class WorkflowExecutionDto
+{
+    public string ExecutionId { get; set; } = string.Empty;
+    public string WorkflowId { get; set; } = string.Empty;
+    public string WorkflowName { get; set; } = string.Empty;
+    public string ObjectTypeId { get; set; } = string.Empty;
+    public string ObjectId { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public DateTimeOffset StartedAt { get; set; }
+    public DateTimeOffset? CompletedAt { get; set; }
+    public List<string> Logs { get; set; } = [];
+}
+
+public sealed class ListSummaryDto
+{
+    public string ListId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string ObjectTypeId { get; set; } = "0-1";
+    public string ProcessingType { get; set; } = "MANUAL";
+    public int Size { get; set; }
+}
+
+public sealed class ToastMessage
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public string? Title { get; init; }
+    public string Message { get; init; } = string.Empty;
+    public string Type { get; init; } = "info";
+}
