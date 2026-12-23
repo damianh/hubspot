@@ -1,17 +1,50 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.CrmCard;
 
-internal class CrmCardRepository
+internal class CrmCardRepository : ISnapshotParticipant
 {
     private readonly TimeProvider _timeProvider;
     private readonly ConcurrentDictionary<string, List<JsonElement>> _cardsByApp = new();
     private int _nextId;
 
-
-
     public CrmCardRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
+
+    public string SnapshotKey => "crmCards";
+
+    public IReadOnlyDictionary<string, List<JsonElement>> GetAllCardsByApp() =>
+        _cardsByApp.ToDictionary(kv => kv.Key, kv => kv.Value.ToList());
+
+    public JsonElement ExportSnapshot() =>
+        JsonSerializer.SerializeToElement(new
+        {
+            nextId = _nextId,
+            cardsByApp = _cardsByApp.ToDictionary(kv => kv.Key, kv => kv.Value.ToList())
+        });
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        Reset();
+        if (state.TryGetProperty("nextId", out var nid) && nid.TryGetInt32(out var idVal)) _nextId = idVal;
+        if (state.TryGetProperty("cardsByApp", out var cEl) && cEl.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var appProp in cEl.EnumerateObject())
+            {
+                if (appProp.Value.ValueKind == JsonValueKind.Array)
+                {
+                    _cardsByApp[appProp.Name] = appProp.Value.EnumerateArray().Select(e => e.Clone()).ToList();
+                }
+            }
+        }
+    }
+
+    public void Reset()
+    {
+        _cardsByApp.Clear();
+        _nextId = 0;
+    }
 
     public Task<List<JsonElement>> GetCardsAsync(string appId)
     {

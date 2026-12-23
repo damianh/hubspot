@@ -1,17 +1,57 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.Timeline;
 
-internal class TimelineRepository
+internal class TimelineRepository : ISnapshotParticipant
 {
     private readonly TimeProvider _timeProvider;
     private readonly ConcurrentDictionary<string, TimelineEventTemplate> _templates = new();
     private readonly ConcurrentDictionary<string, TimelineEvent> _events = new();
     private readonly ConcurrentDictionary<string, List<string>> _objectEvents = new();
 
-
-
     public TimelineRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
+
+    public string SnapshotKey => "timeline";
+
+    public JsonElement ExportSnapshot() =>
+        JsonSerializer.SerializeToElement(new
+        {
+            templates = _templates.Values.ToList(),
+            events = _events.Values.ToList()
+        });
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        Reset();
+        if (state.TryGetProperty("templates", out var tEl) && tEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var t in tEl.Deserialize<List<TimelineEventTemplate>>() ?? [])
+            {
+                if (!string.IsNullOrEmpty(t.Id)) _templates[t.Id] = t;
+            }
+        }
+        if (state.TryGetProperty("events", out var eEl) && eEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var e in eEl.Deserialize<List<TimelineEvent>>() ?? [])
+            {
+                if (!string.IsNullOrEmpty(e.Id))
+                {
+                    _events[e.Id] = e;
+                    var key = $"{e.ObjectType}:{e.ObjectId}";
+                    _objectEvents.GetOrAdd(key, _ => []).Add(e.Id);
+                }
+            }
+        }
+    }
+
+    public void Reset()
+    {
+        _templates.Clear();
+        _events.Clear();
+        _objectEvents.Clear();
+    }
 
     public TimelineEventTemplate CreateEventTemplate(
         string name,

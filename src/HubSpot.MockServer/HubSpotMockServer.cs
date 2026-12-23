@@ -2,7 +2,9 @@ using DamianH.HubSpot.MockServer.Commands;
 using DamianH.HubSpot.MockServer.Core;
 using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
+using DamianH.HubSpot.MockServer.Policies;
 using DamianH.HubSpot.MockServer.Registry;
+using DamianH.HubSpot.MockServer.Seeds;
 using DamianH.HubSpot.MockServer.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -46,6 +48,12 @@ public class HubSpotMockServer : IAsyncDisposable
     public CalculatedPropertyEngine CalculatedProperties => _app.Services.GetRequiredService<CalculatedPropertyEngine>();
 
     public WorkflowEngine Workflows => _app.Services.GetRequiredService<WorkflowEngine>();
+
+    public SeedCatalog Seeds => _app.Services.GetRequiredService<SeedCatalog>();
+
+    public TokenBucketRateLimiter RateLimiter => _app.Services.GetRequiredService<TokenBucketRateLimiter>();
+
+    public FaultInjectionStore Faults => _app.Services.GetRequiredService<FaultInjectionStore>();
 
     public static Task<HubSpotMockServer> StartNew() => StartNew(null);
 

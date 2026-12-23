@@ -1,11 +1,13 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.Owner;
 
 /// <summary>
 /// Repository for managing HubSpot owners (users and teams)
 /// </summary>
-internal class OwnerRepository
+internal class OwnerRepository : ISnapshotParticipant
 {
     private readonly TimeProvider _timeProvider;
     private readonly ConcurrentDictionary<string, Owner> _owners = new();
@@ -16,6 +18,28 @@ internal class OwnerRepository
         _timeProvider = timeProvider;
         SeedDefaultOwners();
     }
+
+    public string SnapshotKey => "owners";
+
+    public JsonElement ExportSnapshot() =>
+        JsonSerializer.SerializeToElement(new { nextId = _nextId, owners = _owners.Values.ToList() });
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        _owners.Clear();
+        if (state.TryGetProperty("nextId", out var nid) && nid.TryGetInt32(out var idVal)) _nextId = idVal;
+        if (state.TryGetProperty("owners", out var ownersEl) && ownersEl.ValueKind == JsonValueKind.Array)
+        {
+            var list = ownersEl.Deserialize<List<Owner>>();
+            if (list is not null)
+            {
+                foreach (var o in list) _owners[o.Id] = o;
+            }
+        }
+        if (_owners.IsEmpty) SeedDefaultOwners();
+    }
+
+    public void Reset() => Clear();
 
     private void SeedDefaultOwners()
     {

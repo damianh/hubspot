@@ -1,19 +1,66 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
 using DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V3.Models;
 using DamianH.HubSpot.MockServer.Apis.Models;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.Webhook;
 
-internal class WebhookRepository
+internal class WebhookRepository : ISnapshotParticipant
 {
     private readonly TimeProvider _timeProvider;
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, SubscriptionResponse>> _subscriptions = new();
     private readonly ConcurrentDictionary<string, SettingsResponse> _settings = new();
     private int _subscriptionCounter;
 
-
-
     public WebhookRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
+
+    public string SnapshotKey => "webhooks";
+
+    public JsonElement ExportSnapshot() =>
+        JsonSerializer.SerializeToElement(new
+        {
+            subscriptionCounter = _subscriptionCounter,
+            settings = _settings.ToDictionary(kv => kv.Key, kv => new { targetUrl = kv.Value.TargetUrl, maxConcurrentRequests = kv.Value.Throttling?.MaxConcurrentRequests }),
+            subscriptions = _subscriptions.ToDictionary(
+                kv => kv.Key,
+                kv => kv.Value.Values.Select(s => new
+                {
+                    id = s.Id,
+                    eventType = s.EventType?.ToString(),
+                    objectTypeId = s.ObjectTypeId,
+                    propertyName = s.PropertyName,
+                    active = s.Active
+                }).ToList())
+        });
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        Reset();
+        if (state.TryGetProperty("settings", out var settingsEl) && settingsEl.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var appProp in settingsEl.EnumerateObject())
+            {
+                var targetUrl = appProp.Value.TryGetProperty("targetUrl", out var u) ? u.GetString() : null;
+                var maxConc = appProp.Value.TryGetProperty("maxConcurrentRequests", out var mc) && mc.TryGetInt32(out var m) ? m : 100;
+                if (!string.IsNullOrEmpty(targetUrl))
+                {
+                    UpdateSettings(appProp.Name, new WebhookSettingsChangeRequest
+                    {
+                        TargetUrl = targetUrl,
+                        Throttling = new WebhookThrottling { MaxConcurrentRequests = maxConc }
+                    });
+                }
+            }
+        }
+    }
+
+    public void Reset()
+    {
+        _subscriptions.Clear();
+        _settings.Clear();
+        _subscriptionCounter = 0;
+    }
 
     public SubscriptionResponse CreateSubscription(string appId, WebhookSubscriptionCreateRequest request)
     {

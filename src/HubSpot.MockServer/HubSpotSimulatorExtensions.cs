@@ -1,12 +1,15 @@
 using System.Text.Json.Serialization;
 using DamianH.HubSpot.MockServer.Apis.Models;
 using DamianH.HubSpot.MockServer.Commands;
+using DamianH.HubSpot.MockServer.ControlPlane;
 using DamianH.HubSpot.MockServer.Core;
 using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
 using DamianH.HubSpot.MockServer.Objects;
+using DamianH.HubSpot.MockServer.Policies;
 using DamianH.HubSpot.MockServer.Query;
 using DamianH.HubSpot.MockServer.Registry;
+using DamianH.HubSpot.MockServer.Seeds;
 using DamianH.HubSpot.MockServer.Repositories.AccountInfo;
 using DamianH.HubSpot.MockServer.Repositories.Association;
 using DamianH.HubSpot.MockServer.Repositories.Automation;
@@ -98,6 +101,17 @@ public static class HubSpotSimulatorExtensions
                 sp.GetRequiredService<ListRepository>(),
                 sp.GetRequiredService<SimulatorClock>(),
                 sp.GetRequiredService<IHttpClientFactory>()))
+            .AddSingleton<TokenBucketRateLimiter>()
+            .AddSingleton<FaultInjectionStore>()
+            .AddSingleton(sp => new SeedCatalog(
+                sp.GetRequiredService<PortalState>(),
+                sp.GetRequiredService<ObjectTypeRegistry>(),
+                sp.GetRequiredService<CommandBus>(),
+                sp.GetRequiredService<CalculatedPropertyEngine>(),
+                sp.GetRequiredService<DynamicListEngine>(),
+                sp.GetRequiredService<WorkflowEngine>(),
+                sp.GetRequiredService<ListRepository>(),
+                sp.GetRequiredService<SimulatorClock>()))
             .AddSingleton<PortalState>()
             .AddSingleton<WebhookEventChannel>()
             .AddSingleton(sp => new WebhookDeliveryService(
@@ -171,6 +185,10 @@ public static class HubSpotSimulatorExtensions
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<AssociationGraph>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<ListRepository>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<WorkflowEngine>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<WebhookRepository>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<OwnerRepository>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<TimelineRepository>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<CrmCardRepository>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<DomainEventBus>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<SimulatorOutbox>());
 
@@ -194,6 +212,9 @@ public static class HubSpotSimulatorExtensions
 
     public static WebApplication MapHubSpotSimulator(this WebApplication app)
     {
+        // Policy middleware (rate limiting + fault injection; skips /_sim and UI paths)
+        app.UseMiddleware<SimulatorPolicyMiddleware>();
+
         // Wire all registered event subscribers into DomainEventBus
         var eventBus = app.Services.GetRequiredService<DomainEventBus>();
         foreach (var subscriber in app.Services.GetServices<IDomainEventSubscriber>())
@@ -201,7 +222,23 @@ public static class HubSpotSimulatorExtensions
             eventBus.RegisterSubscriber(subscriber);
         }
 
+        // Apply optional startup seed preset or JSON snapshot file
+        var options = app.Services.GetRequiredService<HubSpotSimulatorOptions>();
+        if (!string.IsNullOrWhiteSpace(options.SeedFilePath) && File.Exists(options.SeedFilePath))
+        {
+            var portal = app.Services.GetRequiredService<PortalState>();
+            portal.ImportJson(File.ReadAllText(options.SeedFilePath));
+        }
+        else if (!string.IsNullOrWhiteSpace(options.SeedPreset))
+        {
+            var seeds = app.Services.GetRequiredService<SeedCatalog>();
+            seeds.ApplySeed(options.SeedPreset);
+        }
+
         ApiRoutes.RegisterV202609RouteAliases(app);
+
+        // Simulator control plane (/_sim/*)
+        ControlPlaneRoutes.MapControlPlane(app);
 
         // Standard CRM objects
         ApiRoutes.RegisterCrmCompanies(app);
