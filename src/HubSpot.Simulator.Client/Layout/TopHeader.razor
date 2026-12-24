@@ -1,6 +1,7 @@
 @inject SimulatorApiClient Api
 @inject SimulatorState State
 @inject NavigationManager Nav
+@implements IDisposable
 
 <header class="hs-topbar">
     <div class="hs-global-search">
@@ -86,6 +87,12 @@
     private bool _searching;
     private bool _showCreateMenu;
     private List<SearchHit> _hits = [];
+
+    protected override void OnInitialized() => State.OnChanged += HandleStateChanged;
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChanged -= HandleStateChanged;
 
     private async Task HandleSearchInput(ChangeEventArgs e)
     {

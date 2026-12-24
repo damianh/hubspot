@@ -6,6 +6,7 @@
     <AssemblyName>HubSpot.Simulator</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsTrimmable>false</IsTrimmable>
+    <DisableBuildCompression Condition="'$(Configuration)' == 'Debug'">true</DisableBuildCompression>
     <PackageReadmeFile />
     <PackageReadmePath />
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>

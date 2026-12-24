@@ -1,5 +1,6 @@
 @inject SimulatorState State
 @inject NavigationManager Nav
+@implements IDisposable
 
 <aside class="hs-nav-rail @(_collapsed ? "collapsed" : "")">
     <div class="hs-nav-brand">
@@ -145,6 +146,12 @@
 @code {
     private static readonly string[] CoreOrder = ["0-1", "0-2", "0-3", "0-5"];
     private bool _collapsed;
+
+    protected override void OnInitialized() => State.OnChanged += HandleStateChanged;
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChanged -= HandleStateChanged;
 
     private IEnumerable<ObjectTypeMeta> CoreCrmTypes =>
         CoreOrder

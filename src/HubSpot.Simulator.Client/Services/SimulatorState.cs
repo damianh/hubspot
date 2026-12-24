@@ -9,7 +9,7 @@ public sealed class SimulatorState(SimulatorApiClient api, IJSRuntime js) : IAsy
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private DotNetObjectReference<SimulatorState>? _dotNetRef;
-    private bool _initialized;
+    private Task? _initTask;
 
     public UiMetadataResponse Metadata { get; private set; } = new();
     public List<DomainEventDto> LiveEvents { get; } = [];
@@ -26,11 +26,14 @@ public sealed class SimulatorState(SimulatorApiClient api, IJSRuntime js) : IAsy
     public event Action? OnChanged;
     public event Action<DomainEventDto>? OnDomainEvent;
 
-    public async Task EnsureInitializedAsync()
+    public Task EnsureInitializedAsync()
     {
-        if (_initialized) return;
-        _initialized = true;
+        _initTask ??= InitializeCoreAsync();
+        return _initTask;
+    }
 
+    private async Task InitializeCoreAsync()
+    {
         await RefreshMetadataAsync();
         var recent = await api.GetEventsAsync(100);
         LiveEvents.Clear();
