@@ -223,7 +223,7 @@ internal static partial class Generator
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                MirrorDirectory(staging, output);
+                MirrorDirectoryWithBackup(staging, output, backup);
                 return;
             }
         }
@@ -247,10 +247,43 @@ internal static partial class Generator
         }
     }
 
+    internal static void MirrorDirectoryWithBackup(string source, string destination, string backup)
+    {
+        var backupCleanable = true;
+        try
+        {
+            MirrorDirectory(destination, backup);
+            try
+            {
+                MirrorDirectory(source, destination);
+            }
+            catch
+            {
+                try
+                {
+                    MirrorDirectory(backup, destination);
+                }
+                catch
+                {
+                    backupCleanable = false;
+                }
+                throw;
+            }
+        }
+        finally
+        {
+            if (backupCleanable && Directory.Exists(backup))
+            {
+                Directory.Delete(backup, true);
+            }
+        }
+    }
+
     private static void MirrorDirectory(string source, string destination)
     {
+        var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         Directory.CreateDirectory(destination);
-        var expectedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var expectedFiles = new HashSet<string>(comparer);
         foreach (var sourceFile in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(source, sourceFile);
@@ -271,7 +304,7 @@ internal static partial class Generator
 
         var expectedDirectories = Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories)
             .Select(dir => Path.GetRelativePath(source, dir))
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .ToHashSet(comparer);
         foreach (var existingDir in Directory.EnumerateDirectories(destination, "*", SearchOption.AllDirectories)
             .OrderByDescending(dir => dir.Length))
         {

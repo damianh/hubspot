@@ -219,6 +219,29 @@ public sealed class GeneratorTests
         workspace.TemporaryDirectories.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void MirrorDirectoryWithBackup_RollsBackDestinationOnFailure()
+    {
+        using var workspace = new Workspace();
+        var conflictDir = Path.Join(workspace.Output, "z-conflict");
+        Directory.CreateDirectory(conflictDir);
+        File.WriteAllText(Path.Join(conflictDir, "keep.txt"), "keep");
+
+        var staging = Path.Join(workspace.Project, "Generated.staging-test");
+        var backup = Path.Join(workspace.Project, "Generated.backup-test");
+        Directory.CreateDirectory(staging);
+        File.WriteAllText(Path.Join(staging, "old-client.txt"), "overwritten");
+        File.WriteAllText(Path.Join(staging, "a-new.txt"), "new");
+        File.WriteAllText(Path.Join(staging, "z-conflict"), "file colliding with existing directory");
+
+        Should.Throw<Exception>(() => Generator.MirrorDirectoryWithBackup(staging, workspace.Output, backup));
+
+        File.ReadAllText(workspace.OldClient).ShouldBe("existing client");
+        File.ReadAllText(Path.Join(conflictDir, "keep.txt")).ShouldBe("keep");
+        File.Exists(Path.Join(workspace.Output, "a-new.txt")).ShouldBeFalse();
+        Directory.Exists(backup).ShouldBeFalse();
+    }
+
     private static HubSpotApiCatalog Catalog(string group, string name, string version, string url) => new()
     {
         Results = [new() { Group = group, Name = name, Versions = [new() { Version = version, OpenApi = url }] }]
