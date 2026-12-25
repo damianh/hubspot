@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
       retry_version:
-        description: 'Existing release version to retry (for example 26.12.1)'
+        description: 'Existing release version to retry (for example 26.1225.1)'
         required: false
         type: string
         default: ''
@@ -30,7 +30,7 @@ jobs:
     steps:
     - uses: actions/checkout@v5
       with:
-        fetch-depth: 0  # Required to allocate the next monthly release revision
+        fetch-depth: 0  # Required to allocate the next daily release revision
     
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
@@ -49,7 +49,7 @@ jobs:
         retry_version = "${{ inputs.retry_version }}".strip()
         if retry_version:
             if not re.fullmatch(r"v?\d+\.\d+\.\d+", retry_version):
-                raise SystemExit("retry_version must use YY.M.REVISION")
+                raise SystemExit("retry_version must use YY.Mdd.N")
             version = retry_version.removeprefix("v")
             with open(os.environ["GITHUB_OUTPUT"], "a") as output:
                 output.write(f"version={version}\n")
@@ -59,13 +59,13 @@ jobs:
             raise SystemExit(0)
 
         now = datetime.datetime.now(datetime.timezone.utc)
-        prefix = f"{now.year % 100}.{now.month}"
+        prefix = f"{now.year % 100}.{now.month}{now.day:02d}"
         pattern = re.compile(rf"v{re.escape(prefix)}\.([1-9][0-9]*)")
         tags = subprocess.check_output(["git", "tag", "--list"], text=True).splitlines()
         revisions = [int(match[1]) for tag in tags if (match := pattern.fullmatch(tag))]
         revision = max(revisions, default=0) + 1
         if revision > 65534:
-            raise SystemExit("Monthly revision exceeds the .NET assembly version limit")
+            raise SystemExit("Daily revision exceeds the .NET assembly version limit")
         version = f"{prefix}.{revision}"
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
             output.write(f"version={version}\n")
@@ -96,6 +96,19 @@ jobs:
       run: |
         dotnet nuget add source --username ${{ github.repository_owner }} --password ${{ secrets.GITHUB_TOKEN }} --store-password-in-clear-text --name github "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" || true
         dotnet nuget push "./packages/*.nupkg" --source "github" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
+
+    - name: Publish Simulator container image to GHCR
+      env:
+        SDK_CONTAINER_REGISTRY_UNAME: ${{ github.actor }}
+        SDK_CONTAINER_REGISTRY_PWORD: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        dotnet publish src/HubSpot.Simulator/HubSpot.Simulator.csproj \
+          --configuration Release \
+          -t:PublishContainer \
+          -p:Version="$VERSION" \
+          -p:RuntimeIdentifiers="linux-x64;linux-arm64" \
+          -p:ContainerRegistry=ghcr.io \
+          -p:ContainerImageTags="$VERSION;latest"
     
     - name: NuGet login
       if: ${{ inputs.push_to_nuget }}

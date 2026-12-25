@@ -16,7 +16,7 @@ jobs:
 
     - name: Calculate CI version
       run: |
-        echo "VERSION=$(date -u +%y.%-m).0-ci.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+        echo "VERSION=$(date -u +%y.%-m%d).0-ci.$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
     
     - name: Setup .NET
       uses: actions/setup-dotnet@v5
@@ -46,7 +46,16 @@ jobs:
     
     - name: Build NuGet packages
       run: dotnet pack hubspot.slnx --no-build --configuration Release --output ./packages -p:Version="$VERSION"
-    
+
+    - name: Validate Simulator container image build
+      run: |
+        dotnet publish src/HubSpot.Simulator/HubSpot.Simulator.csproj \
+          --configuration Release \
+          --os linux --arch x64 \
+          -t:PublishContainer \
+          -p:Version="$VERSION" \
+          -p:ContainerArchiveOutputPath=./artifacts/hubspot-simulator.tar.gz
+
     - name: Upload NuGet packages
       uses: actions/upload-artifact@v4
       with:
@@ -60,3 +69,4 @@ jobs:
         echo "✅ Build completed" >> $GITHUB_STEP_SUMMARY
         echo "✅ Tests executed" >> $GITHUB_STEP_SUMMARY
         echo "✅ NuGet packages created" >> $GITHUB_STEP_SUMMARY
+        echo "✅ Simulator container image validated" >> $GITHUB_STEP_SUMMARY

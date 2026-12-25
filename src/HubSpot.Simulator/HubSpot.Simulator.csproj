@@ -10,13 +10,16 @@
     <PackageReadmeFile />
     <PackageReadmePath />
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
-    <ContainerRepository>hubspot-simulator</ContainerRepository>
+    <ContainerRepository>damianh/hubspot-simulator</ContainerRepository>
     <ContainerImageTag>latest</ContainerImageTag>
     <NoWarn>$(NoWarn);CA1031;CA1062;CA1305;CA1307;CA1308;CA1515;CA1848;CA1849;CA2007;IL2026</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <ContainerPort Include="8080" Type="tcp" />
+    <ContainerLabel Include="org.opencontainers.image.source" Value="https://github.com/damianh/hubspot" />
+    <ContainerLabel Include="org.opencontainers.image.description" Value="Purely in-memory HubSpot Simulator with Blazor WebAssembly UI" />
+    <ContainerLabel Include="org.opencontainers.image.licenses" Value="MIT" />
   </ItemGroup>
 
   <ItemGroup>
