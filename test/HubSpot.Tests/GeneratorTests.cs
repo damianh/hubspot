@@ -17,7 +17,10 @@ public sealed class GeneratorTests
                 {"version":"2026-09","openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/2/version/2026-09"}]},
               {"group":"Test","name":"At Debug","versions":[
                 {"version":"2027-03-beta","stage":"DEVELOPER_PREVIEW","introduction":null,
-                 "openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta"}]}
+                 "openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta"}]},
+              {"group":"CMS","name":"Comments Public Api (dbv)","versions":[
+                {"version":"2027-03-beta","stage":"LATEST","introduction":null,
+                 "openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/4/version/2027-03-beta"}]}
             ]}
             """)!;
 
@@ -25,13 +28,16 @@ public sealed class GeneratorTests
 
         entries.Select(entry => entry.RelativePath).ShouldBe(new[]
         {
+            Path.Join("CMS", "CommentsPublicApidbv", "V202703beta"),
             Path.Join("CRM", "Contacts", "V202609"),
             Path.Join("CRM", "Contacts", "V3"),
             Path.Join("Test", "AtDebug", "V202703beta")
         });
-        entries[2].ClassName.ShouldBe("HubSpotTestAtDebugV202703betaClient");
-        entries[2].NamespaceName.ShouldBe("DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta");
-        entries[2].OpenApi.ShouldBe("https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta");
+        entries[0].ClassName.ShouldBe("HubSpotCMSCommentsPublicApidbvV202703betaClient");
+        entries[0].NamespaceName.ShouldBe("DamianH.HubSpot.KiotaClient.CMS.CommentsPublicApidbv.V202703beta");
+        entries[3].ClassName.ShouldBe("HubSpotTestAtDebugV202703betaClient");
+        entries[3].NamespaceName.ShouldBe("DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta");
+        entries[3].OpenApi.ShouldBe("https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta");
     }
 
     [Fact]

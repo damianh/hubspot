@@ -103,6 +103,10 @@ internal static partial class Generator
         {
             sanitized = sanitized?.Replace("-", "");
         }
+        if (removeHyphens && !version)
+        {
+            sanitized = sanitized?.Replace("(", "").Replace(")", "");
+        }
         if (version)
         {
             sanitized = sanitized?.Replace(".", "");
@@ -191,29 +195,7 @@ internal static partial class Generator
             }
 
             await File.WriteAllLinesAsync(Path.Join(staging, "generated-report.txt"), report);
-            var hadOutput = Directory.Exists(output);
-            if (hadOutput)
-            {
-                Directory.Move(output, backup);
-            }
-
-            try
-            {
-                Directory.Move(staging, output);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                if (hadOutput)
-                {
-                    Directory.Move(backup, output);
-                }
-                throw;
-            }
-
-            if (hadOutput)
-            {
-                Directory.Delete(backup, true);
-            }
+            PromoteStagingDirectory(staging, output, backup);
             if (File.Exists(failureReport))
             {
                 File.Delete(failureReport);
@@ -226,6 +208,77 @@ internal static partial class Generator
             if (Directory.Exists(staging))
             {
                 Directory.Delete(staging, true);
+            }
+        }
+    }
+
+    private static void PromoteStagingDirectory(string staging, string output, string backup)
+    {
+        var hadOutput = Directory.Exists(output);
+        if (hadOutput)
+        {
+            try
+            {
+                Directory.Move(output, backup);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MirrorDirectory(staging, output);
+                return;
+            }
+        }
+
+        try
+        {
+            Directory.Move(staging, output);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (hadOutput)
+            {
+                Directory.Move(backup, output);
+            }
+            throw;
+        }
+
+        if (hadOutput)
+        {
+            Directory.Delete(backup, true);
+        }
+    }
+
+    private static void MirrorDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        var expectedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var sourceFile in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(source, sourceFile);
+            expectedFiles.Add(relative);
+            var targetFile = Path.Join(destination, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(targetFile)!);
+            File.Copy(sourceFile, targetFile, overwrite: true);
+        }
+
+        foreach (var existingFile in Directory.EnumerateFiles(destination, "*", SearchOption.AllDirectories))
+        {
+            var relative = Path.GetRelativePath(destination, existingFile);
+            if (!expectedFiles.Contains(relative))
+            {
+                File.Delete(existingFile);
+            }
+        }
+
+        var expectedDirectories = Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories)
+            .Select(dir => Path.GetRelativePath(source, dir))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var existingDir in Directory.EnumerateDirectories(destination, "*", SearchOption.AllDirectories)
+            .OrderByDescending(dir => dir.Length))
+        {
+            var relative = Path.GetRelativePath(destination, existingDir);
+            if (!expectedDirectories.Contains(relative) && !Directory.EnumerateFileSystemEntries(existingDir).Any())
+            {
+                Directory.Delete(existingDir, false);
             }
         }
     }
