@@ -36,22 +36,22 @@ namespace DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.CrmObjectSchemas.TwoZe
         /// <summary>
         /// Retrieve details of multiple custom object schemas by providing a batch request with specified inputs. This operation allows you to fetch schema information, including properties and associations, for multiple custom objects in a single API call.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaNoPaging"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaMarch2027NoPaging"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaNoPaging?> PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.ObjectSchemaBatchReadRequest body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaMarch2027NoPaging?> PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.ObjectSchemaBatchReadRequest body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaNoPaging> PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.ObjectSchemaBatchReadRequest body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaMarch2027NoPaging> PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.ObjectSchemaBatchReadRequest body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaNoPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaNoPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaMarch2027NoPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202609.Models.CollectionResponseObjectSchemaMarch2027NoPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieve details of multiple custom object schemas by providing a batch request with specified inputs. This operation allows you to fetch schema information, including properties and associations, for multiple custom objects in a single API call.

@@ -1,0 +1,35 @@
+{
+  "descriptionHash": "DC1DE5D6ABCB1D61BBC68E278AC98DEA841FF99D1D591536E45A583B5CE20CE7CFEC768526C70E8F8091484D95254B73B3EB2A5A605FDB8757195014C76440BD",
+  "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/276790/version/2027-03-beta",
+  "lockFileVersion": "1.0.0",
+  "kiotaVersion": "1.40.0",
+  "clientClassName": "HubSpotCRMFeedbackSubmissionsV202703betaClient",
+  "typeAccessModifier": "Public",
+  "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.FeedbackSubmissions.V202703beta",
+  "language": "CSharp",
+  "usesBackingStore": false,
+  "excludeBackwardCompatible": false,
+  "includeAdditionalData": true,
+  "disableSSLValidation": false,
+  "serializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Text.TextSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Form.FormSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Multipart.MultipartSerializationWriterFactory"
+  ],
+  "deserializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Text.TextParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Form.FormParseNodeFactory"
+  ],
+  "structuredMimeTypes": [
+    "application/json",
+    "text/plain;q=0.9",
+    "application/x-www-form-urlencoded;q=0.2",
+    "multipart/form-data;q=0.1"
+  ],
+  "includePatterns": [],
+  "excludePatterns": [],
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
+}

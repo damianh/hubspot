@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.DependentFieldFilter DependentCondition { get; set; }
 #endif
-        /// <summary>A form field that will be conditionally displayed based on whether the dependent condition is met.</summary>
+        /// <summary>Defines the field that is dependent on the specified condition. This can be one of several field types, such as EmailField, PhoneField, or DropdownField, among others.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.DependentField.DependentField_dependentField? DependentFieldProp { get; set; }

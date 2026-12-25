@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "FE55AF0C530E4FA7553EF0A78B3E985712E39C65B46A293DB50C7DFAC98AE0C272C67761DE97A22CB62E0F65636E297BF4F8ACEB11AC4FDC873089B0F9F10851",
+  "descriptionHash": "56639FEA881AB5E29DF394611890BC9BEAB1898C9D668A5C219AC91747026AC26FD3F3292B84394BA16D29B05D698071E52EC293F126CE6A0AA0043B5BB45DF6",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/22166/version/3",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMLimitsTrackingV3Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.LimitsTracking.V3",

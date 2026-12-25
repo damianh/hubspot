@@ -7,18 +7,19 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// Represents an operation for handling number properties in a list within the HubSpot ListAppService API. This component is used to define operations that involve number-based criteria, such as filtering or evaluating list items based on numerical values.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicNumberPropertyOperation : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The includeObjectsWithNoValueSet property</summary>
+        /// <summary>A boolean indicating whether to include objects that do not have a value set for the property.</summary>
         public bool? IncludeObjectsWithNoValueSet { get; set; }
-        /// <summary>The operationType property</summary>
+        /// <summary>A string indicating the type of operation. The default value is &apos;NUMBER&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicNumberPropertyOperation_operationType? OperationType { get; set; }
-        /// <summary>The operator property</summary>
+        /// <summary>A string representing the operator used in the operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Operator { get; set; }
@@ -26,7 +27,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Operator { get; set; }
 #endif
-        /// <summary>The value property</summary>
+        /// <summary>A number representing the value involved in the operation.</summary>
         public double? Value { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicNumberPropertyOperation"/> and sets the default values.

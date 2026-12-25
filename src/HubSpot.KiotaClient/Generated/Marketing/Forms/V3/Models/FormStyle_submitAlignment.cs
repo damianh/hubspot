@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>Horizontal alignment of the submit button. Values: left, center, right.</summary>
+    /// <summary>The alignment of the submit button. Valid values include &apos;left&apos;, &apos;right&apos;, and &apos;center&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum FormStyle_submitAlignment
     {

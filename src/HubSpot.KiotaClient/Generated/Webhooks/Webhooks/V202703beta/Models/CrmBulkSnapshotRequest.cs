@@ -24,8 +24,6 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
 #else
         public string ObjectTypeId { get; set; }
 #endif
-        /// <summary>The pointInTime property</summary>
-        public DateTimeOffset? PointInTime { get; set; }
         /// <summary>The propertyNameFilter property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -63,7 +61,6 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
             {
                 { "installPortalId", n => { InstallPortalId = n.GetLongValue(); } },
                 { "objectTypeId", n => { ObjectTypeId = n.GetStringValue(); } },
-                { "pointInTime", n => { PointInTime = n.GetDateTimeOffsetValue(); } },
                 { "propertyNameFilter", n => { PropertyNameFilter = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "updatedAfter", n => { UpdatedAfter = n.GetDateTimeOffsetValue(); } },
             };
@@ -77,7 +74,6 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteLongValue("installPortalId", InstallPortalId);
             writer.WriteStringValue("objectTypeId", ObjectTypeId);
-            writer.WriteDateTimeOffsetValue("pointInTime", PointInTime);
             writer.WriteCollectionOfPrimitiveValues<string>("propertyNameFilter", PropertyNameFilter);
             writer.WriteDateTimeOffsetValue("updatedAfter", UpdatedAfter);
             writer.WriteAdditionalData(AdditionalData);

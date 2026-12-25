@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 {
     /// <summary>
-    /// Links for where to check information related to the task. The `status` link gives the URL for where to check the status of the task.
+    /// An object containing key-value pairs where each key is a link name and each value is a string representing a URI. These links provide additional information or actions related to the import task.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ImportFromUrlTaskLocator_links : IAdditionalDataHolder, IParsable

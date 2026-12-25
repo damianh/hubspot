@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The width of the form background. Accepts percentage (e.g., &quot;100%&quot;) or pixel values (e.g., &quot;600px&quot;).</summary>
+        /// <summary>The width of the form&apos;s background. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? BackgroundWidth { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string BackgroundWidth { get; set; }
 #endif
-        /// <summary>Font family used throughout the form (e.g., &quot;arial, helvetica, sans-serif&quot;).</summary>
+        /// <summary>The font family to be used for the form text. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? FontFamily { get; set; }
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string FontFamily { get; set; }
 #endif
-        /// <summary>Hex color code for help text displayed below form fields.</summary>
+        /// <summary>The color of the help text in the form. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? HelpTextColor { get; set; }
@@ -38,7 +38,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string HelpTextColor { get; set; }
 #endif
-        /// <summary>Font size for help text. Accepts pixel values (e.g., &quot;11px&quot;).</summary>
+        /// <summary>The size of the help text in the form. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? HelpTextSize { get; set; }
@@ -46,7 +46,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string HelpTextSize { get; set; }
 #endif
-        /// <summary>Hex color code for field labels.</summary>
+        /// <summary>The color of the text for form labels. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? LabelTextColor { get; set; }
@@ -54,7 +54,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string LabelTextColor { get; set; }
 #endif
-        /// <summary>Font size for field labels. Accepts pixel values (e.g., &quot;11px&quot;).</summary>
+        /// <summary>The size of the text for form labels. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? LabelTextSize { get; set; }
@@ -62,7 +62,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string LabelTextSize { get; set; }
 #endif
-        /// <summary>Hex color code for legal consent text.</summary>
+        /// <summary>The color of the text for legal consent information. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? LegalConsentTextColor { get; set; }
@@ -70,7 +70,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string LegalConsentTextColor { get; set; }
 #endif
-        /// <summary>Font size for legal consent text. Accepts pixel values (e.g., &quot;14px&quot;).</summary>
+        /// <summary>The size of the text for legal consent information. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? LegalConsentTextSize { get; set; }
@@ -78,9 +78,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string LegalConsentTextSize { get; set; }
 #endif
-        /// <summary>Horizontal alignment of the submit button. Values: left, center, right.</summary>
+        /// <summary>The alignment of the submit button. Valid values include &apos;left&apos;, &apos;right&apos;, and &apos;center&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormStyle_submitAlignment? SubmitAlignment { get; set; }
-        /// <summary>Hex color code for the submit button background.</summary>
+        /// <summary>The background color of the submit button. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SubmitColor { get; set; }
@@ -88,7 +88,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string SubmitColor { get; set; }
 #endif
-        /// <summary>Hex color code for the submit button text.</summary>
+        /// <summary>The color of the text on the submit button. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SubmitFontColor { get; set; }
@@ -96,7 +96,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string SubmitFontColor { get; set; }
 #endif
-        /// <summary>Font size for submit button text. Accepts pixel values (e.g., &quot;12px&quot;).</summary>
+        /// <summary>The size of the submit button. This is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SubmitSize { get; set; }

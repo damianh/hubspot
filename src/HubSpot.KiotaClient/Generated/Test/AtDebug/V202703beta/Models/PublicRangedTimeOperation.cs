@@ -7,16 +7,17 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// Represents a time-based range operation used within the ListAppService API to filter or manipulate data based on time constraints. This component is utilized in scenarios where operations need to consider a range of time points, such as filtering records within a specific time frame.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicRangedTimeOperation : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The includeObjectsWithNoValueSet property</summary>
+        /// <summary>A boolean indicating whether objects with no value set should be included in the operation.</summary>
         public bool? IncludeObjectsWithNoValueSet { get; set; }
-        /// <summary>The lowerBoundEndpointBehavior property</summary>
+        /// <summary>A string specifying the behavior of the lower bound endpoint in the time range.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? LowerBoundEndpointBehavior { get; set; }
@@ -24,7 +25,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string LowerBoundEndpointBehavior { get; set; }
 #endif
-        /// <summary>The lowerBoundTimePoint property</summary>
+        /// <summary>An object representing the lower bound time point of the range, which can be a date point, indexed time point, or property-referenced time.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicRangedTimeOperation.PublicRangedTimeOperation_lowerBoundTimePoint? LowerBoundTimePoint { get; set; }
@@ -32,7 +33,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicRangedTimeOperation.PublicRangedTimeOperation_lowerBoundTimePoint LowerBoundTimePoint { get; set; }
 #endif
-        /// <summary>The operationType property</summary>
+        /// <summary>A string indicating the operation type, which is related to time range operations.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? OperationType { get; set; }
@@ -40,7 +41,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string OperationType { get; set; }
 #endif
-        /// <summary>The operator property</summary>
+        /// <summary>A string representing the operator used in the time range operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Operator { get; set; }
@@ -48,7 +49,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Operator { get; set; }
 #endif
-        /// <summary>The propertyParser property</summary>
+        /// <summary>A string that defines the property parser used in the operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? PropertyParser { get; set; }
@@ -56,9 +57,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string PropertyParser { get; set; }
 #endif
-        /// <summary>The type property</summary>
+        /// <summary>A string indicating the type of operation, which is &apos;TIME_RANGED&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicRangedTimeOperation_type? Type { get; set; }
-        /// <summary>The upperBoundEndpointBehavior property</summary>
+        /// <summary>A string specifying the behavior of the upper bound endpoint in the time range.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? UpperBoundEndpointBehavior { get; set; }
@@ -66,7 +67,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string UpperBoundEndpointBehavior { get; set; }
 #endif
-        /// <summary>The upperBoundTimePoint property</summary>
+        /// <summary>An object representing the upper bound time point of the range, which can be a date point, indexed time point, or property-referenced time.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicRangedTimeOperation.PublicRangedTimeOperation_upperBoundTimePoint? UpperBoundTimePoint { get; set; }

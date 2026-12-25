@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicEmailEventFilter component is used to define filters for email events within the HubSpot API. It specifies criteria for filtering email events based on various properties such as filter type, level, email ID, and more. This component is typically used in scenarios where email event data needs to be filtered or refined according to specific conditions.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicEmailEventFilter : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The appId property</summary>
+        /// <summary>A string representing the application ID associated with the email event.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? AppId { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string AppId { get; set; }
 #endif
-        /// <summary>The clickUrl property</summary>
+        /// <summary>A string representing the URL that is clicked in the email event.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ClickUrl { get; set; }
@@ -30,7 +31,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string ClickUrl { get; set; }
 #endif
-        /// <summary>The emailId property</summary>
+        /// <summary>A string representing the unique identifier of the email associated with the event.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? EmailId { get; set; }
@@ -38,9 +39,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string EmailId { get; set; }
 #endif
-        /// <summary>The filterType property</summary>
+        /// <summary>A string representing the type of filter being applied. This property is required.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicEmailEventFilter_filterType? FilterType { get; set; }
-        /// <summary>The level property</summary>
+        /// <summary>A string indicating the level of the email event filter.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Level { get; set; }
@@ -48,9 +49,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Level { get; set; }
 #endif
-        /// <summary>The operator property</summary>
+        /// <summary>A string that specifies the operator used in the filter condition.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicEmailEventFilter_operator? Operator { get; set; }
-        /// <summary>The pruningRefineBy property</summary>
+        /// <summary>An object that provides additional criteria for refining the filter. It can be one of several types such as PublicNumOccurrencesRefineBy, PublicSetOccurrencesRefineBy, etc.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicEmailEventFilter.PublicEmailEventFilter_pruningRefineBy? PruningRefineBy { get; set; }

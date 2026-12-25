@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The objectTypeId for both contact and company</summary>
+        /// <summary>A string representing the unique identifier for the type of object associated with this lifecycle stage.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ObjectTypeId { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string ObjectTypeId { get; set; }
 #endif
-        /// <summary>The internal name of the contact&apos;s lifecycle stage set when submitting a form</summary>
+        /// <summary>A string indicating the specific lifecycle stage value assigned to the object.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Value { get; set; }

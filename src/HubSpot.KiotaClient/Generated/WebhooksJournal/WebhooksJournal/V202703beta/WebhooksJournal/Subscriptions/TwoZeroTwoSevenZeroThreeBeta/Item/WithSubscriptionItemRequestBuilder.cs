@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
         {
         }
         /// <summary>
-        /// Delete a specific webhook journal subscription using its unique identifier. This operation is useful for managing and cleaning up subscriptions that are no longer needed in your HubSpot account.
+        /// Delete a subscription by its ID.
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -51,7 +51,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve details of a specific webhook subscription using its unique identifier. This endpoint is useful for obtaining information about a particular subscription, such as its actions, object type, and associated properties.
+        /// Retrieve a subscription by its ID.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -69,7 +69,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete a specific webhook journal subscription using its unique identifier. This operation is useful for managing and cleaning up subscriptions that are no longer needed in your HubSpot account.
+        /// Delete a subscription by its ID.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -87,7 +87,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             return requestInfo;
         }
         /// <summary>
-        /// Retrieve details of a specific webhook subscription using its unique identifier. This endpoint is useful for obtaining information about a particular subscription, such as its actions, object type, and associated properties.
+        /// Retrieve a subscription by its ID.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

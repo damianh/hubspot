@@ -17,34 +17,34 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
         /// <summary>The approvalStage property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_approvalStage? ApprovalStage { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicApprovalStageRuleRequest? ApprovalStage { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_approvalStage ApprovalStage { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicApprovalStageRuleRequest ApprovalStage { get; set; }
 #endif
         /// <summary>The noBackwardsMovementRule property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule? NoBackwardsMovementRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule? NoBackwardsMovementRule { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule NoBackwardsMovementRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule NoBackwardsMovementRule { get; set; }
 #endif
         /// <summary>The noSkippingStagesRule property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule? NoSkippingStagesRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule? NoSkippingStagesRule { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule NoSkippingStagesRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule NoSkippingStagesRule { get; set; }
 #endif
         /// <summary>The objectCreationRule property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_objectCreationRule? ObjectCreationRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicObjectCreationRule? ObjectCreationRule { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_objectCreationRule ObjectCreationRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicObjectCreationRule ObjectCreationRule { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest"/> and sets the default values.
@@ -71,10 +71,10 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "approvalStage", n => { ApprovalStage = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_approvalStage>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_approvalStage.CreateFromDiscriminatorValue); } },
-                { "noBackwardsMovementRule", n => { NoBackwardsMovementRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule.CreateFromDiscriminatorValue); } },
-                { "noSkippingStagesRule", n => { NoSkippingStagesRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule.CreateFromDiscriminatorValue); } },
-                { "objectCreationRule", n => { ObjectCreationRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_objectCreationRule>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_objectCreationRule.CreateFromDiscriminatorValue); } },
+                { "approvalStage", n => { ApprovalStage = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicApprovalStageRuleRequest>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicApprovalStageRuleRequest.CreateFromDiscriminatorValue); } },
+                { "noBackwardsMovementRule", n => { NoBackwardsMovementRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule.CreateFromDiscriminatorValue); } },
+                { "noSkippingStagesRule", n => { NoSkippingStagesRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule.CreateFromDiscriminatorValue); } },
+                { "objectCreationRule", n => { ObjectCreationRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicObjectCreationRule>(global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicObjectCreationRule.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -84,10 +84,10 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_approvalStage>("approvalStage", ApprovalStage);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule>("noBackwardsMovementRule", NoBackwardsMovementRule);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule>("noSkippingStagesRule", NoSkippingStagesRule);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPipelineRulesPatchRequest_objectCreationRule>("objectCreationRule", ObjectCreationRule);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicApprovalStageRuleRequest>("approvalStage", ApprovalStage);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule>("noBackwardsMovementRule", NoBackwardsMovementRule);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicSequenceValidationRule>("noSkippingStagesRule", NoSkippingStagesRule);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicObjectCreationRule>("objectCreationRule", ObjectCreationRule);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

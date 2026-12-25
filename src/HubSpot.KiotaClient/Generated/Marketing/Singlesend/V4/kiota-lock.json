@@ -2,7 +2,7 @@
   "descriptionHash": "26F4DB2CC336E835E982EE437D0F9505A6D54C6103A428DB71F37D5843F17E1324BEC8F8DB984E6E45773A8C9E84EDCB773EDA53B2EB043A449D2CCB341309B0",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/22208/version/4",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotMarketingSinglesendV4Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Marketing.Singlesend.V4",

@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>ID of the task</summary>
+        /// <summary>A string representing the unique identifier for the folder update task.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Id { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public string Id { get; set; }
 #endif
-        /// <summary>Links for where to check information related to the task. The `status` link gives the URL for where to check the status of the task.</summary>
+        /// <summary>An object containing additional properties, where each property is a string representing a URI related to the task.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderUpdateTaskLocator_links? Links { get; set; }

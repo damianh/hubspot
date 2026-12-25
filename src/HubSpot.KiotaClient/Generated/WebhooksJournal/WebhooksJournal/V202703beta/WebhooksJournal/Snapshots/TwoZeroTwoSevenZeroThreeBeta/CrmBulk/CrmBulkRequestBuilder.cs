@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
         {
         }
         /// <summary>
-        /// Create a bulk snapshot of CRM objects in a HubSpot account which has installed your app. This endpoint is useful for capturing a large set of CRM data. The request requires specifying the account ID, object type, and a filter for property names. The response will be accepted and processed asynchronously. Subject to daily rate limits. 
+        /// Start an asynchronous snapshot of all CRM objects of one type in an account that has installed your app. Results are written to your journal as `SNAPSHOT` entries, and the returned `id` can be passed to the status endpoint to check progress. This operation doesn&apos;t count toward the standard daily and ten-secondly rate limits. It&apos;s limited to 1 request per second per app, and 2 requests per app, per account, per object type, per day.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.CrmBulkSnapshotResponse"/></returns>
         /// <param name="body">The request body</param>
@@ -54,7 +54,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.CrmBulkSnapshotResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.CrmBulkSnapshotResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a bulk snapshot of CRM objects in a HubSpot account which has installed your app. This endpoint is useful for capturing a large set of CRM data. The request requires specifying the account ID, object type, and a filter for property names. The response will be accepted and processed asynchronously. Subject to daily rate limits. 
+        /// Start an asynchronous snapshot of all CRM objects of one type in an account that has installed your app. Results are written to your journal as `SNAPSHOT` entries, and the returned `id` can be passed to the status endpoint to check progress. This operation doesn&apos;t count toward the standard daily and ten-secondly rate limits. It&apos;s limited to 1 request per second per app, and 2 requests per app, per account, per object type, per day.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

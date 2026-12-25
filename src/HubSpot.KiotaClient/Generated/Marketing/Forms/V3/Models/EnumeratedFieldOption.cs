@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Additional descriptive text about the option.</summary>
+        /// <summary>A detailed explanation of the option, providing additional context or information.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Description { get; set; }
@@ -22,9 +22,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Description { get; set; }
 #endif
-        /// <summary>The order the choices will be displayed in.</summary>
+        /// <summary>An integer representing the position of the option in the list, determining the order in which it appears.</summary>
         public int? DisplayOrder { get; set; }
-        /// <summary>The visible label for this choice.</summary>
+        /// <summary>The display text for the option, shown to users in the form.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Label { get; set; }
@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Label { get; set; }
 #endif
-        /// <summary>The value which will be submitted if this choice is selected.</summary>
+        /// <summary>The underlying value associated with the option, used for data processing and storage.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Value { get; set; }

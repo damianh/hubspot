@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.We
         {
         }
         /// <summary>
-        /// Retrieve the status of a specific webhook journal entry using its unique status ID. This endpoint provides detailed information about the status, including whether it is pending, in progress, completed, failed, or expired. It is useful for monitoring and managing the state of webhook journal entries.
+        /// Retrieve the status of a snapshot request. Use the `snapshotStatusId` returned when the snapshot was requested.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.SnapshotStatusResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.We
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.SnapshotStatusResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.SnapshotStatusResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve the status of a specific webhook journal entry using its unique status ID. This endpoint provides detailed information about the status, including whether it is pending, in progress, completed, failed, or expired. It is useful for monitoring and managing the state of webhook journal entries.
+        /// Retrieve the status of a snapshot request. Use the `snapshotStatusId` returned when the snapshot was requested.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

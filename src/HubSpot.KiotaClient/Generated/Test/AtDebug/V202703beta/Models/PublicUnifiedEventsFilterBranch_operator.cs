@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string representing the operation to be performed on the events. Valid values are &apos;HAS_COMPLETED&apos; and &apos;HAS_NOT_COMPLETED&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicUnifiedEventsFilterBranch_operator
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "HAS_COMPLETED")]
         #pragma warning disable CS1591

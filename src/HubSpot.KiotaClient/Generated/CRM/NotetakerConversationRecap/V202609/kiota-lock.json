@@ -2,7 +2,7 @@
   "descriptionHash": "3569BCDC349D342962F9BC93D9A52AE1AC63BCE6C0AB0A5E0CFA3AA60C4799F99892AEF09A57B8BE81DED7EAB2F1F4DE8257317A2F501985A366C5419BC2DA43",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/164586/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMNotetakerConversationRecapV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.NotetakerConversationRecap.V202609",

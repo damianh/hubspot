@@ -7,6 +7,10 @@ namespace DamianH.HubSpot.KiotaClient.CRM.Imports.V202609.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum PublicImportError_errorType
     {
+        [EnumMember(Value = "ALTERNATE_ID_WHITESPACE")]
+        #pragma warning disable CS1591
+        ALTERNATE_ID_WHITESPACE,
+        #pragma warning restore CS1591
         [EnumMember(Value = "AMBIGUOUS_ENUMERATION_OPTION")]
         #pragma warning disable CS1591
         AMBIGUOUS_ENUMERATION_OPTION,
@@ -54,6 +58,14 @@ namespace DamianH.HubSpot.KiotaClient.CRM.Imports.V202609.Models
         [EnumMember(Value = "CREATE_ONLY_IMPORT")]
         #pragma warning disable CS1591
         CREATE_ONLY_IMPORT,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "DEPENDENT_RECORD_DUPLICATE_PARENT_IDENTIFIER")]
+        #pragma warning disable CS1591
+        DEPENDENT_RECORD_DUPLICATE_PARENT_IDENTIFIER,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "DEPENDENT_RECORD_MISSING_PARENT")]
+        #pragma warning disable CS1591
+        DEPENDENT_RECORD_MISSING_PARENT,
         #pragma warning restore CS1591
         [EnumMember(Value = "DUPLICATE_ALTERNATE_ID")]
         #pragma warning disable CS1591

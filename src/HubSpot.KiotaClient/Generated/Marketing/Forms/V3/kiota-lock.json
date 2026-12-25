@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "B477B1428C71866042067883E9FDC75470E235367AC07ABAEF994D3168C2A8B9FD137EAA940CF547039E940E2D04D5B6514D155D10794185E9A76C951ED5E0F8",
+  "descriptionHash": "C32B5DB6E6BCBA3088E6AFA88CBE6A62688D4029D5988804009B9029262305C418F2C9CF3A7D624FE5CD65CDBF859933DA7C9DF6192C3D222C2E5D721E5515B9",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/22204/version/3",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotMarketingFormsV3Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Marketing.Forms.V3",

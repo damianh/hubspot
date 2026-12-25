@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The legal consent type.</summary>
+    /// <summary>A string indicating the type of consent, which is &apos;explicit_consent_to_process&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum LegalConsentOptionsExplicitConsentToProcess_type
     {

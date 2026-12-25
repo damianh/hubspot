@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>The operation to be performed by the filter. It is a string and can have values such as &apos;FILLED_OUT&apos; or &apos;NOT_FILLED_OUT&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicFormSubmissionOnPageFilter_operator
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "FILLED_OUT")]
         #pragma warning disable CS1591

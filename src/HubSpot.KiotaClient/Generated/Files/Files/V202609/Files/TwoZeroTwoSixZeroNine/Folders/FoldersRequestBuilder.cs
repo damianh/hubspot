@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZeroNine.Folders.Item;
 using DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZeroNine.Folders.Search;
+using DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZeroNine.Folders.Update;
 using DamianH.HubSpot.KiotaClient.Files.Files.V202609.Models;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
@@ -23,6 +24,11 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZer
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZeroNine.Folders.Search.SearchRequestBuilder Search
         {
             get => new global::DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZeroNine.Folders.Search.SearchRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The update property</summary>
+        public global::DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZeroNine.Folders.Update.UpdateRequestBuilder Update
+        {
+            get => new global::DamianH.HubSpot.KiotaClient.Files.Files.V202609.Files.TwoZeroTwoSixZeroNine.Folders.Update.UpdateRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Files.Files.V202609.files.TwoZeroTwoSixZeroNine.folders.item collection</summary>
         /// <param name="position">The ID of the folder to retrieve.</param>

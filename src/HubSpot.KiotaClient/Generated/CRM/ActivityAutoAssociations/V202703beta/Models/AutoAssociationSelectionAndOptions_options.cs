@@ -28,5 +28,9 @@ namespace DamianH.HubSpot.KiotaClient.CRM.ActivityAutoAssociations.V202703beta.M
         #pragma warning disable CS1591
         FIVE_MOST_RECENTLY_ASSOCIATED,
         #pragma warning restore CS1591
+        [EnumMember(Value = "LOG_TO_PRIMARY")]
+        #pragma warning disable CS1591
+        LOG_TO_PRIMARY,
+        #pragma warning restore CS1591
     }
 }

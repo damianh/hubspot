@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models
 {
+    /// <summary>
+    /// The PublicNotAllFilterBranch component represents a filter branch used in HubSpot&apos;s ListAppService API to define complex filtering logic where not all conditions need to be met. It is typically used in scenarios where a combination of filters and filter branches are applied to refine data retrieval.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicNotAllFilterBranch : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The filterBranches property</summary>
+        /// <summary>An array of filter branches that can include various types such as PublicOrFilterBranch, PublicAndFilterBranch, and others, allowing for nested filtering logic.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.PublicNotAllFilterBranch.PublicNotAllFilterBranch_filterBranches>? FilterBranches { get; set; }
@@ -32,7 +33,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models
 #endif
         /// <summary>Indicates the type of filter branch, defaulting to NOT_ALL.</summary>
         public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.PublicNotAllFilterBranch_filterBranchType? FilterBranchType { get; set; }
-        /// <summary>The filters property</summary>
+        /// <summary>An array of filters that can include various types such as PublicPropertyFilter, PublicAssociationInListFilter, and others, used to apply specific conditions to the data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.PublicNotAllFilterBranch.PublicNotAllFilterBranch_filters>? Filters { get; set; }

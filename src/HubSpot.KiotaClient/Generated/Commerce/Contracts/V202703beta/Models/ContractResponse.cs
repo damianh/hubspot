@@ -241,7 +241,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
 #endif
         /// <summary>The date when the contract is set to renew, in ISO 8601 format.</summary>
         public Date? RenewalDate { get; set; }
-        /// <summary>The resumeDate property</summary>
+        /// <summary>The date a paused contract is scheduled to resume, in YYYY-MM-DD format. Only present when the contract is paused with a scheduled resume date.</summary>
         public Date? ResumeDate { get; set; }
         /// <summary>The sellerCompanyAddress property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -293,7 +293,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
 #endif
         /// <summary>The start date of the contract, in ISO 8601 format.</summary>
         public Date? StartDate { get; set; }
-        /// <summary>The current status of the contract. Valid values include &apos;DRAFT&apos;, &apos;ACTIVE&apos;, &apos;PAUSED&apos;, &apos;COMPLETED&apos;, and &apos;TERMINATED&apos;.</summary>
+        /// <summary>The current status of the contract. Valid values include &apos;DRAFT&apos;, &apos;SCHEDULED&apos;, &apos;ACTIVE&apos;, &apos;PAUSED&apos;, &apos;COMPLETED&apos;, and &apos;TERMINATED&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractResponse_status? Status { get; set; }
         /// <summary>Indicates whether the payment method should be stored at checkout.</summary>
         public bool? StorePaymentMethodAtCheckout { get; set; }

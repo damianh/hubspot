@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
     public partial class TasksRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Files.Files.V202603.files.TwoZeroTwoSixZeroThree.files.importFromUrl.async.tasks.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The unique identifier of the asynchronous file import task whose status is being retrieved.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.ImportFromUrl.Async.Tasks.Item.WithTaskItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.ImportFromUrl.Async.Tasks.Item.WithTaskItemRequestBuilder this[string position]
         {

@@ -15,18 +15,12 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>A string providing additional information about the option.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Description { get; set; }
-#nullable restore
-#else
-        public string Description { get; set; }
-#endif
+        /// <summary>The archived property</summary>
+        public bool? Archived { get; set; }
         /// <summary>An integer representing the order in which the option should be displayed relative to other options.</summary>
         public int? DisplayOrder { get; set; }
-        /// <summary>A boolean indicating whether the option is hidden from the user interface.</summary>
-        public bool? Hidden { get; set; }
+        /// <summary>The hideInForms property</summary>
+        public bool? HideInForms { get; set; }
         /// <summary>The display name of the option, shown to users.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -68,9 +62,9 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "description", n => { Description = n.GetStringValue(); } },
+                { "archived", n => { Archived = n.GetBoolValue(); } },
                 { "displayOrder", n => { DisplayOrder = n.GetIntValue(); } },
-                { "hidden", n => { Hidden = n.GetBoolValue(); } },
+                { "hideInForms", n => { HideInForms = n.GetBoolValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
                 { "value", n => { Value = n.GetStringValue(); } },
             };
@@ -82,9 +76,9 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteStringValue("description", Description);
+            writer.WriteBoolValue("archived", Archived);
             writer.WriteIntValue("displayOrder", DisplayOrder);
-            writer.WriteBoolValue("hidden", Hidden);
+            writer.WriteBoolValue("hideInForms", HideInForms);
             writer.WriteStringValue("label", Label);
             writer.WriteStringValue("value", Value);
             writer.WriteAdditionalData(AdditionalData);

@@ -35,10 +35,10 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         /// <summary>An object representing the business unit ID associated with the payment link.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_businessUnitId? BusinessUnitId { get; set; }
+        public string? BusinessUnitId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_businessUnitId BusinessUnitId { get; set; }
+        public string BusinessUnitId { get; set; }
 #endif
         /// <summary>A boolean indicating whether to collect the full billing address during checkout.</summary>
         public bool? CollectFullBillingAddress { get; set; }
@@ -54,21 +54,21 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
 #else
         public string CurrencyCode { get; set; }
 #endif
-        /// <summary>An object containing deal configuration settings.</summary>
+        /// <summary>The dealConfigurations property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_dealConfigurations? DealConfigurations { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DealConfigurations? DealConfigurations { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_dealConfigurations DealConfigurations { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DealConfigurations DealConfigurations { get; set; }
 #endif
         /// <summary>An object containing the HTML description of the payment link.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_descriptionHtml? DescriptionHtml { get; set; }
+        public string? DescriptionHtml { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_descriptionHtml DescriptionHtml { get; set; }
+        public string DescriptionHtml { get; set; }
 #endif
         /// <summary>The discount property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -83,28 +83,28 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         /// <summary>An object representing the discount object ID associated with the payment link.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_discountObjectId? DiscountObjectId { get; set; }
+        public string? DiscountObjectId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_discountObjectId DiscountObjectId { get; set; }
+        public string DiscountObjectId { get; set; }
 #endif
         /// <summary>An object representing the domain ID associated with the payment link.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_domainId? DomainId { get; set; }
+        public string? DomainId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_domainId DomainId { get; set; }
+        public string DomainId { get; set; }
 #endif
         /// <summary>A boolean indicating whether default checkout fees are enabled.</summary>
         public bool? EnableDefaultCheckoutFees { get; set; }
-        /// <summary>An object representing the expiration settings for the payment link.</summary>
+        /// <summary>The expirationSettings property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_expirationSettings? ExpirationSettings { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.ExpirationSettings? ExpirationSettings { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_expirationSettings ExpirationSettings { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.ExpirationSettings ExpirationSettings { get; set; }
 #endif
         /// <summary>An array of strings representing the IDs of fee objects associated with the payment link.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -157,10 +157,10 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         /// <summary>An object representing the success URL where the user is redirected after a successful transaction.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_successUrl? SuccessUrl { get; set; }
+        public string? SuccessUrl { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_successUrl SuccessUrl { get; set; }
+        public string SuccessUrl { get; set; }
 #endif
         /// <summary>An array of TaxRequest objects representing the taxes associated with the payment link.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -206,19 +206,19 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
                 { "acceptedPaymentMethods", n => { AcceptedPaymentMethods = n.GetCollectionOfEnumValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_acceptedPaymentMethods>()?.AsList(); } },
                 { "additionalFormFields", n => { AdditionalFormFields = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkFormField>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkFormField.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "automatedSalesTaxEnabled", n => { AutomatedSalesTaxEnabled = n.GetBoolValue(); } },
-                { "businessUnitId", n => { BusinessUnitId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_businessUnitId>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_businessUnitId.CreateFromDiscriminatorValue); } },
+                { "businessUnitId", n => { BusinessUnitId = n.GetStringValue(); } },
                 { "collectFullBillingAddress", n => { CollectFullBillingAddress = n.GetBoolValue(); } },
                 { "collectShippingAddress", n => { CollectShippingAddress = n.GetBoolValue(); } },
                 { "createContractOnPurchase", n => { CreateContractOnPurchase = n.GetBoolValue(); } },
                 { "currencyCode", n => { CurrencyCode = n.GetStringValue(); } },
-                { "dealConfigurations", n => { DealConfigurations = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_dealConfigurations>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_dealConfigurations.CreateFromDiscriminatorValue); } },
-                { "descriptionHtml", n => { DescriptionHtml = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_descriptionHtml>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_descriptionHtml.CreateFromDiscriminatorValue); } },
+                { "dealConfigurations", n => { DealConfigurations = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DealConfigurations>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DealConfigurations.CreateFromDiscriminatorValue); } },
+                { "descriptionHtml", n => { DescriptionHtml = n.GetStringValue(); } },
                 { "discount", n => { Discount = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DiscountRequest>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DiscountRequest.CreateFromDiscriminatorValue); } },
                 { "discountCodeEnabled", n => { DiscountCodeEnabled = n.GetBoolValue(); } },
-                { "discountObjectId", n => { DiscountObjectId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_discountObjectId>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_discountObjectId.CreateFromDiscriminatorValue); } },
-                { "domainId", n => { DomainId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_domainId>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_domainId.CreateFromDiscriminatorValue); } },
+                { "discountObjectId", n => { DiscountObjectId = n.GetStringValue(); } },
+                { "domainId", n => { DomainId = n.GetStringValue(); } },
                 { "enableDefaultCheckoutFees", n => { EnableDefaultCheckoutFees = n.GetBoolValue(); } },
-                { "expirationSettings", n => { ExpirationSettings = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_expirationSettings>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_expirationSettings.CreateFromDiscriminatorValue); } },
+                { "expirationSettings", n => { ExpirationSettings = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.ExpirationSettings>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.ExpirationSettings.CreateFromDiscriminatorValue); } },
                 { "feeObjectIds", n => { FeeObjectIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "fees", n => { Fees = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.FeeRequest>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.FeeRequest.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "includeEmailInSuccessRedirect", n => { IncludeEmailInSuccessRedirect = n.GetBoolValue(); } },
@@ -228,7 +228,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
                 { "paymentLinkName", n => { PaymentLinkName = n.GetStringValue(); } },
                 { "state", n => { State = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_state>(); } },
                 { "storePaymentMethodAtCheckout", n => { StorePaymentMethodAtCheckout = n.GetBoolValue(); } },
-                { "successUrl", n => { SuccessUrl = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_successUrl>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_successUrl.CreateFromDiscriminatorValue); } },
+                { "successUrl", n => { SuccessUrl = n.GetStringValue(); } },
                 { "taxObjectIds", n => { TaxObjectIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "taxes", n => { Taxes = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.TaxRequest>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.TaxRequest.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -243,19 +243,19 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
             writer.WriteCollectionOfEnumValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_acceptedPaymentMethods>("acceptedPaymentMethods", AcceptedPaymentMethods);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkFormField>("additionalFormFields", AdditionalFormFields);
             writer.WriteBoolValue("automatedSalesTaxEnabled", AutomatedSalesTaxEnabled);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_businessUnitId>("businessUnitId", BusinessUnitId);
+            writer.WriteStringValue("businessUnitId", BusinessUnitId);
             writer.WriteBoolValue("collectFullBillingAddress", CollectFullBillingAddress);
             writer.WriteBoolValue("collectShippingAddress", CollectShippingAddress);
             writer.WriteBoolValue("createContractOnPurchase", CreateContractOnPurchase);
             writer.WriteStringValue("currencyCode", CurrencyCode);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_dealConfigurations>("dealConfigurations", DealConfigurations);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_descriptionHtml>("descriptionHtml", DescriptionHtml);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DealConfigurations>("dealConfigurations", DealConfigurations);
+            writer.WriteStringValue("descriptionHtml", DescriptionHtml);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.DiscountRequest>("discount", Discount);
             writer.WriteBoolValue("discountCodeEnabled", DiscountCodeEnabled);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_discountObjectId>("discountObjectId", DiscountObjectId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_domainId>("domainId", DomainId);
+            writer.WriteStringValue("discountObjectId", DiscountObjectId);
+            writer.WriteStringValue("domainId", DomainId);
             writer.WriteBoolValue("enableDefaultCheckoutFees", EnableDefaultCheckoutFees);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_expirationSettings>("expirationSettings", ExpirationSettings);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.ExpirationSettings>("expirationSettings", ExpirationSettings);
             writer.WriteCollectionOfPrimitiveValues<string>("feeObjectIds", FeeObjectIds);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.FeeRequest>("fees", Fees);
             writer.WriteBoolValue("includeEmailInSuccessRedirect", IncludeEmailInSuccessRedirect);
@@ -265,7 +265,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
             writer.WriteStringValue("paymentLinkName", PaymentLinkName);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_state>("state", State);
             writer.WriteBoolValue("storePaymentMethodAtCheckout", StorePaymentMethodAtCheckout);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PaymentLinkUpdateRequest_successUrl>("successUrl", SuccessUrl);
+            writer.WriteStringValue("successUrl", SuccessUrl);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.TaxRequest>("taxes", Taxes);
             writer.WriteCollectionOfPrimitiveValues<string>("taxObjectIds", TaxObjectIds);
             writer.WriteAdditionalData(AdditionalData);

@@ -19,7 +19,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
     public partial class RecommendationsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.marketing.aeo.TwoZeroTwoSevenZeroThreeBeta.recommendations.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The unique identifier of the recommendation to retrieve.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Recommendations.Item.WithRecommendationItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Recommendations.Item.WithRecommendationItemRequestBuilder this[string position]
         {
@@ -47,7 +47,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
         {
         }
         /// <summary>
-        /// Retrieve a list of recommendations from the AnswerEngineVisibilityPublicApi. This endpoint allows users to filter and sort recommendations based on various criteria such as prompt ID, status, and recommendation type. It supports pagination and sorting to efficiently manage large sets of data.
+        /// Retrieve a list of recommendations from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort recommendations based on various criteria such as prompt ID, status, and recommendation type. It supports pagination to manage large sets of data.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicRecommendationForwardPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -65,7 +65,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicRecommendationForwardPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicRecommendationForwardPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a list of recommendations from the AnswerEngineVisibilityPublicApi. This endpoint allows users to filter and sort recommendations based on various criteria such as prompt ID, status, and recommendation type. It supports pagination and sorting to efficiently manage large sets of data.
+        /// Retrieve a list of recommendations from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort recommendations based on various criteria such as prompt ID, status, and recommendation type. It supports pagination to manage large sets of data.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -93,7 +93,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return new global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Recommendations.RecommendationsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieve a list of recommendations from the AnswerEngineVisibilityPublicApi. This endpoint allows users to filter and sort recommendations based on various criteria such as prompt ID, status, and recommendation type. It supports pagination and sorting to efficiently manage large sets of data.
+        /// Retrieve a list of recommendations from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort recommendations based on various criteria such as prompt ID, status, and recommendation type. It supports pagination to manage large sets of data.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class RecommendationsRequestBuilderGetQueryParameters 
@@ -108,99 +108,78 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             [QueryParameter("after")]
             public string After { get; set; }
 #endif
+            /// <summary>Filter recommendations created after a specific date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdAfter")]
             public string? CreatedAfter { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdAfter")]
             public string CreatedAfter { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter recommendations by their creation date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdAt")]
             public string? CreatedAt { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdAt")]
             public string CreatedAt { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter recommendations created before a specific date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdBefore")]
             public string? CreatedBefore { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdBefore")]
             public string CreatedBefore { get; set; }
-            #pragma warning restore CS1591
 #endif
             /// <summary>The maximum number of results to display per page.</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
+            /// <summary>Filter recommendations by a specific prompt ID.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("promptId")]
             public string? PromptId { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("promptId")]
             public string PromptId { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter recommendations by their type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("recommendationType")]
             public string? RecommendationType { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("recommendationType")]
             public string RecommendationType { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Specify the sorting order of the recommendations.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("sort")]
             public string? Sort { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("sort")]
             public string Sort { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter recommendations by their status.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("status")]
             public string? Status { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("status")]
             public string Status { get; set; }
-            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

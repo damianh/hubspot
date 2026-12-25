@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "5A1613E3249E3CF6148598EC987A4068C3BB00C75A7EA0308D15657312B9C0BEA04F097242C9AD6D8D9DA38DAA5C16D0C686F26665FEB815F77CDA88A5CD5AD7",
+  "descriptionHash": "E36C8ECD50845BBCB89F5E5D8333890E2DE8D7700C00D343530014701102053834CCAD607B77BB768BCA0379A1F6F9FA8E7F2E2DFBD7B9686238B8B3D3529DEC",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75375/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCMSSiteSearchV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CMS.SiteSearch.V202603",

@@ -402,3 +402,9 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Do not ignore generated Kiota client source files inside folders named like build/log directories (e.g. Developers/Logs/)
+!src/HubSpot.KiotaClient/Generated/**/
+!src/HubSpot.KiotaClient/Generated/**/*.cs
+!src/HubSpot.KiotaClient/Generated/**/kiota-lock.json
+!src/HubSpot.KiotaClient/Generated/generated-report.txt

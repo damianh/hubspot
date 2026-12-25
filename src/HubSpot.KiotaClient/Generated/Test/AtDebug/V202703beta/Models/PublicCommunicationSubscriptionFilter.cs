@@ -7,12 +7,13 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// Represents a filter for communication subscriptions in the HubSpot API, used to specify criteria for filtering communication subscriptions based on various parameters.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicCommunicationSubscriptionFilter : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
-        /// <summary>The acceptedOptStates property</summary>
+        /// <summary>An array of strings representing the opt-in states that are accepted for the subscription.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? AcceptedOptStates { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The businessUnitId property</summary>
+        /// <summary>A string representing the ID of the business unit associated with the subscription.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? BusinessUnitId { get; set; }
@@ -30,7 +31,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string BusinessUnitId { get; set; }
 #endif
-        /// <summary>The channel property</summary>
+        /// <summary>A string indicating the communication channel for the subscription.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Channel { get; set; }
@@ -38,9 +39,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Channel { get; set; }
 #endif
-        /// <summary>The filterType property</summary>
+        /// <summary>A string representing the type of filter. Defaults to &apos;COMMUNICATION_SUBSCRIPTION&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicCommunicationSubscriptionFilter_filterType? FilterType { get; set; }
-        /// <summary>The subscriptionIds property</summary>
+        /// <summary>An array of strings representing the IDs of the subscriptions to be filtered.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? SubscriptionIds { get; set; }
@@ -48,7 +49,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public List<string> SubscriptionIds { get; set; }
 #endif
-        /// <summary>The subscriptionType property</summary>
+        /// <summary>A string indicating the type of subscription being filtered.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SubscriptionType { get; set; }

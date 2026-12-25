@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicFormSubmissionFilter component is used to define criteria for filtering form submissions in HubSpot. It specifies the conditions under which a form submission is considered relevant, such as whether a form was filled out or not. This component is typically used in list filtering operations within the API.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicFormSubmissionFilter : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The coalescingRefineBy property</summary>
+        /// <summary>An optional refinement criterion used to coalesce form submissions based on specific conditions. It can be one of several types, similar to pruningRefineBy.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicFormSubmissionFilter.PublicFormSubmissionFilter_coalescingRefineBy? CoalescingRefineBy { get; set; }
@@ -22,9 +23,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicFormSubmissionFilter.PublicFormSubmissionFilter_coalescingRefineBy CoalescingRefineBy { get; set; }
 #endif
-        /// <summary>The filterType property</summary>
+        /// <summary>A string that specifies the type of filter being applied. The default value is &apos;FORM_SUBMISSION&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicFormSubmissionFilter_filterType? FilterType { get; set; }
-        /// <summary>The formId property</summary>
+        /// <summary>A string representing the unique identifier of the form to which the filter applies.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? FormId { get; set; }
@@ -32,9 +33,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string FormId { get; set; }
 #endif
-        /// <summary>The operator property</summary>
+        /// <summary>A string that defines the operation to be performed by the filter. Valid values include &apos;FILLED_OUT&apos; and &apos;NOT_FILLED_OUT&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicFormSubmissionFilter_operator? Operator { get; set; }
-        /// <summary>The pruningRefineBy property</summary>
+        /// <summary>An optional refinement criterion that further specifies the conditions for pruning form submissions. It can be one of several types, such as number of occurrences or timestamp comparisons.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicFormSubmissionFilter.PublicFormSubmissionFilter_pruningRefineBy? PruningRefineBy { get; set; }

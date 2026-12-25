@@ -684,6 +684,10 @@ namespace DamianH.HubSpot.KiotaClient.Conversations.CustomChannels.V202603.Model
         #pragma warning disable CS1591
         Hs_full_name_or_email,
         #pragma warning restore CS1591
+        [EnumMember(Value = "hs_geocode_mapping_id")]
+        #pragma warning disable CS1591
+        Hs_geocode_mapping_id,
+        #pragma warning restore CS1591
         [EnumMember(Value = "hs_geohash_1")]
         #pragma warning disable CS1591
         Hs_geohash_1,
@@ -760,6 +764,10 @@ namespace DamianH.HubSpot.KiotaClient.Conversations.CustomChannels.V202603.Model
         #pragma warning disable CS1591
         Hs_intent_signals_enabled,
         #pragma warning restore CS1591
+        [EnumMember(Value = "hs_internal_normalized_email")]
+        #pragma warning disable CS1591
+        Hs_internal_normalized_email,
+        #pragma warning restore CS1591
         [EnumMember(Value = "hs_ip_timezone")]
         #pragma warning disable CS1591
         Hs_ip_timezone,
@@ -795,6 +803,18 @@ namespace DamianH.HubSpot.KiotaClient.Conversations.CustomChannels.V202603.Model
         [EnumMember(Value = "hs_language")]
         #pragma warning disable CS1591
         Hs_language,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "hs_last_contacted_phone_number")]
+        #pragma warning disable CS1591
+        Hs_last_contacted_phone_number,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "hs_last_contacted_phone_number_nickname")]
+        #pragma warning disable CS1591
+        Hs_last_contacted_phone_number_nickname,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "hs_last_contacted_phone_number_timestamp")]
+        #pragma warning disable CS1591
+        Hs_last_contacted_phone_number_timestamp,
         #pragma warning restore CS1591
         [EnumMember(Value = "hs_last_metered_enrichment_timestamp")]
         #pragma warning disable CS1591
@@ -988,6 +1008,10 @@ namespace DamianH.HubSpot.KiotaClient.Conversations.CustomChannels.V202603.Model
         #pragma warning disable CS1591
         Hs_next_renewal_date,
         #pragma warning restore CS1591
+        [EnumMember(Value = "hs_normalized_email")]
+        #pragma warning disable CS1591
+        Hs_normalized_email,
+        #pragma warning restore CS1591
         [EnumMember(Value = "hs_notes_last_activity")]
         #pragma warning disable CS1591
         Hs_notes_last_activity,
@@ -1007,6 +1031,10 @@ namespace DamianH.HubSpot.KiotaClient.Conversations.CustomChannels.V202603.Model
         [EnumMember(Value = "hs_num_associated_open_deals")]
         #pragma warning disable CS1591
         Hs_num_associated_open_deals,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "hs_person_id")]
+        #pragma warning disable CS1591
+        Hs_person_id,
         #pragma warning restore CS1591
         [EnumMember(Value = "hs_persona")]
         #pragma warning disable CS1591
@@ -1163,6 +1191,14 @@ namespace DamianH.HubSpot.KiotaClient.Conversations.CustomChannels.V202603.Model
         [EnumMember(Value = "hs_sequences_is_enrolled")]
         #pragma warning disable CS1591
         Hs_sequences_is_enrolled,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "hs_sms_communication_subscriptions_opted_in")]
+        #pragma warning disable CS1591
+        Hs_sms_communication_subscriptions_opted_in,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "hs_sms_communication_subscriptions_opted_out")]
+        #pragma warning disable CS1591
+        Hs_sms_communication_subscriptions_opted_out,
         #pragma warning restore CS1591
         [EnumMember(Value = "hs_sms_mobilephone_communication_subscriptions_opted_in")]
         #pragma warning disable CS1591

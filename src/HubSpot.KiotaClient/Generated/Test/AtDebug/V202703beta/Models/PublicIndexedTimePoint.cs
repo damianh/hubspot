@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// Represents a specific point in time indexed by a reference, used within the API to define time-related operations or filters. It is utilized in contexts where a time point needs to be specified relative to a known index, such as &apos;now&apos; or &apos;today&apos;.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicIndexedTimePoint : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The indexReference property</summary>
+        /// <summary>An object that defines the reference point for the indexed time, which can be one of several predefined references like &apos;now&apos;, &apos;today&apos;, or a specific fiscal period.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicIndexedTimePoint.PublicIndexedTimePoint_indexReference? IndexReference { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicIndexedTimePoint.PublicIndexedTimePoint_indexReference IndexReference { get; set; }
 #endif
-        /// <summary>The offset property</summary>
+        /// <summary>The PublicIndexOffset component represents a set of time offsets used in various time-related operations within the API. It is utilized to specify adjustments in time units such as years, months, days, etc., and can be used in contexts where time manipulation is required.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicIndexOffset? Offset { get; set; }
@@ -30,9 +31,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicIndexOffset Offset { get; set; }
 #endif
-        /// <summary>The timeType property</summary>
+        /// <summary>A string indicating the type of time point, with a default value of &apos;INDEXED&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicIndexedTimePoint_timeType? TimeType { get; set; }
-        /// <summary>The timezoneSource property</summary>
+        /// <summary>A string representing the source of the timezone information.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TimezoneSource { get; set; }
@@ -40,7 +41,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string TimezoneSource { get; set; }
 #endif
-        /// <summary>The zoneId property</summary>
+        /// <summary>A string specifying the ID of the timezone.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ZoneId { get; set; }

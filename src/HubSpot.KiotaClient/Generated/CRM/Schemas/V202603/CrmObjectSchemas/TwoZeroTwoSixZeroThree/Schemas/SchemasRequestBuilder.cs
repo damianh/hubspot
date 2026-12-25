@@ -55,20 +55,20 @@ namespace DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.CrmObjectSchemas.TwoZe
         /// <summary>
         /// Retrieve all custom object schemas, with options to include property definitions, association definitions, and audit metadata.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaNoPaging"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaMarch2027NoPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaNoPaging?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.CrmObjectSchemas.TwoZeroTwoSixZeroThree.Schemas.SchemasRequestBuilder.SchemasRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaMarch2027NoPaging?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.CrmObjectSchemas.TwoZeroTwoSixZeroThree.Schemas.SchemasRequestBuilder.SchemasRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaNoPaging> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.CrmObjectSchemas.TwoZeroTwoSixZeroThree.Schemas.SchemasRequestBuilder.SchemasRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaMarch2027NoPaging> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.CrmObjectSchemas.TwoZeroTwoSixZeroThree.Schemas.SchemasRequestBuilder.SchemasRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaNoPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaNoPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaMarch2027NoPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.CRM.Schemas.V202603.Models.CollectionResponseObjectSchemaMarch2027NoPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Create a new custom object schema by defining its properties and associations.

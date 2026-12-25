@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicUnifiedEventsFilter component is used to define a filter for unified events in the HubSpot API. It specifies the criteria for filtering events based on their type and other refining conditions. This component is typically used within filter branches to refine event data based on specific conditions.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicUnifiedEventsFilter : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The coalescingRefineBy property</summary>
+        /// <summary>An optional refinement condition used to coalesce events based on specific criteria, such as number of occurrences or time range.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicUnifiedEventsFilter.PublicUnifiedEventsFilter_coalescingRefineBy? CoalescingRefineBy { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicUnifiedEventsFilter.PublicUnifiedEventsFilter_coalescingRefineBy CoalescingRefineBy { get; set; }
 #endif
-        /// <summary>The eventTypeId property</summary>
+        /// <summary>A string representing the unique identifier for the event type being filtered.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? EventTypeId { get; set; }
@@ -30,7 +31,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string EventTypeId { get; set; }
 #endif
-        /// <summary>The filterLines property</summary>
+        /// <summary>An array of filters that are applied to the events. Each filter specifies additional criteria for refining the event data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicEventFilterMetadata>? FilterLines { get; set; }
@@ -38,9 +39,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicEventFilterMetadata> FilterLines { get; set; }
 #endif
-        /// <summary>The filterType property</summary>
+        /// <summary>A string that specifies the type of filter, defaulting to &apos;UNIFIED_EVENTS&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicUnifiedEventsFilter_filterType? FilterType { get; set; }
-        /// <summary>The pruningRefineBy property</summary>
+        /// <summary>An optional refinement condition used to prune the events based on specific criteria, such as number of occurrences or time range.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicUnifiedEventsFilter.PublicUnifiedEventsFilter_pruningRefineBy? PruningRefineBy { get; set; }

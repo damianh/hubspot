@@ -31,6 +31,10 @@ namespace DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V202603.Models
         #pragma warning disable CS1591
         Json,
         #pragma warning restore CS1591
+        [EnumMember(Value = "lookup")]
+        #pragma warning disable CS1591
+        Lookup,
+        #pragma warning restore CS1591
         [EnumMember(Value = "number")]
         #pragma warning disable CS1591
         Number,

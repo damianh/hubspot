@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.AppLifecycleEventSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.AssociationSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.GdprPrivacyDeletionSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.ListMembershipSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.ObjectSubscriptionUpsertRequest"/>
+    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.AppLifecycleEventSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.AssociationSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.EventSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.GdprPrivacyDeletionSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.ListMembershipSubscriptionUpsertRequest"/>, <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.ObjectSubscriptionUpsertRequest"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SubscriptionUpsertRequest : IComposedTypeWrapper, IParsable
@@ -28,6 +28,14 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
 #nullable restore
 #else
         public global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.AssociationSubscriptionUpsertRequest AssociationSubscriptionUpsertRequest { get; set; }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.EventSubscriptionUpsertRequest"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.EventSubscriptionUpsertRequest? EventSubscriptionUpsertRequest { get; set; }
+#nullable restore
+#else
+        public global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.EventSubscriptionUpsertRequest EventSubscriptionUpsertRequest { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.GdprPrivacyDeletionSubscriptionUpsertRequest"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -71,6 +79,10 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
             {
                 result.AssociationSubscriptionUpsertRequest = new global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.AssociationSubscriptionUpsertRequest();
             }
+            else if("EventSubscriptionUpsertRequest".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.EventSubscriptionUpsertRequest = new global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.EventSubscriptionUpsertRequest();
+            }
             else if("GdprPrivacyDeletionSubscriptionUpsertRequest".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.GdprPrivacyDeletionSubscriptionUpsertRequest = new global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.GdprPrivacyDeletionSubscriptionUpsertRequest();
@@ -98,6 +110,10 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
             else if(AssociationSubscriptionUpsertRequest != null)
             {
                 return AssociationSubscriptionUpsertRequest.GetFieldDeserializers();
+            }
+            else if(EventSubscriptionUpsertRequest != null)
+            {
+                return EventSubscriptionUpsertRequest.GetFieldDeserializers();
             }
             else if(GdprPrivacyDeletionSubscriptionUpsertRequest != null)
             {
@@ -127,6 +143,10 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models
             else if(AssociationSubscriptionUpsertRequest != null)
             {
                 writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.AssociationSubscriptionUpsertRequest>(null, AssociationSubscriptionUpsertRequest);
+            }
+            else if(EventSubscriptionUpsertRequest != null)
+            {
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202703beta.Models.EventSubscriptionUpsertRequest>(null, EventSubscriptionUpsertRequest);
             }
             else if(GdprPrivacyDeletionSubscriptionUpsertRequest != null)
             {

@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Generates signed URL that allows temporary access to a private file.
+        /// Retrieve a signed URL for a specific file in your HubSpot account. This endpoint allows you to specify the size of the file, the expiration time for the URL, and whether the image should be upscaled. It is useful for securely sharing files with controlled access.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.SignedUrl"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.SignedUrl>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.SignedUrl.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Generates signed URL that allows temporary access to a private file.
+        /// Retrieve a signed URL for a specific file in your HubSpot account. This endpoint allows you to specify the size of the file, the expiration time for the URL, and whether the image should be upscaled. It is useful for securely sharing files with controlled access.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -80,37 +80,31 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return new global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Item.SignedUrl.SignedUrlRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Generates signed URL that allows temporary access to a private file.
+        /// Retrieve a signed URL for a specific file in your HubSpot account. This endpoint allows you to specify the size of the file, the expiration time for the URL, and whether the image should be upscaled. It is useful for securely sharing files with controlled access.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class SignedUrlRequestBuilderGetQueryParameters 
         {
-            #pragma warning disable CS1591
+            /// <summary>The number of seconds until the signed URL expires. This controls how long the URL will remain valid.</summary>
             [QueryParameter("expirationSeconds")]
             public long? ExpirationSeconds { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>The desired size of the file. Valid values are &apos;thumb&apos;, &apos;icon&apos;, &apos;medium&apos;, and &apos;preview&apos;.</summary>
             [Obsolete("This property is deprecated, use SizeAsGetSizeQueryParameterType instead")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("size")]
             public string? Size { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("size")]
             public string Size { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>The desired size of the file. Valid values are &apos;thumb&apos;, &apos;icon&apos;, &apos;medium&apos;, and &apos;preview&apos;.</summary>
             [QueryParameter("size")]
             public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Item.SignedUrl.GetSizeQueryParameterType? SizeAsGetSizeQueryParameterType { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>A boolean indicating whether the image should be upscaled if the requested size is larger than the original.</summary>
             [QueryParameter("upscale")]
             public bool? Upscale { get; set; }
-            #pragma warning restore CS1591
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

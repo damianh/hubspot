@@ -26,7 +26,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #endif
         /// <summary>An integer representing the unique identifier of the HubSpot portal associated with the CRM object snapshot. It is in int64 format.</summary>
         public long? PortalId { get; set; }
-        /// <summary>A string in UUID format representing the status identifier of the snapshot operation.</summary>
+        /// <summary>The ID for tracking this snapshot. Pass it to the status endpoint to check progress.</summary>
         public Guid? SnapshotStatusId { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.CrmObjectSnapshotResponse"/> and sets the default values.

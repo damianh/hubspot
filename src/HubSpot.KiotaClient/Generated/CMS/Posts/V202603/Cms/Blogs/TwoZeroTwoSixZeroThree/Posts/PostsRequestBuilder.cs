@@ -2,7 +2,6 @@
 #pragma warning disable CS0618
 using DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Batch;
 using DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Clone;
-using DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Cursor;
 using DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Item;
 using DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.MultiLanguage;
 using DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Schedule;
@@ -32,11 +31,6 @@ namespace DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZ
         public global::DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Clone.CloneRequestBuilder Clone
         {
             get => new global::DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Clone.CloneRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The cursor property</summary>
-        public global::DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Cursor.CursorRequestBuilder Cursor
-        {
-            get => new global::DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.Cursor.CursorRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The multiLanguage property</summary>
         public global::DamianH.HubSpot.KiotaClient.CMS.Posts.V202603.Cms.Blogs.TwoZeroTwoSixZeroThree.Posts.MultiLanguage.MultiLanguageRequestBuilder MultiLanguage

@@ -7,18 +7,19 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// Represents a refinement criterion based on the number of occurrences, used in filtering operations within the ListAppService API. This component is typically used to specify the minimum and maximum number of times an event or condition should occur.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicNumOccurrencesRefineBy : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The maxOccurrences property</summary>
+        /// <summary>An integer specifying the maximum number of occurrences allowed.</summary>
         public int? MaxOccurrences { get; set; }
-        /// <summary>The minOccurrences property</summary>
+        /// <summary>An integer specifying the minimum number of occurrences required.</summary>
         public int? MinOccurrences { get; set; }
-        /// <summary>The type property</summary>
+        /// <summary>A string indicating the type of refinement, which is &apos;NUM_OCCURRENCES&apos; by default.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicNumOccurrencesRefineBy_type? Type { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicNumOccurrencesRefineBy"/> and sets the default values.

@@ -31,7 +31,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             get => new global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Folders.Update.UpdateRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Files.Files.V202603.files.TwoZeroTwoSixZeroThree.folders.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The unique identifier of the folder to retrieve.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Folders.Item.FolderItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Folders.Item.FolderItemRequestBuilder this[string position]
         {
@@ -59,7 +59,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Creates a folder.
+        /// Create a new folder in the HubSpot file manager. This endpoint allows you to organize files by creating folders with specified names and optional parent folder IDs. It is useful for managing and structuring files within your HubSpot account.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder"/></returns>
         /// <param name="body">The request body</param>
@@ -79,7 +79,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Creates a folder.
+        /// Create a new folder in the HubSpot file manager. This endpoint allows you to organize files by creating folders with specified names and optional parent folder IDs. It is useful for managing and structuring files within your HubSpot account.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

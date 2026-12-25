@@ -15,84 +15,72 @@ namespace DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models
         /// <summary>The IDs of the access groups permitted to view the article. Used when accessType is ACCESS_GROUP_MEMBERSHIP.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessGroupIds? AccessGroupIds { get; set; }
+        public List<string>? AccessGroupIds { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessGroupIds AccessGroupIds { get; set; }
+        public List<string> AccessGroupIds { get; set; }
 #endif
         /// <summary>The access level of the article: PUBLIC, ACCESS_GROUP_MEMBERSHIP, or SSO_LOGIN.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessType? AccessType { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessType AccessType { get; set; }
-#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The visibility state for this article in the dashboard.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_archivedInDashboard? ArchivedInDashboard { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_archivedInDashboard ArchivedInDashboard { get; set; }
-#endif
+        public bool? ArchivedInDashboard { get; set; }
         /// <summary>The article’s HTML content.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_body? Body { get; set; }
+        public string? Body { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_body Body { get; set; }
+        public string Body { get; set; }
 #endif
         /// <summary>The ID of the category the article belongs to.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_categoryId? CategoryId { get; set; }
+        public string? CategoryId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_categoryId CategoryId { get; set; }
+        public string CategoryId { get; set; }
 #endif
         /// <summary>A brief description of the article, used for SEO.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_metaDescription? MetaDescription { get; set; }
+        public string? MetaDescription { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_metaDescription MetaDescription { get; set; }
+        public string MetaDescription { get; set; }
 #endif
         /// <summary>The URL path segment for the article. This is combined with the knowledge base’s domain to form the article’s full URL (see the URL field on the response).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_path? Path { get; set; }
+        public string? Path { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_path Path { get; set; }
+        public string Path { get; set; }
 #endif
         /// <summary>The subtitle of the article.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_subtitle? Subtitle { get; set; }
+        public string? Subtitle { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_subtitle Subtitle { get; set; }
+        public string Subtitle { get; set; }
 #endif
         /// <summary>The IDs of tags associated with the article.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_tagIds? TagIds { get; set; }
+        public List<string>? TagIds { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_tagIds TagIds { get; set; }
+        public List<string> TagIds { get; set; }
 #endif
         /// <summary>The title of the article.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_title? Title { get; set; }
+        public string? Title { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_title Title { get; set; }
+        public string Title { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest"/> and sets the default values.
@@ -119,16 +107,16 @@ namespace DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "accessGroupIds", n => { AccessGroupIds = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessGroupIds>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessGroupIds.CreateFromDiscriminatorValue); } },
-                { "accessType", n => { AccessType = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessType>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessType.CreateFromDiscriminatorValue); } },
-                { "archivedInDashboard", n => { ArchivedInDashboard = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_archivedInDashboard>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_archivedInDashboard.CreateFromDiscriminatorValue); } },
-                { "body", n => { Body = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_body>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_body.CreateFromDiscriminatorValue); } },
-                { "categoryId", n => { CategoryId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_categoryId>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_categoryId.CreateFromDiscriminatorValue); } },
-                { "metaDescription", n => { MetaDescription = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_metaDescription>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_metaDescription.CreateFromDiscriminatorValue); } },
-                { "path", n => { Path = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_path>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_path.CreateFromDiscriminatorValue); } },
-                { "subtitle", n => { Subtitle = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_subtitle>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_subtitle.CreateFromDiscriminatorValue); } },
-                { "tagIds", n => { TagIds = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_tagIds>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_tagIds.CreateFromDiscriminatorValue); } },
-                { "title", n => { Title = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_title>(global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_title.CreateFromDiscriminatorValue); } },
+                { "accessGroupIds", n => { AccessGroupIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "accessType", n => { AccessType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessType>(); } },
+                { "archivedInDashboard", n => { ArchivedInDashboard = n.GetBoolValue(); } },
+                { "body", n => { Body = n.GetStringValue(); } },
+                { "categoryId", n => { CategoryId = n.GetStringValue(); } },
+                { "metaDescription", n => { MetaDescription = n.GetStringValue(); } },
+                { "path", n => { Path = n.GetStringValue(); } },
+                { "subtitle", n => { Subtitle = n.GetStringValue(); } },
+                { "tagIds", n => { TagIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "title", n => { Title = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -138,16 +126,16 @@ namespace DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessGroupIds>("accessGroupIds", AccessGroupIds);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessType>("accessType", AccessType);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_archivedInDashboard>("archivedInDashboard", ArchivedInDashboard);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_body>("body", Body);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_categoryId>("categoryId", CategoryId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_metaDescription>("metaDescription", MetaDescription);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_path>("path", Path);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_subtitle>("subtitle", Subtitle);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_tagIds>("tagIds", TagIds);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_title>("title", Title);
+            writer.WriteCollectionOfPrimitiveValues<string>("accessGroupIds", AccessGroupIds);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CMS.KnowledgeBase.V202703beta.Models.UpdateArticleDraftRequest_accessType>("accessType", AccessType);
+            writer.WriteBoolValue("archivedInDashboard", ArchivedInDashboard);
+            writer.WriteStringValue("body", Body);
+            writer.WriteStringValue("categoryId", CategoryId);
+            writer.WriteStringValue("metaDescription", MetaDescription);
+            writer.WriteStringValue("path", Path);
+            writer.WriteStringValue("subtitle", Subtitle);
+            writer.WriteCollectionOfPrimitiveValues<string>("tagIds", TagIds);
+            writer.WriteStringValue("title", Title);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

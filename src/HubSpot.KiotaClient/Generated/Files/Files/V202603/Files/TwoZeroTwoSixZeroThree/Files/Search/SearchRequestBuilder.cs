@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Search through files in the file manager. Does not display hidden or archived files.
+        /// Search for files in the HubSpot File Manager using various filters and criteria. This endpoint allows you to retrieve files based on properties such as creation date, size, type, and more. It supports pagination and sorting to help manage large sets of results efficiently.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.CollectionResponseFile"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.CollectionResponseFile>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.CollectionResponseFile.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Search through files in the file manager. Does not display hidden or archived files.
+        /// Search for files in the HubSpot File Manager using various filters and criteria. This endpoint allows you to retrieve files based on properties such as creation date, size, type, and more. It supports pagination and sorting to help manage large sets of results efficiently.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -80,12 +80,12 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return new global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Search.SearchRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Search through files in the file manager. Does not display hidden or archived files.
+        /// Search for files in the HubSpot File Manager using various filters and criteria. This endpoint allows you to retrieve files based on properties such as creation date, size, type, and more. It supports pagination and sorting to help manage large sets of results efficiently.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class SearchRequestBuilderGetQueryParameters 
         {
-            /// <summary>The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.</summary>
+            /// <summary>A cursor token for pagination. Use the value from the previous response&apos;s paging.next.after field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             [QueryParameter("after")]
@@ -95,253 +95,195 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             [QueryParameter("after")]
             public string After { get; set; }
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files based on whether they allow anonymous access.</summary>
             [QueryParameter("allowsAnonymousAccess")]
             public bool? AllowsAnonymousAccess { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>A cursor token to retrieve the previous page of results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("before")]
             public string? Before { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("before")]
             public string Before { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files created at this date and time.</summary>
             [QueryParameter("createdAt")]
             public DateTimeOffset? CreatedAt { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files created on or after this date and time.</summary>
             [QueryParameter("createdAtGte")]
             public DateTimeOffset? CreatedAtGte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files created on or before this date and time.</summary>
             [QueryParameter("createdAtLte")]
             public DateTimeOffset? CreatedAtLte { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>Filter files by encoding type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("encoding")]
             public string? Encoding { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("encoding")]
             public string Encoding { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files by expiration date and time.</summary>
             [QueryParameter("expiresAt")]
             public DateTimeOffset? ExpiresAt { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files expiring on or after this date and time.</summary>
             [QueryParameter("expiresAtGte")]
             public DateTimeOffset? ExpiresAtGte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files expiring on or before this date and time.</summary>
             [QueryParameter("expiresAtLte")]
             public DateTimeOffset? ExpiresAtLte { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>Filter files by file extension.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("extension")]
             public string? Extension { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("extension")]
             public string Extension { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter files by their MD5 hash.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("fileMd5")]
             public string? FileMd5 { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("fileMd5")]
             public string FileMd5 { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files by height.</summary>
             [QueryParameter("height")]
             public int? Height { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with a height greater than or equal to this value.</summary>
             [QueryParameter("heightGte")]
             public int? HeightGte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with a height less than or equal to this value.</summary>
             [QueryParameter("heightLte")]
             public int? HeightLte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with an ID greater than or equal to this value.</summary>
             [QueryParameter("idGte")]
             public long? IdGte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with an ID less than or equal to this value.</summary>
             [QueryParameter("idLte")]
             public long? IdLte { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>A list of file IDs to filter the results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("ids")]
             public long?[]? Ids { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("ids")]
             public long?[] Ids { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files based on whether they are usable in content.</summary>
             [QueryParameter("isUsableInContent")]
             public bool? IsUsableInContent { get; set; }
-            #pragma warning restore CS1591
             /// <summary>The maximum number of results to display per page.</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
+            /// <summary>Filter files by name.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("name")]
             public string? Name { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("name")]
             public string Name { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>A list of parent folder IDs to filter the results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("parentFolderIds")]
             public long?[]? ParentFolderIds { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("parentFolderIds")]
             public long?[] ParentFolderIds { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter files by their path.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("path")]
             public string? Path { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("path")]
             public string Path { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>A list of property names to include in the response.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[]? Properties { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[] Properties { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files by size.</summary>
             [QueryParameter("size")]
             public long? Size { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with a size greater than or equal to this value.</summary>
             [QueryParameter("sizeGte")]
             public long? SizeGte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with a size less than or equal to this value.</summary>
             [QueryParameter("sizeLte")]
             public long? SizeLte { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>A list of fields to sort the results by.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("sort")]
             public string[]? Sort { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("sort")]
             public string[] Sort { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter files by MIME type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("type")]
             public string? Type { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("type")]
             public string Type { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files updated at this date and time.</summary>
             [QueryParameter("updatedAt")]
             public DateTimeOffset? UpdatedAt { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files updated on or after this date and time.</summary>
             [QueryParameter("updatedAtGte")]
             public DateTimeOffset? UpdatedAtGte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files updated on or before this date and time.</summary>
             [QueryParameter("updatedAtLte")]
             public DateTimeOffset? UpdatedAtLte { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>Filter files by URL.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("url")]
             public string? Url { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("url")]
             public string Url { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Filter files by width.</summary>
             [QueryParameter("width")]
             public int? Width { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with a width greater than or equal to this value.</summary>
             [QueryParameter("widthGte")]
             public int? WidthGte { get; set; }
-            #pragma warning restore CS1591
-            #pragma warning disable CS1591
+            /// <summary>Filter files with a width less than or equal to this value.</summary>
             [QueryParameter("widthLte")]
             public int? WidthLte { get; set; }
-            #pragma warning restore CS1591
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

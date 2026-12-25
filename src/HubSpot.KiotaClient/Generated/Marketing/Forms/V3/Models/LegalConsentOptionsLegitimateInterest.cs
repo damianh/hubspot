@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The lawful basis for data processing under legitimate interest. Values: lead (processing for lead generation), client (processing for existing clients), other (other legitimate interests). Default: lead.</summary>
+        /// <summary>A string specifying the lawful basis for processing, with valid values including &apos;lead&apos;, &apos;client&apos;, and &apos;other&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsLegitimateInterest_lawfulBasis? LawfulBasis { get; set; }
-        /// <summary>Text explaining the privacy policy and data handling practices.</summary>
+        /// <summary>A string containing the privacy text that explains how the data will be used.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? PrivacyText { get; set; }
@@ -24,7 +24,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string PrivacyText { get; set; }
 #endif
-        /// <summary>The subscriptionTypeIds property</summary>
+        /// <summary>An array of integers representing the IDs of subscription types associated with this legal consent.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<long?>? SubscriptionTypeIds { get; set; }
@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<long?> SubscriptionTypeIds { get; set; }
 #endif
-        /// <summary>The legal consent type.</summary>
+        /// <summary>A string indicating the type of legal consent, which is &apos;legitimate_interest&apos; for this component.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsLegitimateInterest_type? Type { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsLegitimateInterest"/> and sets the default values.

@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Delete folder by ID.
+        /// Delete a folder in your HubSpot account using the specified folder ID. This operation will permanently remove the folder and its contents from the file manager. Ensure that the folder is no longer needed before deletion, as this action cannot be undone.
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -51,7 +51,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a folder by its ID.
+        /// Retrieve details of a specific folder in the file manager using its unique folder ID. This endpoint allows you to access folder properties and metadata, which can be useful for managing and organizing your file storage structure.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -69,7 +69,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update a folder&apos;s properties, identified by folder ID.
+        /// Update the details of a specific folder in your HubSpot account using its unique folder ID. This endpoint allows you to modify folder properties such as the name and parent folder ID. It is useful for organizing and managing your file structure effectively.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder"/></returns>
         /// <param name="body">The request body</param>
@@ -89,7 +89,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete folder by ID.
+        /// Delete a folder in your HubSpot account using the specified folder ID. This operation will permanently remove the folder and its contents from the file manager. Ensure that the folder is no longer needed before deletion, as this action cannot be undone.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -107,7 +107,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return requestInfo;
         }
         /// <summary>
-        /// Retrieve a folder by its ID.
+        /// Retrieve details of a specific folder in the file manager using its unique folder ID. This endpoint allows you to access folder properties and metadata, which can be useful for managing and organizing your file storage structure.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -126,7 +126,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return requestInfo;
         }
         /// <summary>
-        /// Update a folder&apos;s properties, identified by folder ID.
+        /// Update the details of a specific folder in your HubSpot account using its unique folder ID. This endpoint allows you to modify folder properties such as the name and parent folder ID. It is useful for organizing and managing your file structure effectively.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -165,23 +165,20 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Retrieve a folder by its ID.
+        /// Retrieve details of a specific folder in the file manager using its unique folder ID. This endpoint allows you to access folder properties and metadata, which can be useful for managing and organizing your file storage structure.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class FolderItemRequestBuilderGetQueryParameters 
         {
+            /// <summary>A comma-separated list of property names to include in the response.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[]? Properties { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[] Properties { get; set; }
-            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

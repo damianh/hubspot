@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The type of field grouping. Values: default_group (standard fields), progressive, and queued.</summary>
+    /// <summary>Specifies the type of the field group. Valid values include &apos;default_group&apos;, &apos;progressive&apos;, and &apos;queued&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum FieldGroup_groupType
     {

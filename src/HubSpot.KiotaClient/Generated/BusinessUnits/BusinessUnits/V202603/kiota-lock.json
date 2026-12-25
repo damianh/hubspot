@@ -2,7 +2,7 @@
   "descriptionHash": "642EBE98108B7F66F4D168048D6E1BDFB47AF6080B34DEE2029352DDA7FFE723CF591EAAB0FA57CB85CDBD6B99400BEE5CD18681E76960FE9230BC1E0C306C95",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75363/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotBusinessUnitsBusinessUnitsV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.BusinessUnits.BusinessUnits.V202603",

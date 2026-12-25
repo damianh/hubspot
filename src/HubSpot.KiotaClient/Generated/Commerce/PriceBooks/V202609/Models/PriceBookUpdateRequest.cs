@@ -25,18 +25,18 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models
         /// <summary>An object representing the description of the price book to be updated.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_description? Description { get; set; }
+        public string? Description { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_description Description { get; set; }
+        public string Description { get; set; }
 #endif
         /// <summary>An object representing the name of the price book to be updated.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>An array of strings representing the currencies supported by the price book.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -72,8 +72,8 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "customProperties", n => { CustomProperties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_customProperties>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_customProperties.CreateFromDiscriminatorValue); } },
-                { "description", n => { Description = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_description>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_description.CreateFromDiscriminatorValue); } },
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_name>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_name.CreateFromDiscriminatorValue); } },
+                { "description", n => { Description = n.GetStringValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
                 { "supportedCurrencies", n => { SupportedCurrencies = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
         }
@@ -85,8 +85,8 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_customProperties>("customProperties", CustomProperties);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_description>("description", Description);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookUpdateRequest_name>("name", Name);
+            writer.WriteStringValue("description", Description);
+            writer.WriteStringValue("name", Name);
             writer.WriteCollectionOfPrimitiveValues<string>("supportedCurrencies", SupportedCurrencies);
             writer.WriteAdditionalData(AdditionalData);
         }

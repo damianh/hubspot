@@ -23,6 +23,10 @@ namespace DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models
         #pragma warning disable CS1591
         OBJECT_COORDINATE,
         #pragma warning restore CS1591
+        [EnumMember(Value = "OBJECT_PROPERTY")]
+        #pragma warning disable CS1591
+        OBJECT_PROPERTY,
+        #pragma warning restore CS1591
         [EnumMember(Value = "OBJECT_TYPE")]
         #pragma warning disable CS1591
         OBJECT_TYPE,

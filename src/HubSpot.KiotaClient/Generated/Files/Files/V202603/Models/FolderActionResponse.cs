@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>When the requested changes have been completed.</summary>
+        /// <summary>A string representing the date and time when the operation was completed, in ISO 8601 format.</summary>
         public DateTimeOffset? CompletedAt { get; set; }
-        /// <summary>Detailed errors resulting from the task.</summary>
+        /// <summary>An array of StandardError objects detailing any errors that occurred during the operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.StandardError>? Errors { get; set; }
@@ -24,7 +24,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.StandardError> Errors { get; set; }
 #endif
-        /// <summary>Link to check the status of the task.</summary>
+        /// <summary>An object containing key-value pairs of link names to their associated URIs, providing additional resources or documentation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderActionResponse_links? Links { get; set; }
@@ -32,9 +32,9 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderActionResponse_links Links { get; set; }
 #endif
-        /// <summary>Number of errors resulting from the requested changes.</summary>
+        /// <summary>An integer representing the number of errors encountered during the operation.</summary>
         public int? NumErrors { get; set; }
-        /// <summary>Timestamp representing when the task was requested.</summary>
+        /// <summary>A string representing the date and time when the operation was requested, in ISO 8601 format.</summary>
         public DateTimeOffset? RequestedAt { get; set; }
         /// <summary>The result property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -44,11 +44,11 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Folder Result { get; set; }
 #endif
-        /// <summary>Timestamp representing when the task was started at.</summary>
+        /// <summary>A string representing the date and time when the operation started, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
-        /// <summary>Current status of the task.</summary>
+        /// <summary>A string indicating the current status of the operation. Valid values include &apos;PENDING&apos;, &apos;PROCESSING&apos;, &apos;CANCELED&apos;, and &apos;COMPLETE&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderActionResponse_status? Status { get; set; }
-        /// <summary>ID of the task.</summary>
+        /// <summary>A string representing the unique identifier for the task associated with this operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TaskId { get; set; }

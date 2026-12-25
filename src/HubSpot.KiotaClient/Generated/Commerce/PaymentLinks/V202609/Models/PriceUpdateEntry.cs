@@ -25,13 +25,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         /// <summary>The maximum quantity for which this price is applicable, represented as a string.</summary>
         public int? MaxQuantity { get; set; }
         /// <summary>An object representing the price details. The specific structure of this object is not detailed in the specification.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PriceUpdateEntry_price? Price { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PriceUpdateEntry_price Price { get; set; }
-#endif
+        public double? Price { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PriceUpdateEntry"/> and sets the default values.
         /// </summary>
@@ -59,7 +53,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
             {
                 { "currencyCode", n => { CurrencyCode = n.GetStringValue(); } },
                 { "maxQuantity", n => { MaxQuantity = n.GetIntValue(); } },
-                { "price", n => { Price = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PriceUpdateEntry_price>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PriceUpdateEntry_price.CreateFromDiscriminatorValue); } },
+                { "price", n => { Price = n.GetDoubleValue(); } },
             };
         }
         /// <summary>
@@ -71,7 +65,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("currencyCode", CurrencyCode);
             writer.WriteIntValue("maxQuantity", MaxQuantity);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PriceUpdateEntry_price>("price", Price);
+            writer.WriteDoubleValue("price", Price);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

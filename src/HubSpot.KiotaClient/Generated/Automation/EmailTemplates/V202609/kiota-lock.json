@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "230300FEDCF4B404205A1573ABADEC3EF09B965EEE1E8053C2B2C1A176183A7DAE3991CA452E95B2500D5807A14BA4673FDF0C19D4DE0D85E23B7F47BBAD6700",
+  "descriptionHash": "D34DFE78A3A41F9DA4B2980F69997F09A5A85FE1FDD30B191E6E22F4E52EFBEFF36E7D2D54D87015AE4A04C4A9351AFD7DFC5BB5F734B2EB38B78458B784EFEC",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/178981/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotAutomationEmailTemplatesV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609",

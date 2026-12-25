@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.We
     public partial class OffsetRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.webhooksJournal.journal.TwoZeroTwoSixZeroNine.offset.item collection</summary>
-        /// <param name="position">The offset from which to start retrieving the next set of journal entries. This is a string value.</param>
+        /// <param name="position">The `currentOffset` of the last entry you processed. The entry after this offset is returned.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.WebhooksJournal.Journal.TwoZeroTwoSixZeroNine.Offset.Item.WithOffsetItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.WebhooksJournal.Journal.TwoZeroTwoSixZeroNine.Offset.Item.WithOffsetItemRequestBuilder this[string position]
         {

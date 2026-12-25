@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Retrieve a file by its path.
+        /// Retrieve detailed statistics for a specific file or folder in your HubSpot account. This endpoint provides information about the file or folder located at the specified path, including any properties you choose to include in the response. It is useful for obtaining metadata and other relevant details about files and folders stored in your account.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileStat"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileStat>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileStat.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a file by its path.
+        /// Retrieve detailed statistics for a specific file or folder in your HubSpot account. This endpoint provides information about the file or folder located at the specified path, including any properties you choose to include in the response. It is useful for obtaining metadata and other relevant details about files and folders stored in your account.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -80,23 +80,20 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return new global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Stat.Item.WithPathItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieve a file by its path.
+        /// Retrieve detailed statistics for a specific file or folder in your HubSpot account. This endpoint provides information about the file or folder located at the specified path, including any properties you choose to include in the response. It is useful for obtaining metadata and other relevant details about files and folders stored in your account.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class WithPathItemRequestBuilderGetQueryParameters 
         {
+            /// <summary>A comma-separated list of property names to include in the response.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[]? Properties { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[] Properties { get; set; }
-            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

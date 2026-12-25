@@ -33,7 +33,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Delete a file in accordance with GDPR regulations.
+        /// Permanently delete a file from the HubSpot file manager in compliance with GDPR regulations. This operation ensures that the specified file is completely removed and cannot be recovered. Use this endpoint when you need to ensure data privacy and compliance by removing files that are no longer needed or should not be retained.
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete a file in accordance with GDPR regulations.
+        /// Permanently delete a file from the HubSpot file manager in compliance with GDPR regulations. This operation ensures that the specified file is completely removed and cannot be recovered. Use this endpoint when you need to ensure data privacy and compliance by removing files that are no longer needed or should not be retained.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "1A21FA7FE4D30B9C338F756E8BAD8C91147EBA75C5B30E5FBF28775603A9A8EA5D547B2DCA91A2027B8D1E654C86B623A00BA7D8F08B51AF1184A680C4B776C2",
+  "descriptionHash": "B9788AC90F6B1F7E70A651AB80D9739AFB6646A45B7F14EA7539C13497502AB7FB272D3E766601501B293C883C2C9CBB286859A0FFFECE23A03881B831CC08FD",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/143236/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotFilesFilesV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Files.Files.V202609",

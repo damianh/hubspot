@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Custom CSS class name(s) to apply to the form element for additional styling.</summary>
+        /// <summary>A string representing the CSS class applied to the form for additional styling.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? CssClass { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string CssClass { get; set; }
 #endif
-        /// <summary>Whether the form will render as raw HTML as opposed to inside an iFrame.</summary>
+        /// <summary>A boolean indicating whether the form should be rendered using raw HTML.</summary>
         public bool? RenderRawHtml { get; set; }
         /// <summary>The style property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormStyle Style { get; set; }
 #endif
-        /// <summary>The text displayed on the form submit button.</summary>
+        /// <summary>A string specifying the text displayed on the form&apos;s submit button.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SubmitButtonText { get; set; }
@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string SubmitButtonText { get; set; }
 #endif
-        /// <summary>The theme used for styling the input fields. This will not apply if the form is added to a HubSpot CMS page.</summary>
+        /// <summary>A string representing the theme of the form. Valid values include &apos;default_style&apos;, &apos;canvas&apos;, &apos;linear&apos;, &apos;round&apos;, &apos;sharp&apos;, and &apos;legacy&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormDisplayOptions_theme? Theme { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormDisplayOptions"/> and sets the default values.

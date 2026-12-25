@@ -19,6 +19,10 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
         #pragma warning disable CS1591
         DOMAIN,
         #pragma warning restore CS1591
+        [EnumMember(Value = "FACT_ACCURACY")]
+        #pragma warning disable CS1591
+        FACT_ACCURACY,
+        #pragma warning restore CS1591
         [EnumMember(Value = "TECHNICAL")]
         #pragma warning disable CS1591
         TECHNICAL,

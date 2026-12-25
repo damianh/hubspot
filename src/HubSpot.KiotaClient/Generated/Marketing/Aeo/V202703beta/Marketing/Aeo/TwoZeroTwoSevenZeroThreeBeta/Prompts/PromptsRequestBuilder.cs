@@ -19,7 +19,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
     public partial class PromptsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.marketing.aeo.TwoZeroTwoSevenZeroThreeBeta.prompts.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The unique identifier of the prompt to retrieve.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Prompts.Item.WithPromptItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Prompts.Item.WithPromptItemRequestBuilder this[string position]
         {
@@ -35,7 +35,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PromptsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/marketing/aeo/2027-03-beta/prompts{?after*,businessUnitId*,createdAfter*,createdAt*,createdBefore*,groupFilterMode*,groupId*,language*,limit*,productId*,sort*}", pathParameters)
+        public PromptsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/marketing/aeo/2027-03-beta/prompts{?after*,businessUnitId*,buyingJourneyPhase*,createdAfter*,createdAt*,createdBefore*,groupFilterMode*,groupId*,language*,limit*,location*,productId*,sort*}", pathParameters)
         {
         }
         /// <summary>
@@ -43,11 +43,11 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public PromptsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/marketing/aeo/2027-03-beta/prompts{?after*,businessUnitId*,createdAfter*,createdAt*,createdBefore*,groupFilterMode*,groupId*,language*,limit*,productId*,sort*}", rawUrl)
+        public PromptsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/marketing/aeo/2027-03-beta/prompts{?after*,businessUnitId*,buyingJourneyPhase*,createdAfter*,createdAt*,createdBefore*,groupFilterMode*,groupId*,language*,limit*,location*,productId*,sort*}", rawUrl)
         {
         }
         /// <summary>
-        /// Retrieve a list of prompts from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort prompts based on various criteria, such as creation date and business unit. Use this endpoint to manage and view prompts efficiently.
+        /// Retrieve a list of prompts from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort prompts based on various criteria such as creation date, associated business unit, and language. It supports pagination to help manage large sets of results.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicPromptForwardPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -65,7 +65,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicPromptForwardPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicPromptForwardPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a list of prompts from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort prompts based on various criteria, such as creation date and business unit. Use this endpoint to manage and view prompts efficiently.
+        /// Retrieve a list of prompts from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort prompts based on various criteria such as creation date, associated business unit, and language. It supports pagination to help manage large sets of results.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -93,7 +93,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return new global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Prompts.PromptsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieve a list of prompts from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort prompts based on various criteria, such as creation date and business unit. Use this endpoint to manage and view prompts efficiently.
+        /// Retrieve a list of prompts from the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter and sort prompts based on various criteria such as creation date, associated business unit, and language. It supports pagination to help manage large sets of results.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class PromptsRequestBuilderGetQueryParameters 
@@ -108,125 +108,118 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             [QueryParameter("after")]
             public string After { get; set; }
 #endif
+            /// <summary>The identifier for the business unit. Defaults to &apos;0&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("businessUnitId")]
             public string? BusinessUnitId { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("businessUnitId")]
             public string BusinessUnitId { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>A list of buying journey phases to filter the prompts.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
+            [QueryParameter("buyingJourneyPhase")]
+            public string[]? BuyingJourneyPhase { get; set; }
+#nullable restore
+#else
+            [QueryParameter("buyingJourneyPhase")]
+            public string[] BuyingJourneyPhase { get; set; }
+#endif
+            /// <summary>Filter prompts created after this date.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
             [QueryParameter("createdAfter")]
             public string? CreatedAfter { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdAfter")]
             public string CreatedAfter { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter prompts by their creation date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdAt")]
             public string? CreatedAt { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdAt")]
             public string CreatedAt { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter prompts created before this date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdBefore")]
             public string? CreatedBefore { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdBefore")]
             public string CreatedBefore { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>The mode to filter groups.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("groupFilterMode")]
             public string? GroupFilterMode { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("groupFilterMode")]
             public string GroupFilterMode { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>A list of group IDs to filter the prompts.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("groupId")]
             public string[]? GroupId { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("groupId")]
             public string[] GroupId { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>A list of languages to filter the prompts.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("language")]
             public string[]? Language { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("language")]
             public string[] Language { get; set; }
-            #pragma warning restore CS1591
 #endif
             /// <summary>The maximum number of results to display per page.</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
+            /// <summary>A list of locations to filter the prompts.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
+            [QueryParameter("location")]
+            public string[]? Location { get; set; }
+#nullable restore
+#else
+            [QueryParameter("location")]
+            public string[] Location { get; set; }
+#endif
+            /// <summary>A list of product IDs to filter the prompts.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
             [QueryParameter("productId")]
             public string[]? ProductId { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("productId")]
             public string[] ProductId { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>The field by which to sort the results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("sort")]
             public string? Sort { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("sort")]
             public string Sort { get; set; }
-            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

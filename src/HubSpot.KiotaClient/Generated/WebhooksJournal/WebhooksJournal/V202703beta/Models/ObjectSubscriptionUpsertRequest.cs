@@ -22,9 +22,9 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>A boolean indicating whether changes to sensitive properties should be included in the subscription notifications.</summary>
+        /// <summary>Whether to record changes to sensitive properties. Only the names of changed sensitive properties are included, never their values.</summary>
         public bool? IncludeSensitivePropertiesChanged { get; set; }
-        /// <summary>An array of integers in int64 format, representing the unique identifiers of the objects involved in the subscription.</summary>
+        /// <summary>The IDs of specific objects to track. Use an empty array to track all objects of this type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<long?>? ObjectIds { get; set; }
@@ -42,7 +42,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #endif
         /// <summary>An integer representing the unique identifier of the account for which the subscription is being created or updated.</summary>
         public long? PortalId { get; set; }
-        /// <summary>An array of strings specifying the properties of the objects that are relevant to the subscription.</summary>
+        /// <summary>The properties to track. When set, updates are only recorded if one of these properties changed. Use an empty array to track all properties.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? Properties { get; set; }

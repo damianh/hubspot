@@ -33,6 +33,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
         public GroupsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/marketing/aeo/2027-03-beta/groups{?after*,businessUnitId*,limit*}", rawUrl)
         {
         }
+        /// <summary>
+        /// Retrieve a list of groups within the specified business unit. This endpoint allows you to paginate through the results using a cursor-based pagination system. It is useful for fetching groups in a structured manner, especially when dealing with a large number of groups.
+        /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicGroupForwardPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -48,6 +51,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicGroupForwardPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicGroupForwardPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Retrieve a list of groups within the specified business unit. This endpoint allows you to paginate through the results using a cursor-based pagination system. It is useful for fetching groups in a structured manner, especially when dealing with a large number of groups.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -73,12 +79,13 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
         {
             return new global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Groups.GroupsRequestBuilder(rawUrl, RequestAdapter);
         }
+        /// <summary>
+        /// Retrieve a list of groups within the specified business unit. This endpoint allows you to paginate through the results using a cursor-based pagination system. It is useful for fetching groups in a structured manner, especially when dealing with a large number of groups.
+        /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        #pragma warning disable CS1591
         public partial class GroupsRequestBuilderGetQueryParameters 
-        #pragma warning restore CS1591
         {
-            /// <summary>The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.</summary>
+            /// <summary>The paging cursor token of the last successfully read resource, used for pagination.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             [QueryParameter("after")]
@@ -88,18 +95,15 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             [QueryParameter("after")]
             public string After { get; set; }
 #endif
+            /// <summary>The identifier of the business unit to filter groups by. Defaults to &apos;0&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("businessUnitId")]
             public string? BusinessUnitId { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("businessUnitId")]
             public string BusinessUnitId { get; set; }
-            #pragma warning restore CS1591
 #endif
             /// <summary>The maximum number of results to display per page.</summary>
             [QueryParameter("limit")]

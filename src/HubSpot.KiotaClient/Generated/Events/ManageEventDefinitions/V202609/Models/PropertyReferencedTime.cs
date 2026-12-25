@@ -22,6 +22,14 @@ namespace DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Mode
 #else
         public string Property { get; set; }
 #endif
+        /// <summary>The propertyAspect property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyAspect? PropertyAspect { get; set; }
+#nullable restore
+#else
+        public global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyAspect PropertyAspect { get; set; }
+#endif
         /// <summary>A string that defines the type of reference, with valid values including &apos;VALUE&apos;, &apos;UPDATED_AT&apos;, &apos;ANNIVERSARY&apos;, &apos;VALUE_WITH_ZONE_SAME_LOCAL_CONVERSION&apos;, and &apos;ANNIVERSARY_WITH_ZONE_SAME_LOCAL_CONVERSION&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyReferencedTime_referenceType? ReferenceType { get; set; }
         /// <summary>A string indicating the type of time reference, with a default value of &apos;PROPERTY_REFERENCED&apos;.</summary>
@@ -63,6 +71,7 @@ namespace DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Mode
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "property", n => { Property = n.GetStringValue(); } },
+                { "propertyAspect", n => { PropertyAspect = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyAspect>(global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyAspect.CreateFromDiscriminatorValue); } },
                 { "referenceType", n => { ReferenceType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyReferencedTime_referenceType>(); } },
                 { "timeType", n => { TimeType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyReferencedTime_timeType>(); } },
                 { "timezoneSource", n => { TimezoneSource = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyReferencedTime_timezoneSource>(); } },
@@ -77,6 +86,7 @@ namespace DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Mode
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("property", Property);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyAspect>("propertyAspect", PropertyAspect);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyReferencedTime_referenceType>("referenceType", ReferenceType);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyReferencedTime_timeType>("timeType", TimeType);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Events.ManageEventDefinitions.V202609.Models.PropertyReferencedTime_timezoneSource>("timezoneSource", TimezoneSource);

@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models
 {
+    /// <summary>
+    /// PublicEventFilterMetadata is a schema used within the ListAppService API to define metadata for event filters. It is utilized to specify the criteria for filtering events based on certain properties and operations.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicEventFilterMetadata : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The operation property</summary>
+        /// <summary>Defines the operation to be applied to the property for filtering. It is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models.PublicEventFilterMetadata.PublicEventFilterMetadata_operation? Operation { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models.PublicEventFilterMetadata.PublicEventFilterMetadata_operation Operation { get; set; }
 #endif
-        /// <summary>The property property</summary>
+        /// <summary>Represents the specific property of the event that the filter is targeting. It is a string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Property { get; set; }

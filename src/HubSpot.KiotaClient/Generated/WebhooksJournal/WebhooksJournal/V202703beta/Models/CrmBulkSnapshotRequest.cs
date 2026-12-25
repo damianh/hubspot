@@ -24,8 +24,6 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #else
         public string ObjectTypeId { get; set; }
 #endif
-        /// <summary>The specific date and time for which the snapshot should represent the state of the CRM objects, formatted as a date-time string.</summary>
-        public DateTimeOffset? PointInTime { get; set; }
         /// <summary>An array of strings specifying the property names to include in the snapshot. This acts as a filter to limit the snapshot to certain properties. Empty array means all properties. </summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -63,7 +61,6 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             {
                 { "installPortalId", n => { InstallPortalId = n.GetLongValue(); } },
                 { "objectTypeId", n => { ObjectTypeId = n.GetStringValue(); } },
-                { "pointInTime", n => { PointInTime = n.GetDateTimeOffsetValue(); } },
                 { "propertyNameFilter", n => { PropertyNameFilter = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "updatedAfter", n => { UpdatedAfter = n.GetDateTimeOffsetValue(); } },
             };
@@ -77,7 +74,6 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteLongValue("installPortalId", InstallPortalId);
             writer.WriteStringValue("objectTypeId", ObjectTypeId);
-            writer.WriteDateTimeOffsetValue("pointInTime", PointInTime);
             writer.WriteCollectionOfPrimitiveValues<string>("propertyNameFilter", PropertyNameFilter);
             writer.WriteDateTimeOffsetValue("updatedAfter", UpdatedAfter);
             writer.WriteAdditionalData(AdditionalData);

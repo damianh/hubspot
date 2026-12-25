@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Time of completion of task.</summary>
+        /// <summary>A string in date-time format indicating when the file action was completed.</summary>
         public DateTimeOffset? CompletedAt { get; set; }
-        /// <summary>Descriptive error messages.</summary>
+        /// <summary>An array of StandardError objects providing detailed information about each error that occurred.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.StandardError>? Errors { get; set; }
@@ -24,7 +24,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.StandardError> Errors { get; set; }
 #endif
-        /// <summary>Link to check the status of the requested task.</summary>
+        /// <summary>An object containing a map of link names to associated URIs, which may provide additional information or documentation related to the file action.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileActionResponse_links? Links { get; set; }
@@ -32,9 +32,9 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileActionResponse_links Links { get; set; }
 #endif
-        /// <summary>Number of errors resulting from the task.</summary>
+        /// <summary>An integer representing the number of errors encountered during the file action.</summary>
         public int? NumErrors { get; set; }
-        /// <summary>Timestamp of when the task was requested.</summary>
+        /// <summary>A string in date-time format indicating when the file action was requested.</summary>
         public DateTimeOffset? RequestedAt { get; set; }
         /// <summary>The result property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -44,11 +44,11 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject Result { get; set; }
 #endif
-        /// <summary>Timestamp of when the task was started.</summary>
+        /// <summary>A string in date-time format indicating when the file action began processing.</summary>
         public DateTimeOffset? StartedAt { get; set; }
-        /// <summary>Current status of the task.</summary>
+        /// <summary>A string indicating the current status of the file action. Valid values include &apos;PENDING&apos;, &apos;PROCESSING&apos;, &apos;CANCELED&apos;, and &apos;COMPLETE&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileActionResponse_status? Status { get; set; }
-        /// <summary>ID of the requested task.</summary>
+        /// <summary>A string representing the unique identifier for the task associated with the file action.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TaskId { get; set; }

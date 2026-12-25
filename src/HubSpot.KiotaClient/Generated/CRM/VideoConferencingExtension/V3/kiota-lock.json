@@ -2,7 +2,7 @@
   "descriptionHash": "D2D2CE4A6196437F84BC2D248D09B2CE492149936B45B85F8614FAFF0878643692D0FDA4529B19E6A85C06A4EEE50CA051E44A0D137ECF8AA2D114065E15FDF6",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/22193/version/3",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMVideoConferencingExtensionV3Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.VideoConferencingExtension.V3",

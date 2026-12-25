@@ -17,34 +17,34 @@ namespace DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models
         /// <summary>An object representing the body content of the email template.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_body? Body { get; set; }
+        public string? Body { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_body Body { get; set; }
+        public string Body { get; set; }
 #endif
         /// <summary>An object representing the identifier of the folder where the email template is stored.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_folderId? FolderId { get; set; }
+        public string? FolderId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_folderId FolderId { get; set; }
+        public string FolderId { get; set; }
 #endif
         /// <summary>An object representing the name of the email template.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>An object representing the subject line of the email template.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_subject? Subject { get; set; }
+        public string? Subject { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_subject Subject { get; set; }
+        public string Subject { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate"/> and sets the default values.
@@ -71,10 +71,10 @@ namespace DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "body", n => { Body = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_body>(global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_body.CreateFromDiscriminatorValue); } },
-                { "folderId", n => { FolderId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_folderId>(global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_folderId.CreateFromDiscriminatorValue); } },
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_name>(global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_name.CreateFromDiscriminatorValue); } },
-                { "subject", n => { Subject = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_subject>(global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_subject.CreateFromDiscriminatorValue); } },
+                { "body", n => { Body = n.GetStringValue(); } },
+                { "folderId", n => { FolderId = n.GetStringValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
+                { "subject", n => { Subject = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -84,10 +84,10 @@ namespace DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_body>("body", Body);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_folderId>("folderId", FolderId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_name>("name", Name);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.EmailTemplates.V202609.Models.PublicTemplateUpdate_subject>("subject", Subject);
+            writer.WriteStringValue("body", Body);
+            writer.WriteStringValue("folderId", FolderId);
+            writer.WriteStringValue("name", Name);
+            writer.WriteStringValue("subject", Subject);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

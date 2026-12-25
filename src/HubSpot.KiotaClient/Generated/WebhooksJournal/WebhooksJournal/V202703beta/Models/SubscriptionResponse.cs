@@ -84,6 +84,8 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #else
         public List<string> Properties { get; set; }
 #endif
+        /// <summary>The status property</summary>
+        public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse_status? Status { get; set; }
         /// <summary>The type of subscription, indicating the nature of events it pertains to. Valid values include &apos;OBJECT&apos;, &apos;ASSOCIATION&apos;, &apos;EVENT&apos;, &apos;APP_LIFECYCLE_EVENT&apos;, &apos;LIST_MEMBERSHIP&apos;, and &apos;GDPR_PRIVACY_DELETION&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse_subscriptionType? SubscriptionType { get; set; }
         /// <summary>The date and time when the subscription was last updated, in ISO 8601 format.</summary>
@@ -127,6 +129,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
                 { "objectTypeId", n => { ObjectTypeId = n.GetStringValue(); } },
                 { "portalId", n => { PortalId = n.GetLongValue(); } },
                 { "properties", n => { Properties = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse_status>(); } },
                 { "subscriptionType", n => { SubscriptionType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse_subscriptionType>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -152,6 +155,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             writer.WriteStringValue("objectTypeId", ObjectTypeId);
             writer.WriteLongValue("portalId", PortalId);
             writer.WriteCollectionOfPrimitiveValues<string>("properties", Properties);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse_status>("status", Status);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SubscriptionResponse_subscriptionType>("subscriptionType", SubscriptionType);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);

@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string that indicates the type of reference, which is &apos;FISCAL_YEAR&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicFiscalYearReference_referenceType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "FISCAL_YEAR")]
         #pragma warning disable CS1591

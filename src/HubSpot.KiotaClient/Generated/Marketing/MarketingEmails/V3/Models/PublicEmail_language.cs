@@ -672,6 +672,10 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.MarketingEmails.V3.Models
         #pragma warning disable CS1591
         EnBe,
         #pragma warning restore CS1591
+        [EnumMember(Value = "en-bg")]
+        #pragma warning disable CS1591
+        EnBg,
+        #pragma warning restore CS1591
         [EnumMember(Value = "en-bi")]
         #pragma warning disable CS1591
         EnBi,

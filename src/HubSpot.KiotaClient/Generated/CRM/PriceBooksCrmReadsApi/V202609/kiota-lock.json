@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "6CF82569E082C656CE2767321593D187912D9FB4DB72244FC893247D5DA750605DB42CE4C31C80666F9E64050E82EEFC72B8FCC4773BE3FD5222DF311A2E1DD0",
+  "descriptionHash": "95463BB70F05676D77D691B0AEEE9B0D9B1FA426761DCAC23E564288BACD514C5761AF24D6942C4FBCE8C599A9D5B3CCFE239550806801DC9935A036B56DBD37",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/181933/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMPriceBooksCrmReadsApiV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.PriceBooksCrmReadsApi.V202609",

@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.We
         {
         }
         /// <summary>
-        /// Retrieve a batch of webhook journal entries starting from a specified offset. This endpoint is useful for paginating through large sets of webhook data. The number of entries returned is determined by the &apos;count&apos; parameter.
+        /// Retrieve up to `count` entries that follow the given offset. Pass the last entry&apos;s `currentOffset` to fetch the next page.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.BatchResponseJournalFetchResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.We
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.BatchResponseJournalFetchResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.BatchResponseJournalFetchResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a batch of webhook journal entries starting from a specified offset. This endpoint is useful for paginating through large sets of webhook data. The number of entries returned is determined by the &apos;count&apos; parameter.
+        /// Retrieve up to `count` entries that follow the given offset. Pass the last entry&apos;s `currentOffset` to fetch the next page.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -80,12 +80,12 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.We
             return new global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroThree.Batch.Item.Next.Item.WithCountItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieve a batch of webhook journal entries starting from a specified offset. This endpoint is useful for paginating through large sets of webhook data. The number of entries returned is determined by the &apos;count&apos; parameter.
+        /// Retrieve up to `count` entries that follow the given offset. Pass the last entry&apos;s `currentOffset` to fetch the next page.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class WithCountItemRequestBuilderGetQueryParameters 
         {
-            /// <summary>An integer representing the ID of the portal installation to filter the webhook journal entries.</summary>
+            /// <summary>The ID of an account that has installed your app. When set, only entries for that account are returned.</summary>
             [QueryParameter("installPortalId")]
             public int? InstallPortalId { get; set; }
         }

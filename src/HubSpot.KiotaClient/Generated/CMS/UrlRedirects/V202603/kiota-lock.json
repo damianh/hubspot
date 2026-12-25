@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "5D1613227892412E40689C8E41331A7372EFBA2C73F4D50332B22330A9BDBC85ACEA5F3E4DE661A6277854858DA1115B3DCBC5EE1238F38DA9C848C12C3F08EC",
+  "descriptionHash": "998C7FF00D977BB697CFD9DC51DB9EDE3C950212AAE947DF5365064E6423DF8C5AE03DFBA30D318838070542F854800985BF65108CDDE5020F029FCB9D67753D",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75326/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCMSUrlRedirectsV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CMS.UrlRedirects.V202603",

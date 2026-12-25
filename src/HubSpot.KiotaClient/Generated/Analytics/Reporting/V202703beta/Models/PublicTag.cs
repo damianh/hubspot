@@ -14,6 +14,8 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The color to display the tag with. Possible values are:- `BLUE`- `PINK`- `PURPLE`- `GREEN`- `ORANGE`- `GRAY`- `BLACK`- `RED`- `YELLOW`</summary>
+        public global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicTag_color? Color { get; set; }
         /// <summary>The date and time when the tag was created, in ISO 8601 format. May be absent.</summary>
         public DateTimeOffset? CreatedAt { get; set; }
         /// <summary>The ID of the user who created the tag. May be absent.</summary>
@@ -24,6 +26,8 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models
 #else
         public string CreatedByUserId { get; set; }
 #endif
+        /// <summary>A number used to determine where in the overall ordering this tag should be sorted. Optional; tags without an explicit `displayOrder` will be last in the tags list.</summary>
+        public int? DisplayOrder { get; set; }
         /// <summary>The ID for the tag.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -75,8 +79,10 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "color", n => { Color = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicTag_color>(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "createdByUserId", n => { CreatedByUserId = n.GetStringValue(); } },
+                { "displayOrder", n => { DisplayOrder = n.GetIntValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
@@ -90,8 +96,10 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicTag_color>("color", Color);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("createdByUserId", CreatedByUserId);
+            writer.WriteIntValue("displayOrder", DisplayOrder);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("name", Name);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);

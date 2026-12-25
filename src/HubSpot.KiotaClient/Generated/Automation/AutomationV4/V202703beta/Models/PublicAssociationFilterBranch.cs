@@ -7,10 +7,11 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models
 {
+    /// <summary>
+    /// Represents a branch of filters specifically for associations in the HubSpot API. This component is used to define complex filtering logic involving associations between objects, typically in the context of search or list operations.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicAssociationFilterBranch : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
@@ -24,7 +25,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models
 #endif
         /// <summary>The ID representing the type of association.</summary>
         public int? AssociationTypeId { get; set; }
-        /// <summary>The filterBranches property</summary>
+        /// <summary>An array of nested filter branches, allowing for complex logical groupings of filters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models.PublicAssociationFilterBranch.PublicAssociationFilterBranch_filterBranches>? FilterBranches { get; set; }
@@ -42,7 +43,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models
 #endif
         /// <summary>Indicates the type of filter branch, defaulting to ASSOCIATION.</summary>
         public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models.PublicAssociationFilterBranch_filterBranchType? FilterBranchType { get; set; }
-        /// <summary>The filters property</summary>
+        /// <summary>An array of filters applied within this branch, each defining specific criteria for filtering associations.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V202703beta.Models.PublicAssociationFilterBranch.PublicAssociationFilterBranch_filters>? Filters { get; set; }

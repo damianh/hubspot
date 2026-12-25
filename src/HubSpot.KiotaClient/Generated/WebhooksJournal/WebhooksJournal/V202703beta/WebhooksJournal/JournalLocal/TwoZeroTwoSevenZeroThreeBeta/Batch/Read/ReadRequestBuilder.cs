@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
         {
         }
         /// <summary>
-        /// Execute a batch read operation on the webhooks journal. This endpoint allows you to retrieve a batch of webhook journal entries by providing the necessary input data. It is useful for processing multiple records in a single request, streamlining data retrieval tasks.
+        /// Fetch up to 100 journal entries by offset in a single request. Offsets that can&apos;t be fetched don&apos;t fail the request; they&apos;re listed in `errors` and counted in `numErrors`.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.BatchResponseJournalFetchResponse"/></returns>
         /// <param name="body">The request body</param>
@@ -54,7 +54,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.BatchResponseJournalFetchResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.BatchResponseJournalFetchResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Execute a batch read operation on the webhooks journal. This endpoint allows you to retrieve a batch of webhook journal entries by providing the necessary input data. It is useful for processing multiple records in a single request, streamlining data retrieval tasks.
+        /// Fetch up to 100 journal entries by offset in a single request. Offsets that can&apos;t be fetched don&apos;t fail the request; they&apos;re listed in `errors` and counted in `numErrors`.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -85,12 +85,12 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             return new global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Read.ReadRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Execute a batch read operation on the webhooks journal. This endpoint allows you to retrieve a batch of webhook journal entries by providing the necessary input data. It is useful for processing multiple records in a single request, streamlining data retrieval tasks.
+        /// Fetch up to 100 journal entries by offset in a single request. Offsets that can&apos;t be fetched don&apos;t fail the request; they&apos;re listed in `errors` and counted in `numErrors`.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ReadRequestBuilderPostQueryParameters 
         {
-            /// <summary>The ID of the portal where the webhooks are installed. This parameter is optional and is used to specify the target portal for the operation.</summary>
+            /// <summary>The ID of an account that has installed your app. When set, only entries for that account are returned.</summary>
             [QueryParameter("installPortalId")]
             public int? InstallPortalId { get; set; }
         }

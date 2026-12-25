@@ -15,7 +15,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The status code associated with the error detail</summary>
+        /// <summary>The status code associated with the error detail.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Code { get; set; }
@@ -23,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public string Code { get; set; }
 #endif
-        /// <summary>Context about the error condition</summary>
+        /// <summary>Context about the error condition, represented as an object with additional properties as arrays of strings.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.ErrorDetail_context? Context { get; set; }
@@ -39,7 +39,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public string In { get; set; }
 #endif
-        /// <summary>A human readable message describing the error along with remediation steps where appropriate</summary>
+        /// <summary>A human readable message describing the error along with remediation steps where appropriate.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Message { get; set; }
@@ -47,7 +47,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public string Message { get; set; }
 #endif
-        /// <summary>A specific category that contains more specific detail about the error</summary>
+        /// <summary>A specific category that contains more specific detail about the error.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? SubCategory { get; set; }

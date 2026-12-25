@@ -7,16 +7,17 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models
 {
+    /// <summary>
+    /// The PublicTimeOffset component represents a time offset used in various operations within the API. It is used to specify a direction, unit, and amount of time to offset, typically in contexts where relative time calculations are needed.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicTimeOffset : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The amount property</summary>
+        /// <summary>An integer specifying the amount of time units to offset.</summary>
         public long? Amount { get; set; }
-        /// <summary>The offsetDirection property</summary>
+        /// <summary>A string indicating the direction of the time offset. Valid values are &apos;BEFORE&apos; and &apos;AFTER&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? OffsetDirection { get; set; }
@@ -24,7 +25,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models
 #else
         public string OffsetDirection { get; set; }
 #endif
-        /// <summary>The timeUnit property</summary>
+        /// <summary>A string representing the unit of time for the offset. Valid values include &apos;MINUTE&apos;, &apos;HOUR&apos;, &apos;DAY&apos;, &apos;WEEK&apos;, &apos;MONTH&apos;, &apos;QUARTER&apos;, and &apos;YEAR&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TimeUnit { get; set; }

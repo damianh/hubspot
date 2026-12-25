@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 {
     /// <summary>
-    /// URLs linking to documentation or resources associated with the error.
+    /// An object mapping link names to associated URIs containing documentation about the error or recommended remediation steps.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class StandardError_links : IAdditionalDataHolder, IParsable

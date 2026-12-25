@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "A2EAFF98A7BCC8DF876369FEC72203A61D2151B63A675B03A3130CC2027194CAC69FA09AEA7D2797CBBE362C2360337BB6F3E275B4702E5D23CC90B0CB4606DB",
+  "descriptionHash": "FEECD46CBA006373F9AA9C0454827E0056D5BD033C5655B30F81D6F9FBFE7E1597330BFB0CD3A2D340E0D0E15853FBC09FF18B013CEC0A39E9623691577AA1AA",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/22129/version/1",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCMSMediaBridgeV1Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1",

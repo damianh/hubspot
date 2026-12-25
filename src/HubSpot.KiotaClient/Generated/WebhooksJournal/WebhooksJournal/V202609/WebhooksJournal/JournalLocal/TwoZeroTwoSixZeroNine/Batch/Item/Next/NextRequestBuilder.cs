@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.We
     public partial class NextRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.webhooksJournal.journalLocal.TwoZeroTwoSixZeroNine.batch.item.next.item collection</summary>
-        /// <param name="position">An integer specifying the number of journal entries to retrieve. Must be at least 1.</param>
+        /// <param name="position">The number of entries to return, from 1 to 100.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroNine.Batch.Item.Next.Item.WithCountItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroNine.Batch.Item.Next.Item.WithCountItemRequestBuilder this[int position]
         {
@@ -28,7 +28,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.We
             }
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.webhooksJournal.journalLocal.TwoZeroTwoSixZeroNine.batch.item.next.item collection</summary>
-        /// <param name="position">An integer specifying the number of journal entries to retrieve. Must be at least 1.</param>
+        /// <param name="position">The number of entries to return, from 1 to 100.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroNine.Batch.Item.Next.Item.WithCountItemRequestBuilder"/></returns>
         [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroNine.Batch.Item.Next.Item.WithCountItemRequestBuilder this[string position]

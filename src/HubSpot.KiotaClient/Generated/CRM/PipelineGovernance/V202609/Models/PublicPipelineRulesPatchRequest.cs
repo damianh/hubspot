@@ -14,37 +14,37 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>A rule that defines the approval process for a specific pipeline stage. It is defined using the PublicApprovalStageRuleRequest schema.</summary>
+        /// <summary>The approvalStage property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_approvalStage? ApprovalStage { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicApprovalStageRuleRequest? ApprovalStage { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_approvalStage ApprovalStage { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicApprovalStageRuleRequest ApprovalStage { get; set; }
 #endif
-        /// <summary>A rule that prevents moving backwards in the pipeline stages. It is defined using the PublicSequenceValidationRule schema.</summary>
+        /// <summary>The noBackwardsMovementRule property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule? NoBackwardsMovementRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule? NoBackwardsMovementRule { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule NoBackwardsMovementRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule NoBackwardsMovementRule { get; set; }
 #endif
-        /// <summary>A rule that prevents skipping stages in the pipeline. It is defined using the PublicSequenceValidationRule schema.</summary>
+        /// <summary>The noSkippingStagesRule property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule? NoSkippingStagesRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule? NoSkippingStagesRule { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule NoSkippingStagesRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule NoSkippingStagesRule { get; set; }
 #endif
-        /// <summary>A rule that specifies conditions for object creation within the pipeline. It is defined using the PublicObjectCreationRule schema.</summary>
+        /// <summary>The objectCreationRule property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_objectCreationRule? ObjectCreationRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicObjectCreationRule? ObjectCreationRule { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_objectCreationRule ObjectCreationRule { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicObjectCreationRule ObjectCreationRule { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest"/> and sets the default values.
@@ -71,10 +71,10 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "approvalStage", n => { ApprovalStage = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_approvalStage>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_approvalStage.CreateFromDiscriminatorValue); } },
-                { "noBackwardsMovementRule", n => { NoBackwardsMovementRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule.CreateFromDiscriminatorValue); } },
-                { "noSkippingStagesRule", n => { NoSkippingStagesRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule.CreateFromDiscriminatorValue); } },
-                { "objectCreationRule", n => { ObjectCreationRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_objectCreationRule>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_objectCreationRule.CreateFromDiscriminatorValue); } },
+                { "approvalStage", n => { ApprovalStage = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicApprovalStageRuleRequest>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicApprovalStageRuleRequest.CreateFromDiscriminatorValue); } },
+                { "noBackwardsMovementRule", n => { NoBackwardsMovementRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule.CreateFromDiscriminatorValue); } },
+                { "noSkippingStagesRule", n => { NoSkippingStagesRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule.CreateFromDiscriminatorValue); } },
+                { "objectCreationRule", n => { ObjectCreationRule = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicObjectCreationRule>(global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicObjectCreationRule.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -84,10 +84,10 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_approvalStage>("approvalStage", ApprovalStage);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noBackwardsMovementRule>("noBackwardsMovementRule", NoBackwardsMovementRule);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_noSkippingStagesRule>("noSkippingStagesRule", NoSkippingStagesRule);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicPipelineRulesPatchRequest_objectCreationRule>("objectCreationRule", ObjectCreationRule);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicApprovalStageRuleRequest>("approvalStage", ApprovalStage);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule>("noBackwardsMovementRule", NoBackwardsMovementRule);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicSequenceValidationRule>("noSkippingStagesRule", NoSkippingStagesRule);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.PipelineGovernance.V202609.Models.PublicObjectCreationRule>("objectCreationRule", ObjectCreationRule);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

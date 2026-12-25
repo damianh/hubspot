@@ -48,6 +48,14 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiSingleConnectionAction_fields Fields { get; set; }
 #endif
+        /// <summary>The objectRequestOptions property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiObjectRequestOptions? ObjectRequestOptions { get; set; }
+#nullable restore
+#else
+        public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiObjectRequestOptions ObjectRequestOptions { get; set; }
+#endif
         /// <summary>Indicates the type of the action, which defaults to SINGLE_CONNECTION.</summary>
         public global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiSingleConnectionAction_type? Type { get; set; }
         /// <summary>
@@ -81,6 +89,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models
                 { "actionTypeVersion", n => { ActionTypeVersion = n.GetIntValue(); } },
                 { "connection", n => { Connection = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiConnection>(global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiConnection.CreateFromDiscriminatorValue); } },
                 { "fields", n => { Fields = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiSingleConnectionAction_fields>(global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiSingleConnectionAction_fields.CreateFromDiscriminatorValue); } },
+                { "objectRequestOptions", n => { ObjectRequestOptions = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiObjectRequestOptions>(global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiObjectRequestOptions.CreateFromDiscriminatorValue); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiSingleConnectionAction_type>(); } },
             };
         }
@@ -96,6 +105,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models
             writer.WriteIntValue("actionTypeVersion", ActionTypeVersion);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiConnection>("connection", Connection);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiSingleConnectionAction_fields>("fields", Fields);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiObjectRequestOptions>("objectRequestOptions", ObjectRequestOptions);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4.Models.ApiSingleConnectionAction_type>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

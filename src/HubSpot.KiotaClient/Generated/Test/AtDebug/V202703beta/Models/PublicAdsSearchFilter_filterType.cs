@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>The type of filter being applied. This is a string value that defines the category or nature of the filter.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicAdsSearchFilter_filterType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "ADS_SEARCH")]
         #pragma warning disable CS1591

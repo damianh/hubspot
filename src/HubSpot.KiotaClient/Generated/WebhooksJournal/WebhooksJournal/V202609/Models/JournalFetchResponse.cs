@@ -18,7 +18,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.Mo
         public Guid? CurrentOffset { get; set; }
         /// <summary>The date and time when the URL will expire, in ISO 8601 format.</summary>
         public DateTimeOffset? ExpiresAt { get; set; }
-        /// <summary>A string representing the URL where the journal data can be accessed.</summary>
+        /// <summary>A temporary, pre-signed URL for downloading this entry&apos;s JSON file. Request it without an `Authorization` header.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Url { get; set; }

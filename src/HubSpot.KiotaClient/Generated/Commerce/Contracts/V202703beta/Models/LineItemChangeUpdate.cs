@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
+using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
 using System.IO;
 using System;
@@ -15,236 +16,146 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>An object indicating whether the buyer can select the quantity of the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_allowBuyerSelectedQuantity? AllowBuyerSelectedQuantity { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_allowBuyerSelectedQuantity AllowBuyerSelectedQuantity { get; set; }
-#endif
+        public bool? AllowBuyerSelectedQuantity { get; set; }
         /// <summary>An object representing the anchor date for the billing cycle of the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingCycleAnchorDate? BillingCycleAnchorDate { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingCycleAnchorDate BillingCycleAnchorDate { get; set; }
-#endif
+        public Date? BillingCycleAnchorDate { get; set; }
         /// <summary>An object representing the number of days to delay the start of billing for the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayDays? BillingStartDelayDays { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayDays BillingStartDelayDays { get; set; }
-#endif
+        public int? BillingStartDelayDays { get; set; }
         /// <summary>An object representing the number of months to delay the start of billing for the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayMonths? BillingStartDelayMonths { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayMonths BillingStartDelayMonths { get; set; }
-#endif
+        public int? BillingStartDelayMonths { get; set; }
         /// <summary>An object representing the maximum quantity that a buyer can select for the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMax? BuyerSelectedQuantityMax { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMax BuyerSelectedQuantityMax { get; set; }
-#endif
+        public double? BuyerSelectedQuantityMax { get; set; }
         /// <summary>An object representing the minimum quantity that a buyer can select for the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMin? BuyerSelectedQuantityMin { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMin BuyerSelectedQuantityMin { get; set; }
-#endif
+        public double? BuyerSelectedQuantityMin { get; set; }
         /// <summary>An object representing the description of the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_description? Description { get; set; }
+        public string? Description { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_description Description { get; set; }
+        public string Description { get; set; }
 #endif
         /// <summary>An object representing the discount applied to the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discount? Discount { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discount Discount { get; set; }
-#endif
+        public double? Discount { get; set; }
         /// <summary>An object representing the percentage discount applied to the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discountPercentage? DiscountPercentage { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discountPercentage DiscountPercentage { get; set; }
-#endif
+        public double? DiscountPercentage { get; set; }
         /// <summary>An object representing an external identifier for the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_externalId? ExternalId { get; set; }
+        public string? ExternalId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_externalId ExternalId { get; set; }
+        public string ExternalId { get; set; }
 #endif
         /// <summary>An object representing the images associated with the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_images? Images { get; set; }
+        public string? Images { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_images Images { get; set; }
+        public string Images { get; set; }
 #endif
         /// <summary>An object indicating whether the price of the line item is editable.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isEditablePrice? IsEditablePrice { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isEditablePrice IsEditablePrice { get; set; }
-#endif
+        public bool? IsEditablePrice { get; set; }
         /// <summary>An object indicating whether the line item is optional.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isOptional? IsOptional { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isOptional IsOptional { get; set; }
-#endif
+        public bool? IsOptional { get; set; }
         /// <summary>An object representing the currency code for the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_lineItemCurrencyCode? LineItemCurrencyCode { get; set; }
+        public string? LineItemCurrencyCode { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_lineItemCurrencyCode LineItemCurrencyCode { get; set; }
+        public string LineItemCurrencyCode { get; set; }
 #endif
         /// <summary>An object representing the name of the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>An object representing the position of the line item on the quote.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_positionOnQuote? PositionOnQuote { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_positionOnQuote PositionOnQuote { get; set; }
-#endif
+        public int? PositionOnQuote { get; set; }
         /// <summary>An object representing the price book ID associated with the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_priceBookId? PriceBookId { get; set; }
+        public string? PriceBookId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_priceBookId PriceBookId { get; set; }
+        public string PriceBookId { get; set; }
 #endif
-        /// <summary>An object representing the pricing details of the line item.</summary>
+        /// <summary>The pricing property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_pricing? Pricing { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.PricingFullUpdateRequest? Pricing { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_pricing Pricing { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.PricingFullUpdateRequest Pricing { get; set; }
 #endif
         /// <summary>An object representing the type of product for the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_productType? ProductType { get; set; }
+        public string? ProductType { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_productType ProductType { get; set; }
+        public string ProductType { get; set; }
 #endif
         /// <summary>An object representing the quantity of the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_quantity? Quantity { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_quantity Quantity { get; set; }
-#endif
+        public double? Quantity { get; set; }
         /// <summary>An object representing the end date for recurring billing of the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingEndDate? RecurringBillingEndDate { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingEndDate RecurringBillingEndDate { get; set; }
-#endif
+        public Date? RecurringBillingEndDate { get; set; }
         /// <summary>An object representing the frequency of recurring billing for the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingFrequency? RecurringBillingFrequency { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingFrequency RecurringBillingFrequency { get; set; }
-#endif
         /// <summary>An object representing the billing period for recurring billing of the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingPeriod? RecurringBillingPeriod { get; set; }
+        public string? RecurringBillingPeriod { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingPeriod RecurringBillingPeriod { get; set; }
+        public string RecurringBillingPeriod { get; set; }
 #endif
         /// <summary>An object representing the start date for recurring billing of the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingStartDate? RecurringBillingStartDate { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingStartDate RecurringBillingStartDate { get; set; }
-#endif
+        public Date? RecurringBillingStartDate { get; set; }
         /// <summary>An object representing the rich text description of the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_richTextDescription? RichTextDescription { get; set; }
+        public string? RichTextDescription { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_richTextDescription RichTextDescription { get; set; }
+        public string RichTextDescription { get; set; }
 #endif
         /// <summary>An object representing the stock keeping unit (SKU) of the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_sku? Sku { get; set; }
+        public string? Sku { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_sku Sku { get; set; }
+        public string Sku { get; set; }
 #endif
         /// <summary>An object representing the tax category of the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxCategory? TaxCategory { get; set; }
+        public string? TaxCategory { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxCategory TaxCategory { get; set; }
+        public string TaxCategory { get; set; }
 #endif
         /// <summary>An object representing the tax rate group ID for the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxRateGroupId? TaxRateGroupId { get; set; }
+        public string? TaxRateGroupId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxRateGroupId TaxRateGroupId { get; set; }
+        public string TaxRateGroupId { get; set; }
 #endif
         /// <summary>An object representing the variant ID of the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_variantId? VariantId { get; set; }
+        public string? VariantId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_variantId VariantId { get; set; }
+        public string VariantId { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate"/> and sets the default values.
@@ -271,35 +182,35 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "allowBuyerSelectedQuantity", n => { AllowBuyerSelectedQuantity = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_allowBuyerSelectedQuantity>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_allowBuyerSelectedQuantity.CreateFromDiscriminatorValue); } },
-                { "billingCycleAnchorDate", n => { BillingCycleAnchorDate = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingCycleAnchorDate>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingCycleAnchorDate.CreateFromDiscriminatorValue); } },
-                { "billingStartDelayDays", n => { BillingStartDelayDays = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayDays>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayDays.CreateFromDiscriminatorValue); } },
-                { "billingStartDelayMonths", n => { BillingStartDelayMonths = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayMonths>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayMonths.CreateFromDiscriminatorValue); } },
-                { "buyerSelectedQuantityMax", n => { BuyerSelectedQuantityMax = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMax>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMax.CreateFromDiscriminatorValue); } },
-                { "buyerSelectedQuantityMin", n => { BuyerSelectedQuantityMin = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMin>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMin.CreateFromDiscriminatorValue); } },
-                { "description", n => { Description = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_description>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_description.CreateFromDiscriminatorValue); } },
-                { "discount", n => { Discount = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discount>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discount.CreateFromDiscriminatorValue); } },
-                { "discountPercentage", n => { DiscountPercentage = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discountPercentage>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discountPercentage.CreateFromDiscriminatorValue); } },
-                { "externalId", n => { ExternalId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_externalId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_externalId.CreateFromDiscriminatorValue); } },
-                { "images", n => { Images = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_images>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_images.CreateFromDiscriminatorValue); } },
-                { "isEditablePrice", n => { IsEditablePrice = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isEditablePrice>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isEditablePrice.CreateFromDiscriminatorValue); } },
-                { "isOptional", n => { IsOptional = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isOptional>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isOptional.CreateFromDiscriminatorValue); } },
-                { "lineItemCurrencyCode", n => { LineItemCurrencyCode = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_lineItemCurrencyCode>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_lineItemCurrencyCode.CreateFromDiscriminatorValue); } },
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_name>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_name.CreateFromDiscriminatorValue); } },
-                { "positionOnQuote", n => { PositionOnQuote = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_positionOnQuote>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_positionOnQuote.CreateFromDiscriminatorValue); } },
-                { "priceBookId", n => { PriceBookId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_priceBookId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_priceBookId.CreateFromDiscriminatorValue); } },
-                { "pricing", n => { Pricing = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_pricing>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_pricing.CreateFromDiscriminatorValue); } },
-                { "productType", n => { ProductType = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_productType>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_productType.CreateFromDiscriminatorValue); } },
-                { "quantity", n => { Quantity = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_quantity>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_quantity.CreateFromDiscriminatorValue); } },
-                { "recurringBillingEndDate", n => { RecurringBillingEndDate = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingEndDate>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingEndDate.CreateFromDiscriminatorValue); } },
-                { "recurringBillingFrequency", n => { RecurringBillingFrequency = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingFrequency>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingFrequency.CreateFromDiscriminatorValue); } },
-                { "recurringBillingPeriod", n => { RecurringBillingPeriod = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingPeriod>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingPeriod.CreateFromDiscriminatorValue); } },
-                { "recurringBillingStartDate", n => { RecurringBillingStartDate = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingStartDate>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingStartDate.CreateFromDiscriminatorValue); } },
-                { "richTextDescription", n => { RichTextDescription = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_richTextDescription>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_richTextDescription.CreateFromDiscriminatorValue); } },
-                { "sku", n => { Sku = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_sku>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_sku.CreateFromDiscriminatorValue); } },
-                { "taxCategory", n => { TaxCategory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxCategory>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxCategory.CreateFromDiscriminatorValue); } },
-                { "taxRateGroupId", n => { TaxRateGroupId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxRateGroupId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxRateGroupId.CreateFromDiscriminatorValue); } },
-                { "variantId", n => { VariantId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_variantId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_variantId.CreateFromDiscriminatorValue); } },
+                { "allowBuyerSelectedQuantity", n => { AllowBuyerSelectedQuantity = n.GetBoolValue(); } },
+                { "billingCycleAnchorDate", n => { BillingCycleAnchorDate = n.GetDateValue(); } },
+                { "billingStartDelayDays", n => { BillingStartDelayDays = n.GetIntValue(); } },
+                { "billingStartDelayMonths", n => { BillingStartDelayMonths = n.GetIntValue(); } },
+                { "buyerSelectedQuantityMax", n => { BuyerSelectedQuantityMax = n.GetDoubleValue(); } },
+                { "buyerSelectedQuantityMin", n => { BuyerSelectedQuantityMin = n.GetDoubleValue(); } },
+                { "description", n => { Description = n.GetStringValue(); } },
+                { "discount", n => { Discount = n.GetDoubleValue(); } },
+                { "discountPercentage", n => { DiscountPercentage = n.GetDoubleValue(); } },
+                { "externalId", n => { ExternalId = n.GetStringValue(); } },
+                { "images", n => { Images = n.GetStringValue(); } },
+                { "isEditablePrice", n => { IsEditablePrice = n.GetBoolValue(); } },
+                { "isOptional", n => { IsOptional = n.GetBoolValue(); } },
+                { "lineItemCurrencyCode", n => { LineItemCurrencyCode = n.GetStringValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
+                { "positionOnQuote", n => { PositionOnQuote = n.GetIntValue(); } },
+                { "priceBookId", n => { PriceBookId = n.GetStringValue(); } },
+                { "pricing", n => { Pricing = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.PricingFullUpdateRequest>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.PricingFullUpdateRequest.CreateFromDiscriminatorValue); } },
+                { "productType", n => { ProductType = n.GetStringValue(); } },
+                { "quantity", n => { Quantity = n.GetDoubleValue(); } },
+                { "recurringBillingEndDate", n => { RecurringBillingEndDate = n.GetDateValue(); } },
+                { "recurringBillingFrequency", n => { RecurringBillingFrequency = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingFrequency>(); } },
+                { "recurringBillingPeriod", n => { RecurringBillingPeriod = n.GetStringValue(); } },
+                { "recurringBillingStartDate", n => { RecurringBillingStartDate = n.GetDateValue(); } },
+                { "richTextDescription", n => { RichTextDescription = n.GetStringValue(); } },
+                { "sku", n => { Sku = n.GetStringValue(); } },
+                { "taxCategory", n => { TaxCategory = n.GetStringValue(); } },
+                { "taxRateGroupId", n => { TaxRateGroupId = n.GetStringValue(); } },
+                { "variantId", n => { VariantId = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -309,35 +220,35 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_allowBuyerSelectedQuantity>("allowBuyerSelectedQuantity", AllowBuyerSelectedQuantity);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingCycleAnchorDate>("billingCycleAnchorDate", BillingCycleAnchorDate);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayDays>("billingStartDelayDays", BillingStartDelayDays);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_billingStartDelayMonths>("billingStartDelayMonths", BillingStartDelayMonths);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMax>("buyerSelectedQuantityMax", BuyerSelectedQuantityMax);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_buyerSelectedQuantityMin>("buyerSelectedQuantityMin", BuyerSelectedQuantityMin);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_description>("description", Description);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discount>("discount", Discount);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_discountPercentage>("discountPercentage", DiscountPercentage);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_externalId>("externalId", ExternalId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_images>("images", Images);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isEditablePrice>("isEditablePrice", IsEditablePrice);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_isOptional>("isOptional", IsOptional);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_lineItemCurrencyCode>("lineItemCurrencyCode", LineItemCurrencyCode);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_name>("name", Name);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_positionOnQuote>("positionOnQuote", PositionOnQuote);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_priceBookId>("priceBookId", PriceBookId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_pricing>("pricing", Pricing);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_productType>("productType", ProductType);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_quantity>("quantity", Quantity);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingEndDate>("recurringBillingEndDate", RecurringBillingEndDate);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingFrequency>("recurringBillingFrequency", RecurringBillingFrequency);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingPeriod>("recurringBillingPeriod", RecurringBillingPeriod);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingStartDate>("recurringBillingStartDate", RecurringBillingStartDate);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_richTextDescription>("richTextDescription", RichTextDescription);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_sku>("sku", Sku);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxCategory>("taxCategory", TaxCategory);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_taxRateGroupId>("taxRateGroupId", TaxRateGroupId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_variantId>("variantId", VariantId);
+            writer.WriteBoolValue("allowBuyerSelectedQuantity", AllowBuyerSelectedQuantity);
+            writer.WriteDateValue("billingCycleAnchorDate", BillingCycleAnchorDate);
+            writer.WriteIntValue("billingStartDelayDays", BillingStartDelayDays);
+            writer.WriteIntValue("billingStartDelayMonths", BillingStartDelayMonths);
+            writer.WriteDoubleValue("buyerSelectedQuantityMax", BuyerSelectedQuantityMax);
+            writer.WriteDoubleValue("buyerSelectedQuantityMin", BuyerSelectedQuantityMin);
+            writer.WriteStringValue("description", Description);
+            writer.WriteDoubleValue("discount", Discount);
+            writer.WriteDoubleValue("discountPercentage", DiscountPercentage);
+            writer.WriteStringValue("externalId", ExternalId);
+            writer.WriteStringValue("images", Images);
+            writer.WriteBoolValue("isEditablePrice", IsEditablePrice);
+            writer.WriteBoolValue("isOptional", IsOptional);
+            writer.WriteStringValue("lineItemCurrencyCode", LineItemCurrencyCode);
+            writer.WriteStringValue("name", Name);
+            writer.WriteIntValue("positionOnQuote", PositionOnQuote);
+            writer.WriteStringValue("priceBookId", PriceBookId);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.PricingFullUpdateRequest>("pricing", Pricing);
+            writer.WriteStringValue("productType", ProductType);
+            writer.WriteDoubleValue("quantity", Quantity);
+            writer.WriteDateValue("recurringBillingEndDate", RecurringBillingEndDate);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeUpdate_recurringBillingFrequency>("recurringBillingFrequency", RecurringBillingFrequency);
+            writer.WriteStringValue("recurringBillingPeriod", RecurringBillingPeriod);
+            writer.WriteDateValue("recurringBillingStartDate", RecurringBillingStartDate);
+            writer.WriteStringValue("richTextDescription", RichTextDescription);
+            writer.WriteStringValue("sku", Sku);
+            writer.WriteStringValue("taxCategory", TaxCategory);
+            writer.WriteStringValue("taxRateGroupId", TaxRateGroupId);
+            writer.WriteStringValue("variantId", VariantId);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string indicating the type of reference, with a default value of &apos;MONTH&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicMonthReference_referenceType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "MONTH")]
         #pragma warning disable CS1591

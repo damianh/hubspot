@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "6CBA4F1C07AB35A764B0C67F0C75894C858DC6E4E9603AB0CA350568E18597D7F90FDE92FD7EB5B5BEBDC09DB587A4C0264DB75BC0EA076E8646C3341836432D",
+  "descriptionHash": "6AD031D200550721E9C2E42DF93F1AC6DE1EC1287C9ED3936665EF4AB07FA460B7D81804B7A9A852CBE2949F529BAE47D0D1D53DF9C7974528E0C2692CEB85F6",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/227882/version/2025-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMAppointmentsV202509Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.Appointments.V202509",

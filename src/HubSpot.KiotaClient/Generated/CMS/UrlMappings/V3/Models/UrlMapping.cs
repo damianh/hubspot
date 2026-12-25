@@ -26,7 +26,7 @@ namespace DamianH.HubSpot.KiotaClient.CMS.UrlMappings.V3.Models
         public int? CreatedById { get; set; }
         /// <summary>The deletedAt property</summary>
         public long? DeletedAt { get; set; }
-        /// <summary>The destination URL, where the target URL should be redirected if it matches the `routePrefix`.</summary>
+        /// <summary>The destination property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Destination { get; set; }
@@ -34,25 +34,25 @@ namespace DamianH.HubSpot.KiotaClient.CMS.UrlMappings.V3.Models
 #else
         public string Destination { get; set; }
 #endif
-        /// <summary>The unique ID of this URL redirect.</summary>
+        /// <summary>The id property</summary>
         public long? Id { get; set; }
         /// <summary>The internallyCreated property</summary>
         public bool? InternallyCreated { get; set; }
         /// <summary>The isActive property</summary>
         public bool? IsActive { get; set; }
-        /// <summary>Whether the `routePrefix` should match on the entire URL, including the domain.</summary>
+        /// <summary>The isMatchFullUrl property</summary>
         public bool? IsMatchFullUrl { get; set; }
-        /// <summary>Whether the `routePrefix` should match on the entire URL path, including the query string.</summary>
+        /// <summary>The isMatchQueryString property</summary>
         public bool? IsMatchQueryString { get; set; }
-        /// <summary>Whether the URL redirect mapping should apply only if a live page on the URL isn&apos;t found. If False, the URL redirect mapping will take precedence over any existing page.</summary>
+        /// <summary>The isOnlyAfterNotFound property</summary>
         public bool? IsOnlyAfterNotFound { get; set; }
-        /// <summary>Whether the `routePrefix` should match based on pattern.</summary>
+        /// <summary>The isPattern property</summary>
         public bool? IsPattern { get; set; }
-        /// <summary>Whether the `routePrefix` should match both HTTP and HTTPS protocols.</summary>
+        /// <summary>The isProtocolAgnostic property</summary>
         public bool? IsProtocolAgnostic { get; set; }
         /// <summary>The isRegex property</summary>
         public bool? IsRegex { get; set; }
-        /// <summary>Whether a trailing slash will be ignored.</summary>
+        /// <summary>The isTrailingSlashOptional property</summary>
         public bool? IsTrailingSlashOptional { get; set; }
         /// <summary>The label property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -82,11 +82,11 @@ namespace DamianH.HubSpot.KiotaClient.CMS.UrlMappings.V3.Models
 #endif
         /// <summary>The portalId property</summary>
         public int? PortalId { get; set; }
-        /// <summary>Used to prioritize URL redirection. If a given URL matches more than one redirect, the one with the **lower** precedence will be used.</summary>
+        /// <summary>The precedence property</summary>
         public int? Precedence { get; set; }
-        /// <summary>The type of redirect to create. Options include: 301 (permanent), 302 (temporary), or 305 (proxy). Find more details [here](https://knowledge.hubspot.com/cos-general/how-to-redirect-a-hubspot-page).</summary>
+        /// <summary>The redirectStyle property</summary>
         public int? RedirectStyle { get; set; }
-        /// <summary>The target incoming URL, path, or pattern to match for redirection.</summary>
+        /// <summary>The routePrefix property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? RoutePrefix { get; set; }

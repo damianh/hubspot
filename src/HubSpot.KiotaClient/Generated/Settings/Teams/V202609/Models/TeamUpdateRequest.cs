@@ -17,18 +17,18 @@ namespace DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models
         /// <summary>An object representing the new name for the team.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>An object representing the ID of the parent team to which this team will be associated.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_parentTeamId? ParentTeamId { get; set; }
+        public string? ParentTeamId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_parentTeamId ParentTeamId { get; set; }
+        public string ParentTeamId { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest"/> and sets the default values.
@@ -55,8 +55,8 @@ namespace DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_name>(global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_name.CreateFromDiscriminatorValue); } },
-                { "parentTeamId", n => { ParentTeamId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_parentTeamId>(global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_parentTeamId.CreateFromDiscriminatorValue); } },
+                { "name", n => { Name = n.GetStringValue(); } },
+                { "parentTeamId", n => { ParentTeamId = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -66,8 +66,8 @@ namespace DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_name>("name", Name);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Settings.Teams.V202609.Models.TeamUpdateRequest_parentTeamId>("parentTeamId", ParentTeamId);
+            writer.WriteStringValue("name", Name);
+            writer.WriteStringValue("parentTeamId", ParentTeamId);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

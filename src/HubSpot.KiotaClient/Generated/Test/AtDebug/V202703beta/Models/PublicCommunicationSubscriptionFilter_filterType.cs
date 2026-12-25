@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string representing the type of filter. Defaults to &apos;COMMUNICATION_SUBSCRIPTION&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicCommunicationSubscriptionFilter_filterType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "COMMUNICATION_SUBSCRIPTION")]
         #pragma warning disable CS1591

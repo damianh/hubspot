@@ -7,6 +7,10 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum PublicRecommendation_actionCategory
     {
+        [EnumMember(Value = "CORRECT_FACT")]
+        #pragma warning disable CS1591
+        CORRECT_FACT,
+        #pragma warning restore CS1591
         [EnumMember(Value = "CREATE_AD")]
         #pragma warning disable CS1591
         CREATE_AD,
@@ -14,6 +18,10 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
         [EnumMember(Value = "CREATE_CONTENT")]
         #pragma warning disable CS1591
         CREATE_CONTENT,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "MAINTAIN_AD")]
+        #pragma warning disable CS1591
+        MAINTAIN_AD,
         #pragma warning restore CS1591
         [EnumMember(Value = "OUTREACH")]
         #pragma warning disable CS1591

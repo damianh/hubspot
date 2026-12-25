@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Text explaining communication consent preferences. Informs users about how their contact information will be used for communications.</summary>
+        /// <summary>A string containing the text related to consent for communication.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? CommunicationConsentText { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string CommunicationConsentText { get; set; }
 #endif
-        /// <summary>The communicationsCheckboxes property</summary>
+        /// <summary>An array of checkboxes that represent different communication consent options.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentCheckbox>? CommunicationsCheckboxes { get; set; }
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentCheckbox> CommunicationsCheckboxes { get; set; }
 #endif
-        /// <summary>Label text for the consent to process checkbox.</summary>
+        /// <summary>A string that serves as the label for the checkbox related to consent to process data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ConsentToProcessCheckboxLabel { get; set; }
@@ -38,7 +38,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string ConsentToProcessCheckboxLabel { get; set; }
 #endif
-        /// <summary>Footer text for the consent to process section.</summary>
+        /// <summary>A string containing additional text that appears in the footer related to consent to process data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ConsentToProcessFooterText { get; set; }
@@ -46,7 +46,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string ConsentToProcessFooterText { get; set; }
 #endif
-        /// <summary>Text explaining the consent to process personal data.</summary>
+        /// <summary>A string containing the text explaining the consent to process personal data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ConsentToProcessText { get; set; }
@@ -54,7 +54,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string ConsentToProcessText { get; set; }
 #endif
-        /// <summary>Text explaining the privacy policy and data handling practices. Required field that informs users about their privacy rights and how their data is protected.</summary>
+        /// <summary>A string containing the privacy policy text.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? PrivacyText { get; set; }
@@ -62,7 +62,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string PrivacyText { get; set; }
 #endif
-        /// <summary>The legal consent type.</summary>
+        /// <summary>A string indicating the type of consent, which is &apos;explicit_consent_to_process&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsExplicitConsentToProcess_type? Type { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsExplicitConsentToProcess"/> and sets the default values.

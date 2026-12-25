@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
         {
         }
         /// <summary>
-        /// Retrieve detailed information about a specific prompt, including its visibility settings, using the prompt&apos;s unique identifier. This endpoint is useful for obtaining insights into a prompt&apos;s configuration and its associated data within the specified date range.
+        /// Retrieve detailed information about a specific prompt, including its visibility, by using the prompt&apos;s unique identifier. This endpoint is useful for obtaining prompt details within a specified date range.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.PublicPromptWithVisibility"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -58,7 +58,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.PublicPromptWithVisibility>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.PublicPromptWithVisibility.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve detailed information about a specific prompt, including its visibility settings, using the prompt&apos;s unique identifier. This endpoint is useful for obtaining insights into a prompt&apos;s configuration and its associated data within the specified date range.
+        /// Retrieve detailed information about a specific prompt, including its visibility, by using the prompt&apos;s unique identifier. This endpoint is useful for obtaining prompt details within a specified date range.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -86,36 +86,30 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return new global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Prompts.Item.WithPromptItemRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieve detailed information about a specific prompt, including its visibility settings, using the prompt&apos;s unique identifier. This endpoint is useful for obtaining insights into a prompt&apos;s configuration and its associated data within the specified date range.
+        /// Retrieve detailed information about a specific prompt, including its visibility, by using the prompt&apos;s unique identifier. This endpoint is useful for obtaining prompt details within a specified date range.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class WithPromptItemRequestBuilderGetQueryParameters 
         {
+            /// <summary>The end date for filtering the prompt&apos;s visibility data. Should be in a valid date format.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("endDate")]
             public string? EndDate { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("endDate")]
             public string EndDate { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>The start date for filtering the prompt&apos;s visibility data. Should be in a valid date format.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("startDate")]
             public string? StartDate { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("startDate")]
             public string StartDate { get; set; }
-            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

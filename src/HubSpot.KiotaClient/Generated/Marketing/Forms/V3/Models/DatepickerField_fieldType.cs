@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>Determines how the field will be displayed and validated.</summary>
+    /// <summary>A string that specifies the type of the field, which is &apos;datepicker&apos; by default.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum DatepickerField_fieldType
     {

@@ -17,7 +17,10 @@ public sealed class GeneratorTests
                 {"version":"2026-09","openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/2/version/2026-09"}]},
               {"group":"Test","name":"At Debug","versions":[
                 {"version":"2027-03-beta","stage":"DEVELOPER_PREVIEW","introduction":null,
-                 "openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta"}]}
+                 "openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta"}]},
+              {"group":"CMS","name":"Comments Public Api (dbv)","versions":[
+                {"version":"2027-03-beta","stage":"LATEST","introduction":null,
+                 "openApi":"https://api.hubspot.com/public/api/spec/v2/specs/release/4/version/2027-03-beta"}]}
             ]}
             """)!;
 
@@ -25,13 +28,16 @@ public sealed class GeneratorTests
 
         entries.Select(entry => entry.RelativePath).ShouldBe(new[]
         {
+            Path.Join("CMS", "CommentsPublicApidbv", "V202703beta"),
             Path.Join("CRM", "Contacts", "V202609"),
             Path.Join("CRM", "Contacts", "V3"),
             Path.Join("Test", "AtDebug", "V202703beta")
         });
-        entries[2].ClassName.ShouldBe("HubSpotTestAtDebugV202703betaClient");
-        entries[2].NamespaceName.ShouldBe("DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta");
-        entries[2].OpenApi.ShouldBe("https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta");
+        entries[0].ClassName.ShouldBe("HubSpotCMSCommentsPublicApidbvV202703betaClient");
+        entries[0].NamespaceName.ShouldBe("DamianH.HubSpot.KiotaClient.CMS.CommentsPublicApidbv.V202703beta");
+        entries[3].ClassName.ShouldBe("HubSpotTestAtDebugV202703betaClient");
+        entries[3].NamespaceName.ShouldBe("DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta");
+        entries[3].OpenApi.ShouldBe("https://api.hubspot.com/public/api/spec/v2/specs/release/3/version/2027-03-beta");
     }
 
     [Fact]
@@ -211,6 +217,29 @@ public sealed class GeneratorTests
 
         (await File.ReadAllTextAsync(workspace.OldClient)).ShouldBe("existing client");
         workspace.TemporaryDirectories.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void MirrorDirectoryWithBackup_RollsBackDestinationOnFailure()
+    {
+        using var workspace = new Workspace();
+        var conflictDir = Path.Join(workspace.Output, "z-conflict");
+        Directory.CreateDirectory(conflictDir);
+        File.WriteAllText(Path.Join(conflictDir, "keep.txt"), "keep");
+
+        var staging = Path.Join(workspace.Project, "Generated.staging-test");
+        var backup = Path.Join(workspace.Project, "Generated.backup-test");
+        Directory.CreateDirectory(staging);
+        File.WriteAllText(Path.Join(staging, "old-client.txt"), "overwritten");
+        File.WriteAllText(Path.Join(staging, "a-new.txt"), "new");
+        File.WriteAllText(Path.Join(staging, "z-conflict"), "file colliding with existing directory");
+
+        Should.Throw<Exception>(() => Generator.MirrorDirectoryWithBackup(staging, workspace.Output, backup));
+
+        File.ReadAllText(workspace.OldClient).ShouldBe("existing client");
+        File.ReadAllText(Path.Join(conflictDir, "keep.txt")).ShouldBe("keep");
+        File.Exists(Path.Join(workspace.Output, "a-new.txt")).ShouldBeFalse();
+        Directory.Exists(backup).ShouldBeFalse();
     }
 
     private static HubSpotApiCatalog Catalog(string group, string name, string version, string url) => new()

@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "E478A8F52CB177B47072D12968A88A2269CBAD135D9EA29DB81098F5F247A77810DD3D4A1278A9351451F15426B77E569B2CDA3BCE80CE941AE8E6050975F377",
+  "descriptionHash": "CBE075737B3192ACDEB3252D4580F041084EE65718F465731AAC40A1422EFBF558FE696145BAD9650F8BF6D6F743816B4ADD580BB7B99CBED5F8C8FEE8C1969A",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/22119/version/4",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotAutomationAutomationV4V4Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Automation.AutomationV4.V4",

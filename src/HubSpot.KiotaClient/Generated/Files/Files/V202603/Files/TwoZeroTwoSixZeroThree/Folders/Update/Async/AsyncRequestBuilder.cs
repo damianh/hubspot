@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Update properties of folder by given ID. This action happens asynchronously and will update all of the folder&apos;s children as well.
+        /// Initiate an asynchronous update of folders in your HubSpot account. This endpoint allows you to modify folder details such as name and parent folder ID. The operation is processed asynchronously, and you can check the status of the update task using the task ID returned in the response.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderUpdateTaskLocator"/></returns>
         /// <param name="body">The request body</param>
@@ -60,7 +60,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderUpdateTaskLocator>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderUpdateTaskLocator.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update properties of folder by given ID. This action happens asynchronously and will update all of the folder&apos;s children as well.
+        /// Initiate an asynchronous update of folders in your HubSpot account. This endpoint allows you to modify folder details such as name and parent folder ID. The operation is processed asynchronously, and you can check the status of the update task using the task ID returned in the response.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

@@ -672,6 +672,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.SiteSearch.V3.Cms.SiteSearch.V3.Search
         #pragma warning disable CS1591
         EnBe,
         #pragma warning restore CS1591
+        [EnumMember(Value = "en-bg")]
+        #pragma warning disable CS1591
+        EnBg,
+        #pragma warning restore CS1591
         [EnumMember(Value = "en-bi")]
         #pragma warning disable CS1591
         EnBi,

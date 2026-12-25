@@ -5,6 +5,7 @@ using DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Repo
 using DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.RecurringDashboardExports;
 using DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.RecurringReportExports;
 using DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.Reports;
+using DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.Tags;
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
@@ -43,6 +44,11 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.
         public global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.Reports.ReportsRequestBuilder Reports
         {
             get => new global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.Reports.ReportsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The tags property</summary>
+        public global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.Tags.TagsRequestBuilder Tags
+        {
+            get => new global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.Tags.TagsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Analytics.Reporting.TwoZeroTwoSevenZeroThreeBeta.TwoZeroTwoSevenZeroThreeBetaRequestBuilder"/> and sets the default values.

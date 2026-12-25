@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The action to take after submit. The default action is displaying a thank you message.</summary>
+    /// <summary>A string indicating the type of post-submit action. Valid values include &apos;thank_you&apos; for displaying a thank you message and &apos;redirect_url&apos; for redirecting to a specified URL.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum FormPostSubmitAction_type
     {

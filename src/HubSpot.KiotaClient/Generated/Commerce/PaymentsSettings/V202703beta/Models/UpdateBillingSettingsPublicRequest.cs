@@ -23,10 +23,10 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
         /// <summary>An object representing the default email address used for sending communications related to billing.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateBillingSettingsPublicRequest_defaultFromEmailAddress? DefaultFromEmailAddress { get; set; }
+        public string? DefaultFromEmailAddress { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateBillingSettingsPublicRequest_defaultFromEmailAddress DefaultFromEmailAddress { get; set; }
+        public string DefaultFromEmailAddress { get; set; }
 #endif
         /// <summary>A boolean indicating whether Google Analytics tracking is enabled for payment transactions.</summary>
         public bool? PaymentsGoogleAnalyticsEnabled { get; set; }
@@ -60,7 +60,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
                 { "checkoutPrefillEnabled", n => { CheckoutPrefillEnabled = n.GetBoolValue(); } },
                 { "collectFullBillingAddress", n => { CollectFullBillingAddress = n.GetBoolValue(); } },
                 { "collectPaymentMethodOnFile", n => { CollectPaymentMethodOnFile = n.GetBoolValue(); } },
-                { "defaultFromEmailAddress", n => { DefaultFromEmailAddress = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateBillingSettingsPublicRequest_defaultFromEmailAddress>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateBillingSettingsPublicRequest_defaultFromEmailAddress.CreateFromDiscriminatorValue); } },
+                { "defaultFromEmailAddress", n => { DefaultFromEmailAddress = n.GetStringValue(); } },
                 { "paymentsGoogleAnalyticsEnabled", n => { PaymentsGoogleAnalyticsEnabled = n.GetBoolValue(); } },
                 { "recaptchaEnabled", n => { RecaptchaEnabled = n.GetBoolValue(); } },
             };
@@ -75,7 +75,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
             writer.WriteBoolValue("checkoutPrefillEnabled", CheckoutPrefillEnabled);
             writer.WriteBoolValue("collectFullBillingAddress", CollectFullBillingAddress);
             writer.WriteBoolValue("collectPaymentMethodOnFile", CollectPaymentMethodOnFile);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateBillingSettingsPublicRequest_defaultFromEmailAddress>("defaultFromEmailAddress", DefaultFromEmailAddress);
+            writer.WriteStringValue("defaultFromEmailAddress", DefaultFromEmailAddress);
             writer.WriteBoolValue("paymentsGoogleAnalyticsEnabled", PaymentsGoogleAnalyticsEnabled);
             writer.WriteBoolValue("recaptchaEnabled", RecaptchaEnabled);
             writer.WriteAdditionalData(AdditionalData);

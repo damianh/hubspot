@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicAbsoluteComparativeTimestampRefineBy component is used to refine timestamp-based filters in HubSpot&apos;s ListAppService API. It specifies an absolute timestamp and a comparison type to filter data based on specific time criteria.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicAbsoluteComparativeTimestampRefineBy : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The comparison property</summary>
+        /// <summary>A string representing the comparison operation to be performed with the timestamp.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Comparison { get; set; }
@@ -22,9 +23,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Comparison { get; set; }
 #endif
-        /// <summary>The timestamp property</summary>
+        /// <summary>An integer representing the specific timestamp to be used in the comparison, typically expressed as a Unix timestamp in milliseconds.</summary>
         public long? Timestamp { get; set; }
-        /// <summary>The type property</summary>
+        /// <summary>A string representing the type of refinement, which is &apos;ABSOLUTE_COMPARATIVE&apos; by default.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAbsoluteComparativeTimestampRefineBy_type? Type { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAbsoluteComparativeTimestampRefineBy"/> and sets the default values.

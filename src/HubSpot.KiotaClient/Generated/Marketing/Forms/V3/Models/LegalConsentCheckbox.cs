@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The main label for the form field.</summary>
+        /// <summary>A string that provides the text label displayed next to the checkbox.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Label { get; set; }
@@ -22,9 +22,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Label { get; set; }
 #endif
-        /// <summary>Whether this checkbox is required when submitting the form.</summary>
+        /// <summary>A boolean indicating whether this checkbox must be checked by the user to proceed.</summary>
         public bool? Required { get; set; }
-        /// <summary>The ID of the subscription type associated with this consent checkbox.</summary>
+        /// <summary>An integer representing the ID of the subscription type associated with this consent checkbox.</summary>
         public long? SubscriptionTypeId { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentCheckbox"/> and sets the default values.

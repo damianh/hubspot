@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The legal consent type. Set to &quot;none&quot; to indicate no legal consent configuration is required for this form.</summary>
+    /// <summary>A string indicating the type of legal consent option. The default and only valid value is &apos;none&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum LegalConsentOptionsNone_type
     {

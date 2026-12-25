@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The maximum number of digits allowed in the phone number. Default: 20. Must be greater than or equal to minAllowedDigits.</summary>
+        /// <summary>The maximum number of digits allowed for the phone number. It is an integer value.</summary>
         public int? MaxAllowedDigits { get; set; }
-        /// <summary>The minimum number of digits required in the phone number. Default: 7. Must be less than or equal to maxAllowedDigits.</summary>
+        /// <summary>The minimum number of digits required for the phone number. It is an integer value.</summary>
         public int? MinAllowedDigits { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.PhoneFieldValidation"/> and sets the default values.
