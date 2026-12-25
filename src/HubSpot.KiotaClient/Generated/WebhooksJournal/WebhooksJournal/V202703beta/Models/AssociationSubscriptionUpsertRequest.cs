@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #else
         public List<string> AssociatedObjectTypeIds { get; set; }
 #endif
-        /// <summary>An array of integers representing the unique identifiers of the objects involved in the subscription.</summary>
+        /// <summary>The IDs of specific objects to track. Use an empty array to track all objects of this type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<long?>? ObjectIds { get; set; }

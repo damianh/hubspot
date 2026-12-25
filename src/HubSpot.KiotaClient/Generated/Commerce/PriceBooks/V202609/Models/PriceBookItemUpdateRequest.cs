@@ -17,20 +17,14 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models
         /// <summary>A boolean indicating whether the price book item is archived.</summary>
         public bool? Archived { get; set; }
         /// <summary>An object specifying the frequency at which billing occurs for the price book item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingFrequency? BillingFrequency { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingFrequency BillingFrequency { get; set; }
-#endif
         /// <summary>An object specifying the period over which billing occurs for the price book item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingPeriod? BillingPeriod { get; set; }
+        public string? BillingPeriod { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingPeriod BillingPeriod { get; set; }
+        public string BillingPeriod { get; set; }
 #endif
         /// <summary>A map of custom property names to their values, allowing for additional customization of the price book item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -49,13 +43,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models
         public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PricingUpdateRequest Pricing { get; set; }
 #endif
         /// <summary>An object indicating the current status of the price book item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_status? Status { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_status Status { get; set; }
-#endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest"/> and sets the default values.
         /// </summary>
@@ -82,11 +70,11 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "archived", n => { Archived = n.GetBoolValue(); } },
-                { "billingFrequency", n => { BillingFrequency = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingFrequency>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingFrequency.CreateFromDiscriminatorValue); } },
-                { "billingPeriod", n => { BillingPeriod = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingPeriod>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingPeriod.CreateFromDiscriminatorValue); } },
+                { "billingFrequency", n => { BillingFrequency = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingFrequency>(); } },
+                { "billingPeriod", n => { BillingPeriod = n.GetStringValue(); } },
                 { "customProperties", n => { CustomProperties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_customProperties>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_customProperties.CreateFromDiscriminatorValue); } },
                 { "pricing", n => { Pricing = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PricingUpdateRequest>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PricingUpdateRequest.CreateFromDiscriminatorValue); } },
-                { "status", n => { Status = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_status>(global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_status.CreateFromDiscriminatorValue); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_status>(); } },
             };
         }
         /// <summary>
@@ -97,11 +85,11 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("archived", Archived);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingFrequency>("billingFrequency", BillingFrequency);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingPeriod>("billingPeriod", BillingPeriod);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_billingFrequency>("billingFrequency", BillingFrequency);
+            writer.WriteStringValue("billingPeriod", BillingPeriod);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_customProperties>("customProperties", CustomProperties);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PricingUpdateRequest>("pricing", Pricing);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PriceBooks.V202609.Models.PriceBookItemUpdateRequest_status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Crm.Objects.Two
         {
         }
         /// <summary>
-        /// Search CRM objects of a specified type using various filters and criteria. This endpoint allows you to perform complex queries to retrieve CRM objects based on specific properties or conditions. It is useful for finding objects that meet certain criteria within your HubSpot account.
+        /// Search for partner clients based on defined filters, properties, and sorting options. This endpoint allows you to retrieve partner client data that matches the search criteria, facilitating integration and data synchronization with third-party systems.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Models.CollectionResponseWithTotalSimplePublicObject"/></returns>
         /// <param name="body">Describes a search request</param>
@@ -54,7 +54,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Crm.Objects.Two
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Models.CollectionResponseWithTotalSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Models.CollectionResponseWithTotalSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Search CRM objects of a specified type using various filters and criteria. This endpoint allows you to perform complex queries to retrieve CRM objects based on specific properties or conditions. It is useful for finding objects that meet certain criteria within your HubSpot account.
+        /// Search for partner clients based on defined filters, properties, and sorting options. This endpoint allows you to retrieve partner client data that matches the search criteria, facilitating integration and data synchronization with third-party systems.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Describes a search request</param>

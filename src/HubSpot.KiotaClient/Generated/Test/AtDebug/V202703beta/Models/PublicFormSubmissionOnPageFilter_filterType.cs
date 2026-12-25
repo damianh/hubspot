@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>The type of filter applied, which is fixed as &apos;FORM_SUBMISSION&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicFormSubmissionOnPageFilter_filterType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "FORM_SUBMISSION_ON_PAGE")]
         #pragma warning disable CS1591

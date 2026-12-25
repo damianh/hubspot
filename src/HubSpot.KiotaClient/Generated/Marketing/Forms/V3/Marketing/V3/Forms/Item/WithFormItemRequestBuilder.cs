@@ -69,7 +69,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms.Item
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinition>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinition.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update some of the form definition components
+        /// Update some of the form definition components.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinition"/></returns>
         /// <param name="body">The request body</param>
@@ -146,7 +146,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update some of the form definition components
+        /// Update some of the form definition components.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

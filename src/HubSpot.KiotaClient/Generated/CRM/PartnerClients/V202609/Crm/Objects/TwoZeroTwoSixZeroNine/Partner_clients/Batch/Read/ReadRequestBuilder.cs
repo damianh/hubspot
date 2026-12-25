@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Crm.Objects.Two
         {
         }
         /// <summary>
-        /// Retrieve a batch of CRM objects by their internal IDs or unique property values. This endpoint is useful for fetching multiple objects in a single request, allowing for efficient data retrieval. The response includes the objects&apos; details, and you can specify whether to include archived objects.
+        /// Batch retrieve partner clients by ID
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Models.BatchResponseSimplePublicObject"/></returns>
         /// <param name="body">Specifies the input for reading a batch of CRM objects, including arrays of object IDs, requested property names (with optional history), and an optional unique identifying property.</param>
@@ -54,7 +54,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Crm.Objects.Two
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Models.BatchResponseSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Models.BatchResponseSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a batch of CRM objects by their internal IDs or unique property values. This endpoint is useful for fetching multiple objects in a single request, allowing for efficient data retrieval. The response includes the objects&apos; details, and you can specify whether to include archived objects.
+        /// Batch retrieve partner clients by ID
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Specifies the input for reading a batch of CRM objects, including arrays of object IDs, requested property names (with optional history), and an optional unique identifying property.</param>
@@ -85,7 +85,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Crm.Objects.Two
             return new global::DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202609.Crm.Objects.TwoZeroTwoSixZeroNine.Partner_clients.Batch.Read.ReadRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieve a batch of CRM objects by their internal IDs or unique property values. This endpoint is useful for fetching multiple objects in a single request, allowing for efficient data retrieval. The response includes the objects&apos; details, and you can specify whether to include archived objects.
+        /// Batch retrieve partner clients by ID
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ReadRequestBuilderPostQueryParameters 

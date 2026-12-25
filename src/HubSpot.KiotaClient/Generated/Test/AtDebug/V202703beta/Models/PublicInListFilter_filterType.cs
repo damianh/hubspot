@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string indicating the type of filter. Defaults to &apos;IN_LIST&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicInListFilter_filterType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "IN_LIST")]
         #pragma warning disable CS1591

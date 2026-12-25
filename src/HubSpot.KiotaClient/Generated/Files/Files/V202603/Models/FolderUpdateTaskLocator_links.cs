@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 {
     /// <summary>
-    /// Links for where to check information related to the task. The `status` link gives the URL for where to check the status of the task.
+    /// An object containing additional properties, where each property is a string representing a URI related to the task.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class FolderUpdateTaskLocator_links : IAdditionalDataHolder, IParsable

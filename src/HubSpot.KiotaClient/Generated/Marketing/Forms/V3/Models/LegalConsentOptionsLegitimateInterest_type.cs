@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The legal consent type.</summary>
+    /// <summary>A string indicating the type of legal consent, which is &apos;legitimate_interest&apos; for this component.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum LegalConsentOptionsLegitimateInterest_type
     {

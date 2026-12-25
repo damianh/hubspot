@@ -2,7 +2,7 @@
   "descriptionHash": "E4494ED6F3AFE3BA7E03DFE0E9AB87B667A74D2F4455806117E36916651A8A6DC3F4614AE28ED62AB7837D6624FCDCE8CFD17D1231D8F5841EF7CBBAF6369A85",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75367/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMPublicAppFeatureFlagsV3V202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.PublicAppFeatureFlagsV3.V202603",

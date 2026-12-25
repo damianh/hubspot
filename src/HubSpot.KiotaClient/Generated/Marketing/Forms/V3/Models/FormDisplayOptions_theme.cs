@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The theme used for styling the input fields. This will not apply if the form is added to a HubSpot CMS page.</summary>
+    /// <summary>A string representing the theme of the form. Valid values include &apos;default_style&apos;, &apos;canvas&apos;, &apos;linear&apos;, &apos;round&apos;, &apos;sharp&apos;, and &apos;legacy&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum FormDisplayOptions_theme
     {

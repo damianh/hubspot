@@ -33,6 +33,9 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Commerce.Co
         public RenewalPreviewRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/commerce/contracts/2027-03-beta/contracts/{contractId}/renewal-preview{?contractEffectiveDate*}", rawUrl)
         {
         }
+        /// <summary>
+        /// Retrieve a preview of the renewal line item details for a specific contract. This endpoint allows you to view the proposed line items before the contract is renewed.
+        /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.RenewalPreviewResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -48,6 +51,9 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Commerce.Co
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.RenewalPreviewResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.RenewalPreviewResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Retrieve a preview of the renewal line item details for a specific contract. This endpoint allows you to view the proposed line items before the contract is renewed.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -73,23 +79,21 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Commerce.Co
         {
             return new global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Commerce.Contracts.TwoZeroTwoSevenZeroThreeBeta.Contracts.Item.RenewalPreview.RenewalPreviewRequestBuilder(rawUrl, RequestAdapter);
         }
+        /// <summary>
+        /// Retrieve a preview of the renewal line item details for a specific contract. This endpoint allows you to view the proposed line items before the contract is renewed.
+        /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        #pragma warning disable CS1591
         public partial class RenewalPreviewRequestBuilderGetQueryParameters 
-        #pragma warning restore CS1591
         {
+            /// <summary>A string representing the contract effective date of the renewal contract, in the format &apos;date&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("contractEffectiveDate")]
             public string? ContractEffectiveDate { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("contractEffectiveDate")]
             public string ContractEffectiveDate { get; set; }
-            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

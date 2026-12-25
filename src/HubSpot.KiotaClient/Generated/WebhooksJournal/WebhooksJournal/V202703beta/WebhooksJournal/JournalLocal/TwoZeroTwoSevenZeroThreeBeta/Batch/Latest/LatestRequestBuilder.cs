@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
     public partial class LatestRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.webhooksJournal.journalLocal.TwoZeroTwoSevenZeroThreeBeta.batch.latest.item collection</summary>
-        /// <param name="position">The number of journal entries to retrieve. Must be an integer with a minimum value of 1.</param>
+        /// <param name="position">The number of entries to return, from 1 to 100.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Latest.Item.WithCountItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Latest.Item.WithCountItemRequestBuilder this[int position]
         {
@@ -28,7 +28,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             }
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.webhooksJournal.journalLocal.TwoZeroTwoSevenZeroThreeBeta.batch.latest.item collection</summary>
-        /// <param name="position">The number of journal entries to retrieve. Must be an integer with a minimum value of 1.</param>
+        /// <param name="position">The number of entries to return, from 1 to 100.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Latest.Item.WithCountItemRequestBuilder"/></returns>
         [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Latest.Item.WithCountItemRequestBuilder this[string position]

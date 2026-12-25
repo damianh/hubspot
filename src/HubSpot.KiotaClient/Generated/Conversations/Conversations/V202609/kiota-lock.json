@@ -2,7 +2,7 @@
   "descriptionHash": "B2034E01C105C9DE4BA3C824718CC3C4B37AA9DA02A5BAF54EB61DC6C7DD26C89F8D1740E165DE027ABB8D608D59D94AE4E75D7F0A0EF3E1CEE6D111405DCE19",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75320/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotConversationsConversationsV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Conversations.Conversations.V202609",

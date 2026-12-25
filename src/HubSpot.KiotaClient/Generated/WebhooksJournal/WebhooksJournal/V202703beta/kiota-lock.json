@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "DAE2AFB4810BC1C8ABA86ED1CC375F03ADB2C2637D01FBAB00E5DB6DD1B9EFA1274DACDD29A01EE2ED0759B8F5E46E4B0EDFAF5BC8C222D1CF54372B743B1D87",
+  "descriptionHash": "793ECA84116FEFBB10C96EBCB370B72359776C86C1DBC196D5135AA4BD4F1B2A198D5738203D72773C857C9B29992A5E7A21C0A645C370DBC6BE9FB425D3F440",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/201113/version/2027-03-beta",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotWebhooksJournalWebhooksJournalV202703betaClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta",

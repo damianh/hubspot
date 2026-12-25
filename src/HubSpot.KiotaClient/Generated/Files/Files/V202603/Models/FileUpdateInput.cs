@@ -12,17 +12,17 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
     public partial class FileUpdateInput : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>NONE: Do not run any duplicate validation. REJECT: Reject the upload if a duplicate is found. RETURN_EXISTING: If a duplicate file is found, do not upload a new file and return the found duplicate instead.</summary>
+        /// <summary>The access level of the file, represented as a string. Valid values include &apos;PUBLIC_INDEXABLE&apos;, &apos;PUBLIC_NOT_INDEXABLE&apos;, &apos;HIDDEN_INDEXABLE&apos;, &apos;HIDDEN_NOT_INDEXABLE&apos;, &apos;HIDDEN_PRIVATE&apos;, &apos;PRIVATE&apos;, &apos;HIDDEN_SENSITIVE&apos;, and &apos;SENSITIVE&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileUpdateInput_access? Access { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The clearExpires property</summary>
+        /// <summary>A boolean indicating whether the expiration date should be cleared.</summary>
         public bool? ClearExpires { get; set; }
-        /// <summary>The expiresAt property</summary>
+        /// <summary>The expiration date and time of the file, represented in ISO 8601 format.</summary>
         public DateTimeOffset? ExpiresAt { get; set; }
-        /// <summary>Mark whether the file should be used in new content or not.</summary>
+        /// <summary>A boolean indicating whether the file can be used in content.</summary>
         public bool? IsUsableInContent { get; set; }
-        /// <summary>New name for the file.</summary>
+        /// <summary>The name of the file, represented as a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name { get; set; }
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public string Name { get; set; }
 #endif
-        /// <summary>FolderId where the file should be moved to. folderId and folderPath parameters cannot be set at the same time.</summary>
+        /// <summary>The identifier of the parent folder where the file is located, represented as a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ParentFolderId { get; set; }
@@ -38,7 +38,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public string ParentFolderId { get; set; }
 #endif
-        /// <summary>Folder path where the file should be moved to. folderId and folderPath parameters cannot be set at the same time.</summary>
+        /// <summary>The path of the parent folder where the file is located, represented as a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ParentFolderPath { get; set; }

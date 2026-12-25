@@ -255,6 +255,10 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.MarketingEmails.V202609.Models
         #pragma warning disable CS1591
         Portal_content,
         #pragma warning restore CS1591
+        [EnumMember(Value = "portal_space")]
+        #pragma warning disable CS1591
+        Portal_space,
+        #pragma warning restore CS1591
         [EnumMember(Value = "resubscribe_confirmation_email")]
         #pragma warning disable CS1591
         Resubscribe_confirmation_email,

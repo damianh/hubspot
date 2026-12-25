@@ -36,6 +36,10 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Crm.Schemas
         #pragma warning disable CS1591
         Options,
         #pragma warning restore CS1591
+        [EnumMember(Value = "optionDescriptions")]
+        #pragma warning disable CS1591
+        OptionDescriptions,
+        #pragma warning restore CS1591
         [EnumMember(Value = "createdAt")]
         #pragma warning disable CS1591
         CreatedAt,
@@ -108,9 +112,9 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Crm.Schemas
         #pragma warning disable CS1591
         DataEntryInstructions,
         #pragma warning restore CS1591
-        [EnumMember(Value = "optionColors")]
+        [EnumMember(Value = "optionDecorators")]
         #pragma warning disable CS1591
-        OptionColors,
+        OptionDecorators,
         #pragma warning restore CS1591
         [EnumMember(Value = "accessAllowlist")]
         #pragma warning disable CS1591

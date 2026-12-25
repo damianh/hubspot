@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Check status of folder update. Folder updates happen asynchronously.
+        /// Retrieve the status of an asynchronous folder update task in HubSpot. This endpoint allows you to check the progress of a folder update operation by providing the task ID. It returns details about the task&apos;s status, including whether it is pending, processing, canceled, or complete.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderActionResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderActionResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FolderActionResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Check status of folder update. Folder updates happen asynchronously.
+        /// Retrieve the status of an asynchronous folder update task in HubSpot. This endpoint allows you to check the progress of a folder update operation by providing the task ID. It returns details about the task&apos;s status, including whether it is pending, processing, canceled, or complete.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

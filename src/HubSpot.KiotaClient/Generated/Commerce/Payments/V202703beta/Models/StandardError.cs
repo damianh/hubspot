@@ -64,13 +64,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models
         public string Message { get; set; }
 #endif
         /// <summary>A string representing the status of the error.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Status { get; set; }
-#nullable restore
-#else
-        public string Status { get; set; }
-#endif
+        public int? Status { get; set; }
         /// <summary>An object providing more specific details about the error category.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -110,7 +104,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models.StandardError_links>(global::DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models.StandardError_links.CreateFromDiscriminatorValue); } },
                 { "message", n => { Message = n.GetStringValue(); } },
-                { "status", n => { Status = n.GetStringValue(); } },
+                { "status", n => { Status = n.GetIntValue(); } },
                 { "subCategory", n => { SubCategory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models.StandardError_subCategory>(global::DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models.StandardError_subCategory.CreateFromDiscriminatorValue); } },
             };
         }
@@ -127,7 +121,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models
             writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models.StandardError_links>("links", Links);
             writer.WriteStringValue("message", Message);
-            writer.WriteStringValue("status", Status);
+            writer.WriteIntValue("status", Status);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta.Models.StandardError_subCategory>("subCategory", SubCategory);
             writer.WriteAdditionalData(AdditionalData);
         }

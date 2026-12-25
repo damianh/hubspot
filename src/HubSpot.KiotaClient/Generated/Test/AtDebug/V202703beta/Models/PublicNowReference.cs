@@ -7,22 +7,23 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicNowReference component represents a reference to the current time, used within the API to specify or manipulate time-related data. It is utilized in scenarios where the current time is needed as a reference point, such as in time-based operations or calculations.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicNowReference : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The hour property</summary>
+        /// <summary>An integer representing the hour part of the current time.</summary>
         public int? Hour { get; set; }
-        /// <summary>The millisecond property</summary>
+        /// <summary>An integer representing the millisecond part of the current time.</summary>
         public int? Millisecond { get; set; }
-        /// <summary>The minute property</summary>
+        /// <summary>An integer representing the minute part of the current time.</summary>
         public int? Minute { get; set; }
-        /// <summary>The referenceType property</summary>
+        /// <summary>A string that indicates the type of reference. The default value is &apos;NOW&apos;, and it is used to specify that the reference is to the current time.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicNowReference_referenceType? ReferenceType { get; set; }
-        /// <summary>The second property</summary>
+        /// <summary>An integer representing the second part of the current time.</summary>
         public int? Second { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicNowReference"/> and sets the default values.

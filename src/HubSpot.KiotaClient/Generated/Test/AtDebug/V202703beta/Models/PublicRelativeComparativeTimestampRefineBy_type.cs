@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string that specifies the type of refinement, with the default value &apos;RELATIVE_COMPARATIVE&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicRelativeComparativeTimestampRefineBy_type
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "RELATIVE_COMPARATIVE")]
         #pragma warning disable CS1591

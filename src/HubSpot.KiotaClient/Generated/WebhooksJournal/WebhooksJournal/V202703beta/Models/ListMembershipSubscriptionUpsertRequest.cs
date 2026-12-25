@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>An array of integers representing the unique identifiers of the lists involved in the subscription.</summary>
+        /// <summary>The IDs of the lists to track. Use an empty array to track all lists.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<long?>? ListIds { get; set; }
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #else
         public List<long?> ListIds { get; set; }
 #endif
-        /// <summary>An array of integers representing the unique identifiers of the objects involved in the subscription.</summary>
+        /// <summary>The IDs of specific records to track. Use an empty array to track all records.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<long?>? ObjectIds { get; set; }

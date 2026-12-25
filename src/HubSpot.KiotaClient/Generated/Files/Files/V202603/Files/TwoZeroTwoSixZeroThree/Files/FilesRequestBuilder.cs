@@ -37,7 +37,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             get => new global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Stat.StatRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Files.Files.V202603.files.TwoZeroTwoSixZeroThree.files.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The unique identifier of the file to retrieve. It must be a string of digits.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Item.WithFileItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Item.WithFileItemRequestBuilder this[string position]
         {
@@ -65,7 +65,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Upload a single file with content specified in request body.
+        /// Upload a new file to the HubSpot file manager. This endpoint allows you to specify the file, its name, and the folder where it should be stored. It supports additional options like character set hints and custom options for file handling.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject"/></returns>
         /// <param name="body">The request body</param>
@@ -85,7 +85,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Upload a single file with content specified in request body.
+        /// Upload a new file to the HubSpot file manager. This endpoint allows you to specify the file, its name, and the folder where it should be stored. It supports additional options like character set hints and custom options for file handling.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

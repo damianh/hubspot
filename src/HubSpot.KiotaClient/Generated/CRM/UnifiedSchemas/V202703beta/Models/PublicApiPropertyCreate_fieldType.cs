@@ -27,6 +27,10 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
         #pragma warning disable CS1591
         CALCULATION_SCORE,
         #pragma warning restore CS1591
+        [EnumMember(Value = "CALCULATION_URL")]
+        #pragma warning disable CS1591
+        CALCULATION_URL,
+        #pragma warning restore CS1591
         [EnumMember(Value = "CHECKBOX")]
         #pragma warning disable CS1591
         CHECKBOX,

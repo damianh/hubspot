@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The type of rich text included. The default value is text. Values: text, image.</summary>
+    /// <summary>Indicates the type of rich text content associated with the field group. Valid values are &apos;text&apos; and &apos;image&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum FieldGroup_richTextType
     {

@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicPropertyReferencedTime component represents a specific point in time that is determined by a property value. It is used within the API to specify time-related operations or filters that are based on property values.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicPropertyReferencedTime : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The property property</summary>
+        /// <summary>A string representing the property that is used to reference the time.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Property { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Property { get; set; }
 #endif
-        /// <summary>The referenceType property</summary>
+        /// <summary>A string indicating the type of reference, with a default value of &apos;PROPERTY_REFERENCE&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ReferenceType { get; set; }
@@ -30,9 +31,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string ReferenceType { get; set; }
 #endif
-        /// <summary>The timeType property</summary>
+        /// <summary>A string indicating the type of time reference. It defaults to &apos;PROPERTY_REFERENCE&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicPropertyReferencedTime_timeType? TimeType { get; set; }
-        /// <summary>The timezoneSource property</summary>
+        /// <summary>A string representing the source of the timezone information.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TimezoneSource { get; set; }
@@ -40,7 +41,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string TimezoneSource { get; set; }
 #endif
-        /// <summary>The zoneId property</summary>
+        /// <summary>A string specifying the ID of the timezone.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ZoneId { get; set; }

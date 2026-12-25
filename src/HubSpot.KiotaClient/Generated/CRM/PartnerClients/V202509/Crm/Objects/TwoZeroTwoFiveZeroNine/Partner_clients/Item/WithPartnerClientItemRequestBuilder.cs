@@ -146,7 +146,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.PartnerClients.V202509.Crm.Objects.Two
             [QueryParameter("associations")]
             public string[] Associations { get; set; }
 #endif
-            /// <summary>The name of a property whose values are unique for this object type</summary>
+            /// <summary>The name of a property whose values are unique for this object type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             [QueryParameter("idProperty")]

@@ -2,7 +2,7 @@
   "descriptionHash": "92366007EE0B2C7A70455243E790BBE98E1EA35303FA4F931F26DBCDCABC256397553D0C3B273B81E9F93720BD17F94686BEDBE1F41368DEDD44B71932B2A473",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75339/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMExportsV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.Exports.V202603",

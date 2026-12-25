@@ -139,6 +139,10 @@ namespace DamianH.HubSpot.KiotaClient.Scheduler.Meetings.V3.Models
         #pragma warning disable CS1591
         CONNECTED_ACCOUNT,
         #pragma warning restore CS1591
+        [EnumMember(Value = "CONTACT_WATERFALL")]
+        #pragma warning disable CS1591
+        CONTACT_WATERFALL,
+        #pragma warning restore CS1591
         [EnumMember(Value = "CONTACTS")]
         #pragma warning disable CS1591
         CONTACTS,

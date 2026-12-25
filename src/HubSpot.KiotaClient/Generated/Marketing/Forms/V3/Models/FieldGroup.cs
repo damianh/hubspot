@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The form fields included in the group</summary>
+        /// <summary>An array of fields included in the field group. Each field can be of various types such as email, phone, text, etc.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup.FieldGroup_fields>? Fields { get; set; }
@@ -22,9 +22,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup.FieldGroup_fields> Fields { get; set; }
 #endif
-        /// <summary>The type of field grouping. Values: default_group (standard fields), progressive, and queued.</summary>
+        /// <summary>Specifies the type of the field group. Valid values include &apos;default_group&apos;, &apos;progressive&apos;, and &apos;queued&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup_groupType? GroupType { get; set; }
-        /// <summary>A block of rich text or an image. Those can be used to add extra information for the customers filling in the form. If the field group includes fields, the rich text will be displayed before the fields.</summary>
+        /// <summary>A string containing the rich text content associated with the field group.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? RichText { get; set; }
@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string RichText { get; set; }
 #endif
-        /// <summary>The type of rich text included. The default value is text. Values: text, image.</summary>
+        /// <summary>Indicates the type of rich text content associated with the field group. Valid values are &apos;text&apos; and &apos;image&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup_richTextType? RichTextType { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup"/> and sets the default values.

@@ -18,12 +18,25 @@ namespace DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.T
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.meta.networkOrigins.TwoZeroTwoSixZeroNine.ipRanges.webhookSubscriptions.item collection</summary>
         /// <param name="position">Unique identifier of the item</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.TwoZeroTwoSixZeroNine.IpRanges.WebhookSubscriptions.Item.WithAppItemRequestBuilder"/></returns>
-        public global::DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.TwoZeroTwoSixZeroNine.IpRanges.WebhookSubscriptions.Item.WithAppItemRequestBuilder this[string position]
+        public global::DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.TwoZeroTwoSixZeroNine.IpRanges.WebhookSubscriptions.Item.WithAppItemRequestBuilder this[int position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
                 urlTplParams.Add("appId", position);
+                return new global::DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.TwoZeroTwoSixZeroNine.IpRanges.WebhookSubscriptions.Item.WithAppItemRequestBuilder(urlTplParams, RequestAdapter);
+            }
+        }
+        /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.meta.networkOrigins.TwoZeroTwoSixZeroNine.ipRanges.webhookSubscriptions.item collection</summary>
+        /// <param name="position">Unique identifier of the item</param>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.TwoZeroTwoSixZeroNine.IpRanges.WebhookSubscriptions.Item.WithAppItemRequestBuilder"/></returns>
+        [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
+        public global::DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.TwoZeroTwoSixZeroNine.IpRanges.WebhookSubscriptions.Item.WithAppItemRequestBuilder this[string position]
+        {
+            get
+            {
+                var urlTplParams = new Dictionary<string, object>(PathParameters);
+                if (!string.IsNullOrWhiteSpace(position)) urlTplParams.Add("appId", position);
                 return new global::DamianH.HubSpot.KiotaClient.Meta.Origins.V202609.Meta.NetworkOrigins.TwoZeroTwoSixZeroNine.IpRanges.WebhookSubscriptions.Item.WithAppItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }

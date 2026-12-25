@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             get => new global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Read.ReadRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.webhooksJournal.journalLocal.TwoZeroTwoSevenZeroThreeBeta.batch.item collection</summary>
-        /// <param name="position">The starting point for the batch retrieval, specified as a string.</param>
+        /// <param name="position">The `currentOffset` of the last entry you processed. Entries after this offset are returned. If the offset has expired or doesn&apos;t exist, the request fails with a `404`.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Item.WithOffsetItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.JournalLocal.TwoZeroTwoSevenZeroThreeBeta.Batch.Item.WithOffsetItemRequestBuilder this[string position]
         {

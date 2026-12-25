@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "955DBBF36D756A0CB41497E9A8C9BE07E193431276AF3794C07D547A0C6E92C8288ECA898A66F8CB99956DB25FE671127DFA6745B7FA99ECC9E5071A00A25726",
+  "descriptionHash": "E3A54F0E3869A14C9287680285B69667D5CA2521797092AC6DAC9098D56B16F83C88C32BB12635E0713ED2921763724EFB3DAE7214AEBA5E38A4C070B3A0FAF3",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75359/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotConversationsCustomChannelsV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Conversations.CustomChannels.V202603",

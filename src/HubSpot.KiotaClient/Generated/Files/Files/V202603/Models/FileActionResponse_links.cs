@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 {
     /// <summary>
-    /// Link to check the status of the requested task.
+    /// An object containing a map of link names to associated URIs, which may provide additional information or documentation related to the file action.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class FileActionResponse_links : IAdditionalDataHolder, IParsable

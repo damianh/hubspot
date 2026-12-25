@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The action to take after submit. The default action is displaying a thank you message.</summary>
+        /// <summary>A string indicating the type of post-submit action. Valid values include &apos;thank_you&apos; for displaying a thank you message and &apos;redirect_url&apos; for redirecting to a specified URL.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormPostSubmitAction_type? Type { get; set; }
-        /// <summary>The thank you text or the page to redirect to.</summary>
+        /// <summary>A string representing the content or URL associated with the post-submit action, depending on the &apos;type&apos; specified.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Value { get; set; }

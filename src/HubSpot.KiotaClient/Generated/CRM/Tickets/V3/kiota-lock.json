@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "92B937AC9F41DA1D8715D2EA47E360E90C66C14D6F8F4806DA4A385EACE6D2012E9CAB6013AB07B3C3C7E1ED1BEAE75EEE45171273BE44F033E98510D961EA93",
+  "descriptionHash": "541A9EB6368BC55D938807D4428014442F40321F08150AB9BA1EF4A2DC56FD2B51F0853D5D508714BA54A0F6D8EA3762DCF6C3F736A607ECBA893DE86F5A79D2",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/22189/version/3",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMTicketsV3Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.Tickets.V3",

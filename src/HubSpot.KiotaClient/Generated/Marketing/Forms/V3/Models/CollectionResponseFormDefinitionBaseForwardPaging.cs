@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.ForwardPaging Paging { get; set; }
 #endif
-        /// <summary>The results property</summary>
+        /// <summary>An array of form definitions, where each item represents a form and its associated details.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinition>? Results { get; set; }

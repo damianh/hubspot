@@ -14,13 +14,13 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The timestamp when the snapshot was completed, represented as an integer in int64 format. This field may be null if the snapshot is not yet completed.</summary>
+        /// <summary>When the snapshot finished, in milliseconds since the Unix epoch. Absent until the snapshot finishes.</summary>
         public long? CompletedAt { get; set; }
         /// <summary>An optional code indicating the error that occurred, if any. Possible values are &apos;TIMEOUT&apos;, &apos;VALIDATION_ERROR&apos;, &apos;INTERNAL_ERROR&apos;, and &apos;PERMISSION_DENIED&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SnapshotStatusResponse_errorCode? ErrorCode { get; set; }
         /// <summary>A unique identifier for the snapshot, represented as a UUID.</summary>
         public Guid? Id { get; set; }
-        /// <summary>The timestamp when the snapshot was initiated, represented as an integer in int64 format.</summary>
+        /// <summary>When the snapshot was requested, in milliseconds since the Unix epoch.</summary>
         public long? InitiatedAt { get; set; }
         /// <summary>A descriptive message providing additional information about the snapshot status or error.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
 #else
         public string Message { get; set; }
 #endif
-        /// <summary>The current status of the snapshot. Valid values include &apos;PENDING&apos;, &apos;IN_PROGRESS&apos;, &apos;COMPLETED&apos;, &apos;FAILED&apos;, and &apos;EXPIRED&apos;.</summary>
+        /// <summary>The current status of the snapshot: `PENDING`, `IN_PROGRESS`, `SUCCESS`, `FAILED`, or `EXPIRED`.</summary>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SnapshotStatusResponse_status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.Models.SnapshotStatusResponse"/> and sets the default values.

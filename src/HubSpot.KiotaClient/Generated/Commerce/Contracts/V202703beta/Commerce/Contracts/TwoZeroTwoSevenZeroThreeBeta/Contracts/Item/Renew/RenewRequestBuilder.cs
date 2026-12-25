@@ -33,6 +33,9 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Commerce.Co
         public RenewRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/commerce/contracts/2027-03-beta/contracts/{contractId}/renew", rawUrl)
         {
         }
+        /// <summary>
+        /// Create a new renewal contract for a specific contract in your HubSpot account. This endpoint allows you to generate a renewal contract by specifying the contract ID and necessary details within the request body.
+        /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractResponse"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -50,6 +53,9 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Commerce.Co
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Create a new renewal contract for a specific contract in your HubSpot account. This endpoint allows you to generate a renewal contract by specifying the contract ID and necessary details within the request body.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

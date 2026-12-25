@@ -19,7 +19,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms
     public partial class FormsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.marketing.v3.forms.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The ID of the form.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms.Item.WithFormItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms.Item.WithFormItemRequestBuilder this[string position]
         {
@@ -46,6 +46,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms
         public FormsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/marketing/v3/forms{?after*,archived*,formTypes*,limit*}", rawUrl)
         {
         }
+        /// <summary>
+        /// Retrieve all form definitions.
+        /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.CollectionResponseFormDefinitionBaseForwardPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -61,6 +64,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.CollectionResponseFormDefinitionBaseForwardPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.CollectionResponseFormDefinitionBaseForwardPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Create a new form
+        /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinition"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -78,6 +84,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinition>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinition.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Retrieve all form definitions.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -94,6 +103,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms
             requestInfo.Headers.TryAdd("Accept", "application/json");
             return requestInfo;
         }
+        /// <summary>
+        /// Create a new form
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -122,59 +134,49 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms
         {
             return new global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms.FormsRequestBuilder(rawUrl, RequestAdapter);
         }
+        /// <summary>
+        /// Retrieve all form definitions.
+        /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        #pragma warning disable CS1591
         public partial class FormsRequestBuilderGetQueryParameters 
-        #pragma warning restore CS1591
         {
+            /// <summary>The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("after")]
             public string? After { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("after")]
             public string After { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>Whether to return only results that have been archived.</summary>
             [QueryParameter("archived")]
             public bool? Archived { get; set; }
-            #pragma warning restore CS1591
+            /// <summary>The types of forms to retrieve. Valid types include: `hubspot` (default), `captured`, `flow`, `blog_comment`, `all`. Include separate parameters to filter by multiple (e.g., `?formTypes=hubspot&amp;formTypes=flow`). Learn more in the [forms API guide](/api-reference/legacy/marketing/forms/guide).</summary>
             [Obsolete("This property is deprecated, use FormTypesAsGetFormTypesQueryParameterType instead")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("formTypes")]
             public string[]? FormTypes { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("formTypes")]
             public string[] FormTypes { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>The types of forms to retrieve. Valid types include: `hubspot` (default), `captured`, `flow`, `blog_comment`, `all`. Include separate parameters to filter by multiple (e.g., `?formTypes=hubspot&amp;formTypes=flow`). Learn more in the [forms API guide](/api-reference/legacy/marketing/forms/guide).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("formTypes")]
             public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms.GetFormTypesQueryParameterType[]? FormTypesAsGetFormTypesQueryParameterType { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("formTypes")]
             public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Marketing.V3.Forms.GetFormTypesQueryParameterType[] FormTypesAsGetFormTypesQueryParameterType { get; set; }
-            #pragma warning restore CS1591
 #endif
-            #pragma warning disable CS1591
+            /// <summary>The maximum number of results to display per page.</summary>
             [QueryParameter("limit")]
             public int? Limit { get; set; }
-            #pragma warning restore CS1591
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

@@ -287,6 +287,14 @@ namespace DamianH.HubSpot.KiotaClient.Account.AuditLogs.V202609.Models
         #pragma warning disable CS1591
         LEGAL_BASIS_REQUIREMENT_ENABLED,
         #pragma warning restore CS1591
+        [EnumMember(Value = "LIVE_CHAT_SENSITIVE_DATA_DISABLED")]
+        #pragma warning disable CS1591
+        LIVE_CHAT_SENSITIVE_DATA_DISABLED,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "LIVE_CHAT_SENSITIVE_DATA_ENABLED")]
+        #pragma warning disable CS1591
+        LIVE_CHAT_SENSITIVE_DATA_ENABLED,
+        #pragma warning restore CS1591
         [EnumMember(Value = "MANUAL_PASSWORD_RESET_EMAIL_SEND")]
         #pragma warning disable CS1591
         MANUAL_PASSWORD_RESET_EMAIL_SEND,

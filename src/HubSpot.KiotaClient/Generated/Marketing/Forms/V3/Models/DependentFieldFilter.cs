@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The comparison operator used to evaluate the dependent field condition. Supports equality (eq, neq), string operations (contains, doesnt_contain, str_starts_with, str_ends_with), numeric comparisons (lt, lte, gt, gte), range checks (between, not_between), set operations (set_any, set_not_any, set_eq, set_neq), and time-based conditions (within_time, within_time_reverse).</summary>
+        /// <summary>A string representing the operation to be performed for the filter condition. Valid values include &apos;eq&apos;, &apos;neq&apos;, &apos;contains&apos;, &apos;doesnt_contain&apos;, &apos;str_starts_with&apos;, &apos;str_ends_with&apos;, &apos;lt&apos;, &apos;lte&apos;, &apos;gt&apos;, &apos;gte&apos;, &apos;between&apos;, &apos;not_between&apos;, &apos;within_time_reverse&apos;, &apos;within_time&apos;, &apos;set_any&apos;, &apos;set_not_any&apos;, &apos;set_all&apos;, &apos;set_not_all&apos;, &apos;set_eq&apos;, &apos;set_neq&apos;, &apos;is_not_empty&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.DependentFieldFilter_operator? Operator { get; set; }
-        /// <summary>The end value for range-based operators (between, not_between). Must be provided together with rangeStart.</summary>
+        /// <summary>A string representing the end of a range for range-based filter conditions.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? RangeEnd { get; set; }
@@ -24,7 +24,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string RangeEnd { get; set; }
 #endif
-        /// <summary>The start value for range-based operators (between, not_between). Must be provided together with rangeEnd.</summary>
+        /// <summary>A string representing the start of a range for range-based filter conditions.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? RangeStart { get; set; }
@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string RangeStart { get; set; }
 #endif
-        /// <summary>The single value to compare against when using operators like eq, neq, contains, lt, gt, and other single-value comparison operators.</summary>
+        /// <summary>A string representing the value to be compared against in the filter condition.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Value { get; set; }
@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Value { get; set; }
 #endif
-        /// <summary>The values property</summary>
+        /// <summary>An array of strings representing multiple values to be used in the filter condition.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? Values { get; set; }

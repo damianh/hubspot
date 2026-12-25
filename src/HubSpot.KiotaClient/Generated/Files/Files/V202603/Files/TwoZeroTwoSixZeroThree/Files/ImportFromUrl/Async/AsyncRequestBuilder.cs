@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Asynchronously imports the file at the given URL into the file manager.
+        /// Import a file asynchronously from a specified URL into the HubSpot file manager. This endpoint is useful for adding files from external sources without manually uploading them. The operation is processed asynchronously, and a task locator is returned to check the status of the import.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.ImportFromUrlTaskLocator"/></returns>
         /// <param name="body">The request body</param>
@@ -60,7 +60,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.ImportFromUrlTaskLocator>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.ImportFromUrlTaskLocator.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Asynchronously imports the file at the given URL into the file manager.
+        /// Import a file asynchronously from a specified URL into the HubSpot file manager. This endpoint is useful for adding files from external sources without manually uploading them. The operation is processed asynchronously, and a task locator is returned to check the status of the import.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

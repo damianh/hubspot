@@ -19,5 +19,9 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         #pragma warning disable CS1591
         HS_RECURRING_BILLING_START_DATE,
         #pragma warning restore CS1591
+        [EnumMember(Value = "MILESTONE_BASED")]
+        #pragma warning disable CS1591
+        MILESTONE_BASED,
+        #pragma warning restore CS1591
     }
 }

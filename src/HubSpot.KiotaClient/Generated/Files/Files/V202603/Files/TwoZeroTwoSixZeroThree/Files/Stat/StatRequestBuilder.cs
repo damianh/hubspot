@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
     public partial class StatRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Files.Files.V202603.files.TwoZeroTwoSixZeroThree.files.stat.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The path of the file or folder to retrieve statistics for.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Stat.Item.WithPathItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZeroThree.Files.Stat.Item.WithPathItemRequestBuilder this[string position]
         {

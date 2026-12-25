@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicAssociationInListFilter component is used to define a filter that applies to associations within a list. It specifies the criteria for filtering associations based on their type, category, and related object types. This component is typically used as part of a request to filter results in list-related operations.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicAssociationInListFilter : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The associationCategory property</summary>
+        /// <summary>A string that categorizes the type of association, providing additional context for the filter.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? AssociationCategory { get; set; }
@@ -22,9 +23,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string AssociationCategory { get; set; }
 #endif
-        /// <summary>The associationTypeId property</summary>
+        /// <summary>An integer that identifies the specific type of association that is being filtered.</summary>
         public int? AssociationTypeId { get; set; }
-        /// <summary>The coalescingRefineBy property</summary>
+        /// <summary>An optional refinement criterion that can be applied to the filter. It can be one of several types, such as PublicNumOccurrencesRefineBy or PublicRelativeComparativeTimestampRefineBy.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAssociationInListFilter.PublicAssociationInListFilter_coalescingRefineBy? CoalescingRefineBy { get; set; }
@@ -32,9 +33,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAssociationInListFilter.PublicAssociationInListFilter_coalescingRefineBy CoalescingRefineBy { get; set; }
 #endif
-        /// <summary>The filterType property</summary>
+        /// <summary>A string that specifies the type of filter being applied. The default value is &apos;IN_LIST&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAssociationInListFilter_filterType? FilterType { get; set; }
-        /// <summary>The listId property</summary>
+        /// <summary>A string representing the unique identifier of the list to which the filter is applied.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ListId { get; set; }
@@ -42,7 +43,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string ListId { get; set; }
 #endif
-        /// <summary>The operator property</summary>
+        /// <summary>A string that defines the operator used in the filter. This determines how the filter criteria are applied.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Operator { get; set; }
@@ -50,7 +51,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Operator { get; set; }
 #endif
-        /// <summary>The toObjectType property</summary>
+        /// <summary>A string that describes the type of object to which the association is related.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ToObjectType { get; set; }
@@ -58,7 +59,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string ToObjectType { get; set; }
 #endif
-        /// <summary>The toObjectTypeId property</summary>
+        /// <summary>A string that specifies the type ID of the object to which the association is related.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ToObjectTypeId { get; set; }

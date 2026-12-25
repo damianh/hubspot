@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string that specifies the type of filter being applied. The default value is &apos;WEBINAR&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicWebinarFilter_filterType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "WEBINAR")]
         #pragma warning disable CS1591

@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 {
     /// <summary>
-    /// Link to check the status of the task.
+    /// An object containing key-value pairs of link names to their associated URIs, providing additional resources or documentation.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class FolderActionResponse_links : IAdditionalDataHolder, IParsable

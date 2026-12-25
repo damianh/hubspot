@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
     public partial class PromptRunsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.marketing.aeo.TwoZeroTwoSevenZeroThreeBeta.promptRuns.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The unique identifier of the prompt run to retrieve.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.PromptRuns.Item.WithRunUuItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.PromptRuns.Item.WithRunUuItemRequestBuilder this[string position]
         {

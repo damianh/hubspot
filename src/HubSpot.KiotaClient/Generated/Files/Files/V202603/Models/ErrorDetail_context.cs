@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 {
     /// <summary>
-    /// Context about the error condition
+    /// Context about the error condition, represented as an object with additional properties as arrays of strings.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ErrorDetail_context : IAdditionalDataHolder, IParsable

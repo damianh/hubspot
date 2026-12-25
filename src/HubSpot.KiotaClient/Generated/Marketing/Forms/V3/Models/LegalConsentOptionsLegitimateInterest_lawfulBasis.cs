@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The lawful basis for data processing under legitimate interest. Values: lead (processing for lead generation), client (processing for existing clients), other (other legitimate interests). Default: lead.</summary>
+    /// <summary>A string specifying the lawful basis for processing, with valid values including &apos;lead&apos;, &apos;client&apos;, and &apos;other&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum LegalConsentOptionsLegitimateInterest_lawfulBasis
     {

@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models
 {
+    /// <summary>
+    /// The PublicComparativeNumberPropertyOperation component is used to define operations that compare numerical properties within HubSpot. It is typically used in scenarios where numerical comparisons are needed to filter or evaluate data.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicComparativeNumberPropertyOperation : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The comparisonPropertyName property</summary>
+        /// <summary>The name of the property to be compared, represented as a string. This property is required.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ComparisonPropertyName { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models
 #else
         public string ComparisonPropertyName { get; set; }
 #endif
-        /// <summary>The defaultComparisonValue property</summary>
+        /// <summary>The default value used for comparison if no specific value is provided. This is an optional string value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? DefaultComparisonValue { get; set; }
@@ -30,11 +31,11 @@ namespace DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models
 #else
         public string DefaultComparisonValue { get; set; }
 #endif
-        /// <summary>The includeObjectsWithNoValueSet property</summary>
+        /// <summary>A required boolean that determines whether objects without a set value for the comparison property should be included in the operation.</summary>
         public bool? IncludeObjectsWithNoValueSet { get; set; }
-        /// <summary>The operationType property</summary>
+        /// <summary>A required string that defines the type of operation being performed.</summary>
         public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicComparativeNumberPropertyOperation_operationType? OperationType { get; set; }
-        /// <summary>The operator property</summary>
+        /// <summary>A required string that specifies the comparison operator to be used, such as &apos;greater than&apos; or &apos;less than&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Operator { get; set; }

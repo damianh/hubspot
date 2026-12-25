@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string indicating the type of operation, which is &apos;TIME_POINT&apos; by default.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicTimePointOperation_operationType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "TIME_POINT")]
         #pragma warning disable CS1591

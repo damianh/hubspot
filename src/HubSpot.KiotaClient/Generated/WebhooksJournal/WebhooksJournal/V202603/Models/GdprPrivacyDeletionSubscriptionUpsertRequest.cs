@@ -12,7 +12,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Mo
     public partial class GdprPrivacyDeletionSubscriptionUpsertRequest : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>An array of actions that can trigger the subscription, such as &apos;CREATE&apos;, &apos;UPDATE&apos;, &apos;DELETE&apos;, and &apos;GDPR_DELETE&apos;.</summary>
+        /// <summary>The actions to track. The only valid action is `GDPR_DELETE`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.GdprPrivacyDeletionSubscriptionUpsertRequest_actions?>? Actions { get; set; }

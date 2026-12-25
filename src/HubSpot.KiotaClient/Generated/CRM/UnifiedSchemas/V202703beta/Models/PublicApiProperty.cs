@@ -118,13 +118,21 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
 #endif
         /// <summary>The format used to display number values, with options such as &apos;UNFORMATTED&apos;, &apos;FORMATTED&apos;, &apos;CURRENCY&apos;, &apos;PERCENTAGE&apos;, &apos;DURATION&apos;, or &apos;PROBABILITY&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_numberDisplayFormat? NumberDisplayFormat { get; set; }
-        /// <summary>An array of colors associated with the property&apos;s options, used for visual representation.</summary>
+        /// <summary>The optionDecorators property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.OptionDecoratorColor>? OptionColors { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata? OptionDecorators { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.OptionDecoratorColor> OptionColors { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata OptionDecorators { get; set; }
+#endif
+        /// <summary>The optionDescriptions property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_optionDescriptions? OptionDescriptions { get; set; }
+#nullable restore
+#else
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_optionDescriptions OptionDescriptions { get; set; }
 #endif
         /// <summary>An array of options available for the property, applicable if the property type is an enumeration.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -233,7 +241,8 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
                 { "label", n => { Label = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "numberDisplayFormat", n => { NumberDisplayFormat = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_numberDisplayFormat>(); } },
-                { "optionColors", n => { OptionColors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.OptionDecoratorColor>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.OptionDecoratorColor.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "optionDecorators", n => { OptionDecorators = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata.CreateFromDiscriminatorValue); } },
+                { "optionDescriptions", n => { OptionDescriptions = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_optionDescriptions>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_optionDescriptions.CreateFromDiscriminatorValue); } },
                 { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "optionsSource", n => { OptionsSource = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_optionsSource>(); } },
                 { "readOnlyDefinition", n => { ReadOnlyDefinition = n.GetBoolValue(); } },
@@ -277,7 +286,8 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
             writer.WriteStringValue("label", Label);
             writer.WriteStringValue("name", Name);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_numberDisplayFormat>("numberDisplayFormat", NumberDisplayFormat);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.OptionDecoratorColor>("optionColors", OptionColors);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata>("optionDecorators", OptionDecorators);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_optionDescriptions>("optionDescriptions", OptionDescriptions);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option>("options", Options);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiProperty_optionsSource>("optionsSource", OptionsSource);
             writer.WriteBoolValue("readOnlyDefinition", ReadOnlyDefinition);

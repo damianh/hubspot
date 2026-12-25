@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The comparison operator used to evaluate the dependent field condition. Supports equality (eq, neq), string operations (contains, doesnt_contain, str_starts_with, str_ends_with), numeric comparisons (lt, lte, gt, gte), range checks (between, not_between), set operations (set_any, set_not_any, set_eq, set_neq), and time-based conditions (within_time, within_time_reverse).</summary>
+    /// <summary>A string representing the operation to be performed for the filter condition. Valid values include &apos;eq&apos;, &apos;neq&apos;, &apos;contains&apos;, &apos;doesnt_contain&apos;, &apos;str_starts_with&apos;, &apos;str_ends_with&apos;, &apos;lt&apos;, &apos;lte&apos;, &apos;gt&apos;, &apos;gte&apos;, &apos;between&apos;, &apos;not_between&apos;, &apos;within_time_reverse&apos;, &apos;within_time&apos;, &apos;set_any&apos;, &apos;set_not_any&apos;, &apos;set_all&apos;, &apos;set_not_all&apos;, &apos;set_eq&apos;, &apos;set_neq&apos;, &apos;is_not_empty&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum DependentFieldFilter_operator
     {

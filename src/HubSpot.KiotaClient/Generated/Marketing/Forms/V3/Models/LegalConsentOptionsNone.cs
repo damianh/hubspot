@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The legal consent type. Set to &quot;none&quot; to indicate no legal consent configuration is required for this form.</summary>
+        /// <summary>A string indicating the type of legal consent option. The default and only valid value is &apos;none&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsNone_type? Type { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsNone"/> and sets the default values.

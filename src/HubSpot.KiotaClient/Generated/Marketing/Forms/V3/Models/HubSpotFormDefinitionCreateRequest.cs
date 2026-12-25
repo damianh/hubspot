@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The archived property</summary>
+        /// <summary>Indicates whether the form is archived. A boolean value.</summary>
         public bool? Archived { get; set; }
-        /// <summary>The archivedAt property</summary>
+        /// <summary>The date and time when the form was archived, in ISO 8601 format.</summary>
         public DateTimeOffset? ArchivedAt { get; set; }
         /// <summary>The configuration property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -26,7 +26,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormConfiguration Configuration { get; set; }
 #endif
-        /// <summary>The createdAt property</summary>
+        /// <summary>The date and time when the form was created, in ISO 8601 format.</summary>
         public DateTimeOffset? CreatedAt { get; set; }
         /// <summary>The displayOptions property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -36,7 +36,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormDisplayOptions DisplayOptions { get; set; }
 #endif
-        /// <summary>The fieldGroups property</summary>
+        /// <summary>An array of field groups included in the form. Each field group contains fields and their configurations.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup>? FieldGroups { get; set; }
@@ -44,9 +44,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup> FieldGroups { get; set; }
 #endif
-        /// <summary>The formType property</summary>
+        /// <summary>The type of form being created. The default value is &apos;hubspot&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinitionCreateRequest_formType? FormType { get; set; }
-        /// <summary>The legalConsentOptions property</summary>
+        /// <summary>The legal consent options for the form, which may include explicit or implicit consent settings.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinitionCreateRequest.HubSpotFormDefinitionCreateRequest_legalConsentOptions? LegalConsentOptions { get; set; }
@@ -54,7 +54,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinitionCreateRequest.HubSpotFormDefinitionCreateRequest_legalConsentOptions LegalConsentOptions { get; set; }
 #endif
-        /// <summary>The name property</summary>
+        /// <summary>The name of the form.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name { get; set; }
@@ -62,7 +62,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Name { get; set; }
 #endif
-        /// <summary>The updatedAt property</summary>
+        /// <summary>The date and time when the form was last updated, in ISO 8601 format.</summary>
         public DateTimeOffset? UpdatedAt { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinitionCreateRequest"/> and sets the default values.

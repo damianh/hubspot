@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Text explaining communication consent preferences.</summary>
+        /// <summary>A string containing the text related to communication consent.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? CommunicationConsentText { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string CommunicationConsentText { get; set; }
 #endif
-        /// <summary>The communicationsCheckboxes property</summary>
+        /// <summary>An array of LegalConsentCheckbox objects representing the checkboxes for communication consent.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentCheckbox>? CommunicationsCheckboxes { get; set; }
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentCheckbox> CommunicationsCheckboxes { get; set; }
 #endif
-        /// <summary>Text explaining the consent to process personal data.</summary>
+        /// <summary>A string containing the text related to consent for processing personal data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ConsentToProcessText { get; set; }
@@ -38,7 +38,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string ConsentToProcessText { get; set; }
 #endif
-        /// <summary>Text explaining the privacy policy and data handling practices.</summary>
+        /// <summary>A string containing the privacy policy text.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? PrivacyText { get; set; }
@@ -46,7 +46,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string PrivacyText { get; set; }
 #endif
-        /// <summary>The legal consent type.</summary>
+        /// <summary>A string indicating the type of consent, which is &apos;implicit_consent_to_process&apos; by default.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsImplicitConsentToProcess_type? Type { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LegalConsentOptionsImplicitConsentToProcess"/> and sets the default values.

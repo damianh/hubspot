@@ -7,16 +7,17 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicAbsoluteRangedTimestampRefineBy component is used to define a filter based on an absolute time range. It specifies a fixed lower and upper timestamp to refine results in API requests, particularly for filtering data within a specific time period.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicAbsoluteRangedTimestampRefineBy : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The lowerTimestamp property</summary>
+        /// <summary>An integer representing the lower bound of the timestamp range, in Unix time format (milliseconds).</summary>
         public long? LowerTimestamp { get; set; }
-        /// <summary>The rangeType property</summary>
+        /// <summary>A string that specifies the type of range being used in the filter.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? RangeType { get; set; }
@@ -24,9 +25,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string RangeType { get; set; }
 #endif
-        /// <summary>The type property</summary>
+        /// <summary>A string that indicates the type of refine by operation, which is &apos;ABSOLUTE_RANGED&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAbsoluteRangedTimestampRefineBy_type? Type { get; set; }
-        /// <summary>The upperTimestamp property</summary>
+        /// <summary>An integer representing the upper bound of the timestamp range, in Unix time format (milliseconds).</summary>
         public long? UpperTimestamp { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAbsoluteRangedTimestampRefineBy"/> and sets the default values.

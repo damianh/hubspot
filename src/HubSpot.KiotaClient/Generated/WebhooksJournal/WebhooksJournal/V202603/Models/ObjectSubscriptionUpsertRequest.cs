@@ -12,7 +12,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Mo
     public partial class ObjectSubscriptionUpsertRequest : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>An array of strings specifying the actions that trigger the subscription. Valid actions include &apos;CREATE&apos;, &apos;UPDATE&apos;, &apos;DELETE&apos;, &apos;MERGE&apos;, &apos;RESTORE&apos;, &apos;ASSOCIATION_ADDED&apos;, &apos;ASSOCIATION_REMOVED&apos;, &apos;SNAPSHOT&apos;, &apos;APP_INSTALL&apos;, &apos;APP_UNINSTALL&apos;, &apos;ADDED_TO_LIST&apos;, &apos;REMOVED_FROM_LIST&apos;, and &apos;GDPR_DELETE&apos;.</summary>
+        /// <summary>The actions to track: `CREATE`, `UPDATE`, `DELETE`, `MERGE`, or `RESTORE`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Models.ObjectSubscriptionUpsertRequest_actions?>? Actions { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Mo
 #endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>An array of integers specifying the unique identifiers of the objects involved in the subscription.</summary>
+        /// <summary>The IDs of specific objects to track. Use an empty array to track all objects of this type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<long?>? ObjectIds { get; set; }
@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.Mo
 #endif
         /// <summary>An integer representing the unique identifier of the HubSpot portal.</summary>
         public long? PortalId { get; set; }
-        /// <summary>An array of strings listing the properties of the objects that are relevant to the subscription.</summary>
+        /// <summary>The properties to track. When set, updates are only recorded if one of these properties changed. Use an empty array to track all properties.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? Properties { get; set; }

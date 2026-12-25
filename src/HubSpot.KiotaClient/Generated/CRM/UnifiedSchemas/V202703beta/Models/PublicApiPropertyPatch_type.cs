@@ -31,6 +31,10 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
         #pragma warning disable CS1591
         JSON,
         #pragma warning restore CS1591
+        [EnumMember(Value = "LOOKUP")]
+        #pragma warning disable CS1591
+        LOOKUP,
+        #pragma warning restore CS1591
         [EnumMember(Value = "NUMBER")]
         #pragma warning disable CS1591
         NUMBER,

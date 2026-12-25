@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The defaultValues property</summary>
+        /// <summary>An array of strings representing the default values selected for this field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? DefaultValues { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<string> DefaultValues { get; set; }
 #endif
-        /// <summary>The dependentFields property</summary>
+        /// <summary>An array of dependent fields that are conditionally shown based on this field&apos;s value.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.DependentField>? DependentFields { get; set; }
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.DependentField> DependentFields { get; set; }
 #endif
-        /// <summary>Additional descriptive text about the field.</summary>
+        /// <summary>A string that describes the purpose or usage of the field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Description { get; set; }
@@ -38,11 +38,11 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Description { get; set; }
 #endif
-        /// <summary>The field type identifier.</summary>
+        /// <summary>A string indicating the type of field, which is &apos;payment_link_radio&apos; for this component.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.PaymentLinkRadioField_fieldType? FieldType { get; set; }
-        /// <summary>Whether the field is a hidden field.</summary>
+        /// <summary>A boolean that determines if the field is hidden from the user.</summary>
         public bool? Hidden { get; set; }
-        /// <summary>The visible label displayed with the field to describe its purpose to form users.</summary>
+        /// <summary>A string that provides the label for the field, which is displayed to users.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Label { get; set; }
@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Label { get; set; }
 #endif
-        /// <summary>The internal API name used to identify this field in API requests and responses.</summary>
+        /// <summary>A string that specifies the name of the field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name { get; set; }
@@ -58,7 +58,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Name { get; set; }
 #endif
-        /// <summary>The CRM object type this field is associated with (e.g., contacts, deals).</summary>
+        /// <summary>A string representing the unique identifier for the object type associated with this field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ObjectTypeId { get; set; }
@@ -66,7 +66,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string ObjectTypeId { get; set; }
 #endif
-        /// <summary>The options property</summary>
+        /// <summary>An array of enumerated field options that define the possible choices available in this radio field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.EnumeratedFieldOption>? Options { get; set; }
@@ -74,7 +74,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.EnumeratedFieldOption> Options { get; set; }
 #endif
-        /// <summary>Whether users must select an option before submitting the form.</summary>
+        /// <summary>A boolean indicating whether the field is mandatory for form submission.</summary>
         public bool? Required { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.PaymentLinkRadioField"/> and sets the default values.

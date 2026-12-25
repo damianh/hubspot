@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>Determines how the field will be displayed and validated.</summary>
+    /// <summary>The type of field, which is always &apos;single_line_text&apos; for this component.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum SingleLineTextField_fieldType
     {

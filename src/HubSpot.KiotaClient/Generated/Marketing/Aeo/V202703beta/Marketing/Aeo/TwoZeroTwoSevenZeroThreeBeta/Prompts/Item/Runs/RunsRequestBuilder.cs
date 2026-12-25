@@ -34,7 +34,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
         {
         }
         /// <summary>
-        /// Retrieve a list of runs for a specific prompt in the Answer Engine Visibility API. This endpoint allows you to filter runs based on creation dates and paginate through results. Useful for tracking the execution history of a specific prompt.
+        /// Retrieve a list of runs for a specific prompt in the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter runs based on creation dates and manage pagination through query parameters. Useful for tracking and analyzing the execution history of a particular prompt.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicPromptRunForwardPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicPromptRunForwardPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.CollectionResponsePublicPromptRunForwardPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a list of runs for a specific prompt in the Answer Engine Visibility API. This endpoint allows you to filter runs based on creation dates and paginate through results. Useful for tracking the execution history of a specific prompt.
+        /// Retrieve a list of runs for a specific prompt in the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter runs based on creation dates and manage pagination through query parameters. Useful for tracking and analyzing the execution history of a particular prompt.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -80,7 +80,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             return new global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.TwoZeroTwoSevenZeroThreeBeta.Prompts.Item.Runs.RunsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Retrieve a list of runs for a specific prompt in the Answer Engine Visibility API. This endpoint allows you to filter runs based on creation dates and paginate through results. Useful for tracking the execution history of a specific prompt.
+        /// Retrieve a list of runs for a specific prompt in the AnswerEngineVisibilityPublicApi. This endpoint allows you to filter runs based on creation dates and manage pagination through query parameters. Useful for tracking and analyzing the execution history of a particular prompt.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class RunsRequestBuilderGetQueryParameters 
@@ -95,44 +95,35 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Marketing.Aeo.Tw
             [QueryParameter("after")]
             public string After { get; set; }
 #endif
+            /// <summary>Filter runs created after the specified date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdAfter")]
             public string? CreatedAfter { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdAfter")]
             public string CreatedAfter { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter runs by the exact creation date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdAt")]
             public string? CreatedAt { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdAt")]
             public string CreatedAt { get; set; }
-            #pragma warning restore CS1591
 #endif
+            /// <summary>Filter runs created before the specified date.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("createdBefore")]
             public string? CreatedBefore { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("createdBefore")]
             public string CreatedBefore { get; set; }
-            #pragma warning restore CS1591
 #endif
             /// <summary>The maximum number of results to display per page.</summary>
             [QueryParameter("limit")]

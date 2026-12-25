@@ -19,18 +19,18 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models
         /// <summary>The new business unit ID to use for the report. Set to `null` to reset to the account&apos;s default business unit. Omit to leave unchanged.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_businessUnitId? BusinessUnitId { get; set; }
+        public string? BusinessUnitId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_businessUnitId BusinessUnitId { get; set; }
+        public string BusinessUnitId { get; set; }
 #endif
         /// <summary>The new description to use for the report. Set to `null` to clear the description. Omit to leave unchanged.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_description? Description { get; set; }
+        public string? Description { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_description Description { get; set; }
+        public string Description { get; set; }
 #endif
         /// <summary>The new name to use for the report. Omit to leave unchanged.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -82,8 +82,8 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "archived", n => { Archived = n.GetBoolValue(); } },
-                { "businessUnitId", n => { BusinessUnitId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_businessUnitId>(global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_businessUnitId.CreateFromDiscriminatorValue); } },
-                { "description", n => { Description = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_description>(global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_description.CreateFromDiscriminatorValue); } },
+                { "businessUnitId", n => { BusinessUnitId = n.GetStringValue(); } },
+                { "description", n => { Description = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "ownerUserId", n => { OwnerUserId = n.GetStringValue(); } },
                 { "permissions", n => { Permissions = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportPermissions>(global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportPermissions.CreateFromDiscriminatorValue); } },
@@ -97,8 +97,8 @@ namespace DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("archived", Archived);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_businessUnitId>("businessUnitId", BusinessUnitId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportUpdateRequest_description>("description", Description);
+            writer.WriteStringValue("businessUnitId", BusinessUnitId);
+            writer.WriteStringValue("description", Description);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("ownerUserId", OwnerUserId);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Analytics.Reporting.V202703beta.Models.PublicReportPermissions>("permissions", Permissions);

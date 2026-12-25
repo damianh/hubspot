@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "7D76ED55B02D8B019684F0D2BA22F510461A3DA125ED2CDAE017FE4FE875E2E6FEC8942FFF18FC2DBF5E1AB648C527A68E88F83AC95712AAAA802849CB1416F6",
+  "descriptionHash": "8B68555025F7A92F0E734561EBC73F84F5C2AD0F742B216AAC5D170A406AA16DA7410A201D5E7E899D90EFA3324C8AEE6B0AB117FDA4E3139EEFD737EC2C97A3",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/211274/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotSettingsMulticurrencyV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Settings.Multicurrency.V202609",

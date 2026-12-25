@@ -14,21 +14,21 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Whether to add a reset link to the form. This removes any pre-populated content on the form and creates a new contact on submission.</summary>
+        /// <summary>A boolean indicating whether a link should be provided to reset known values in the form.</summary>
         public bool? AllowLinkToResetKnownValues { get; set; }
-        /// <summary>Whether the form can be archived.</summary>
+        /// <summary>A boolean indicating whether the form can be archived.</summary>
         public bool? Archivable { get; set; }
-        /// <summary>Whether the form can be cloned.</summary>
+        /// <summary>A boolean indicating whether the form can be cloned.</summary>
         public bool? Cloneable { get; set; }
-        /// <summary>Whether to create a new contact when a form is submitted with an email address that doesn’t match any in your existing contacts records.</summary>
+        /// <summary>A boolean indicating whether a new contact should be created for a new email address submitted through the form.</summary>
         public bool? CreateNewContactForNewEmail { get; set; }
-        /// <summary>Whether the form can be edited.</summary>
+        /// <summary>A boolean indicating whether the form can be edited after creation.</summary>
         public bool? Editable { get; set; }
-        /// <summary>The embedType property</summary>
+        /// <summary>The type of embed used for the form. Valid values include &apos;V3&apos; and &apos;V4&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormConfiguration_embedType? EmbedType { get; set; }
-        /// <summary>The language of the form.</summary>
+        /// <summary>The language in which the form is presented. Valid values include language codes like &apos;en&apos;, &apos;fr&apos;, &apos;de&apos;, etc.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormConfiguration_language? Language { get; set; }
-        /// <summary>The lifecycleStages property</summary>
+        /// <summary>An array of lifecycle stages associated with the form.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LifecycleStage>? LifecycleStages { get; set; }
@@ -36,9 +36,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.LifecycleStage> LifecycleStages { get; set; }
 #endif
-        /// <summary>Whether to send a notification email to the contact owner when a submission is received.</summary>
+        /// <summary>A boolean indicating whether the contact owner should be notified upon form submission.</summary>
         public bool? NotifyContactOwner { get; set; }
-        /// <summary>The list of user IDs to receive a notification email when a submission is received.</summary>
+        /// <summary>An array of email addresses that will receive notifications when the form is submitted.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? NotifyRecipients { get; set; }
@@ -54,9 +54,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormPostSubmitAction PostSubmitAction { get; set; }
 #endif
-        /// <summary>Whether contact fields should pre-populate with known information when a contact returns to your site.</summary>
+        /// <summary>A boolean indicating whether known values should be pre-populated in the form fields.</summary>
         public bool? PrePopulateKnownValues { get; set; }
-        /// <summary>Whether CAPTCHA (spam prevention) is enabled.</summary>
+        /// <summary>A boolean indicating whether reCAPTCHA is enabled for the form.</summary>
         public bool? RecaptchaEnabled { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormConfiguration"/> and sets the default values.

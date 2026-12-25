@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
+using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
 using System.IO;
 using System;
@@ -31,45 +32,33 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
         public List<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_allowedPaymentMethods?> AllowedPaymentMethods { get; set; }
 #endif
         /// <summary>An object indicating whether automated taxes are enabled for the contract.</summary>
+        public bool? AutomatedTaxesEnabled { get; set; }
+        /// <summary>The billingAddress property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_automatedTaxesEnabled? AutomatedTaxesEnabled { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address? BillingAddress { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_automatedTaxesEnabled AutomatedTaxesEnabled { get; set; }
-#endif
-        /// <summary>An object representing the billing address for the contract.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingAddress? BillingAddress { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingAddress BillingAddress { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address BillingAddress { get; set; }
 #endif
         /// <summary>An object representing the ID of the billing company associated with the contract.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingCompanyId? BillingCompanyId { get; set; }
+        public string? BillingCompanyId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingCompanyId BillingCompanyId { get; set; }
+        public string BillingCompanyId { get; set; }
 #endif
         /// <summary>An object representing the ID of the billing contact associated with the contract.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingContactId? BillingContactId { get; set; }
+        public string? BillingContactId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingContactId BillingContactId { get; set; }
+        public string BillingContactId { get; set; }
 #endif
         /// <summary>An object representing the override for the billing start date.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingStartDateOverride? BillingStartDateOverride { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingStartDateOverride BillingStartDateOverride { get; set; }
-#endif
+        public Date? BillingStartDateOverride { get; set; }
         /// <summary>An object containing a map of custom property names to their values, represented as strings.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -81,122 +70,116 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
         /// <summary>An object representing the ID of the deal associated with the contract.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_dealId? DealId { get; set; }
+        public string? DealId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_dealId DealId { get; set; }
+        public string DealId { get; set; }
 #endif
         /// <summary>An object representing the external reference ID for the payment method.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_externalPaymentMethodReferenceId? ExternalPaymentMethodReferenceId { get; set; }
+        public string? ExternalPaymentMethodReferenceId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_externalPaymentMethodReferenceId ExternalPaymentMethodReferenceId { get; set; }
+        public string ExternalPaymentMethodReferenceId { get; set; }
 #endif
         /// <summary>An object representing the locale settings for the contract.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_locale? Locale { get; set; }
+        public string? Locale { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_locale Locale { get; set; }
+        public string Locale { get; set; }
 #endif
         /// <summary>An object representing the name of the contract.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>An object representing the net payment terms for the contract.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_netPaymentTerms? NetPaymentTerms { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_netPaymentTerms NetPaymentTerms { get; set; }
-#endif
+        public int? NetPaymentTerms { get; set; }
         /// <summary>An object representing the ID of the owner of the contract.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_ownerId? OwnerId { get; set; }
+        public string? OwnerId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_ownerId OwnerId { get; set; }
+        public string OwnerId { get; set; }
 #endif
         /// <summary>An object representing the purchase order number for the contract.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_poNumber? PoNumber { get; set; }
+        public string? PoNumber { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_poNumber PoNumber { get; set; }
+        public string PoNumber { get; set; }
 #endif
         /// <summary>The primaryCompanyId property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_primaryCompanyId? PrimaryCompanyId { get; set; }
+        public string? PrimaryCompanyId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_primaryCompanyId PrimaryCompanyId { get; set; }
+        public string PrimaryCompanyId { get; set; }
 #endif
-        /// <summary>An object representing the address of the seller&apos;s company.</summary>
+        /// <summary>The sellerCompanyAddress property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyAddress? SellerCompanyAddress { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address? SellerCompanyAddress { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyAddress SellerCompanyAddress { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address SellerCompanyAddress { get; set; }
 #endif
         /// <summary>An object representing the domain of the seller&apos;s company.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyDomain? SellerCompanyDomain { get; set; }
+        public string? SellerCompanyDomain { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyDomain SellerCompanyDomain { get; set; }
+        public string SellerCompanyDomain { get; set; }
 #endif
         /// <summary>An object representing the name of the seller&apos;s company.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyName? SellerCompanyName { get; set; }
+        public string? SellerCompanyName { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyName SellerCompanyName { get; set; }
+        public string SellerCompanyName { get; set; }
 #endif
         /// <summary>An object representing the email address of the seller.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerEmail? SellerEmail { get; set; }
+        public string? SellerEmail { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerEmail SellerEmail { get; set; }
+        public string SellerEmail { get; set; }
 #endif
         /// <summary>An object representing the first name of the seller.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerFirstName? SellerFirstName { get; set; }
+        public string? SellerFirstName { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerFirstName SellerFirstName { get; set; }
+        public string SellerFirstName { get; set; }
 #endif
         /// <summary>An object representing the last name of the seller.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerLastName? SellerLastName { get; set; }
+        public string? SellerLastName { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerLastName SellerLastName { get; set; }
+        public string SellerLastName { get; set; }
 #endif
         /// <summary>An object representing the phone number of the seller.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerPhone? SellerPhone { get; set; }
+        public string? SellerPhone { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerPhone SellerPhone { get; set; }
+        public string SellerPhone { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest"/> and sets the default values.
@@ -225,27 +208,27 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
             {
                 { "addressTypesToCollect", n => { AddressTypesToCollect = n.GetCollectionOfEnumValues<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_addressTypesToCollect>()?.AsList(); } },
                 { "allowedPaymentMethods", n => { AllowedPaymentMethods = n.GetCollectionOfEnumValues<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_allowedPaymentMethods>()?.AsList(); } },
-                { "automatedTaxesEnabled", n => { AutomatedTaxesEnabled = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_automatedTaxesEnabled>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_automatedTaxesEnabled.CreateFromDiscriminatorValue); } },
-                { "billingAddress", n => { BillingAddress = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingAddress>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingAddress.CreateFromDiscriminatorValue); } },
-                { "billingCompanyId", n => { BillingCompanyId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingCompanyId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingCompanyId.CreateFromDiscriminatorValue); } },
-                { "billingContactId", n => { BillingContactId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingContactId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingContactId.CreateFromDiscriminatorValue); } },
-                { "billingStartDateOverride", n => { BillingStartDateOverride = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingStartDateOverride>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingStartDateOverride.CreateFromDiscriminatorValue); } },
+                { "automatedTaxesEnabled", n => { AutomatedTaxesEnabled = n.GetBoolValue(); } },
+                { "billingAddress", n => { BillingAddress = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address.CreateFromDiscriminatorValue); } },
+                { "billingCompanyId", n => { BillingCompanyId = n.GetStringValue(); } },
+                { "billingContactId", n => { BillingContactId = n.GetStringValue(); } },
+                { "billingStartDateOverride", n => { BillingStartDateOverride = n.GetDateValue(); } },
                 { "customProperties", n => { CustomProperties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_customProperties>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_customProperties.CreateFromDiscriminatorValue); } },
-                { "dealId", n => { DealId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_dealId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_dealId.CreateFromDiscriminatorValue); } },
-                { "externalPaymentMethodReferenceId", n => { ExternalPaymentMethodReferenceId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_externalPaymentMethodReferenceId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_externalPaymentMethodReferenceId.CreateFromDiscriminatorValue); } },
-                { "locale", n => { Locale = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_locale>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_locale.CreateFromDiscriminatorValue); } },
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_name>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_name.CreateFromDiscriminatorValue); } },
-                { "netPaymentTerms", n => { NetPaymentTerms = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_netPaymentTerms>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_netPaymentTerms.CreateFromDiscriminatorValue); } },
-                { "ownerId", n => { OwnerId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_ownerId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_ownerId.CreateFromDiscriminatorValue); } },
-                { "poNumber", n => { PoNumber = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_poNumber>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_poNumber.CreateFromDiscriminatorValue); } },
-                { "primaryCompanyId", n => { PrimaryCompanyId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_primaryCompanyId>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_primaryCompanyId.CreateFromDiscriminatorValue); } },
-                { "sellerCompanyAddress", n => { SellerCompanyAddress = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyAddress>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyAddress.CreateFromDiscriminatorValue); } },
-                { "sellerCompanyDomain", n => { SellerCompanyDomain = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyDomain>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyDomain.CreateFromDiscriminatorValue); } },
-                { "sellerCompanyName", n => { SellerCompanyName = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyName>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyName.CreateFromDiscriminatorValue); } },
-                { "sellerEmail", n => { SellerEmail = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerEmail>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerEmail.CreateFromDiscriminatorValue); } },
-                { "sellerFirstName", n => { SellerFirstName = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerFirstName>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerFirstName.CreateFromDiscriminatorValue); } },
-                { "sellerLastName", n => { SellerLastName = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerLastName>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerLastName.CreateFromDiscriminatorValue); } },
-                { "sellerPhone", n => { SellerPhone = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerPhone>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerPhone.CreateFromDiscriminatorValue); } },
+                { "dealId", n => { DealId = n.GetStringValue(); } },
+                { "externalPaymentMethodReferenceId", n => { ExternalPaymentMethodReferenceId = n.GetStringValue(); } },
+                { "locale", n => { Locale = n.GetStringValue(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
+                { "netPaymentTerms", n => { NetPaymentTerms = n.GetIntValue(); } },
+                { "ownerId", n => { OwnerId = n.GetStringValue(); } },
+                { "poNumber", n => { PoNumber = n.GetStringValue(); } },
+                { "primaryCompanyId", n => { PrimaryCompanyId = n.GetStringValue(); } },
+                { "sellerCompanyAddress", n => { SellerCompanyAddress = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address.CreateFromDiscriminatorValue); } },
+                { "sellerCompanyDomain", n => { SellerCompanyDomain = n.GetStringValue(); } },
+                { "sellerCompanyName", n => { SellerCompanyName = n.GetStringValue(); } },
+                { "sellerEmail", n => { SellerEmail = n.GetStringValue(); } },
+                { "sellerFirstName", n => { SellerFirstName = n.GetStringValue(); } },
+                { "sellerLastName", n => { SellerLastName = n.GetStringValue(); } },
+                { "sellerPhone", n => { SellerPhone = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -257,27 +240,27 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfEnumValues<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_addressTypesToCollect>("addressTypesToCollect", AddressTypesToCollect);
             writer.WriteCollectionOfEnumValues<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_allowedPaymentMethods>("allowedPaymentMethods", AllowedPaymentMethods);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_automatedTaxesEnabled>("automatedTaxesEnabled", AutomatedTaxesEnabled);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingAddress>("billingAddress", BillingAddress);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingCompanyId>("billingCompanyId", BillingCompanyId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingContactId>("billingContactId", BillingContactId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_billingStartDateOverride>("billingStartDateOverride", BillingStartDateOverride);
+            writer.WriteBoolValue("automatedTaxesEnabled", AutomatedTaxesEnabled);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address>("billingAddress", BillingAddress);
+            writer.WriteStringValue("billingCompanyId", BillingCompanyId);
+            writer.WriteStringValue("billingContactId", BillingContactId);
+            writer.WriteDateValue("billingStartDateOverride", BillingStartDateOverride);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_customProperties>("customProperties", CustomProperties);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_dealId>("dealId", DealId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_externalPaymentMethodReferenceId>("externalPaymentMethodReferenceId", ExternalPaymentMethodReferenceId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_locale>("locale", Locale);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_name>("name", Name);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_netPaymentTerms>("netPaymentTerms", NetPaymentTerms);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_ownerId>("ownerId", OwnerId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_poNumber>("poNumber", PoNumber);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_primaryCompanyId>("primaryCompanyId", PrimaryCompanyId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyAddress>("sellerCompanyAddress", SellerCompanyAddress);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyDomain>("sellerCompanyDomain", SellerCompanyDomain);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerCompanyName>("sellerCompanyName", SellerCompanyName);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerEmail>("sellerEmail", SellerEmail);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerFirstName>("sellerFirstName", SellerFirstName);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerLastName>("sellerLastName", SellerLastName);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractEditRequest_sellerPhone>("sellerPhone", SellerPhone);
+            writer.WriteStringValue("dealId", DealId);
+            writer.WriteStringValue("externalPaymentMethodReferenceId", ExternalPaymentMethodReferenceId);
+            writer.WriteStringValue("locale", Locale);
+            writer.WriteStringValue("name", Name);
+            writer.WriteIntValue("netPaymentTerms", NetPaymentTerms);
+            writer.WriteStringValue("ownerId", OwnerId);
+            writer.WriteStringValue("poNumber", PoNumber);
+            writer.WriteStringValue("primaryCompanyId", PrimaryCompanyId);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.Address>("sellerCompanyAddress", SellerCompanyAddress);
+            writer.WriteStringValue("sellerCompanyDomain", SellerCompanyDomain);
+            writer.WriteStringValue("sellerCompanyName", SellerCompanyName);
+            writer.WriteStringValue("sellerEmail", SellerEmail);
+            writer.WriteStringValue("sellerFirstName", SellerFirstName);
+            writer.WriteStringValue("sellerLastName", SellerLastName);
+            writer.WriteStringValue("sellerPhone", SellerPhone);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

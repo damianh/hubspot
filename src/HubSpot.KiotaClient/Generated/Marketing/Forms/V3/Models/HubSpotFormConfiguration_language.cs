@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 {
-    /// <summary>The language of the form.</summary>
+    /// <summary>The language in which the form is presented. Valid values include language codes like &apos;en&apos;, &apos;fr&apos;, &apos;de&apos;, etc.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum HubSpotFormConfiguration_language
     {

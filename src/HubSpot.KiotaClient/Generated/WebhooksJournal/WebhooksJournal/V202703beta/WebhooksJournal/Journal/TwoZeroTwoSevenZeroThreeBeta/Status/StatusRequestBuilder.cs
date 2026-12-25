@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
     public partial class StatusRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.webhooksJournal.journal.TwoZeroTwoSevenZeroThreeBeta.status.item collection</summary>
-        /// <param name="position">The unique identifier (UUID) of the status to retrieve.</param>
+        /// <param name="position">The ID returned when the snapshot was requested (`snapshotStatusId` or the bulk snapshot `id`).</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.Journal.TwoZeroTwoSevenZeroThreeBeta.Status.Item.WithStatusItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.Journal.TwoZeroTwoSevenZeroThreeBeta.Status.Item.WithStatusItemRequestBuilder this[Guid position]
         {
@@ -28,7 +28,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703bet
             }
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.webhooksJournal.journal.TwoZeroTwoSevenZeroThreeBeta.status.item collection</summary>
-        /// <param name="position">The unique identifier (UUID) of the status to retrieve.</param>
+        /// <param name="position">The ID returned when the snapshot was requested (`snapshotStatusId` or the bulk snapshot `id`).</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.Journal.TwoZeroTwoSevenZeroThreeBeta.Status.Item.WithStatusItemRequestBuilder"/></returns>
         [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202703beta.WebhooksJournal.Journal.TwoZeroTwoSevenZeroThreeBeta.Status.Item.WithStatusItemRequestBuilder this[string position]

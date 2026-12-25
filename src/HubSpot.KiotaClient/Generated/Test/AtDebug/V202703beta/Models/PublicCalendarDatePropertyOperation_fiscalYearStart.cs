@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string indicating the start of the fiscal year, used if the operation involves fiscal year calculations.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicCalendarDatePropertyOperation_fiscalYearStart
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "APRIL")]
         #pragma warning disable CS1591

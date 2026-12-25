@@ -2,7 +2,7 @@
   "descriptionHash": "C1E10B059E516D70DDE1D39BCF1AB901F45182F2DA868ADAFF863D90F3774C430EA9C21AE001A2E0AE18D97BF3A38D995EA67D2154DC63CCC0817713A3FCEA62",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75348/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotMarketingTransactionalSingleSendV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Marketing.TransactionalSingleSend.V202603",

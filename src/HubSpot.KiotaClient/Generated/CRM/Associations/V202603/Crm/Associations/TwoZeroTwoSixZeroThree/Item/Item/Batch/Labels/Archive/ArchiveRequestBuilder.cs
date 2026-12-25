@@ -36,22 +36,21 @@ namespace DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Crm.Associations.
         /// <summary>
         /// Batch delete specific association labels for objects. Deleting an unlabeled association will also delete all labeled associations between those two objects
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchResponse"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchResponse?> PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchInputPublicAssociationMultiPost body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchInputPublicAssociationMultiPost body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchResponse> PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchInputPublicAssociationMultiPost body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task PostAsync(global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchInputPublicAssociationMultiPost body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchResponse>(requestInfo, global::DamianH.HubSpot.KiotaClient.CRM.Associations.V202603.Models.BatchResponse.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Batch delete specific association labels for objects. Deleting an unlabeled association will also delete all labeled associations between those two objects

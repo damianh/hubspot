@@ -46,7 +46,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Delete a file by ID
+        /// Delete a specific file from your HubSpot account using its unique identifier. This operation will permanently remove the file and cannot be undone. Ensure that the file is no longer needed before proceeding with this action.
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -63,7 +63,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Retrieve a file by its ID.
+        /// Retrieve details of a specific file in your HubSpot account using its unique file ID. This endpoint allows you to access file metadata and other properties. It is useful for obtaining information about a file stored in the HubSpot file manager.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -81,7 +81,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update properties of file by ID.
+        /// Update the details of an existing file in your HubSpot account using its unique identifier. This operation allows you to modify file attributes such as name, parent folder, usability in content, access permissions, and expiration settings. Ensure that you provide the necessary file ID to apply the updates correctly.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject"/></returns>
         /// <param name="body">The request body</param>
@@ -101,7 +101,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Replace existing file data with new file data. Can be used to change image content without having to upload a new file and update all references.
+        /// Update an existing file in your HubSpot account using the specified file ID. This endpoint allows you to modify the file&apos;s content and properties such as charset and options. It is useful for managing and maintaining up-to-date file information within your account.
         /// </summary>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject"/></returns>
         /// <param name="body">The request body</param>
@@ -121,7 +121,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete a file by ID
+        /// Delete a specific file from your HubSpot account using its unique identifier. This operation will permanently remove the file and cannot be undone. Ensure that the file is no longer needed before proceeding with this action.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -139,7 +139,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return requestInfo;
         }
         /// <summary>
-        /// Retrieve a file by its ID.
+        /// Retrieve details of a specific file in your HubSpot account using its unique file ID. This endpoint allows you to access file metadata and other properties. It is useful for obtaining information about a file stored in the HubSpot file manager.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -158,7 +158,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return requestInfo;
         }
         /// <summary>
-        /// Update properties of file by ID.
+        /// Update the details of an existing file in your HubSpot account using its unique identifier. This operation allows you to modify file attributes such as name, parent folder, usability in content, access permissions, and expiration settings. Ensure that you provide the necessary file ID to apply the updates correctly.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -180,7 +180,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
             return requestInfo;
         }
         /// <summary>
-        /// Replace existing file data with new file data. Can be used to change image content without having to upload a new file and update all references.
+        /// Update an existing file in your HubSpot account using the specified file ID. This endpoint allows you to modify the file&apos;s content and properties such as charset and options. It is useful for managing and maintaining up-to-date file information within your account.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
@@ -219,23 +219,20 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Files.TwoZeroTwoSixZer
         {
         }
         /// <summary>
-        /// Retrieve a file by its ID.
+        /// Retrieve details of a specific file in your HubSpot account using its unique file ID. This endpoint allows you to access file metadata and other properties. It is useful for obtaining information about a file stored in the HubSpot file manager.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class WithFileItemRequestBuilderGetQueryParameters 
         {
+            /// <summary>A comma-separated list of property names to include in the response.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[]? Properties { get; set; }
-            #pragma warning restore CS1591
 #nullable restore
 #else
-            #pragma warning disable CS1591
             [QueryParameter("properties")]
             public string[] Properties { get; set; }
-            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

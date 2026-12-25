@@ -7,10 +7,11 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.CRM.Lists.V202603.Models
 {
+    /// <summary>
+    /// The PublicAbsoluteComparativeTimestampRefineBy component is used to refine timestamp-based filters in HubSpot&apos;s ListAppService API. It specifies an absolute timestamp and a comparison type to filter data based on specific time criteria.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicAbsoluteComparativeTimestampRefineBy : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }

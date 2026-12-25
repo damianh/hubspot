@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.We
     public partial class StatusRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.webhooksJournal.journalLocal.TwoZeroTwoSixZeroThree.status.item collection</summary>
-        /// <param name="position">The unique identifier (UUID) of the webhook journal status to retrieve.</param>
+        /// <param name="position">The `snapshotStatusId` returned when the snapshot was requested.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroThree.Status.Item.WithStatusItemRequestBuilder"/></returns>
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroThree.Status.Item.WithStatusItemRequestBuilder this[Guid position]
         {
@@ -28,7 +28,7 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.We
             }
         }
         /// <summary>Gets an item from the DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.webhooksJournal.journalLocal.TwoZeroTwoSixZeroThree.status.item collection</summary>
-        /// <param name="position">The unique identifier (UUID) of the webhook journal status to retrieve.</param>
+        /// <param name="position">The `snapshotStatusId` returned when the snapshot was requested.</param>
         /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroThree.Status.Item.WithStatusItemRequestBuilder"/></returns>
         [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
         public global::DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202603.WebhooksJournal.JournalLocal.TwoZeroTwoSixZeroThree.Status.Item.WithStatusItemRequestBuilder this[string position]

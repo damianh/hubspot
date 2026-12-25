@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// Represents a logical &apos;AND&apos; filter branch used in constructing complex filter criteria for lists in the HubSpot ListAppService API. This component is utilized to group multiple filters and sub-branches that must all be true for the branch to be considered true.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicAndFilterBranch : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The filterBranches property</summary>
+        /// <summary>An array of nested filter branches. Each item can be a branch of various types, such as &apos;OR&apos;, &apos;AND&apos;, &apos;NOT_ALL&apos;, etc.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAndFilterBranch.PublicAndFilterBranch_filterBranches>? FilterBranches { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAndFilterBranch.PublicAndFilterBranch_filterBranches> FilterBranches { get; set; }
 #endif
-        /// <summary>The filterBranchOperator property</summary>
+        /// <summary>A string representing the operator used within this filter branch.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? FilterBranchOperator { get; set; }
@@ -30,9 +31,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string FilterBranchOperator { get; set; }
 #endif
-        /// <summary>The filterBranchType property</summary>
+        /// <summary>A string indicating the type of filter branch. Defaults to &apos;AND&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAndFilterBranch_filterBranchType? FilterBranchType { get; set; }
-        /// <summary>The filters property</summary>
+        /// <summary>An array of filters that apply to this branch. Each filter can be of various types, such as property filters, event filters, or subscription filters.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicAndFilterBranch.PublicAndFilterBranch_filters>? Filters { get; set; }

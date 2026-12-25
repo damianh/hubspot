@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>An array of AI assistants associated with the prompt.</summary>
+        /// <summary>An array of AI assistants associated with this prompt.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? AiAssistants { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public List<string> AiAssistants { get; set; }
 #endif
-        /// <summary>The identifier for the business unit associated with the prompt.</summary>
+        /// <summary>The identifier for the business unit related to this prompt.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? BusinessUnitId { get; set; }
@@ -30,7 +30,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public string BusinessUnitId { get; set; }
 #endif
-        /// <summary>The phase of the buying journey that the prompt is associated with.</summary>
+        /// <summary>The phase of the buying journey that this prompt is associated with.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? BuyingJourneyPhase { get; set; }
@@ -38,9 +38,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public string BuyingJourneyPhase { get; set; }
 #endif
-        /// <summary>The date and time when the prompt was created, in ISO 8601 format.</summary>
+        /// <summary>The date and time when this prompt was created, in ISO 8601 format.</summary>
         public DateTimeOffset? CreatedAt { get; set; }
-        /// <summary>The groupIds property</summary>
+        /// <summary>An array of group identifiers that categorize this prompt.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? GroupIds { get; set; }
@@ -48,7 +48,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public List<string> GroupIds { get; set; }
 #endif
-        /// <summary>The icpIds property</summary>
+        /// <summary>An array of ideal customer profile (ICP) identifiers linked to this prompt.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? IcpIds { get; set; }
@@ -56,7 +56,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public List<string> IcpIds { get; set; }
 #endif
-        /// <summary>The unique identifier for the public prompt.</summary>
+        /// <summary>The unique identifier for this prompt.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Id { get; set; }
@@ -72,7 +72,15 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public string Language { get; set; }
 #endif
-        /// <summary>The productIds property</summary>
+        /// <summary>The location context for which this prompt is relevant.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Location { get; set; }
+#nullable restore
+#else
+        public string Location { get; set; }
+#endif
+        /// <summary>An array of product identifiers that are associated with this prompt.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? ProductIds { get; set; }
@@ -80,7 +88,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public List<string> ProductIds { get; set; }
 #endif
-        /// <summary>The text content of the prompt.</summary>
+        /// <summary>The text or content of the prompt that is used for generating responses.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Prompt { get; set; }
@@ -121,6 +129,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
                 { "icpIds", n => { IcpIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "language", n => { Language = n.GetStringValue(); } },
+                { "location", n => { Location = n.GetStringValue(); } },
                 { "productIds", n => { ProductIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "prompt", n => { Prompt = n.GetStringValue(); } },
             };
@@ -140,6 +149,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
             writer.WriteCollectionOfPrimitiveValues<string>("icpIds", IcpIds);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("language", Language);
+            writer.WriteStringValue("location", Location);
             writer.WriteCollectionOfPrimitiveValues<string>("productIds", ProductIds);
             writer.WriteStringValue("prompt", Prompt);
             writer.WriteAdditionalData(AdditionalData);

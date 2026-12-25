@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "F329E4F2145370AF163E329E767A7E73BDEBF88731EF3622CDC898B605B7B50E5D5871CC53C9BAFCFD50DD818D96ED73E73F80FCAD1AC153CCCDB81FAAE2AC24",
+  "descriptionHash": "7A890EBD1C391E6D2F4A089499B1F79D7F1FF6D5621F7B4129017786BD8AC942ADF6140606BD87C39C730E292A75F0207B6DF2738536C521B0DEC31558A2291D",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/227913/version/2025-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMUsersV202509Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.Users.V202509",

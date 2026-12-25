@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string indicating the type of operation, defaulting to &apos;ROLLING_PROPERTY_UPDATED&apos;.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicRollingPropertyUpdatedOperation_operationType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "ROLLING_PROPERTY_UPDATED")]
         #pragma warning disable CS1591

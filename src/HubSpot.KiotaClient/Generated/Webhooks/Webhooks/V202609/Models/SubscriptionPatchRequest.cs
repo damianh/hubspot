@@ -16,6 +16,8 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202609.Models
         public bool? Active { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The enabled property</summary>
+        public bool? Enabled { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202609.Models.SubscriptionPatchRequest"/> and sets the default values.
         /// </summary>
@@ -42,6 +44,7 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202609.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "active", n => { Active = n.GetBoolValue(); } },
+                { "enabled", n => { Enabled = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -52,6 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V202609.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("active", Active);
+            writer.WriteBoolValue("enabled", Enabled);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

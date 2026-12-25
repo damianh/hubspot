@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "48D3B5A4E7DF20EF8FD3CA4410D830D94D9A533D2F159A161C993305DF26FC6B833661A779D15B42DAC5C8BCEFAF409A0DCBD61EE583FC58B1EECDA381F58FD6",
+  "descriptionHash": "D48C539044DA19F77AEACD63485D80CF5BB78046D0979DF57A2C4716D4B81BBAFE5924E6F7CF87E6AADAE838A38B2AD9112F08C6CA89996650399AED449C1C07",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/211238/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCMSBlogSettingsV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CMS.BlogSettings.V202609",

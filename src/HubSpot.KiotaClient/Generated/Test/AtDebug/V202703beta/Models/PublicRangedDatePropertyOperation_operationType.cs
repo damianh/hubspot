@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string that indicates the type of operation, which is &apos;RANGED_DATE&apos; by default.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicRangedDatePropertyOperation_operationType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "RANGED_DATE")]
         #pragma warning disable CS1591

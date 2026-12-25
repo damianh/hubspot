@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>A list of email domains to block.</summary>
+        /// <summary>An array of strings representing the email domains that are explicitly blocked from being used in the email field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<string>? BlockedEmailDomains { get; set; }
@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<string> BlockedEmailDomains { get; set; }
 #endif
-        /// <summary>Whether to block the free email providers.</summary>
+        /// <summary>A boolean indicating whether the default block list of email domains should be used for validation.</summary>
         public bool? UseDefaultBlockList { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.EmailFieldValidation"/> and sets the default values.

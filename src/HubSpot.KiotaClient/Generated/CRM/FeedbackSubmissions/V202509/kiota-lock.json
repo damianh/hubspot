@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "02D169EE57CF706206EE11CA4049EE9AC19B5BAD6D226C2ACF096C7A6A04658D0E20E8E90CED51C10106855DAED750A975FC98AD2A8023E5D3A8B1BFD2789F3B",
+  "descriptionHash": "5F668F072B0D2768D32443B07E1A296DC01E18E30B52B8AEDB7528B432F5C90AD979F996402E0AB2414A36062F1CF039B642450DAF227456E39B7CDD5C8EFFB5",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/227894/version/2025-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMFeedbackSubmissionsV202509Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.FeedbackSubmissions.V202509",

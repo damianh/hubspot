@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.ForwardPaging Paging { get; set; }
 #endif
-        /// <summary>The results property</summary>
+        /// <summary>An array of PublicGroup objects, each representing a group with its associated details.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Aeo.V202703beta.Models.PublicGroup>? Results { get; set; }

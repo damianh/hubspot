@@ -25,10 +25,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models
         /// <summary>The results property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<UntypedNode>? Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.HubDbTableRowV3>? Results { get; set; }
 #nullable restore
 #else
-        public List<UntypedNode> Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.HubDbTableRowV3> Results { get; set; }
 #endif
         /// <summary>The total number of rows available in the collection.</summary>
         public int? Total { get; set; }
@@ -61,7 +61,7 @@ namespace DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.BoundedPaging>(global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.BoundedPaging.CreateFromDiscriminatorValue); } },
-                { "results", n => { Results = n.GetCollectionOfPrimitiveValues<UntypedNode>()?.AsList(); } },
+                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.HubDbTableRowV3>(global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.HubDbTableRowV3.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "total", n => { Total = n.GetIntValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.RandomAccessCollectionResponseWithTotalHubDbTableRowV3_type>(); } },
             };
@@ -74,7 +74,7 @@ namespace DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.BoundedPaging>("paging", Paging);
-            writer.WriteCollectionOfPrimitiveValues<UntypedNode>("results", Results);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.HubDbTableRowV3>("results", Results);
             writer.WriteIntValue("total", Total);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CMS.Hubdb.V3.Models.RandomAccessCollectionResponseWithTotalHubDbTableRowV3_type>("type", Type);
             writer.WriteAdditionalData(AdditionalData);

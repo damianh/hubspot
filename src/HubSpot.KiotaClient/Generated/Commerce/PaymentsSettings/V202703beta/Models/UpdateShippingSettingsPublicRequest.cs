@@ -19,10 +19,10 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
         /// <summary>An object representing the countries to which shipments are allowed. The structure of this object is not detailed in the specification.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateShippingSettingsPublicRequest_countriesShippedTo? CountriesShippedTo { get; set; }
+        public List<string>? CountriesShippedTo { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateShippingSettingsPublicRequest_countriesShippedTo CountriesShippedTo { get; set; }
+        public List<string> CountriesShippedTo { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateShippingSettingsPublicRequest"/> and sets the default values.
@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "collectShippingAddressByDefault", n => { CollectShippingAddressByDefault = n.GetBoolValue(); } },
-                { "countriesShippedTo", n => { CountriesShippedTo = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateShippingSettingsPublicRequest_countriesShippedTo>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateShippingSettingsPublicRequest_countriesShippedTo.CreateFromDiscriminatorValue); } },
+                { "countriesShippedTo", n => { CountriesShippedTo = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
         }
         /// <summary>
@@ -61,7 +61,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("collectShippingAddressByDefault", CollectShippingAddressByDefault);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdateShippingSettingsPublicRequest_countriesShippedTo>("countriesShippedTo", CountriesShippedTo);
+            writer.WriteCollectionOfPrimitiveValues<string>("countriesShippedTo", CountriesShippedTo);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

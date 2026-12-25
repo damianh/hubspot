@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>A string that indicates the type of reference. The default value is &apos;NOW&apos;, and it is used to specify that the reference is to the current time.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum PublicNowReference_referenceType
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "NOW")]
         #pragma warning disable CS1591

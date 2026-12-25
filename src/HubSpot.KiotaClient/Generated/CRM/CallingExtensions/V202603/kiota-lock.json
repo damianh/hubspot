@@ -2,7 +2,7 @@
   "descriptionHash": "A951C1A958CDA6F4440EBAC4AA000AF54F28BBFA47AD4EAF180C0ED2ECE78D298049AD8D354805439C4FCAC26A572080F2CDC359902AE9A08CA25E3406CDF924",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75362/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMCallingExtensionsV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.CallingExtensions.V202603",

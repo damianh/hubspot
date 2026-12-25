@@ -7,16 +7,17 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicIntegrationEventFilter component is used to define filters for integration events within the HubSpot API. It specifies the criteria for filtering events based on their type and associated filter lines. This component is typically used in contexts where integration event filtering is required, such as in list operations or event processing.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicIntegrationEventFilter : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The eventTypeId property</summary>
+        /// <summary>A string that uniquely identifies the type of event to be filtered. This property is required.</summary>
         public int? EventTypeId { get; set; }
-        /// <summary>The filterLines property</summary>
+        /// <summary>An array of filter lines that define additional filtering criteria. Each filter line is an object that specifies conditions for filtering events.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicEventFilterMetadata>? FilterLines { get; set; }
@@ -24,7 +25,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicEventFilterMetadata> FilterLines { get; set; }
 #endif
-        /// <summary>The filterType property</summary>
+        /// <summary>A string representing the type of filter being applied. This property is required.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicIntegrationEventFilter_filterType? FilterType { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicIntegrationEventFilter"/> and sets the default values.

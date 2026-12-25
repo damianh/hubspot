@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// Represents a filter for analyzing Call-To-Action (CTA) interactions in HubSpot. This component is used to specify criteria for filtering CTA analytics data, such as the type of filter, operator, and specific CTA name.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicCtaAnalyticsFilter : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The coalescingRefineBy property</summary>
+        /// <summary>An optional refinement criterion that can be one of several types, such as number of occurrences or time-based refinements.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicCtaAnalyticsFilter.PublicCtaAnalyticsFilter_coalescingRefineBy? CoalescingRefineBy { get; set; }
@@ -22,7 +23,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicCtaAnalyticsFilter.PublicCtaAnalyticsFilter_coalescingRefineBy CoalescingRefineBy { get; set; }
 #endif
-        /// <summary>The ctaName property</summary>
+        /// <summary>The name of the Call-To-Action being filtered for in the analytics data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? CtaName { get; set; }
@@ -30,9 +31,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string CtaName { get; set; }
 #endif
-        /// <summary>The filterType property</summary>
+        /// <summary>A string indicating the type of filter being applied. Defaults to &apos;CTA&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicCtaAnalyticsFilter_filterType? FilterType { get; set; }
-        /// <summary>The operator property</summary>
+        /// <summary>A string representing the operation to be performed by the filter.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Operator { get; set; }
@@ -40,7 +41,7 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string Operator { get; set; }
 #endif
-        /// <summary>The pruningRefineBy property</summary>
+        /// <summary>An optional refinement criterion used to further narrow down the filter results, similar to coalescingRefineBy.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicCtaAnalyticsFilter.PublicCtaAnalyticsFilter_pruningRefineBy? PruningRefineBy { get; set; }

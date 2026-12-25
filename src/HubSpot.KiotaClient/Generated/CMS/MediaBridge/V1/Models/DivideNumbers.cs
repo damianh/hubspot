@@ -84,7 +84,7 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>
-        /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AbsoluteValue"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AddNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AddTime"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AllCharsMatch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.And"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AnyCharsMatch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.BeginsWith"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.BooleanPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.BooleanTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CoalesceBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CoalesceNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CoalesceString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CollapseMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConcatStrings"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConstantBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConstantNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConstantString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Contains"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CountMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DatedExchangeRate"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DateObject"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DivideNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Euler"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractMostRecentEmailReplyHtml"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractMostRecentEmailReplyText"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractMostRecentPlainTextEmailReply"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchCurrencyDecimalPlaces"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchExchangeRate"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchPortalHomeCurrency"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchSingleCurrencyPortalCurrency"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatFullName"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatSearchablePhoneNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.GetStartTime"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HasEmailReply"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HasPlainTextEmailReply"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfChainBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfChainNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfChainString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsBlank"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsDayBasedIsoPeriod"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsEngagementType"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsMonthBasedIsoPeriod"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsMultipleOf"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPipelineStageClosed"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPortalEnabledCurrency"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPortalMulticurrencyEnabled"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPresent"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidIsoPeriod"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.KeepMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.LessThan"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.LessThanOrEqual"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.LowerCase"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MaxNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MinNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Month"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MoreThan"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MoreThanOrEqual"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MultiplyNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Not"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Now"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberEquals"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberToString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Or"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ParseNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PeriodToMonths"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PeriodToWeeks"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PipelineProbability"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PortalTimezone"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Power"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RegexMatches"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RemoveMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ReplaceMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RoundDownNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RoundNearestNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RoundUpNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetContainsAnyString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetContainsString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetEqualsStrings"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ShiftDate"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SquareRoot"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringEquals"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringLength"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Substring"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SubtractNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SubtractTime"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimeBetween"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimeBetweenSkipWeekends"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimestampOfPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimestampOfTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimLeadingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimOuterChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimTrailingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UpperCase"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ValidateWhen"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Xor"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Year"/>
+        /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AbsoluteValue"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AddNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AddTime"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AllCharsMatch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.And"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.AnyCharsMatch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.BeginsWith"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.BooleanPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.BooleanTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CoalesceBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CoalesceNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CoalesceString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CollapseMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConcatStrings"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConstantBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConstantNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ConstantString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Contains"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.CountMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DatedExchangeRate"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DateObject"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DivideNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.EmailExtractDomain"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Euler"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractFirstUrlFromHtml"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractMostRecentEmailReplyHtml"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractMostRecentEmailReplyText"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractMostRecentPlainTextEmailReply"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchCurrencyDecimalPlaces"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchExchangeRate"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchPortalHomeCurrency"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FetchSingleCurrencyPortalCurrency"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatFullName"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumberWithExtension"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatSearchablePhoneNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.GetStartTime"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HasEmailReply"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HasPlainTextEmailReply"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedDomain"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedEmail"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfChainBoolean"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfChainNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfChainString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsAssociationPresent"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsBlank"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsDayBasedIsoPeriod"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsEngagementType"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsMonthBasedIsoPeriod"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsMultipleOf"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPipelineStageClosed"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPortalEnabledCurrency"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPortalMulticurrencyEnabled"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPresent"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidEmail"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidIsoPeriod"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidUrl"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.KeepMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.LessThan"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.LessThanOrEqual"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.LowerCase"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MaxNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MinNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Month"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MoreThan"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MoreThanOrEqual"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MultiplyNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NormalizeUrl"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Not"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Now"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberEquals"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NumberToString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Or"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ParseNumber"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PeriodToMonths"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PeriodToWeeks"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PipelineProbability"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.PortalTimezone"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Power"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RegexMatches"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RemoveMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ReplaceMatchingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RoundDownNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RoundNearestNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.RoundUpNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetContainsAnyString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetContainsString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetDifferenceString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetEqualsStrings"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetUnionString"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ShiftDate"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SquareRoot"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringEquals"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringLength"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.StringTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Substring"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SubtractNumbers"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SubtractTime"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimeBetween"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimeBetweenSkipWeekends"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimestampOfPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimestampOfTargetPropertyVariable"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TitleCase"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimLeadingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimOuterChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimTrailingChars"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UpperCase"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlEncode"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractDomain"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractHost"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ValidateWhen"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Xor"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Year"/>
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class DivideNumbers_inputs : IComposedTypeWrapper, IParsable
@@ -265,6 +265,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DivideNumbers DivideNumbers { get; set; }
 #endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.EmailExtractDomain"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.EmailExtractDomain? EmailExtractDomain { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.EmailExtractDomain EmailExtractDomain { get; set; }
+#endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Euler"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -272,6 +280,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #nullable restore
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Euler Euler { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractFirstUrlFromHtml"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractFirstUrlFromHtml? ExtractFirstUrlFromHtml { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractFirstUrlFromHtml ExtractFirstUrlFromHtml { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractMostRecentEmailReplyHtml"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -345,6 +361,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumber FormatPhoneNumber { get; set; }
 #endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumberWithExtension"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumberWithExtension? FormatPhoneNumberWithExtension { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumberWithExtension FormatPhoneNumberWithExtension { get; set; }
+#endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatSearchablePhoneNumber"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -376,6 +400,22 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #nullable restore
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HasPlainTextEmailReply HasPlainTextEmailReply { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedDomain"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedDomain? HsInternalNormalizedDomain { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedDomain HsInternalNormalizedDomain { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedEmail"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedEmail? HsInternalNormalizedEmail { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedEmail HsInternalNormalizedEmail { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfBoolean"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -424,6 +464,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #nullable restore
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfString IfString { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsAssociationPresent"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsAssociationPresent? IsAssociationPresent { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsAssociationPresent IsAssociationPresent { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsBlank"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -497,6 +545,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPresent IsPresent { get; set; }
 #endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidEmail"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidEmail? IsValidEmail { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidEmail IsValidEmail { get; set; }
+#endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidIsoPeriod"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -504,6 +560,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #nullable restore
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidIsoPeriod IsValidIsoPeriod { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidUrl"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidUrl? IsValidUrl { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidUrl IsValidUrl { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.KeepMatchingChars"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -584,6 +648,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #nullable restore
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MultiplyNumbers MultiplyNumbers { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NormalizeUrl"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NormalizeUrl? NormalizeUrl { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NormalizeUrl NormalizeUrl { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Not"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -753,6 +825,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetContainsString SetContainsString { get; set; }
 #endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetDifferenceString"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetDifferenceString? SetDifferenceString { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetDifferenceString SetDifferenceString { get; set; }
+#endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetEqualsStrings"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -760,6 +840,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #nullable restore
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetEqualsStrings SetEqualsStrings { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetUnionString"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetUnionString? SetUnionString { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetUnionString SetUnionString { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ShiftDate"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -865,6 +953,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimestampOfTargetPropertyVariable TimestampOfTargetPropertyVariable { get; set; }
 #endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TitleCase"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TitleCase? TitleCase { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TitleCase TitleCase { get; set; }
+#endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimLeadingChars"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -896,6 +992,30 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
 #nullable restore
 #else
             public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UpperCase UpperCase { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlEncode"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlEncode? UrlEncode { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlEncode UrlEncode { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractDomain"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractDomain? UrlExtractDomain { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractDomain UrlExtractDomain { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractHost"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractHost? UrlExtractHost { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractHost UrlExtractHost { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ValidateWhen"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -1019,9 +1139,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     result.DivideNumbers = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DivideNumbers();
                 }
+                else if("EmailExtractDomain".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.EmailExtractDomain = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.EmailExtractDomain();
+                }
                 else if("Euler".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.Euler = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Euler();
+                }
+                else if("ExtractFirstUrlFromHtml".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.ExtractFirstUrlFromHtml = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractFirstUrlFromHtml();
                 }
                 else if("ExtractMostRecentEmailReplyHtml".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1059,6 +1187,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     result.FormatPhoneNumber = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumber();
                 }
+                else if("FormatPhoneNumberWithExtension".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.FormatPhoneNumberWithExtension = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumberWithExtension();
+                }
                 else if("FormatSearchablePhoneNumber".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.FormatSearchablePhoneNumber = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatSearchablePhoneNumber();
@@ -1074,6 +1206,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if("HasPlainTextEmailReply".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.HasPlainTextEmailReply = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HasPlainTextEmailReply();
+                }
+                else if("HsInternalNormalizedDomain".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.HsInternalNormalizedDomain = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedDomain();
+                }
+                else if("HsInternalNormalizedEmail".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.HsInternalNormalizedEmail = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedEmail();
                 }
                 else if("IfBoolean".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1098,6 +1238,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if("IfString".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.IfString = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfString();
+                }
+                else if("IsAssociationPresent".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.IsAssociationPresent = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsAssociationPresent();
                 }
                 else if("IsBlank".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1135,9 +1279,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     result.IsPresent = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPresent();
                 }
+                else if("IsValidEmail".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.IsValidEmail = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidEmail();
+                }
                 else if("IsValidIsoPeriod".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.IsValidIsoPeriod = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidIsoPeriod();
+                }
+                else if("IsValidUrl".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.IsValidUrl = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidUrl();
                 }
                 else if("KeepMatchingChars".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1178,6 +1330,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if("MultiplyNumbers".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.MultiplyNumbers = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MultiplyNumbers();
+                }
+                else if("NormalizeUrl".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.NormalizeUrl = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NormalizeUrl();
                 }
                 else if("Not".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1263,9 +1419,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     result.SetContainsString = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetContainsString();
                 }
+                else if("SetDifferenceString".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.SetDifferenceString = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetDifferenceString();
+                }
                 else if("SetEqualsStrings".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.SetEqualsStrings = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetEqualsStrings();
+                }
+                else if("SetUnionString".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.SetUnionString = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetUnionString();
                 }
                 else if("ShiftDate".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1319,6 +1483,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     result.TimestampOfTargetPropertyVariable = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimestampOfTargetPropertyVariable();
                 }
+                else if("TitleCase".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.TitleCase = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TitleCase();
+                }
                 else if("TrimLeadingChars".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.TrimLeadingChars = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimLeadingChars();
@@ -1334,6 +1502,18 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if("UpperCase".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
                     result.UpperCase = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UpperCase();
+                }
+                else if("UrlEncode".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.UrlEncode = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlEncode();
+                }
+                else if("UrlExtractDomain".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.UrlExtractDomain = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractDomain();
+                }
+                else if("UrlExtractHost".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.UrlExtractHost = new global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractHost();
                 }
                 else if("ValidateWhen".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -1443,9 +1623,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     return DivideNumbers.GetFieldDeserializers();
                 }
+                else if(EmailExtractDomain != null)
+                {
+                    return EmailExtractDomain.GetFieldDeserializers();
+                }
                 else if(Euler != null)
                 {
                     return Euler.GetFieldDeserializers();
+                }
+                else if(ExtractFirstUrlFromHtml != null)
+                {
+                    return ExtractFirstUrlFromHtml.GetFieldDeserializers();
                 }
                 else if(ExtractMostRecentEmailReplyHtml != null)
                 {
@@ -1483,6 +1671,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     return FormatPhoneNumber.GetFieldDeserializers();
                 }
+                else if(FormatPhoneNumberWithExtension != null)
+                {
+                    return FormatPhoneNumberWithExtension.GetFieldDeserializers();
+                }
                 else if(FormatSearchablePhoneNumber != null)
                 {
                     return FormatSearchablePhoneNumber.GetFieldDeserializers();
@@ -1498,6 +1690,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(HasPlainTextEmailReply != null)
                 {
                     return HasPlainTextEmailReply.GetFieldDeserializers();
+                }
+                else if(HsInternalNormalizedDomain != null)
+                {
+                    return HsInternalNormalizedDomain.GetFieldDeserializers();
+                }
+                else if(HsInternalNormalizedEmail != null)
+                {
+                    return HsInternalNormalizedEmail.GetFieldDeserializers();
                 }
                 else if(IfBoolean != null)
                 {
@@ -1522,6 +1722,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(IfString != null)
                 {
                     return IfString.GetFieldDeserializers();
+                }
+                else if(IsAssociationPresent != null)
+                {
+                    return IsAssociationPresent.GetFieldDeserializers();
                 }
                 else if(IsBlank != null)
                 {
@@ -1559,9 +1763,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     return IsPresent.GetFieldDeserializers();
                 }
+                else if(IsValidEmail != null)
+                {
+                    return IsValidEmail.GetFieldDeserializers();
+                }
                 else if(IsValidIsoPeriod != null)
                 {
                     return IsValidIsoPeriod.GetFieldDeserializers();
+                }
+                else if(IsValidUrl != null)
+                {
+                    return IsValidUrl.GetFieldDeserializers();
                 }
                 else if(KeepMatchingChars != null)
                 {
@@ -1602,6 +1814,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(MultiplyNumbers != null)
                 {
                     return MultiplyNumbers.GetFieldDeserializers();
+                }
+                else if(NormalizeUrl != null)
+                {
+                    return NormalizeUrl.GetFieldDeserializers();
                 }
                 else if(Not != null)
                 {
@@ -1687,9 +1903,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     return SetContainsString.GetFieldDeserializers();
                 }
+                else if(SetDifferenceString != null)
+                {
+                    return SetDifferenceString.GetFieldDeserializers();
+                }
                 else if(SetEqualsStrings != null)
                 {
                     return SetEqualsStrings.GetFieldDeserializers();
+                }
+                else if(SetUnionString != null)
+                {
+                    return SetUnionString.GetFieldDeserializers();
                 }
                 else if(ShiftDate != null)
                 {
@@ -1743,6 +1967,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     return TimestampOfTargetPropertyVariable.GetFieldDeserializers();
                 }
+                else if(TitleCase != null)
+                {
+                    return TitleCase.GetFieldDeserializers();
+                }
                 else if(TrimLeadingChars != null)
                 {
                     return TrimLeadingChars.GetFieldDeserializers();
@@ -1758,6 +1986,18 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(UpperCase != null)
                 {
                     return UpperCase.GetFieldDeserializers();
+                }
+                else if(UrlEncode != null)
+                {
+                    return UrlEncode.GetFieldDeserializers();
+                }
+                else if(UrlExtractDomain != null)
+                {
+                    return UrlExtractDomain.GetFieldDeserializers();
+                }
+                else if(UrlExtractHost != null)
+                {
+                    return UrlExtractHost.GetFieldDeserializers();
                 }
                 else if(ValidateWhen != null)
                 {
@@ -1868,9 +2108,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.DivideNumbers>(null, DivideNumbers);
                 }
+                else if(EmailExtractDomain != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.EmailExtractDomain>(null, EmailExtractDomain);
+                }
                 else if(Euler != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.Euler>(null, Euler);
+                }
+                else if(ExtractFirstUrlFromHtml != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.ExtractFirstUrlFromHtml>(null, ExtractFirstUrlFromHtml);
                 }
                 else if(ExtractMostRecentEmailReplyHtml != null)
                 {
@@ -1908,6 +2156,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumber>(null, FormatPhoneNumber);
                 }
+                else if(FormatPhoneNumberWithExtension != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatPhoneNumberWithExtension>(null, FormatPhoneNumberWithExtension);
+                }
                 else if(FormatSearchablePhoneNumber != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.FormatSearchablePhoneNumber>(null, FormatSearchablePhoneNumber);
@@ -1923,6 +2175,14 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(HasPlainTextEmailReply != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HasPlainTextEmailReply>(null, HasPlainTextEmailReply);
+                }
+                else if(HsInternalNormalizedDomain != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedDomain>(null, HsInternalNormalizedDomain);
+                }
+                else if(HsInternalNormalizedEmail != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.HsInternalNormalizedEmail>(null, HsInternalNormalizedEmail);
                 }
                 else if(IfBoolean != null)
                 {
@@ -1947,6 +2207,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(IfString != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IfString>(null, IfString);
+                }
+                else if(IsAssociationPresent != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsAssociationPresent>(null, IsAssociationPresent);
                 }
                 else if(IsBlank != null)
                 {
@@ -1984,9 +2248,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsPresent>(null, IsPresent);
                 }
+                else if(IsValidEmail != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidEmail>(null, IsValidEmail);
+                }
                 else if(IsValidIsoPeriod != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidIsoPeriod>(null, IsValidIsoPeriod);
+                }
+                else if(IsValidUrl != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.IsValidUrl>(null, IsValidUrl);
                 }
                 else if(KeepMatchingChars != null)
                 {
@@ -2027,6 +2299,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(MultiplyNumbers != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.MultiplyNumbers>(null, MultiplyNumbers);
+                }
+                else if(NormalizeUrl != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.NormalizeUrl>(null, NormalizeUrl);
                 }
                 else if(Not != null)
                 {
@@ -2112,9 +2388,17 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetContainsString>(null, SetContainsString);
                 }
+                else if(SetDifferenceString != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetDifferenceString>(null, SetDifferenceString);
+                }
                 else if(SetEqualsStrings != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetEqualsStrings>(null, SetEqualsStrings);
+                }
+                else if(SetUnionString != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.SetUnionString>(null, SetUnionString);
                 }
                 else if(ShiftDate != null)
                 {
@@ -2168,6 +2452,10 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TimestampOfTargetPropertyVariable>(null, TimestampOfTargetPropertyVariable);
                 }
+                else if(TitleCase != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TitleCase>(null, TitleCase);
+                }
                 else if(TrimLeadingChars != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.TrimLeadingChars>(null, TrimLeadingChars);
@@ -2183,6 +2471,18 @@ namespace DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models
                 else if(UpperCase != null)
                 {
                     writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UpperCase>(null, UpperCase);
+                }
+                else if(UrlEncode != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlEncode>(null, UrlEncode);
+                }
+                else if(UrlExtractDomain != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractDomain>(null, UrlExtractDomain);
+                }
+                else if(UrlExtractHost != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CMS.MediaBridge.V1.Models.UrlExtractHost>(null, UrlExtractHost);
                 }
                 else if(ValidateWhen != null)
                 {

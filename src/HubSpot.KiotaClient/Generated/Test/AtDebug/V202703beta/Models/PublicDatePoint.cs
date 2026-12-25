@@ -7,28 +7,29 @@ using System.IO;
 using System;
 namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 {
+    /// <summary>
+    /// The PublicDatePoint component represents a specific point in time, defined by various time-related properties. It is used within the API to specify or reference exact dates and times, potentially for operations that require precise time points.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class PublicDatePoint : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The day property</summary>
+        /// <summary>An integer representing the day component of the date.</summary>
         public int? Day { get; set; }
-        /// <summary>The hour property</summary>
+        /// <summary>An integer representing the hour component of the time.</summary>
         public int? Hour { get; set; }
-        /// <summary>The millisecond property</summary>
+        /// <summary>An integer representing the millisecond component of the time.</summary>
         public int? Millisecond { get; set; }
-        /// <summary>The minute property</summary>
+        /// <summary>An integer representing the minute component of the time.</summary>
         public int? Minute { get; set; }
-        /// <summary>The month property</summary>
+        /// <summary>An integer representing the month component of the date.</summary>
         public int? Month { get; set; }
-        /// <summary>The second property</summary>
+        /// <summary>An integer representing the second component of the time.</summary>
         public int? Second { get; set; }
-        /// <summary>The timeType property</summary>
+        /// <summary>A string indicating the type of time reference, typically set to &apos;DATE&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models.PublicDatePoint_timeType? TimeType { get; set; }
-        /// <summary>The timezoneSource property</summary>
+        /// <summary>A string representing the source of the timezone information.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TimezoneSource { get; set; }
@@ -36,9 +37,9 @@ namespace DamianH.HubSpot.KiotaClient.Test.AtDebug.V202703beta.Models
 #else
         public string TimezoneSource { get; set; }
 #endif
-        /// <summary>The year property</summary>
+        /// <summary>An integer representing the year component of the date.</summary>
         public int? Year { get; set; }
-        /// <summary>The zoneId property</summary>
+        /// <summary>A string specifying the identifier for the timezone.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ZoneId { get; set; }

@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "B14DD06AE10B331573A4E4C55CE05E0A2604B1118FE6B6FCD66CB667037D74B304E456B62E2D7922CA8F379DB05743F2F4CC0B3408CA585F1D0773913E74FC62",
+  "descriptionHash": "212D201164B14F0E10C1DAF4AA8A9E625030120DB1BFC7E2030C77C633B72B9BFAEA2C9AC1652EC5EFA218713956EBBACD42EF42049678051541F41483F54814",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75352/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotSchedulerMeetingsV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Scheduler.Meetings.V202603",

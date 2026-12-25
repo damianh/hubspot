@@ -2,7 +2,7 @@
   "descriptionHash": "54E04D075FB0A6AB65C7794D0CBF16AD69E827666CF44CAD4442A0903EF074C05E478C4A0B5C236B33F03238BF57BFCE37E7864A409D82328497AE0513977108",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/211249/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMAppUninstallsV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.AppUninstalls.V202609",

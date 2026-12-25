@@ -28,6 +28,10 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.Mo
         #pragma warning disable CS1591
         RESTORE,
         #pragma warning restore CS1591
+        [EnumMember(Value = "MERGE_REVERT")]
+        #pragma warning disable CS1591
+        MERGE_REVERT,
+        #pragma warning restore CS1591
         [EnumMember(Value = "ASSOCIATION_ADDED")]
         #pragma warning disable CS1591
         ASSOCIATION_ADDED,
@@ -59,6 +63,10 @@ namespace DamianH.HubSpot.KiotaClient.WebhooksJournal.WebhooksJournal.V202609.Mo
         [EnumMember(Value = "GDPR_DELETE")]
         #pragma warning disable CS1591
         GDPR_DELETE,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "OCCURRED")]
+        #pragma warning disable CS1591
+        OCCURRED,
         #pragma warning restore CS1591
     }
 }

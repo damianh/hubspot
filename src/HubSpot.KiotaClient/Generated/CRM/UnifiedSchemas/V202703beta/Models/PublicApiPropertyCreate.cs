@@ -106,6 +106,14 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata OptionDecorators { get; set; }
 #endif
+        /// <summary>The optionDescriptions property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyCreate_optionDescriptions? OptionDescriptions { get; set; }
+#nullable restore
+#else
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyCreate_optionDescriptions OptionDescriptions { get; set; }
+#endif
         /// <summary>An array of options available for the property, each option containing a label, value, and other attributes.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -189,6 +197,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "numberDisplayFormat", n => { NumberDisplayFormat = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyCreate_numberDisplayFormat>(); } },
                 { "optionDecorators", n => { OptionDecorators = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata.CreateFromDiscriminatorValue); } },
+                { "optionDescriptions", n => { OptionDescriptions = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyCreate_optionDescriptions>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyCreate_optionDescriptions.CreateFromDiscriminatorValue); } },
                 { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "rollupConfig", n => { RollupConfig = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration.CreateFromDiscriminatorValue); } },
                 { "sensitiveDataCategories", n => { SensitiveDataCategories = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
@@ -220,6 +229,7 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
             writer.WriteStringValue("name", Name);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyCreate_numberDisplayFormat>("numberDisplayFormat", NumberDisplayFormat);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata>("optionDecorators", OptionDecorators);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyCreate_optionDescriptions>("optionDescriptions", OptionDescriptions);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option>("options", Options);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration>("rollupConfig", RollupConfig);
             writer.WriteCollectionOfPrimitiveValues<string>("sensitiveDataCategories", SensitiveDataCategories);

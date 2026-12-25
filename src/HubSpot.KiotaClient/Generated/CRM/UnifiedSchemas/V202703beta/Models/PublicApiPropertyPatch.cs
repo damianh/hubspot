@@ -27,58 +27,46 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
         /// <summary>An object representing the calculation formula for the property. The specific properties are not detailed in the spec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_calculationFormula? CalculationFormula { get; set; }
+        public string? CalculationFormula { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_calculationFormula CalculationFormula { get; set; }
+        public string CalculationFormula { get; set; }
 #endif
         /// <summary>The currencyPropertyName property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_currencyPropertyName? CurrencyPropertyName { get; set; }
+        public string? CurrencyPropertyName { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_currencyPropertyName CurrencyPropertyName { get; set; }
+        public string CurrencyPropertyName { get; set; }
 #endif
         /// <summary>An object providing instructions for data entry. The specific properties are not detailed in the spec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataEntryInstructions? DataEntryInstructions { get; set; }
+        public string? DataEntryInstructions { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataEntryInstructions DataEntryInstructions { get; set; }
+        public string DataEntryInstructions { get; set; }
 #endif
         /// <summary>An object representing the sensitivity level of the data. The specific properties are not detailed in the spec.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataSensitivity? DataSensitivity { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataSensitivity DataSensitivity { get; set; }
-#endif
         /// <summary>The dateDisplayFormat property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dateDisplayFormat? DateDisplayFormat { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dateDisplayFormat DateDisplayFormat { get; set; }
-#endif
         /// <summary>An object indicating the default value for the property. The specific properties are not detailed in the spec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_defaultValue? DefaultValue { get; set; }
+        public string? DefaultValue { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_defaultValue DefaultValue { get; set; }
+        public string DefaultValue { get; set; }
 #endif
         /// <summary>An object providing a description of the property. The specific properties are not detailed in the spec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_description? Description { get; set; }
+        public string? Description { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_description Description { get; set; }
+        public string Description { get; set; }
 #endif
         /// <summary>A string specifying the field type of the property. Valid options include &apos;BOOLEANCHECKBOX&apos;, &apos;CALCULATION_EQUATION&apos;, &apos;CALCULATION_READ_TIME&apos;, &apos;CALCULATION_ROLLUP&apos;, &apos;CALCULATION_SCORE&apos;, &apos;CHECKBOX&apos;, &apos;DATE&apos;, &apos;EMAIL&apos;, &apos;FILE&apos;, &apos;HTML&apos;, &apos;NUMBER&apos;, &apos;PHONE_NUMBER&apos;, &apos;RADIO&apos;, &apos;SELECT&apos;, &apos;TEXT&apos;, &apos;TEXTAREA&apos;, &apos;UNKNOWN&apos;, and &apos;URL&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_fieldType? FieldType { get; set; }
@@ -103,52 +91,54 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
         public string Label { get; set; }
 #endif
         /// <summary>The numberDisplayFormat property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_numberDisplayFormat? NumberDisplayFormat { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_numberDisplayFormat NumberDisplayFormat { get; set; }
-#endif
-        /// <summary>An object representing the option decorators for the property. The specific properties are not detailed in the spec.</summary>
+        /// <summary>The optionDecorators property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDecorators? OptionDecorators { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata? OptionDecorators { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDecorators OptionDecorators { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata OptionDecorators { get; set; }
+#endif
+        /// <summary>The optionDescriptions property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDescriptions? OptionDescriptions { get; set; }
+#nullable restore
+#else
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDescriptions OptionDescriptions { get; set; }
 #endif
         /// <summary>An object representing the available options for the property. The specific properties are not detailed in the spec.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_options? Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option>? Options { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_options Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option> Options { get; set; }
 #endif
-        /// <summary>An object representing the rollup configuration for the property. The specific properties are not detailed in the spec.</summary>
+        /// <summary>The rollupConfig property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_rollupConfig? RollupConfig { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration? RollupConfig { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_rollupConfig RollupConfig { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration RollupConfig { get; set; }
 #endif
         /// <summary>The sensitiveDataCategories property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_sensitiveDataCategories? SensitiveDataCategories { get; set; }
+        public List<string>? SensitiveDataCategories { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_sensitiveDataCategories SensitiveDataCategories { get; set; }
+        public List<string> SensitiveDataCategories { get; set; }
 #endif
-        /// <summary>An object representing the synchronization configuration for the property. The specific properties are not detailed in the spec.</summary>
+        /// <summary>The syncConfig property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_syncConfig? SyncConfig { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.SyncPropertyConfiguration? SyncConfig { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_syncConfig SyncConfig { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.SyncPropertyConfiguration SyncConfig { get; set; }
 #endif
         /// <summary>A string indicating the data type of the property. Valid values include &apos;BOOL&apos;, &apos;CURRENCY_NUMBER&apos;, &apos;DATE&apos;, &apos;DATETIME&apos;, &apos;ENUMERATION&apos;, &apos;JSON&apos;, &apos;NUMBER&apos;, &apos;OBJECT_COORDINATES&apos;, &apos;PHONE_NUMBER&apos;, &apos;STRING&apos;, and &apos;TIME_RANGE&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_type? Type { get; set; }
@@ -187,24 +177,25 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
             {
                 { "accessAllowlist", n => { AccessAllowlist = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicAccessAllowlistEntry>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicAccessAllowlistEntry.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "archived", n => { Archived = n.GetBoolValue(); } },
-                { "calculationFormula", n => { CalculationFormula = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_calculationFormula>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_calculationFormula.CreateFromDiscriminatorValue); } },
-                { "currencyPropertyName", n => { CurrencyPropertyName = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_currencyPropertyName>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_currencyPropertyName.CreateFromDiscriminatorValue); } },
-                { "dataEntryInstructions", n => { DataEntryInstructions = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataEntryInstructions>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataEntryInstructions.CreateFromDiscriminatorValue); } },
-                { "dataSensitivity", n => { DataSensitivity = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataSensitivity>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataSensitivity.CreateFromDiscriminatorValue); } },
-                { "dateDisplayFormat", n => { DateDisplayFormat = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dateDisplayFormat>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dateDisplayFormat.CreateFromDiscriminatorValue); } },
-                { "defaultValue", n => { DefaultValue = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_defaultValue>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_defaultValue.CreateFromDiscriminatorValue); } },
-                { "description", n => { Description = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_description>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_description.CreateFromDiscriminatorValue); } },
+                { "calculationFormula", n => { CalculationFormula = n.GetStringValue(); } },
+                { "currencyPropertyName", n => { CurrencyPropertyName = n.GetStringValue(); } },
+                { "dataEntryInstructions", n => { DataEntryInstructions = n.GetStringValue(); } },
+                { "dataSensitivity", n => { DataSensitivity = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataSensitivity>(); } },
+                { "dateDisplayFormat", n => { DateDisplayFormat = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dateDisplayFormat>(); } },
+                { "defaultValue", n => { DefaultValue = n.GetStringValue(); } },
+                { "description", n => { Description = n.GetStringValue(); } },
                 { "fieldType", n => { FieldType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_fieldType>(); } },
                 { "formField", n => { FormField = n.GetBoolValue(); } },
                 { "groupName", n => { GroupName = n.GetStringValue(); } },
                 { "hasUniqueValue", n => { HasUniqueValue = n.GetBoolValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
-                { "numberDisplayFormat", n => { NumberDisplayFormat = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_numberDisplayFormat>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_numberDisplayFormat.CreateFromDiscriminatorValue); } },
-                { "optionDecorators", n => { OptionDecorators = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDecorators>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDecorators.CreateFromDiscriminatorValue); } },
-                { "options", n => { Options = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_options>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_options.CreateFromDiscriminatorValue); } },
-                { "rollupConfig", n => { RollupConfig = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_rollupConfig>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_rollupConfig.CreateFromDiscriminatorValue); } },
-                { "sensitiveDataCategories", n => { SensitiveDataCategories = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_sensitiveDataCategories>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_sensitiveDataCategories.CreateFromDiscriminatorValue); } },
-                { "syncConfig", n => { SyncConfig = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_syncConfig>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_syncConfig.CreateFromDiscriminatorValue); } },
+                { "numberDisplayFormat", n => { NumberDisplayFormat = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_numberDisplayFormat>(); } },
+                { "optionDecorators", n => { OptionDecorators = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata.CreateFromDiscriminatorValue); } },
+                { "optionDescriptions", n => { OptionDescriptions = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDescriptions>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDescriptions.CreateFromDiscriminatorValue); } },
+                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "rollupConfig", n => { RollupConfig = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration.CreateFromDiscriminatorValue); } },
+                { "sensitiveDataCategories", n => { SensitiveDataCategories = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "syncConfig", n => { SyncConfig = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.SyncPropertyConfiguration>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.SyncPropertyConfiguration.CreateFromDiscriminatorValue); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_type>(); } },
                 { "validationRules", n => { ValidationRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.ValidationRule>(global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.ValidationRule.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -218,24 +209,25 @@ namespace DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicAccessAllowlistEntry>("accessAllowlist", AccessAllowlist);
             writer.WriteBoolValue("archived", Archived);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_calculationFormula>("calculationFormula", CalculationFormula);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_currencyPropertyName>("currencyPropertyName", CurrencyPropertyName);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataEntryInstructions>("dataEntryInstructions", DataEntryInstructions);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataSensitivity>("dataSensitivity", DataSensitivity);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dateDisplayFormat>("dateDisplayFormat", DateDisplayFormat);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_defaultValue>("defaultValue", DefaultValue);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_description>("description", Description);
+            writer.WriteStringValue("calculationFormula", CalculationFormula);
+            writer.WriteStringValue("currencyPropertyName", CurrencyPropertyName);
+            writer.WriteStringValue("dataEntryInstructions", DataEntryInstructions);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dataSensitivity>("dataSensitivity", DataSensitivity);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_dateDisplayFormat>("dateDisplayFormat", DateDisplayFormat);
+            writer.WriteStringValue("defaultValue", DefaultValue);
+            writer.WriteStringValue("description", Description);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_fieldType>("fieldType", FieldType);
             writer.WriteBoolValue("formField", FormField);
             writer.WriteStringValue("groupName", GroupName);
             writer.WriteBoolValue("hasUniqueValue", HasUniqueValue);
             writer.WriteStringValue("label", Label);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_numberDisplayFormat>("numberDisplayFormat", NumberDisplayFormat);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDecorators>("optionDecorators", OptionDecorators);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_options>("options", Options);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_rollupConfig>("rollupConfig", RollupConfig);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_sensitiveDataCategories>("sensitiveDataCategories", SensitiveDataCategories);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_syncConfig>("syncConfig", SyncConfig);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_numberDisplayFormat>("numberDisplayFormat", NumberDisplayFormat);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicOptionDecoratorMetadata>("optionDecorators", OptionDecorators);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_optionDescriptions>("optionDescriptions", OptionDescriptions);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.Option>("options", Options);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.RollupPropertyConfiguration>("rollupConfig", RollupConfig);
+            writer.WriteCollectionOfPrimitiveValues<string>("sensitiveDataCategories", SensitiveDataCategories);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.SyncPropertyConfiguration>("syncConfig", SyncConfig);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.PublicApiPropertyPatch_type>("type", Type);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.CRM.UnifiedSchemas.V202703beta.Models.ValidationRule>("validationRules", ValidationRules);
             writer.WriteAdditionalData(AdditionalData);

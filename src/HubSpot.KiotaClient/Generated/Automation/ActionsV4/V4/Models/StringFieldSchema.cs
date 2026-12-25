@@ -14,6 +14,14 @@ namespace DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The allowedObjectTypeIds property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? AllowedObjectTypeIds { get; set; }
+#nullable restore
+#else
+        public List<string> AllowedObjectTypeIds { get; set; }
+#endif
         /// <summary>Specifies the format of the string, with accepted values: DATE, DATE_TIME, OBJECT_COORDINATE, TIME, URI.</summary>
         public global::DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models.StringFieldSchema_format? Format { get; set; }
         /// <summary>Indicates that the type is a string, with the default value being STRING.</summary>
@@ -44,6 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "allowedObjectTypeIds", n => { AllowedObjectTypeIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "format", n => { Format = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models.StringFieldSchema_format>(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models.StringFieldSchema_type>(); } },
             };
@@ -55,6 +64,7 @@ namespace DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteCollectionOfPrimitiveValues<string>("allowedObjectTypeIds", AllowedObjectTypeIds);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models.StringFieldSchema_format>("format", Format);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Automation.ActionsV4.V4.Models.StringFieldSchema_type>("type", Type);
             writer.WriteAdditionalData(AdditionalData);

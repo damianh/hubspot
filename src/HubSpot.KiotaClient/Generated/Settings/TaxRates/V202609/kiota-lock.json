@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "3CBA7953340B8A55749D89AC969BFB5BD6DC32A2FBA2F04CF07C4B849DBC9CB53E49AB03137E30D664B393FEF660692F126C6831C8AA7564AF04808395FB25BE",
+  "descriptionHash": "ECA257EAFEBDDA00BCBCEFD3A473B55C59CEAB7BF84CE9CA4DA45B5B3C693B110C8E7413D2708B72FC59A17277345E78BB69CEBEFBDB5EDEFE15F6BACADC5603",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/211275/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotSettingsTaxRatesV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Settings.TaxRates.V202609",

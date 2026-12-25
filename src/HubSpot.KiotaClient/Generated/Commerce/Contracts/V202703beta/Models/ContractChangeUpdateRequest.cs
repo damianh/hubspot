@@ -28,10 +28,10 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
         /// <summary>An object representing the name of the contract change.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractChangeUpdateRequest_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractChangeUpdateRequest_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>A boolean indicating whether the contract change should be prorated.</summary>
         public bool? Prorating { get; set; }
@@ -62,7 +62,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
             {
                 { "effectiveDate", n => { EffectiveDate = n.GetDateValue(); } },
                 { "lineItemChanges", n => { LineItemChanges = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeRequest>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeRequest.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractChangeUpdateRequest_name>(global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractChangeUpdateRequest_name.CreateFromDiscriminatorValue); } },
+                { "name", n => { Name = n.GetStringValue(); } },
                 { "prorating", n => { Prorating = n.GetBoolValue(); } },
             };
         }
@@ -75,7 +75,7 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateValue("effectiveDate", EffectiveDate);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.LineItemChangeRequest>("lineItemChanges", LineItemChanges);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.Contracts.V202703beta.Models.ContractChangeUpdateRequest_name>("name", Name);
+            writer.WriteStringValue("name", Name);
             writer.WriteBoolValue("prorating", Prorating);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -2,7 +2,7 @@
   "descriptionHash": "2D7CB40CBBFC02CA3DEDACBD70B6DDD216DDE420EE083F32C120A4918D984F770C7EF3CC777A405B432B62DA574A696E3285EC0BFAB2CE2ED607F7B692CD5ECA",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/193153/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCRMForecastSubmissionsV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.CRM.ForecastSubmissions.V202609",

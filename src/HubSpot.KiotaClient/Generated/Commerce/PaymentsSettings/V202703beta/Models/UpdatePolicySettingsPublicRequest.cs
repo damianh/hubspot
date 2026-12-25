@@ -19,28 +19,28 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
         /// <summary>An object containing the text of the cancellation policy.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_cancellationPolicyText? CancellationPolicyText { get; set; }
+        public string? CancellationPolicyText { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_cancellationPolicyText CancellationPolicyText { get; set; }
+        public string CancellationPolicyText { get; set; }
 #endif
         /// <summary>A boolean indicating whether a custom policy is enabled.</summary>
         public bool? CustomPolicyEnabled { get; set; }
         /// <summary>An object containing the text of the refund policy.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_refundPolicyText? RefundPolicyText { get; set; }
+        public string? RefundPolicyText { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_refundPolicyText RefundPolicyText { get; set; }
+        public string RefundPolicyText { get; set; }
 #endif
         /// <summary>An object representing the URL for the terms of service.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_termsOfServiceUrl? TermsOfServiceUrl { get; set; }
+        public string? TermsOfServiceUrl { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_termsOfServiceUrl TermsOfServiceUrl { get; set; }
+        public string TermsOfServiceUrl { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest"/> and sets the default values.
@@ -68,10 +68,10 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "acknowledgementRequired", n => { AcknowledgementRequired = n.GetBoolValue(); } },
-                { "cancellationPolicyText", n => { CancellationPolicyText = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_cancellationPolicyText>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_cancellationPolicyText.CreateFromDiscriminatorValue); } },
+                { "cancellationPolicyText", n => { CancellationPolicyText = n.GetStringValue(); } },
                 { "customPolicyEnabled", n => { CustomPolicyEnabled = n.GetBoolValue(); } },
-                { "refundPolicyText", n => { RefundPolicyText = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_refundPolicyText>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_refundPolicyText.CreateFromDiscriminatorValue); } },
-                { "termsOfServiceUrl", n => { TermsOfServiceUrl = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_termsOfServiceUrl>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_termsOfServiceUrl.CreateFromDiscriminatorValue); } },
+                { "refundPolicyText", n => { RefundPolicyText = n.GetStringValue(); } },
+                { "termsOfServiceUrl", n => { TermsOfServiceUrl = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -82,10 +82,10 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Mode
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("acknowledgementRequired", AcknowledgementRequired);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_cancellationPolicyText>("cancellationPolicyText", CancellationPolicyText);
+            writer.WriteStringValue("cancellationPolicyText", CancellationPolicyText);
             writer.WriteBoolValue("customPolicyEnabled", CustomPolicyEnabled);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_refundPolicyText>("refundPolicyText", RefundPolicyText);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentsSettings.V202703beta.Models.UpdatePolicySettingsPublicRequest_termsOfServiceUrl>("termsOfServiceUrl", TermsOfServiceUrl);
+            writer.WriteStringValue("refundPolicyText", RefundPolicyText);
+            writer.WriteStringValue("termsOfServiceUrl", TermsOfServiceUrl);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

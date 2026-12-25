@@ -22,7 +22,7 @@ namespace DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.Paging Paging { get; set; }
 #endif
-        /// <summary>The results property</summary>
+        /// <summary>An array of File objects representing the files in the collection.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Files.Files.V202603.Models.FileObject>? Results { get; set; }

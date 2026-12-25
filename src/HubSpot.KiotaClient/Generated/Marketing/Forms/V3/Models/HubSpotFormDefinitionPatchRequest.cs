@@ -14,7 +14,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Whether this form is archived.</summary>
+        /// <summary>A boolean indicating whether the form is archived.</summary>
         public bool? Archived { get; set; }
         /// <summary>The configuration property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FormDisplayOptions DisplayOptions { get; set; }
 #endif
-        /// <summary>The fields in the form, grouped in rows.</summary>
+        /// <summary>An array of field groups that define the structure and fields of the form.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup>? FieldGroups { get; set; }
@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FieldGroup> FieldGroups { get; set; }
 #endif
-        /// <summary>Configuration for legal consent and data processing compliance options. Supports types: none, legitimate_interest, explicit_consent_to_process, implicit_consent_to_process.</summary>
+        /// <summary>Options related to legal consent, which can include different types of consent requirements.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinitionPatchRequest.HubSpotFormDefinitionPatchRequest_legalConsentOptions? LegalConsentOptions { get; set; }
@@ -48,7 +48,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.HubSpotFormDefinitionPatchRequest.HubSpotFormDefinitionPatchRequest_legalConsentOptions LegalConsentOptions { get; set; }
 #endif
-        /// <summary>The name of the form. Expected to be unique for a hub.</summary>
+        /// <summary>The name of the form, represented as a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name { get; set; }

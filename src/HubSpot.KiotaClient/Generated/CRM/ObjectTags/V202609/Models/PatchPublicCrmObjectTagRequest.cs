@@ -17,42 +17,42 @@ namespace DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models
         /// <summary>An object representing the new color for the CRM object tag.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_color? Color { get; set; }
+        public string? Color { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_color Color { get; set; }
+        public string Color { get; set; }
 #endif
         /// <summary>An object representing the new description for the CRM object tag.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_description? Description { get; set; }
+        public string? Description { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_description Description { get; set; }
+        public string Description { get; set; }
 #endif
         /// <summary>An object representing the new filter branch for the CRM object tag.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterBranch? FilterBranch { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch? FilterBranch { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterBranch FilterBranch { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch FilterBranch { get; set; }
 #endif
         /// <summary>An object representing the new set of pipeline IDs associated with the CRM object tag.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterPipelineIds? FilterPipelineIds { get; set; }
+        public List<string>? FilterPipelineIds { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterPipelineIds FilterPipelineIds { get; set; }
+        public List<string> FilterPipelineIds { get; set; }
 #endif
         /// <summary>An object representing the new name for the CRM object tag.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest"/> and sets the default values.
@@ -79,11 +79,11 @@ namespace DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "color", n => { Color = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_color>(global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_color.CreateFromDiscriminatorValue); } },
-                { "description", n => { Description = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_description>(global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_description.CreateFromDiscriminatorValue); } },
-                { "filterBranch", n => { FilterBranch = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterBranch>(global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterBranch.CreateFromDiscriminatorValue); } },
-                { "filterPipelineIds", n => { FilterPipelineIds = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterPipelineIds>(global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterPipelineIds.CreateFromDiscriminatorValue); } },
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_name>(global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_name.CreateFromDiscriminatorValue); } },
+                { "color", n => { Color = n.GetStringValue(); } },
+                { "description", n => { Description = n.GetStringValue(); } },
+                { "filterBranch", n => { FilterBranch = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch>(global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch.CreateFromDiscriminatorValue); } },
+                { "filterPipelineIds", n => { FilterPipelineIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "name", n => { Name = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -93,12 +93,187 @@ namespace DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_color>("color", Color);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_description>("description", Description);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterBranch>("filterBranch", FilterBranch);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_filterPipelineIds>("filterPipelineIds", FilterPipelineIds);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest_name>("name", Name);
+            writer.WriteStringValue("color", Color);
+            writer.WriteStringValue("description", Description);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch>("filterBranch", FilterBranch);
+            writer.WriteCollectionOfPrimitiveValues<string>("filterPipelineIds", FilterPipelineIds);
+            writer.WriteStringValue("name", Name);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAndFilterBranch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAssociationFilterBranch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAllFilterBranch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAnyFilterBranch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicOrFilterBranch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicRestrictedFilterBranch"/>, <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicUnifiedEventsFilterBranch"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class PatchPublicCrmObjectTagRequest_filterBranch : IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAndFilterBranch"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAndFilterBranch? PublicAndFilterBranch { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAndFilterBranch PublicAndFilterBranch { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAssociationFilterBranch"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAssociationFilterBranch? PublicAssociationFilterBranch { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAssociationFilterBranch PublicAssociationFilterBranch { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAllFilterBranch"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAllFilterBranch? PublicNotAllFilterBranch { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAllFilterBranch PublicNotAllFilterBranch { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAnyFilterBranch"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAnyFilterBranch? PublicNotAnyFilterBranch { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAnyFilterBranch PublicNotAnyFilterBranch { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicOrFilterBranch"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicOrFilterBranch? PublicOrFilterBranch { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicOrFilterBranch PublicOrFilterBranch { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicRestrictedFilterBranch"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicRestrictedFilterBranch? PublicRestrictedFilterBranch { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicRestrictedFilterBranch PublicRestrictedFilterBranch { get; set; }
+#endif
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicUnifiedEventsFilterBranch"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicUnifiedEventsFilterBranch? PublicUnifiedEventsFilterBranch { get; set; }
+#nullable restore
+#else
+            public global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicUnifiedEventsFilterBranch PublicUnifiedEventsFilterBranch { get; set; }
+#endif
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var mappingValue = parseNode.GetChildNode("")?.GetStringValue();
+                var result = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PatchPublicCrmObjectTagRequest.PatchPublicCrmObjectTagRequest_filterBranch();
+                if("PublicAndFilterBranch".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.PublicAndFilterBranch = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAndFilterBranch();
+                }
+                else if("PublicAssociationFilterBranch".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.PublicAssociationFilterBranch = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAssociationFilterBranch();
+                }
+                else if("PublicNotAllFilterBranch".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.PublicNotAllFilterBranch = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAllFilterBranch();
+                }
+                else if("PublicNotAnyFilterBranch".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.PublicNotAnyFilterBranch = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAnyFilterBranch();
+                }
+                else if("PublicOrFilterBranch".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.PublicOrFilterBranch = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicOrFilterBranch();
+                }
+                else if("PublicRestrictedFilterBranch".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.PublicRestrictedFilterBranch = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicRestrictedFilterBranch();
+                }
+                else if("PublicUnifiedEventsFilterBranch".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.PublicUnifiedEventsFilterBranch = new global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicUnifiedEventsFilterBranch();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(PublicAndFilterBranch != null)
+                {
+                    return PublicAndFilterBranch.GetFieldDeserializers();
+                }
+                else if(PublicAssociationFilterBranch != null)
+                {
+                    return PublicAssociationFilterBranch.GetFieldDeserializers();
+                }
+                else if(PublicNotAllFilterBranch != null)
+                {
+                    return PublicNotAllFilterBranch.GetFieldDeserializers();
+                }
+                else if(PublicNotAnyFilterBranch != null)
+                {
+                    return PublicNotAnyFilterBranch.GetFieldDeserializers();
+                }
+                else if(PublicOrFilterBranch != null)
+                {
+                    return PublicOrFilterBranch.GetFieldDeserializers();
+                }
+                else if(PublicRestrictedFilterBranch != null)
+                {
+                    return PublicRestrictedFilterBranch.GetFieldDeserializers();
+                }
+                else if(PublicUnifiedEventsFilterBranch != null)
+                {
+                    return PublicUnifiedEventsFilterBranch.GetFieldDeserializers();
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(PublicAndFilterBranch != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAndFilterBranch>(null, PublicAndFilterBranch);
+                }
+                else if(PublicAssociationFilterBranch != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicAssociationFilterBranch>(null, PublicAssociationFilterBranch);
+                }
+                else if(PublicNotAllFilterBranch != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAllFilterBranch>(null, PublicNotAllFilterBranch);
+                }
+                else if(PublicNotAnyFilterBranch != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicNotAnyFilterBranch>(null, PublicNotAnyFilterBranch);
+                }
+                else if(PublicOrFilterBranch != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicOrFilterBranch>(null, PublicOrFilterBranch);
+                }
+                else if(PublicRestrictedFilterBranch != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicRestrictedFilterBranch>(null, PublicRestrictedFilterBranch);
+                }
+                else if(PublicUnifiedEventsFilterBranch != null)
+                {
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.CRM.ObjectTags.V202609.Models.PublicUnifiedEventsFilterBranch>(null, PublicUnifiedEventsFilterBranch);
+                }
+            }
         }
     }
 }

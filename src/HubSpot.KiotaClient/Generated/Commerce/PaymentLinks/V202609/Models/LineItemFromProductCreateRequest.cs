@@ -2,6 +2,7 @@
 #pragma warning disable CS0618
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
+using Microsoft.Kiota.Abstractions;
 using System.Collections.Generic;
 using System.IO;
 using System;
@@ -15,150 +16,84 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>An object indicating whether the buyer can select the quantity of the product.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_allowBuyerSelectedQuantity? AllowBuyerSelectedQuantity { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_allowBuyerSelectedQuantity AllowBuyerSelectedQuantity { get; set; }
-#endif
+        public bool? AllowBuyerSelectedQuantity { get; set; }
         /// <summary>An object representing the anchor date for the billing cycle.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingCycleAnchorDate? BillingCycleAnchorDate { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingCycleAnchorDate BillingCycleAnchorDate { get; set; }
-#endif
+        public Date? BillingCycleAnchorDate { get; set; }
         /// <summary>An object representing the number of days to delay the start of billing.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayDays? BillingStartDelayDays { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayDays BillingStartDelayDays { get; set; }
-#endif
+        public int? BillingStartDelayDays { get; set; }
         /// <summary>An object representing the number of months to delay the start of billing.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayMonths? BillingStartDelayMonths { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayMonths BillingStartDelayMonths { get; set; }
-#endif
+        public int? BillingStartDelayMonths { get; set; }
         /// <summary>An object representing the maximum quantity the buyer can select.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMax? BuyerSelectedQuantityMax { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMax BuyerSelectedQuantityMax { get; set; }
-#endif
+        public double? BuyerSelectedQuantityMax { get; set; }
         /// <summary>An object representing the minimum quantity the buyer can select.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMin? BuyerSelectedQuantityMin { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMin BuyerSelectedQuantityMin { get; set; }
-#endif
+        public double? BuyerSelectedQuantityMin { get; set; }
         /// <summary>An object representing the description of the product associated with the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_description? Description { get; set; }
+        public string? Description { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_description Description { get; set; }
+        public string Description { get; set; }
 #endif
         /// <summary>An object representing any discount applied to the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discount? Discount { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discount Discount { get; set; }
-#endif
+        public double? Discount { get; set; }
         /// <summary>An object representing the percentage discount applied to the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discountPercentage? DiscountPercentage { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discountPercentage DiscountPercentage { get; set; }
-#endif
+        public double? DiscountPercentage { get; set; }
         /// <summary>An object representing an external identifier for the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_externalId? ExternalId { get; set; }
+        public string? ExternalId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_externalId ExternalId { get; set; }
+        public string ExternalId { get; set; }
 #endif
         /// <summary>An object representing images associated with the product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_images? Images { get; set; }
+        public string? Images { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_images Images { get; set; }
+        public string Images { get; set; }
 #endif
         /// <summary>An object indicating whether the price of the line item is editable.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isEditablePrice? IsEditablePrice { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isEditablePrice IsEditablePrice { get; set; }
-#endif
+        public bool? IsEditablePrice { get; set; }
         /// <summary>An object indicating whether the line item is optional.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isOptional? IsOptional { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isOptional IsOptional { get; set; }
-#endif
+        public bool? IsOptional { get; set; }
         /// <summary>An object representing the currency code for the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_lineItemCurrencyCode? LineItemCurrencyCode { get; set; }
+        public string? LineItemCurrencyCode { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_lineItemCurrencyCode LineItemCurrencyCode { get; set; }
+        public string LineItemCurrencyCode { get; set; }
 #endif
         /// <summary>A string indicating the mode of the line item creation. The default and only valid value is &apos;FROM_PRODUCT&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_mode? Mode { get; set; }
         /// <summary>An object representing the name of the product associated with the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_name? Name { get; set; }
+        public string? Name { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_name Name { get; set; }
+        public string Name { get; set; }
 #endif
         /// <summary>An object representing the position of the line item on a quote.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_positionOnQuote? PositionOnQuote { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_positionOnQuote PositionOnQuote { get; set; }
-#endif
+        public int? PositionOnQuote { get; set; }
         /// <summary>An object representing the ID of the price book associated with the product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_priceBookId? PriceBookId { get; set; }
+        public string? PriceBookId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_priceBookId PriceBookId { get; set; }
+        public string PriceBookId { get; set; }
 #endif
-        /// <summary>An object representing the pricing details of the line item.</summary>
+        /// <summary>The pricing property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_pricing? Pricing { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PricingFullUpdateRequest? Pricing { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_pricing Pricing { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PricingFullUpdateRequest Pricing { get; set; }
 #endif
         /// <summary>A string representing the unique identifier of the product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -171,90 +106,66 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         /// <summary>An object representing the type of product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_productType? ProductType { get; set; }
+        public string? ProductType { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_productType ProductType { get; set; }
+        public string ProductType { get; set; }
 #endif
         /// <summary>An object representing the quantity of the product to be included in the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_quantity? Quantity { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_quantity Quantity { get; set; }
-#endif
+        public double? Quantity { get; set; }
         /// <summary>An object representing the end date of the recurring billing cycle.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingEndDate? RecurringBillingEndDate { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingEndDate RecurringBillingEndDate { get; set; }
-#endif
+        public Date? RecurringBillingEndDate { get; set; }
         /// <summary>An object representing the frequency of recurring billing for the line item.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
         public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingFrequency? RecurringBillingFrequency { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingFrequency RecurringBillingFrequency { get; set; }
-#endif
         /// <summary>An object representing the period of the recurring billing cycle.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingPeriod? RecurringBillingPeriod { get; set; }
+        public string? RecurringBillingPeriod { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingPeriod RecurringBillingPeriod { get; set; }
+        public string RecurringBillingPeriod { get; set; }
 #endif
         /// <summary>An object representing the start date of the recurring billing cycle.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingStartDate? RecurringBillingStartDate { get; set; }
-#nullable restore
-#else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingStartDate RecurringBillingStartDate { get; set; }
-#endif
+        public Date? RecurringBillingStartDate { get; set; }
         /// <summary>An object representing a rich text description of the product associated with the line item.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_richTextDescription? RichTextDescription { get; set; }
+        public string? RichTextDescription { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_richTextDescription RichTextDescription { get; set; }
+        public string RichTextDescription { get; set; }
 #endif
         /// <summary>An object representing the stock keeping unit (SKU) of the product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_sku? Sku { get; set; }
+        public string? Sku { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_sku Sku { get; set; }
+        public string Sku { get; set; }
 #endif
         /// <summary>An object representing the tax category of the product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxCategory? TaxCategory { get; set; }
+        public string? TaxCategory { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxCategory TaxCategory { get; set; }
+        public string TaxCategory { get; set; }
 #endif
         /// <summary>An object representing the tax rate group ID for the product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxRateGroupId? TaxRateGroupId { get; set; }
+        public string? TaxRateGroupId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxRateGroupId TaxRateGroupId { get; set; }
+        public string TaxRateGroupId { get; set; }
 #endif
         /// <summary>An object representing the variant ID of the product.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_variantId? VariantId { get; set; }
+        public string? VariantId { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_variantId VariantId { get; set; }
+        public string VariantId { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest"/> and sets the default values.
@@ -282,37 +193,37 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "allowBuyerSelectedQuantity", n => { AllowBuyerSelectedQuantity = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_allowBuyerSelectedQuantity>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_allowBuyerSelectedQuantity.CreateFromDiscriminatorValue); } },
-                { "billingCycleAnchorDate", n => { BillingCycleAnchorDate = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingCycleAnchorDate>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingCycleAnchorDate.CreateFromDiscriminatorValue); } },
-                { "billingStartDelayDays", n => { BillingStartDelayDays = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayDays>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayDays.CreateFromDiscriminatorValue); } },
-                { "billingStartDelayMonths", n => { BillingStartDelayMonths = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayMonths>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayMonths.CreateFromDiscriminatorValue); } },
-                { "buyerSelectedQuantityMax", n => { BuyerSelectedQuantityMax = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMax>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMax.CreateFromDiscriminatorValue); } },
-                { "buyerSelectedQuantityMin", n => { BuyerSelectedQuantityMin = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMin>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMin.CreateFromDiscriminatorValue); } },
-                { "description", n => { Description = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_description>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_description.CreateFromDiscriminatorValue); } },
-                { "discount", n => { Discount = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discount>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discount.CreateFromDiscriminatorValue); } },
-                { "discountPercentage", n => { DiscountPercentage = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discountPercentage>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discountPercentage.CreateFromDiscriminatorValue); } },
-                { "externalId", n => { ExternalId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_externalId>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_externalId.CreateFromDiscriminatorValue); } },
-                { "images", n => { Images = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_images>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_images.CreateFromDiscriminatorValue); } },
-                { "isEditablePrice", n => { IsEditablePrice = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isEditablePrice>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isEditablePrice.CreateFromDiscriminatorValue); } },
-                { "isOptional", n => { IsOptional = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isOptional>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isOptional.CreateFromDiscriminatorValue); } },
-                { "lineItemCurrencyCode", n => { LineItemCurrencyCode = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_lineItemCurrencyCode>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_lineItemCurrencyCode.CreateFromDiscriminatorValue); } },
+                { "allowBuyerSelectedQuantity", n => { AllowBuyerSelectedQuantity = n.GetBoolValue(); } },
+                { "billingCycleAnchorDate", n => { BillingCycleAnchorDate = n.GetDateValue(); } },
+                { "billingStartDelayDays", n => { BillingStartDelayDays = n.GetIntValue(); } },
+                { "billingStartDelayMonths", n => { BillingStartDelayMonths = n.GetIntValue(); } },
+                { "buyerSelectedQuantityMax", n => { BuyerSelectedQuantityMax = n.GetDoubleValue(); } },
+                { "buyerSelectedQuantityMin", n => { BuyerSelectedQuantityMin = n.GetDoubleValue(); } },
+                { "description", n => { Description = n.GetStringValue(); } },
+                { "discount", n => { Discount = n.GetDoubleValue(); } },
+                { "discountPercentage", n => { DiscountPercentage = n.GetDoubleValue(); } },
+                { "externalId", n => { ExternalId = n.GetStringValue(); } },
+                { "images", n => { Images = n.GetStringValue(); } },
+                { "isEditablePrice", n => { IsEditablePrice = n.GetBoolValue(); } },
+                { "isOptional", n => { IsOptional = n.GetBoolValue(); } },
+                { "lineItemCurrencyCode", n => { LineItemCurrencyCode = n.GetStringValue(); } },
                 { "mode", n => { Mode = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_mode>(); } },
-                { "name", n => { Name = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_name>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_name.CreateFromDiscriminatorValue); } },
-                { "positionOnQuote", n => { PositionOnQuote = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_positionOnQuote>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_positionOnQuote.CreateFromDiscriminatorValue); } },
-                { "priceBookId", n => { PriceBookId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_priceBookId>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_priceBookId.CreateFromDiscriminatorValue); } },
-                { "pricing", n => { Pricing = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_pricing>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_pricing.CreateFromDiscriminatorValue); } },
+                { "name", n => { Name = n.GetStringValue(); } },
+                { "positionOnQuote", n => { PositionOnQuote = n.GetIntValue(); } },
+                { "priceBookId", n => { PriceBookId = n.GetStringValue(); } },
+                { "pricing", n => { Pricing = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PricingFullUpdateRequest>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PricingFullUpdateRequest.CreateFromDiscriminatorValue); } },
                 { "productId", n => { ProductId = n.GetStringValue(); } },
-                { "productType", n => { ProductType = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_productType>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_productType.CreateFromDiscriminatorValue); } },
-                { "quantity", n => { Quantity = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_quantity>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_quantity.CreateFromDiscriminatorValue); } },
-                { "recurringBillingEndDate", n => { RecurringBillingEndDate = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingEndDate>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingEndDate.CreateFromDiscriminatorValue); } },
-                { "recurringBillingFrequency", n => { RecurringBillingFrequency = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingFrequency>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingFrequency.CreateFromDiscriminatorValue); } },
-                { "recurringBillingPeriod", n => { RecurringBillingPeriod = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingPeriod>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingPeriod.CreateFromDiscriminatorValue); } },
-                { "recurringBillingStartDate", n => { RecurringBillingStartDate = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingStartDate>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingStartDate.CreateFromDiscriminatorValue); } },
-                { "richTextDescription", n => { RichTextDescription = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_richTextDescription>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_richTextDescription.CreateFromDiscriminatorValue); } },
-                { "sku", n => { Sku = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_sku>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_sku.CreateFromDiscriminatorValue); } },
-                { "taxCategory", n => { TaxCategory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxCategory>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxCategory.CreateFromDiscriminatorValue); } },
-                { "taxRateGroupId", n => { TaxRateGroupId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxRateGroupId>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxRateGroupId.CreateFromDiscriminatorValue); } },
-                { "variantId", n => { VariantId = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_variantId>(global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_variantId.CreateFromDiscriminatorValue); } },
+                { "productType", n => { ProductType = n.GetStringValue(); } },
+                { "quantity", n => { Quantity = n.GetDoubleValue(); } },
+                { "recurringBillingEndDate", n => { RecurringBillingEndDate = n.GetDateValue(); } },
+                { "recurringBillingFrequency", n => { RecurringBillingFrequency = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingFrequency>(); } },
+                { "recurringBillingPeriod", n => { RecurringBillingPeriod = n.GetStringValue(); } },
+                { "recurringBillingStartDate", n => { RecurringBillingStartDate = n.GetDateValue(); } },
+                { "richTextDescription", n => { RichTextDescription = n.GetStringValue(); } },
+                { "sku", n => { Sku = n.GetStringValue(); } },
+                { "taxCategory", n => { TaxCategory = n.GetStringValue(); } },
+                { "taxRateGroupId", n => { TaxRateGroupId = n.GetStringValue(); } },
+                { "variantId", n => { VariantId = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -322,37 +233,37 @@ namespace DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_allowBuyerSelectedQuantity>("allowBuyerSelectedQuantity", AllowBuyerSelectedQuantity);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingCycleAnchorDate>("billingCycleAnchorDate", BillingCycleAnchorDate);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayDays>("billingStartDelayDays", BillingStartDelayDays);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_billingStartDelayMonths>("billingStartDelayMonths", BillingStartDelayMonths);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMax>("buyerSelectedQuantityMax", BuyerSelectedQuantityMax);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_buyerSelectedQuantityMin>("buyerSelectedQuantityMin", BuyerSelectedQuantityMin);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_description>("description", Description);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discount>("discount", Discount);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_discountPercentage>("discountPercentage", DiscountPercentage);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_externalId>("externalId", ExternalId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_images>("images", Images);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isEditablePrice>("isEditablePrice", IsEditablePrice);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_isOptional>("isOptional", IsOptional);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_lineItemCurrencyCode>("lineItemCurrencyCode", LineItemCurrencyCode);
+            writer.WriteBoolValue("allowBuyerSelectedQuantity", AllowBuyerSelectedQuantity);
+            writer.WriteDateValue("billingCycleAnchorDate", BillingCycleAnchorDate);
+            writer.WriteIntValue("billingStartDelayDays", BillingStartDelayDays);
+            writer.WriteIntValue("billingStartDelayMonths", BillingStartDelayMonths);
+            writer.WriteDoubleValue("buyerSelectedQuantityMax", BuyerSelectedQuantityMax);
+            writer.WriteDoubleValue("buyerSelectedQuantityMin", BuyerSelectedQuantityMin);
+            writer.WriteStringValue("description", Description);
+            writer.WriteDoubleValue("discount", Discount);
+            writer.WriteDoubleValue("discountPercentage", DiscountPercentage);
+            writer.WriteStringValue("externalId", ExternalId);
+            writer.WriteStringValue("images", Images);
+            writer.WriteBoolValue("isEditablePrice", IsEditablePrice);
+            writer.WriteBoolValue("isOptional", IsOptional);
+            writer.WriteStringValue("lineItemCurrencyCode", LineItemCurrencyCode);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_mode>("mode", Mode);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_name>("name", Name);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_positionOnQuote>("positionOnQuote", PositionOnQuote);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_priceBookId>("priceBookId", PriceBookId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_pricing>("pricing", Pricing);
+            writer.WriteStringValue("name", Name);
+            writer.WriteIntValue("positionOnQuote", PositionOnQuote);
+            writer.WriteStringValue("priceBookId", PriceBookId);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.PricingFullUpdateRequest>("pricing", Pricing);
             writer.WriteStringValue("productId", ProductId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_productType>("productType", ProductType);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_quantity>("quantity", Quantity);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingEndDate>("recurringBillingEndDate", RecurringBillingEndDate);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingFrequency>("recurringBillingFrequency", RecurringBillingFrequency);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingPeriod>("recurringBillingPeriod", RecurringBillingPeriod);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingStartDate>("recurringBillingStartDate", RecurringBillingStartDate);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_richTextDescription>("richTextDescription", RichTextDescription);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_sku>("sku", Sku);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxCategory>("taxCategory", TaxCategory);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_taxRateGroupId>("taxRateGroupId", TaxRateGroupId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_variantId>("variantId", VariantId);
+            writer.WriteStringValue("productType", ProductType);
+            writer.WriteDoubleValue("quantity", Quantity);
+            writer.WriteDateValue("recurringBillingEndDate", RecurringBillingEndDate);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.Commerce.PaymentLinks.V202609.Models.LineItemFromProductCreateRequest_recurringBillingFrequency>("recurringBillingFrequency", RecurringBillingFrequency);
+            writer.WriteStringValue("recurringBillingPeriod", RecurringBillingPeriod);
+            writer.WriteDateValue("recurringBillingStartDate", RecurringBillingStartDate);
+            writer.WriteStringValue("richTextDescription", RichTextDescription);
+            writer.WriteStringValue("sku", Sku);
+            writer.WriteStringValue("taxCategory", TaxCategory);
+            writer.WriteStringValue("taxRateGroupId", TaxRateGroupId);
+            writer.WriteStringValue("variantId", VariantId);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

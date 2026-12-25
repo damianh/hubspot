@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "DE9A357FACD6CCA8DD4F5F389105F3CEA5CD004CF151BA517D6E5119C6F019186AA226C95C6CEEC53F6332A3A49385F37FE9F5F5CB93548DA8252C0E02589EDC",
+  "descriptionHash": "F577F65D662522A168645D53DCDD52F865014A213F973DC76AAF1C90D6B851017CE2B8C857D12F0969507121C139228269A4E044EF52E4C4FA16D7017A7539DF",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/183672/version/2026-09",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotSettingsTeamsV202609Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Settings.Teams.V202609",

@@ -14,9 +14,9 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>Whether to allow the upload of multiple files.</summary>
+        /// <summary>A boolean indicating whether multiple files can be uploaded through this field.</summary>
         public bool? AllowMultipleFiles { get; set; }
-        /// <summary>The value filled in by default. This value will be submitted unless the customer modifies it.</summary>
+        /// <summary>The default value for the field, if any.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? DefaultValue { get; set; }
@@ -24,7 +24,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string DefaultValue { get; set; }
 #endif
-        /// <summary>A list of other fields to make visible based on the value filled in for this field.</summary>
+        /// <summary>An array of fields that are conditionally displayed based on the value of this field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.DependentField>? DependentFields { get; set; }
@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public List<global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.DependentField> DependentFields { get; set; }
 #endif
-        /// <summary>Additional text helping the customer to complete the field.</summary>
+        /// <summary>A string providing additional information about the field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Description { get; set; }
@@ -40,11 +40,11 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Description { get; set; }
 #endif
-        /// <summary>Determines how the field will be displayed and validated.</summary>
+        /// <summary>The type of field, which is &apos;file&apos; for this component.</summary>
         public global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FileField_fieldType? FieldType { get; set; }
-        /// <summary>Whether a field should be hidden or not. Hidden fields won&apos;t appear on the form, but can be used to pass a value to a property without requiring the customer to fill it in.</summary>
+        /// <summary>A boolean indicating whether this field is hidden from the user.</summary>
         public bool? Hidden { get; set; }
-        /// <summary>The main label for the form field.</summary>
+        /// <summary>The label displayed to users for this field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Label { get; set; }
@@ -52,7 +52,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Label { get; set; }
 #endif
-        /// <summary>The identifier of the field. In combination with the object type ID, it must be unique.</summary>
+        /// <summary>The name of the field, used as a unique identifier within the form.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name { get; set; }
@@ -60,7 +60,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Name { get; set; }
 #endif
-        /// <summary>A unique ID for this field&apos;s CRM object type. For example a CONTACT field will have the object type ID 0-1.</summary>
+        /// <summary>A string representing the object type identifier associated with this field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? ObjectTypeId { get; set; }
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string ObjectTypeId { get; set; }
 #endif
-        /// <summary>The prompt text showing when the field isn&apos;t filled in.</summary>
+        /// <summary>A string displayed in the field when it is empty, providing a hint to the user.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Placeholder { get; set; }
@@ -76,7 +76,7 @@ namespace DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models
 #else
         public string Placeholder { get; set; }
 #endif
-        /// <summary>Whether a value for this field is required when submitting the form.</summary>
+        /// <summary>A boolean indicating whether this field is mandatory for form submission.</summary>
         public bool? Required { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.Marketing.Forms.V3.Models.FileField"/> and sets the default values.

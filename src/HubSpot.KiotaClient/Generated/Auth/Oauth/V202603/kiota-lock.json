@@ -2,7 +2,7 @@
   "descriptionHash": "A70D928411FDF1A935C10EEA332B354CAE12A7D203E367DD398156B8AD8E20A6EE4C4A601B5792FD7434C0C218442C67BF29A46136A2952F4C905EF9C6268715",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75328/version/2026-03",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotAuthOauthV202603Client",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Auth.Oauth.V202603",

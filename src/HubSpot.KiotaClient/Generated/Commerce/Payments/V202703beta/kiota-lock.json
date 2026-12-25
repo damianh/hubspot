@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "ADAB553385E041F3FB1AE91CF6653C1A3100F4CBBB3C9AC7CB546A454C11F545AAF41E109FDF54012E4FF99320EB291C1446F7A82241D40899F2C011FBC29178",
+  "descriptionHash": "78EF89288A668CF04B448314C7583197811DC7432B611C53F485616592310205658C3823A4921379CBA54CDA3261FCB4DC61252AE051D82B01DB1BAF3F03E35E",
   "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/203462/version/2027-03-beta",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.38.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "HubSpotCommercePaymentsV202703betaClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "DamianH.HubSpot.KiotaClient.Commerce.Payments.V202703beta",
