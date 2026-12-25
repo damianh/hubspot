@@ -145,6 +145,27 @@ internal class AssociationRepository
         }
     }
 
+    public void DeleteBatch(
+        IEnumerable<(string fromObjectId, string toObjectId)> inputs,
+        string fromObjectType,
+        string toObjectType)
+    {
+        foreach (var (fromId, toId) in inputs)
+        {
+            var associations = _associations.Values
+                .Where(a => a.FromObjectType == fromObjectType &&
+                            a.FromObjectId == fromId &&
+                            a.ToObjectType == toObjectType &&
+                            a.ToObjectId == toId)
+                .ToArray();
+
+            foreach (var association in associations)
+            {
+                Delete(fromObjectType, fromId, toObjectType, toId, association.AssociationTypeId);
+            }
+        }
+    }
+
     /// <summary>
     /// Delete all associations for an object (called when object is deleted)
     /// </summary>

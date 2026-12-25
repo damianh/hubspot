@@ -606,6 +606,8 @@ internal static partial class ApiRoutes
 
                 return Results.Ok(response);
             });
+
+            group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", ArchiveAssociationsV202509);
         }
 
         internal static void RegisterAssociationsV202509AtKiotaPath(WebApplication app)
@@ -694,6 +696,21 @@ internal static partial class ApiRoutes
 
                 return Results.Ok(response);
             });
+
+            group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", ArchiveAssociationsV202509);
+        }
+
+        private static IResult ArchiveAssociationsV202509(
+            [FromRoute] string fromObjectType,
+            [FromRoute] string toObjectType,
+            [FromBody] BatchAssociationArchiveRequest request,
+            AssociationRepository repo)
+        {
+            var inputs = request.Inputs.SelectMany(input =>
+                input.To.Select(to => (input.From.Id, to.Id)));
+
+            repo.DeleteBatch(inputs, fromObjectType, toObjectType);
+            return Results.NoContent();
         }
 
         // Request/Response models
@@ -766,6 +783,27 @@ internal static partial class ApiRoutes
         {
             [System.Text.Json.Serialization.JsonPropertyName("inputs")]
             public AssociationInput[] Inputs { get; init; } = [];
+        }
+
+        private record BatchAssociationArchiveRequest
+        {
+            [System.Text.Json.Serialization.JsonPropertyName("inputs")]
+            public BatchAssociationArchiveInput[] Inputs { get; init; } = [];
+        }
+
+        private record BatchAssociationArchiveInput
+        {
+            [System.Text.Json.Serialization.JsonPropertyName("from")]
+            public ArchiveObjectReference From { get; init; } = new();
+
+            [System.Text.Json.Serialization.JsonPropertyName("to")]
+            public ArchiveObjectReference[] To { get; init; } = [];
+        }
+
+        private record ArchiveObjectReference
+        {
+            [System.Text.Json.Serialization.JsonPropertyName("id")]
+            public string Id { get; init; } = string.Empty;
         }
 
         private record BatchLabelsRequest(LabelInput[] Inputs);

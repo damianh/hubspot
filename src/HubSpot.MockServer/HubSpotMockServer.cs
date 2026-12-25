@@ -149,6 +149,8 @@ public class HubSpotMockServer : IAsyncDisposable
 
         var app = builder.Build();
 
+        ApiRoutes.RegisterV202609RouteAliases(app);
+
         // Register API route groups
         ApiRoutes.RegisterCrmCompanies(app);
         ApiRoutes.RegisterCrmContacts(app);

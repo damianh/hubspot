@@ -129,6 +129,25 @@ public class WebhooksTests : IAsyncLifetime
 
     [Fact]
     [Obsolete]
+    public async Task Can_update_subscription_using_enabled()
+    {
+        const string appId = "app-update-enabled";
+        var created = await _client!.Webhooks.V3[appId].Subscriptions.PostAsync(
+            new SubscriptionCreateRequest
+            {
+                EventType = SubscriptionCreateRequest_eventType.ContactCreation,
+                Active = true
+            });
+
+        var updated = await _client.Webhooks.V3[appId].Subscriptions[int.Parse(created!.Id!)].PatchAsync(
+            new SubscriptionPatchRequest { Enabled = false });
+
+        updated.ShouldNotBeNull();
+        updated.Active.ShouldBe(false);
+    }
+
+    [Fact]
+    [Obsolete]
     public async Task CanDeleteSubscription()
     {
         var appId = "app-delete";

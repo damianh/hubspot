@@ -36,4 +36,15 @@ public class AssociationsV202509KiotaTests : IAsyncLifetime
         result.ShouldNotBeNull();
         result.Status.ShouldNotBeNull();
     }
+
+    [Fact]
+    public async Task Can_batch_archive_associations()
+    {
+        await _client.Crm.Associations.TwoZeroTwoFiveZeroNine["contacts"]["companies"]
+            .Batch.Archive.PostAsync(
+                new BatchInputPublicAssociationMultiArchive
+                {
+                    Inputs = []
+                });
+    }
 }
