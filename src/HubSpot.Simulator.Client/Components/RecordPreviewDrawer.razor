@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject SimulatorApiClient Api
 @inject SimulatorState State
 @inject NavigationManager Nav
@@ -45,7 +46,8 @@
                 <UiExtensionSlot Location="crm.preview"
                                  ObjectTypeId="@ObjectTypeId"
                                  RecordId="@RecordId"
-                                 Properties="@_record.Properties" />
+                                 Properties="@_record.Properties"
+                                 OnPropertiesRefreshRequested="RefreshPropertiesAsync" />
             }
         </div>
     </div>
@@ -59,6 +61,7 @@
     private CrmRecordDto? _record;
     private bool _loading;
     private int _loadGeneration;
+    private bool _disposed;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -74,12 +77,60 @@
 
         var props = meta?.Properties.Select(p => p.Name).ToList();
         var record = await Api.GetObjectAsync(objectTypeId, recordId, props);
-        if (generation == _loadGeneration)
+        if (!_disposed &&
+            generation == _loadGeneration &&
+            string.Equals(ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(RecordId, recordId, StringComparison.Ordinal))
         {
             _meta = meta;
             _record = record;
             _loading = false;
         }
+    }
+
+    private async Task RefreshPropertiesAsync()
+    {
+        if (_disposed || _loading || _record is null)
+        {
+            return;
+        }
+
+        var generation = ++_loadGeneration;
+        var objectTypeId = ObjectTypeId;
+        var recordId = RecordId;
+        var meta = State.GetObjectType(objectTypeId);
+        var props = meta?.Properties.Select(p => p.Name).ToList();
+
+        var record = await Api.GetObjectAsync(objectTypeId, recordId, props);
+        if (_disposed ||
+            generation != _loadGeneration ||
+            !string.Equals(ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(RecordId, recordId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (record is not null && _record is not null)
+        {
+            _meta = meta;
+            _record.Properties.Clear();
+            foreach (var kv in record.Properties)
+            {
+                _record.Properties[kv.Key] = kv.Value;
+            }
+
+            _record.PropertiesWithHistory = record.PropertiesWithHistory;
+            _record.CreatedAt = record.CreatedAt;
+            _record.UpdatedAt = record.UpdatedAt;
+            _record.Archived = record.Archived;
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _loadGeneration++;
     }
 
     private static string GetInitials(string name)

@@ -1,5 +1,6 @@
 @page "/objects/{ObjectTypeId}"
 @page "/objects/{ObjectTypeId}/views/{ViewId}/{Mode}"
+@using System.Globalization
 @inject SimulatorApiClient Api
 @inject SimulatorState State
 @inject NavigationManager Nav
@@ -64,8 +65,8 @@
     @if (_selectedIds.Count > 0)
     {
         <span class="hs-tag hs-tag-calypso">@_selectedIds.Count selected</span>
-        <button type="button" class="hs-btn hs-btn-danger hs-btn-sm" @onclick="DeleteSelectedAsync">Delete selected</button>
-        <button type="button" class="hs-btn hs-btn-sm" @onclick="() => _selectedIds.Clear()">Clear</button>
+        <button type="button" class="hs-btn hs-btn-danger hs-btn-sm" disabled="@_deleting" @onclick="DeleteSelectedAsync">Delete selected</button>
+        <button type="button" class="hs-btn hs-btn-sm" disabled="@_deleting" @onclick="() => _selectedIds.Clear()">Clear</button>
     }
 
     <div style="margin-left: auto;" class="hs-flex">
@@ -221,6 +222,7 @@ else
     private List<CrmRecordDto> _records = [];
     private int _total;
     private bool _loading;
+    private bool _deleting;
     private bool _showCreate;
     private bool _showFilters;
     private string _searchQuery = string.Empty;
@@ -317,12 +319,36 @@ else
             var effectiveFilters = new List<SimFilterCondition>(_filters);
             if (objectTypeId == "0-3" && activeView == "won")
             {
-                effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "EQ", Value = "closedwon" });
+                var stagePropertyName = string.IsNullOrWhiteSpace(meta.StagePropertyName) ? "dealstage" : meta.StagePropertyName;
+                var wonStageIds = GetDealStageIds(meta, IsWonDealStage);
+                if (wonStageIds.Count == 0)
+                {
+                    _records = [];
+                    _total = 0;
+                    _nextAfter = null;
+                    return;
+                }
+
+                effectiveFilters.Add(new SimFilterCondition
+                {
+                    PropertyName = stagePropertyName,
+                    Operator = "IN",
+                    Values = wonStageIds
+                });
             }
             else if (objectTypeId == "0-3" && activeView == "open")
             {
-                effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "NEQ", Value = "closedwon" });
-                effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "NEQ", Value = "closedlost" });
+                var stagePropertyName = string.IsNullOrWhiteSpace(meta.StagePropertyName) ? "dealstage" : meta.StagePropertyName;
+                var closedStageIds = GetDealStageIds(meta, IsClosedDealStage);
+                if (closedStageIds.Count > 0)
+                {
+                    effectiveFilters.Add(new SimFilterCondition
+                    {
+                        PropertyName = stagePropertyName,
+                        Operator = "NOT_IN",
+                        Values = closedStageIds
+                    });
+                }
             }
             else if (objectTypeId == "0-1" && activeView == "customers")
             {
@@ -471,15 +497,137 @@ else
 
     private async Task DeleteSelectedAsync()
     {
-        if (_meta is null) return;
-        foreach (var id in _selectedIds.ToList())
+        var meta = _meta;
+        if (meta is null || _deleting || _selectedIds.Count == 0)
         {
-            await Api.DeleteObjectAsync(_meta.ObjectTypeId, id);
+            return;
         }
-        _selectedIds.Clear();
-        await State.RefreshMetadataAsync();
-        await LoadRecordsAsync();
-        State.ShowToast("Selected records deleted", "info");
+
+        _deleting = true;
+        try
+        {
+            var objectTypeId = meta.ObjectTypeId;
+            var idsToDelete = _selectedIds.ToList();
+            var deletedCount = 0;
+            var failedIds = new List<string>();
+
+            foreach (var id in idsToDelete)
+            {
+                var deleted = false;
+                try
+                {
+                    deleted = await Api.DeleteObjectAsync(objectTypeId, id);
+                }
+                catch (HttpRequestException)
+                {
+                    deleted = false;
+                }
+
+                if (deleted)
+                {
+                    deletedCount++;
+                    _selectedIds.Remove(id);
+                }
+                else
+                {
+                    failedIds.Add(id);
+                }
+            }
+
+            if (deletedCount > 0)
+            {
+                await State.RefreshMetadataAsync();
+                await LoadRecordsAsync();
+            }
+
+            if (failedIds.Count == 0)
+            {
+                State.ShowToast(
+                    deletedCount == 1 ? "1 record deleted" : $"{deletedCount} records deleted",
+                    "info");
+            }
+            else if (deletedCount == 0)
+            {
+                State.ShowToast(
+                    failedIds.Count == 1
+                        ? "Failed to delete 1 record. Selection retained for retry."
+                        : $"Failed to delete {failedIds.Count} records. Selection retained for retry.",
+                    "danger");
+            }
+            else
+            {
+                State.ShowToast(
+                    $"Deleted {deletedCount} of {idsToDelete.Count} records; {failedIds.Count} failed and remained selected for retry.",
+                    "warning");
+            }
+        }
+        finally
+        {
+            _deleting = false;
+        }
+    }
+
+    private static List<string> GetDealStageIds(ObjectTypeMeta meta, Func<PipelineStageMeta, bool> predicate) =>
+        meta.Pipelines
+            .SelectMany(p => p.Stages)
+            .Where(s => !string.IsNullOrWhiteSpace(s.Id) && predicate(s))
+            .Select(s => s.Id)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    private static bool IsClosedDealStage(PipelineStageMeta stage)
+    {
+        var isClosedRaw = GetStageMetadata(stage, "isClosed");
+        if (bool.TryParse(isClosedRaw, out var isClosed))
+        {
+            return isClosed;
+        }
+
+        return TryGetStageProbability(stage, out var probability) && probability == 1m;
+    }
+
+    private static bool IsWonDealStage(PipelineStageMeta stage)
+    {
+        if (!IsClosedDealStage(stage))
+        {
+            return false;
+        }
+
+        if (TryGetStageProbability(stage, out var probability))
+        {
+            return probability >= 1m;
+        }
+
+        return string.Equals(stage.Id, "closedwon", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool TryGetStageProbability(PipelineStageMeta stage, out decimal probability)
+    {
+        var raw = GetStageMetadata(stage, "probability");
+        return decimal.TryParse(raw, NumberStyles.Number, CultureInfo.InvariantCulture, out probability);
+    }
+
+    private static string? GetStageMetadata(PipelineStageMeta stage, string key)
+    {
+        if (stage.Metadata is null)
+        {
+            return null;
+        }
+
+        if (stage.Metadata.TryGetValue(key, out var exact))
+        {
+            return exact;
+        }
+
+        foreach (var kvp in stage.Metadata)
+        {
+            if (string.Equals(kvp.Key, key, StringComparison.OrdinalIgnoreCase))
+            {
+                return kvp.Value;
+            }
+        }
+
+        return null;
     }
 
     private async Task HandleCreatedAsync(CrmRecordDto _)

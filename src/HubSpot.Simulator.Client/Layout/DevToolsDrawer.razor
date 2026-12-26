@@ -396,7 +396,12 @@
 
     private async Task ApplySeedAsync(string? seed)
     {
-        await Api.ResetPortalAsync(seed);
+        if (!await Api.ResetPortalAsync(seed))
+        {
+            State.ShowToast(seed is null ? "Failed to reset portal" : $"Failed to load seed pack '{seed}'", "danger");
+            return;
+        }
+
         await State.RefreshMetadataAsync();
         State.NotifyPortalDataChanged();
         State.ShowToast(seed is null ? "Portal reset to empty" : $"Seed pack '{seed}' loaded", "success");

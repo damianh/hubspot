@@ -2038,4 +2038,262 @@ public class SimulatorReviewFixesTests
         deliveries[0].Succeeded.ShouldBeTrue();
         deliveries[0].AppId.ShouldBe("993");
     }
+
+    [Fact]
+    public async Task SimulatorClock_Freeze_at_new_timestamp_resumes_overdue_workflow_delays()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        var t0 = new DateTimeOffset(2026, 6, 1, 12, 0, 0, TimeSpan.Zero);
+        server.Clock.Freeze(t0);
+
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Id = "wf-freeze-delay",
+            Name = "Delayed workflow resumed by Freeze",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["record.created"] },
+            Actions =
+            [
+                new WorkflowAction { Type = "DELAY", DelaySeconds = 60 },
+                new WorkflowAction { Type = "SET_PROPERTY", PropertyName = "city", Value = "AfterFreeze" }
+            ]
+        });
+
+        var firstContact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "freeze-frozen@example.com"
+        }).Value!;
+
+        server.Workflows.GetExecutions("wf-freeze-delay").Single().Status.ShouldBe("WaitingDelay");
+        server.Records.TryGet("0-1", firstContact.Id)!.Properties.GetValueOrDefault("city").ShouldBeNull();
+
+        // Freezing at a new timestamp past ResumeAt notifies ClockAdvanced and resumes the delay
+        var t1 = t0.AddMinutes(5);
+        server.Clock.Freeze(t1);
+
+        server.Workflows.GetExecutions("wf-freeze-delay").Single().Status.ShouldBe("Completed");
+        server.Records.TryGet("0-1", firstContact.Id)!.Properties.GetValueOrDefault("city").ShouldBe("AfterFreeze");
+
+        // Freezing from an unfrozen clock past a pending delay also resumes immediately
+        server.Clock.Unfreeze();
+        var secondContact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "freeze-unfrozen@example.com"
+        }).Value!;
+
+        server.Workflows.GetExecutions("wf-freeze-delay")
+            .Single(e => e.RecordId == secondContact.Id)
+            .Status.ShouldBe("WaitingDelay");
+
+        var t2 = server.Clock.GetUtcNow().AddMinutes(5);
+        server.Clock.Freeze(t2);
+
+        server.Workflows.GetExecutions("wf-freeze-delay")
+            .Single(e => e.RecordId == secondContact.Id)
+            .Status.ShouldBe("Completed");
+        server.Records.TryGet("0-1", secondContact.Id)!.Properties.GetValueOrDefault("city").ShouldBe("AfterFreeze");
+
+        // Calling Freeze() without a timestamp or with the same timestamp does not spuriously notify ClockAdvanced
+        var notifications = 0;
+        server.Clock.ClockAdvanced += _ => notifications++;
+
+        server.Clock.Freeze();
+        server.Clock.Freeze(t2);
+        notifications.ShouldBe(0);
+
+        server.Clock.Freeze(t2.AddSeconds(1));
+        notifications.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task FilterCompiler_preserves_string_ordering_and_equality_for_string_properties()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "z10@example.com", ["zip"] = "10" });
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "z2@example.com", ["zip"] = "2" });
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "z001@example.com", ["zip"] = "001" });
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "z1@example.com", ["zip"] = "1" });
+
+        var sortResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
+        {
+            sorts = new[] { new { propertyName = "zip", direction = "ASCENDING" } },
+            properties = new[] { "zip" }
+        }, TestContext.Current.CancellationToken);
+        sortResp.EnsureSuccessStatusCode();
+        var sortedZips = (await sortResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("results")
+            .EnumerateArray()
+            .Select(r => r.GetProperty("properties").GetProperty("zip").GetString()!)
+            .ToList();
+        sortedZips.ShouldBe(["001", "1", "10", "2"]);
+
+        var betweenResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
+        {
+            filterGroups = new[]
+            {
+                new
+                {
+                    filters = new[]
+                    {
+                        new { propertyName = "zip", @operator = "BETWEEN", value = "1", highValue = "1" }
+                    }
+                }
+            },
+            properties = new[] { "zip" }
+        }, TestContext.Current.CancellationToken);
+        betweenResp.EnsureSuccessStatusCode();
+        var betweenZips = (await betweenResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("results")
+            .EnumerateArray()
+            .Select(r => r.GetProperty("properties").GetProperty("zip").GetString()!)
+            .ToList();
+        betweenZips.ShouldBe(["1"]);
+
+        // Number-typed properties still use numeric sorting and range comparison
+        server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Ten", ["amount"] = "10" });
+        server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Two", ["amount"] = "2" });
+        server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "One", ["amount"] = "001" });
+
+        var dealSortResp = await http.PostAsJsonAsync("/crm/v3/objects/deals/search", new
+        {
+            sorts = new[] { new { propertyName = "amount", direction = "ASCENDING" } },
+            properties = new[] { "amount" }
+        }, TestContext.Current.CancellationToken);
+        dealSortResp.EnsureSuccessStatusCode();
+        var sortedAmounts = (await dealSortResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("results")
+            .EnumerateArray()
+            .Select(r => r.GetProperty("properties").GetProperty("amount").GetString()!)
+            .ToList();
+        sortedAmounts.ShouldBe(["001", "2", "10"]);
+
+        var dealBetweenResp = await http.PostAsJsonAsync("/crm/v3/objects/deals/search", new
+        {
+            filterGroups = new[]
+            {
+                new
+                {
+                    filters = new[]
+                    {
+                        new { propertyName = "amount", @operator = "BETWEEN", value = "1", highValue = "1" }
+                    }
+                }
+            },
+            properties = new[] { "amount" }
+        }, TestContext.Current.CancellationToken);
+        dealBetweenResp.EnsureSuccessStatusCode();
+        var dealBetweenAmounts = (await dealBetweenResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("results")
+            .EnumerateArray()
+            .Select(r => r.GetProperty("properties").GetProperty("amount").GetString()!)
+            .ToList();
+        dealBetweenAmounts.ShouldBe(["001"]);
+    }
+
+    [Fact]
+    public async Task Date_validation_and_FilterCompiler_reject_and_guard_out_of_range_unix_timestamps()
+    {
+        await using var strictServer = await HubSpotMockServer.StartNew(opts => opts.StrictValidation = true);
+        using var strictHttp = new HttpClient { BaseAddress = strictServer.Uri };
+
+        var overflowHigh = long.MaxValue.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var overflowLow = long.MinValue.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var maxValidMs = DateTimeOffset.MaxValue.ToUnixTimeMilliseconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        // Strict write validation rejects out-of-range Unix millisecond timestamps with 400 INVALID_DATE
+        var highWriteResp = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals", new
+        {
+            properties = new { dealname = "Overflow High", closedate = overflowHigh }
+        }, TestContext.Current.CancellationToken);
+        highWriteResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var highWriteBody = await highWriteResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        highWriteBody.GetProperty("errors")[0].GetProperty("error").GetString().ShouldBe("INVALID_DATE");
+
+        var lowWriteResp = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals", new
+        {
+            properties = new { dealname = "Overflow Low", closedate = overflowLow }
+        }, TestContext.Current.CancellationToken);
+        lowWriteResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // Valid boundary timestamp succeeds
+        var validWriteResp = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals", new
+        {
+            properties = new { dealname = "Valid Boundary", closedate = maxValidMs }
+        }, TestContext.Current.CancellationToken);
+        validWriteResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        // Search filters with out-of-range Unix timestamps fail cleanly with 400 instead of 500
+        var invalidGtSearch = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals/search", new
+        {
+            filterGroups = new[]
+            {
+                new
+                {
+                    filters = new[]
+                    {
+                        new { propertyName = "closedate", @operator = "GT", value = overflowHigh }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        invalidGtSearch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var invalidBetweenSearch = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals/search", new
+        {
+            filterGroups = new[]
+            {
+                new
+                {
+                    filters = new[]
+                    {
+                        new { propertyName = "closedate", @operator = "BETWEEN", value = "1700000000000", highValue = overflowHigh }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        invalidBetweenSearch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // Non-strict records storing out-of-range timestamps must not crash sorting or filtering with 500
+        await using var relaxedServer = await HubSpotMockServer.StartNew(opts => opts.StrictValidation = false);
+        using var relaxedHttp = new HttpClient { BaseAddress = relaxedServer.Uri };
+
+        relaxedServer.Commands.CreateRecord("0-3", new Dictionary<string, string?>
+        {
+            ["dealname"] = "Corrupt Date",
+            ["closedate"] = overflowHigh
+        });
+        relaxedServer.Commands.CreateRecord("0-3", new Dictionary<string, string?>
+        {
+            ["dealname"] = "Valid Date",
+            ["closedate"] = "1700000000000"
+        });
+
+        var sortResp = await relaxedHttp.PostAsJsonAsync("/crm/v3/objects/deals/search", new
+        {
+            sorts = new[] { new { propertyName = "closedate", direction = "ASCENDING" } },
+            properties = new[] { "dealname", "closedate" }
+        }, TestContext.Current.CancellationToken);
+        sortResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var sortBody = await sortResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        sortBody.GetProperty("total").GetInt32().ShouldBe(2);
+
+        var filterResp = await relaxedHttp.PostAsJsonAsync("/crm/v3/objects/deals/search", new
+        {
+            filterGroups = new[]
+            {
+                new
+                {
+                    filters = new[]
+                    {
+                        new { propertyName = "closedate", @operator = "GT", value = "1600000000000" }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        filterResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
 }

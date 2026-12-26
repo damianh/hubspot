@@ -46,6 +46,9 @@ public sealed class FilterValidationException : ArgumentException
 
 public sealed class FilterCompiler(ObjectTypeRegistry registry)
 {
+    private static readonly long MinUnixTimeMilliseconds = DateTimeOffset.MinValue.ToUnixTimeMilliseconds();
+    private static readonly long MaxUnixTimeMilliseconds = DateTimeOffset.MaxValue.ToUnixTimeMilliseconds();
+
     public Func<CrmRecord, bool> CompilePredicate(string objectTypeOrAlias, IReadOnlyList<QueryFilterGroup>? filterGroups, string? fullTextQuery = null)
     {
         var objectDef = registry.GetObjectType(objectTypeOrAlias);
@@ -192,6 +195,11 @@ public sealed class FilterCompiler(ObjectTypeRegistry registry)
         var propType = propMeta?.Type.ToLowerInvariant() ?? "string";
         var op = filter.Operator.ToUpperInvariant();
 
+        if (propType is "date" or "datetime")
+        {
+            ValidateDateFilterOperands(filter, op);
+        }
+
         return op switch
         {
             "HAS_PROPERTY" => r => !string.IsNullOrEmpty(r.GetEffectivePropertyValue(filter.PropertyName)),
@@ -280,12 +288,6 @@ public sealed class FilterCompiler(ObjectTypeRegistry registry)
             return ta.CompareTo(tb);
         }
 
-        // Auto-coerce numeric values even on untyped/custom properties when both parse cleanly
-        if (TryParseDecimal(actual, out var fa) && TryParseDecimal(target, out var fb))
-        {
-            return fa.CompareTo(fb);
-        }
-
         return string.Compare(actual, target, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -335,11 +337,86 @@ public sealed class FilterCompiler(ObjectTypeRegistry registry)
     {
         if (long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ms))
         {
+            if (ms < MinUnixTimeMilliseconds || ms > MaxUnixTimeMilliseconds)
+            {
+                value = default;
+                return false;
+            }
+
             value = DateTimeOffset.FromUnixTimeMilliseconds(ms);
             return true;
         }
 
         return DateTimeOffset.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out value);
+    }
+
+    private static void ValidateDateFilterOperands(QueryFilter filter, string op)
+    {
+        switch (op)
+        {
+            case "EQ":
+            case "NEQ":
+            case "LT":
+            case "LTE":
+            case "GT":
+            case "GTE":
+                ValidateDateOperand(filter.PropertyName, filter.Value);
+                break;
+            case "BETWEEN":
+                ValidateDateOperand(filter.PropertyName, filter.Value);
+                ValidateDateOperand(filter.PropertyName, filter.HighValue);
+                break;
+            case "IN":
+            case "NOT_IN":
+                if (filter.Values is not null)
+                {
+                    foreach (var v in filter.Values)
+                    {
+                        ValidateDateOperand(filter.PropertyName, v);
+                    }
+                }
+
+                break;
+        }
+    }
+
+    private static void ValidateDateOperand(string propertyName, string? value)
+    {
+        if (!string.IsNullOrEmpty(value) && IsOutOfRangeIntegerTimestamp(value))
+        {
+            throw new FilterValidationException(
+                $"Timestamp '{value}' for property '{propertyName}' is outside the supported Unix millisecond range ({MinUnixTimeMilliseconds}..{MaxUnixTimeMilliseconds}).");
+        }
+    }
+
+    private static bool IsOutOfRangeIntegerTimestamp(string value)
+    {
+        var trimmed = value.AsSpan().Trim();
+        if (trimmed.IsEmpty)
+        {
+            return false;
+        }
+
+        if (long.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ms))
+        {
+            return ms < MinUnixTimeMilliseconds || ms > MaxUnixTimeMilliseconds;
+        }
+
+        var start = trimmed[0] is '+' or '-' ? 1 : 0;
+        if (start >= trimmed.Length)
+        {
+            return false;
+        }
+
+        for (var i = start; i < trimmed.Length; i++)
+        {
+            if (!char.IsAsciiDigit(trimmed[i]))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private sealed class TypedValueComparer(string propType) : IComparer<string?>

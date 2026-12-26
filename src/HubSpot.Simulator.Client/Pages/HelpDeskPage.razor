@@ -69,7 +69,9 @@
                 <div class="hs-field">
                     <textarea class="hs-textarea" rows="3" @bind="_replyText" placeholder="Write a response or internal note..."></textarea>
                 </div>
-                <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="PostReplyAsync">Post Reply</button>
+                <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" disabled="@_postingReply" @onclick="PostReplyAsync">
+                    @(HasMatchingPendingReply ? "Retry Link" : "Post Reply")
+                </button>
             </div>
         }
     </section>
@@ -106,12 +108,12 @@
                              ObjectTypeId="0-5"
                              RecordId="@_selected.Id"
                              Properties="@_selected.Properties"
-                             OnPropertiesRefreshRequested="LoadTicketsAsync" />
+                             OnPropertiesRefreshRequested="RefreshSelectedTicketAsync" />
             <UiExtensionSlot Location="crm.record.sidebar"
                              ObjectTypeId="0-5"
                              RecordId="@_selected.Id"
                              Properties="@_selected.Properties"
-                             OnPropertiesRefreshRequested="LoadTicketsAsync" />
+                             OnPropertiesRefreshRequested="RefreshSelectedTicketAsync" />
         }
     </section>
 </div>
@@ -122,6 +124,9 @@
 }
 
 @code {
+    private const int TicketPageSize = 200;
+    private const int MaxTicketPages = 500;
+
     [Parameter] public string? TicketId { get; set; }
 
     private ObjectTypeMeta? _ticketMeta;
@@ -131,12 +136,24 @@
     private string _replyText = string.Empty;
     private bool _showCreate;
     private bool _ticketNotFound;
+    private bool _ticketsLoaded;
+    private bool _postingReply;
     private string? _loadError;
+    private int _ticketsLoadGeneration;
+    private int _selectionGeneration;
+    private PendingReplyLink? _pendingReplyLink;
+
+    private bool HasMatchingPendingReply =>
+        _pendingReplyLink is { } pending &&
+        string.Equals(_selected?.Id, pending.TicketId, StringComparison.Ordinal) &&
+        string.Equals(_replyText, pending.ReplyText, StringComparison.Ordinal);
 
     private IEnumerable<CrmRecordDto> FilteredTickets =>
         string.IsNullOrWhiteSpace(_filter)
             ? _tickets
-            : _tickets.Where(t => (t.Properties.GetValueOrDefault("subject") ?? string.Empty).Contains(_filter, StringComparison.OrdinalIgnoreCase));
+            : _tickets.Where(t =>
+                (t.Properties.GetValueOrDefault("subject") ?? $"Ticket #{t.Id}").Contains(_filter, StringComparison.OrdinalIgnoreCase) ||
+                t.Id.Contains(_filter, StringComparison.OrdinalIgnoreCase));
 
     private PipelineMeta? SelectedTicketPipeline
     {
@@ -165,59 +182,218 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        var requestedTicketId = TicketId;
         await State.EnsureInitializedAsync();
+        if (!string.Equals(TicketId, requestedTicketId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
         _ticketMeta = State.GetObjectType("0-5");
-        await LoadTicketsAsync();
+        if (!_ticketsLoaded)
+        {
+            await LoadTicketsAsync();
+        }
+        else
+        {
+            await LoadSelectedTicketAsync(requestedTicketId);
+        }
     }
 
     private async Task LoadTicketsAsync()
     {
-        _ticketNotFound = false;
+        var generation = ++_ticketsLoadGeneration;
         _loadError = null;
-        var resp = await Api.SearchObjectsAsync("0-5", limit: 100);
-        if (resp.IsError)
-        {
-            _loadError = resp.Error;
-            State.ShowToast(resp.Error ?? "Failed to load tickets", "danger");
-            return;
-        }
 
-        _tickets = resp.Results;
-        if (!string.IsNullOrEmpty(TicketId))
+        var allTickets = new List<CrmRecordDto>();
+        var seenIds = new HashSet<string>(StringComparer.Ordinal);
+        var seenCursors = new HashSet<string>(StringComparer.Ordinal);
+        string? after = null;
+
+        for (var page = 0; page < MaxTicketPages; page++)
         {
-            var found = _tickets.FirstOrDefault(t => t.Id == TicketId);
-            if (found is null)
+            var resp = await Api.SearchObjectsAsync("0-5", limit: TicketPageSize, after: after);
+            if (generation != _ticketsLoadGeneration)
             {
-                var props = _ticketMeta?.Properties.Select(p => p.Name).ToList();
-                found = await Api.GetObjectAsync("0-5", TicketId, props);
-                if (found is not null)
+                return;
+            }
+
+            if (resp.IsError)
+            {
+                _loadError = resp.Error;
+                State.ShowToast(resp.Error ?? "Failed to load tickets", "danger");
+                return;
+            }
+
+            foreach (var ticket in resp.Results)
+            {
+                if (seenIds.Add(ticket.Id))
                 {
-                    _tickets.Insert(0, found);
+                    allTickets.Add(ticket);
                 }
             }
 
-            _selected = found;
-            _ticketNotFound = found is null;
+            var nextAfter = resp.Paging?.Next?.After;
+            if (string.IsNullOrWhiteSpace(nextAfter) || !seenCursors.Add(nextAfter))
+            {
+                break;
+            }
+
+            after = nextAfter;
+        }
+
+        if (generation != _ticketsLoadGeneration)
+        {
+            return;
+        }
+
+        _tickets = allTickets;
+        _ticketsLoaded = true;
+        await LoadSelectedTicketAsync(TicketId);
+    }
+
+    private async Task LoadSelectedTicketAsync(string? requestedTicketId, bool requireRouteMatch = true)
+    {
+        var generation = ++_selectionGeneration;
+
+        if (string.IsNullOrEmpty(requestedTicketId))
+        {
+            _ticketNotFound = false;
+            var currentId = _selected?.Id;
+            var nextSelected = !string.IsNullOrEmpty(currentId)
+                ? _tickets.FirstOrDefault(t => string.Equals(t.Id, currentId, StringComparison.Ordinal))
+                : null;
+            nextSelected ??= _tickets.FirstOrDefault();
+
+            if (!string.Equals(_pendingReplyLink?.TicketId, nextSelected?.Id, StringComparison.Ordinal))
+            {
+                _pendingReplyLink = null;
+            }
+
+            _selected = nextSelected;
+            return;
+        }
+
+        var existing = _tickets.FirstOrDefault(t => string.Equals(t.Id, requestedTicketId, StringComparison.Ordinal));
+        if (existing is not null)
+        {
+            if (!string.Equals(_pendingReplyLink?.TicketId, existing.Id, StringComparison.Ordinal))
+            {
+                _pendingReplyLink = null;
+            }
+
+            _selected = existing;
+            _ticketNotFound = false;
+        }
+        else if (!string.Equals(_selected?.Id, requestedTicketId, StringComparison.Ordinal))
+        {
+            _selected = null;
+            _pendingReplyLink = null;
+            _ticketNotFound = false;
+        }
+
+        var props = _ticketMeta?.Properties.Select(p => p.Name).ToList();
+        var found = await Api.GetObjectAsync("0-5", requestedTicketId, props);
+        if (generation != _selectionGeneration || !IsSelectionStillCurrent(requestedTicketId, requireRouteMatch))
+        {
+            return;
+        }
+
+        if (found is null)
+        {
+            _selected = null;
+            _pendingReplyLink = null;
+            _ticketNotFound = true;
+            StateHasChanged();
+            return;
+        }
+
+        ApplyTicketUpdate(found, insertIfMissing: true, selectRecord: true);
+        if (!string.Equals(_pendingReplyLink?.TicketId, found.Id, StringComparison.Ordinal))
+        {
+            _pendingReplyLink = null;
+        }
+
+        _ticketNotFound = false;
+        StateHasChanged();
+    }
+
+    private Task RefreshSelectedTicketAsync()
+    {
+        var targetId = !string.IsNullOrEmpty(TicketId) ? TicketId : _selected?.Id;
+        return string.IsNullOrEmpty(targetId)
+            ? Task.CompletedTask
+            : LoadSelectedTicketAsync(targetId, requireRouteMatch: !string.IsNullOrEmpty(TicketId));
+    }
+
+    private bool IsSelectionStillCurrent(string requestedTicketId, bool requireRouteMatch) =>
+        requireRouteMatch
+            ? string.Equals(TicketId, requestedTicketId, StringComparison.Ordinal)
+            : string.IsNullOrEmpty(TicketId) && string.Equals(_selected?.Id, requestedTicketId, StringComparison.Ordinal);
+
+    private void ApplyTicketUpdate(CrmRecordDto updated, bool insertIfMissing, bool selectRecord)
+    {
+        CrmRecordDto target;
+        if (_selected is not null && string.Equals(_selected.Id, updated.Id, StringComparison.Ordinal))
+        {
+            _selected.Properties.Clear();
+            foreach (var kv in updated.Properties)
+            {
+                _selected.Properties[kv.Key] = kv.Value;
+            }
+
+            _selected.PropertiesWithHistory = updated.PropertiesWithHistory;
+            _selected.CreatedAt = updated.CreatedAt;
+            _selected.UpdatedAt = updated.UpdatedAt;
+            _selected.Archived = updated.Archived;
+            target = _selected;
         }
         else
         {
-            _selected = _tickets.FirstOrDefault();
+            target = updated;
+            if (selectRecord)
+            {
+                _selected = updated;
+            }
+        }
+
+        var index = _tickets.FindIndex(t => string.Equals(t.Id, updated.Id, StringComparison.Ordinal));
+        if (index >= 0)
+        {
+            _tickets[index] = target;
+        }
+        else if (insertIfMissing)
+        {
+            _tickets.Insert(0, target);
         }
     }
 
     private void SelectTicket(CrmRecordDto t)
     {
+        if (!string.Equals(_selected?.Id, t.Id, StringComparison.Ordinal))
+        {
+            _pendingReplyLink = null;
+        }
+
         _selected = t;
+        _ticketNotFound = false;
         Nav.NavigateTo($"/help-desk/tickets/{t.Id}");
     }
 
     private async Task UpdateTicketPropAsync(string id, string prop, string? val)
     {
-        var (ok, _, err) = await Api.UpdateObjectAsync("0-5", id, new Dictionary<string, string?> { [prop] = val });
+        var (ok, updated, err) = await Api.UpdateObjectAsync("0-5", id, new Dictionary<string, string?> { [prop] = val });
         if (ok)
         {
             State.ShowToast("Ticket updated", "success");
-            await LoadTicketsAsync();
+            if (updated is not null)
+            {
+                ApplyTicketUpdate(updated, insertIfMissing: false, selectRecord: false);
+            }
+            else if (string.Equals(_selected?.Id, id, StringComparison.Ordinal))
+            {
+                await RefreshSelectedTicketAsync();
+            }
         }
         else
         {
@@ -227,24 +403,65 @@
 
     private async Task PostReplyAsync()
     {
+        if (_postingReply) return;
+
         var ticketId = _selected?.Id;
         var replyText = _replyText;
         if (string.IsNullOrEmpty(ticketId) || string.IsNullOrWhiteSpace(replyText)) return;
 
-        var (ok, note, err) = await Api.CreateObjectAsync("notes", new Dictionary<string, string?> { ["hs_note_body"] = replyText });
-        if (ok && note is not null)
+        _postingReply = true;
+        try
         {
-            await Api.CreateDefaultAssociationAsync("0-5", ticketId, "notes", note.Id);
-            if (string.Equals(_selected?.Id, ticketId, StringComparison.Ordinal) &&
-                string.Equals(_replyText, replyText, StringComparison.Ordinal))
+            string noteId;
+            if (_pendingReplyLink is { } pending &&
+                string.Equals(pending.TicketId, ticketId, StringComparison.Ordinal) &&
+                string.Equals(pending.ReplyText, replyText, StringComparison.Ordinal))
+            {
+                noteId = pending.NoteId;
+            }
+            else
+            {
+                _pendingReplyLink = null;
+                var (ok, note, err) = await Api.CreateObjectAsync("notes", new Dictionary<string, string?> { ["hs_note_body"] = replyText });
+                if (!ok || note is null)
+                {
+                    State.ShowToast(err ?? "Could not log ticket note", "danger");
+                    return;
+                }
+
+                noteId = note.Id;
+            }
+
+            var linked = await Api.CreateDefaultAssociationAsync("0-5", ticketId, "notes", noteId);
+            var isSameDraft = string.Equals(_selected?.Id, ticketId, StringComparison.Ordinal) &&
+                              string.Equals(_replyText, replyText, StringComparison.Ordinal);
+
+            if (!linked)
+            {
+                if (isSameDraft)
+                {
+                    _pendingReplyLink = new PendingReplyLink(ticketId, noteId, replyText);
+                }
+
+                State.ShowToast($"Created note #{noteId}, but failed to associate it with ticket #{ticketId}. Retry to link without creating a duplicate.", "danger");
+                return;
+            }
+
+            if (string.Equals(_pendingReplyLink?.NoteId, noteId, StringComparison.Ordinal))
+            {
+                _pendingReplyLink = null;
+            }
+
+            if (isSameDraft)
             {
                 _replyText = string.Empty;
             }
+
             State.ShowToast("Ticket note logged", "success");
         }
-        else
+        finally
         {
-            State.ShowToast(err ?? "Could not log ticket note", "danger");
+            _postingReply = false;
         }
     }
 
@@ -254,4 +471,6 @@
         await State.RefreshMetadataAsync();
         await LoadTicketsAsync();
     }
+
+    private sealed record PendingReplyLink(string TicketId, string NoteId, string ReplyText);
 }

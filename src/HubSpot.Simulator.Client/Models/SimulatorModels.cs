@@ -150,6 +150,7 @@ public sealed class SimFilterCondition
     public string PropertyName { get; set; } = string.Empty;
     public string Operator { get; set; } = "EQ";
     public string Value { get; set; } = string.Empty;
+    public List<string>? Values { get; set; }
 }
 
 public sealed class ChangeAttributionDto

@@ -8,7 +8,9 @@ let _handlerSeq = 0;
 let _rpcSeq = 0;
 let _pendingRpc = new Map();
 let _renderFn = null;
-let _propUpdateListeners = [];
+let _isRendering = false;
+let _persistentPropUpdateListeners = [];
+let _renderPropUpdateListeners = [];
 
 function rpc(type, payload) {
     return new Promise((resolve, reject) => {
@@ -68,9 +70,17 @@ const actions = {
     refreshObjectProperties: () => rpc('refreshObjectProperties', {}),
     fetchCrmObjectProperties: (properties) => rpc('fetchCrmObjectProperties', { properties }),
     onCrmPropertiesUpdate: (properties, callback) => {
-        _propUpdateListeners.push({ properties, callback });
+        if (typeof callback !== 'function') return;
+        const target = _isRendering ? _renderPropUpdateListeners : _persistentPropUpdateListeners;
+        const entry = { properties: Array.isArray(properties) ? properties : [], callback };
+        target.push(entry);
+        return () => {
+            const idx = target.indexOf(entry);
+            if (idx !== -1) target.splice(idx, 1);
+        };
     },
     openIframeModal: (config, onClose) => {
+        _modalHandlers.clear();
         const cbId = typeof onClose === 'function' ? `modal_${++_handlerSeq}` : null;
         if (cbId) _modalHandlers.set(cbId, onClose);
         self.postMessage({ kind: 'action', action: 'openIframeModal', payload: { ...config, onCloseCallbackId: cbId } });
@@ -103,13 +113,17 @@ const hubspot = {
 
 function renderTree() {
     if (typeof _renderFn !== 'function') return;
+    _handlers.clear();
+    _renderPropUpdateListeners = [];
+    _isRendering = true;
     try {
-        _handlers.clear();
         const tree = _renderFn({ context: _context, actions, logger, hubspot, h });
         const serialized = serializeNode(tree);
         self.postMessage({ kind: 'render', tree: serialized });
     } catch (err) {
         self.postMessage({ kind: 'error', message: err?.message || String(err) });
+    } finally {
+        _isRendering = false;
     }
 }
 
@@ -142,6 +156,11 @@ self.onmessage = async (event) => {
 
     if (msg.kind === 'init') {
         _context = msg.context || {};
+        _handlers.clear();
+        _modalHandlers.clear();
+        _persistentPropUpdateListeners = [];
+        _renderPropUpdateListeners = [];
+        _renderFn = null;
         try {
             lockDownWorkerGlobals();
             const source = typeof msg.source === 'string' ? msg.source : '';
@@ -158,8 +177,10 @@ self.onmessage = async (event) => {
         }
     } else if (msg.kind === 'updateContext') {
         _context = msg.context || {};
-        for (const listener of _propUpdateListeners) {
-            try { listener.callback(_context.crm?.properties || {}); } catch { }
+        const listeners = [..._persistentPropUpdateListeners, ..._renderPropUpdateListeners];
+        const properties = _context.crm?.properties || {};
+        for (const listener of listeners) {
+            try { listener.callback(properties); } catch { }
         }
         renderTree();
     } else if (msg.kind === 'invoke') {

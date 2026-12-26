@@ -182,7 +182,7 @@ else
                     <div class="hs-card">
                         <div class="hs-card-header">
                             <span>Log @_composerType</span>
-                            <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" @onclick="() => _showComposer = false">✕</button>
+                            <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" @onclick="CloseEngagementComposer">✕</button>
                         </div>
                         <div class="hs-field">
                             <label class="hs-label">Subject / Title</label>
@@ -192,7 +192,9 @@ else
                             <label class="hs-label">Body / Notes</label>
                             <textarea class="hs-textarea" rows="3" @bind="_composerBody" placeholder="Write details..."></textarea>
                         </div>
-                        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="CreateEngagementAsync">Save @_composerType</button>
+                        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" disabled="@_savingEngagement" @onclick="CreateEngagementAsync">
+                            @(HasMatchingPendingEngagement ? $"Retry Link ({_composerType})" : $"Save {_composerType}")
+                        </button>
                     </div>
                 }
 
@@ -200,7 +202,7 @@ else
                                  ObjectTypeId="@ObjectTypeId"
                                  RecordId="@RecordId"
                                  Properties="@_record.Properties"
-                                 OnPropertiesRefreshRequested="LoadRecordAsync" />
+                                 OnPropertiesRefreshRequested="RefreshRecordPropertiesAsync" />
 
                 <div class="hs-card">
                     <div class="hs-card-header">
@@ -243,8 +245,10 @@ else
                         <div class="hs-field"><input class="hs-input" @bind="_composerSubject" placeholder="Subject" /></div>
                         <div class="hs-field"><textarea class="hs-textarea" rows="3" @bind="_composerBody" placeholder="Details..."></textarea></div>
                         <div class="hs-flex">
-                            <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="CreateEngagementAsync">Save</button>
-                            <button type="button" class="hs-btn hs-btn-sm" @onclick="() => _showComposer = false">Cancel</button>
+                            <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" disabled="@_savingEngagement" @onclick="CreateEngagementAsync">
+                                @(HasMatchingPendingEngagement ? "Retry Link" : "Save")
+                            </button>
+                            <button type="button" class="hs-btn hs-btn-sm" @onclick="CloseEngagementComposer">Cancel</button>
                         </div>
                     </div>
                 }
@@ -316,7 +320,7 @@ else
                              ObjectTypeId="@ObjectTypeId"
                              RecordId="@RecordId"
                              Properties="@_record.Properties"
-                             OnPropertiesRefreshRequested="LoadRecordAsync" />
+                             OnPropertiesRefreshRequested="RefreshRecordPropertiesAsync" />
 
             <LegacyCrmCardSlot ObjectTypeId="@ObjectTypeId" RecordId="@RecordId" />
         </section>
@@ -424,15 +428,25 @@ else
     private readonly List<ActivityVm> _activities = [];
 
     private bool _showComposer;
+    private bool _savingEngagement;
     private string _composerType = "notes";
     private string _composerSubject = string.Empty;
     private string _composerBody = string.Empty;
+    private PendingEngagementLink? _pendingEngagementLink;
 
     private ObjectTypeMeta? _assocTargetMeta;
     private List<CrmRecordDto> _assocCandidates = [];
 
     private bool _showMergeModal;
     private string _mergeSecondaryId = string.Empty;
+
+    private bool HasMatchingPendingEngagement =>
+        _pendingEngagementLink is { } pending &&
+        string.Equals(pending.ObjectTypeId, _meta?.ObjectTypeId, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(pending.RecordId, _record?.Id, StringComparison.Ordinal) &&
+        string.Equals(pending.EngagementType, _composerType, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(pending.Subject, _composerSubject, StringComparison.Ordinal) &&
+        string.Equals(pending.Body, _composerBody, StringComparison.Ordinal);
 
     private IEnumerable<ObjectTypeMeta> AssociationTargetTypes =>
         State.Metadata.ObjectTypes
@@ -447,6 +461,7 @@ else
             .Take(24);
 
     private int _loadGeneration;
+    private int _propertiesRefreshGeneration;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -459,6 +474,13 @@ else
         var generation = ++_loadGeneration;
         var objectTypeId = ObjectTypeId;
         var recordId = RecordId;
+
+        if (_pendingEngagementLink is { } pending &&
+            (!string.Equals(pending.ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) ||
+             !string.Equals(pending.RecordId, recordId, StringComparison.Ordinal)))
+        {
+            _pendingEngagementLink = null;
+        }
 
         _loading = true;
         _dirtyValues.Clear();
@@ -488,12 +510,21 @@ else
                 {
                     var assocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, target.ObjectTypeId);
                     if (generation != _loadGeneration) return;
+                    var targetIds = assocs
+                        .Select(a => a.ToObjectId)
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Distinct(StringComparer.Ordinal)
+                        .ToList();
+                    var targetRecords = targetIds.Count > 0
+                        ? await Api.BatchReadObjectsAsync(target.ObjectTypeId, targetIds)
+                        : new Dictionary<string, CrmRecordDto>(StringComparer.Ordinal);
+                    if (generation != _loadGeneration) return;
+
                     var items = new List<LinkedAssocVm>();
                     foreach (var a in assocs)
                     {
-                        var targetId = a.ToObjectId.ToString();
-                        var targetRec = await Api.GetObjectAsync(target.ObjectTypeId, targetId);
-                        if (generation != _loadGeneration) return;
+                        var targetId = a.ToObjectId;
+                        targetRecords.TryGetValue(targetId, out var targetRec);
                         var name = targetRec is not null ? State.GetRecordDisplayName(target, targetRec) : $"{target.SingularLabel} #{targetId}";
                         var labels = a.AssociationTypes.Where(t => !string.IsNullOrWhiteSpace(t.Label)).Select(t => t.Label!).Distinct().ToList();
                         items.Add(new LinkedAssocVm(targetId, name, labels));
@@ -506,11 +537,19 @@ else
                 {
                     var engAssocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, engType);
                     if (generation != _loadGeneration) return;
-                    foreach (var ea in engAssocs)
+                    var engIds = engAssocs
+                        .Select(ea => ea.ToObjectId)
+                        .Where(id => !string.IsNullOrWhiteSpace(id))
+                        .Distinct(StringComparer.Ordinal)
+                        .ToList();
+                    if (engIds.Count == 0) continue;
+
+                    var engRecords = await Api.BatchReadObjectsAsync(engType, engIds);
+                    if (generation != _loadGeneration) return;
+
+                    foreach (var engId in engIds)
                     {
-                        var engRec = await Api.GetObjectAsync(engType, ea.ToObjectId.ToString());
-                        if (generation != _loadGeneration) return;
-                        if (engRec is null) continue;
+                        if (!engRecords.TryGetValue(engId, out var engRec)) continue;
                         var title = engRec.Properties.GetValueOrDefault("hs_task_subject")
                             ?? engRec.Properties.GetValueOrDefault("hs_email_subject")
                             ?? engRec.Properties.GetValueOrDefault("hs_call_title")
@@ -548,6 +587,44 @@ else
                 StateHasChanged();
             }
         }
+    }
+
+    private async Task RefreshRecordPropertiesAsync()
+    {
+        var loadGeneration = _loadGeneration;
+        var refreshGeneration = ++_propertiesRefreshGeneration;
+        var meta = _meta;
+        var currentRecord = _record;
+        var objectTypeId = meta?.ObjectTypeId ?? ObjectTypeId;
+        var recordId = currentRecord?.Id ?? RecordId;
+        if (currentRecord is null || string.IsNullOrEmpty(objectTypeId) || string.IsNullOrEmpty(recordId))
+        {
+            return;
+        }
+
+        var propNames = meta?.Properties.Select(p => p.Name).ToList();
+        var refreshed = await Api.GetObjectAsync(objectTypeId, recordId, propNames, withHistory: true);
+        if (refreshed is null ||
+            loadGeneration != _loadGeneration ||
+            refreshGeneration != _propertiesRefreshGeneration ||
+            _record is null ||
+            !string.Equals(_meta?.ObjectTypeId ?? ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(_record.Id, recordId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _record.Properties.Clear();
+        foreach (var kv in refreshed.Properties)
+        {
+            _record.Properties[kv.Key] = kv.Value;
+        }
+
+        _record.PropertiesWithHistory = refreshed.PropertiesWithHistory;
+        _record.CreatedAt = refreshed.CreatedAt;
+        _record.UpdatedAt = refreshed.UpdatedAt;
+        _record.Archived = refreshed.Archived;
+        StateHasChanged();
     }
 
     private string GetEditValue(string propName) =>
@@ -678,11 +755,20 @@ else
         _composerType = type;
         _composerSubject = string.Empty;
         _composerBody = string.Empty;
+        _pendingEngagementLink = null;
         _showComposer = true;
+    }
+
+    private void CloseEngagementComposer()
+    {
+        _showComposer = false;
+        _pendingEngagementLink = null;
     }
 
     private async Task CreateEngagementAsync()
     {
+        if (_savingEngagement) return;
+
         var objectTypeId = _meta?.ObjectTypeId;
         var recordId = _record?.Id;
         var composerType = _composerType;
@@ -690,22 +776,66 @@ else
         var body = _composerBody;
         if (string.IsNullOrEmpty(objectTypeId) || string.IsNullOrEmpty(recordId)) return;
 
-        var props = composerType switch
+        _savingEngagement = true;
+        try
         {
-            "notes" => new Dictionary<string, string?> { ["hs_note_body"] = string.IsNullOrWhiteSpace(body) ? subject : body },
-            "emails" => new Dictionary<string, string?> { ["hs_email_subject"] = subject, ["hs_email_text"] = body },
-            "calls" => new Dictionary<string, string?> { ["hs_call_title"] = subject, ["hs_call_body"] = body },
-            "tasks" => new Dictionary<string, string?> { ["hs_task_subject"] = subject, ["hs_task_body"] = body, ["hs_task_status"] = "NOT_STARTED" },
-            _ => new Dictionary<string, string?> { ["hs_meeting_title"] = subject, ["hs_meeting_body"] = body }
-        };
+            string engagementId;
+            if (_pendingEngagementLink is { } pending &&
+                string.Equals(pending.ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pending.RecordId, recordId, StringComparison.Ordinal) &&
+                string.Equals(pending.EngagementType, composerType, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pending.Subject, subject, StringComparison.Ordinal) &&
+                string.Equals(pending.Body, body, StringComparison.Ordinal))
+            {
+                engagementId = pending.EngagementId;
+            }
+            else
+            {
+                _pendingEngagementLink = null;
+                var props = composerType switch
+                {
+                    "notes" => new Dictionary<string, string?> { ["hs_note_body"] = string.IsNullOrWhiteSpace(body) ? subject : body },
+                    "emails" => new Dictionary<string, string?> { ["hs_email_subject"] = subject, ["hs_email_text"] = body },
+                    "calls" => new Dictionary<string, string?> { ["hs_call_title"] = subject, ["hs_call_body"] = body },
+                    "tasks" => new Dictionary<string, string?> { ["hs_task_subject"] = subject, ["hs_task_body"] = body, ["hs_task_status"] = "NOT_STARTED" },
+                    _ => new Dictionary<string, string?> { ["hs_meeting_title"] = subject, ["hs_meeting_body"] = body }
+                };
 
-        var (ok, created, err) = await Api.CreateObjectAsync(composerType, props);
-        if (ok && created is not null)
-        {
-            await Api.CreateDefaultAssociationAsync(objectTypeId, recordId, composerType, created.Id);
+                var (ok, created, err) = await Api.CreateObjectAsync(composerType, props);
+                if (!ok || created is null)
+                {
+                    State.ShowToast(err ?? "Could not create activity", "danger");
+                    return;
+                }
+
+                engagementId = created.Id;
+            }
+
+            var linked = await Api.CreateDefaultAssociationAsync(objectTypeId, recordId, composerType, engagementId);
             var isSameRecord = string.Equals(_meta?.ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) &&
                                string.Equals(_record?.Id, recordId, StringComparison.Ordinal);
-            if (isSameRecord && string.Equals(_composerType, composerType, StringComparison.OrdinalIgnoreCase))
+            var isSameDraft = isSameRecord &&
+                              string.Equals(_composerType, composerType, StringComparison.OrdinalIgnoreCase) &&
+                              string.Equals(_composerSubject, subject, StringComparison.Ordinal) &&
+                              string.Equals(_composerBody, body, StringComparison.Ordinal);
+
+            if (!linked)
+            {
+                if (isSameDraft)
+                {
+                    _pendingEngagementLink = new PendingEngagementLink(objectTypeId, recordId, composerType, engagementId, subject, body);
+                }
+
+                State.ShowToast($"Created {composerType} #{engagementId}, but failed to associate it with this record. Retry to link without creating a duplicate.", "danger");
+                return;
+            }
+
+            if (string.Equals(_pendingEngagementLink?.EngagementId, engagementId, StringComparison.Ordinal))
+            {
+                _pendingEngagementLink = null;
+            }
+
+            if (isSameDraft)
             {
                 _showComposer = false;
                 _composerSubject = string.Empty;
@@ -718,9 +848,9 @@ else
                 await LoadRecordAsync();
             }
         }
-        else
+        finally
         {
-            State.ShowToast(err ?? "Could not create activity", "danger");
+            _savingEngagement = false;
         }
     }
 
@@ -797,4 +927,11 @@ else
 
     private sealed record LinkedAssocVm(string RecordId, string DisplayName, List<string> Labels);
     private sealed record ActivityVm(string Kind, string Title, string Body, DateTimeOffset Timestamp);
+    private sealed record PendingEngagementLink(
+        string ObjectTypeId,
+        string RecordId,
+        string EngagementType,
+        string EngagementId,
+        string Subject,
+        string Body);
 }

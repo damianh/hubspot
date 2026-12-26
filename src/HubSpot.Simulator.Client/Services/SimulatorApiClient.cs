@@ -39,7 +39,8 @@ public sealed class SimulatorApiClient(HttpClient http)
                     {
                         propertyName = f.PropertyName,
                         @operator = f.Operator,
-                        value = string.IsNullOrEmpty(f.Value) ? null : f.Value
+                        value = string.IsNullOrEmpty(f.Value) ? null : f.Value,
+                        values = f.Values is { Count: > 0 } ? f.Values : null
                     }).ToList()
                 });
             }
@@ -104,6 +105,59 @@ public sealed class SimulatorApiClient(HttpClient http)
         var resp = await http.GetAsync(url);
         if (!resp.IsSuccessStatusCode) return null;
         return await resp.Content.ReadFromJsonAsync<CrmRecordDto>(JsonOptions);
+    }
+
+    public async Task<Dictionary<string, CrmRecordDto>> BatchReadObjectsAsync(
+        string objectTypeId,
+        IEnumerable<string> recordIds,
+        IEnumerable<string>? properties = null,
+        bool withHistory = false)
+    {
+        const int batchSize = 100;
+        var uniqueIds = recordIds
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var records = new Dictionary<string, CrmRecordDto>(StringComparer.Ordinal);
+        if (uniqueIds.Count == 0)
+        {
+            return records;
+        }
+
+        var props = properties?.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().ToList() ?? [];
+        var url = $"/crm/v3/objects/{Uri.EscapeDataString(objectTypeId)}/batch/read";
+
+        foreach (var chunk in uniqueIds.Chunk(batchSize))
+        {
+            var body = new
+            {
+                inputs = chunk.Select(id => new { id }).ToArray(),
+                properties = props.Count > 0 ? props : null,
+                propertiesWithHistory = withHistory && props.Count > 0 ? props : null
+            };
+
+            var resp = await http.PostAsJsonAsync(url, body);
+            if (!resp.IsSuccessStatusCode)
+            {
+                continue;
+            }
+
+            var batch = await resp.Content.ReadFromJsonAsync<CrmListResponse>(JsonOptions);
+            if (batch?.Results is null)
+            {
+                continue;
+            }
+
+            foreach (var item in batch.Results)
+            {
+                if (!string.IsNullOrEmpty(item.Id))
+                {
+                    records[item.Id] = item;
+                }
+            }
+        }
+
+        return records;
     }
 
     public async Task<(bool Ok, CrmRecordDto? Record, string? Error)> CreateObjectAsync(

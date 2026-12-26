@@ -52,11 +52,19 @@ public sealed class SimulatorClock : TimeProvider
     public DateTimeOffset Freeze(DateTimeOffset? at = null)
     {
         DateTimeOffset now;
+        bool timeChanged;
         lock (_lock)
         {
-            now = at ?? (_frozen ? _frozenAt : _baseProvider.GetUtcNow() + _offset);
+            var previous = _frozen ? _frozenAt : _baseProvider.GetUtcNow() + _offset;
+            now = at ?? previous;
+            timeChanged = at.HasValue && now != previous;
             _frozen = true;
             _frozenAt = now;
+        }
+
+        if (timeChanged)
+        {
+            ClockAdvanced?.Invoke(now);
         }
 
         return now;

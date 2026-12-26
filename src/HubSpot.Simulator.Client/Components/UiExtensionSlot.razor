@@ -51,6 +51,8 @@
     private readonly Dictionary<string, DotNetObjectReference<SlotBridge>> _bridges = new();
     private readonly Dictionary<string, UiExtensionMeta> _extensionsByKey = new();
     private string _mountedSignature = string.Empty;
+    private bool _disposed;
+    private int _syncGeneration;
 
     private List<UiExtensionMeta> MatchingExtensions =>
         State.GetExtensionsForSlot(Location, ObjectTypeId)
@@ -58,19 +60,63 @@
             .Where(e => string.IsNullOrWhiteSpace(UidFilter) || string.Equals(e.Uid, UidFilter, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized() => State.OnChanged += HandleStateChanged;
+
+    protected override Task OnParametersSetAsync() => SyncSlotAsync(updateContextWhenUnchanged: true);
+
+    private void HandleStateChanged()
     {
-        var sig = $"{Location}|{ObjectTypeId}|{RecordId}|{AppIdFilter}|{UidFilter}|{MatchingExtensions.Count}";
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (BuildMountSignature(MatchingExtensions) == _mountedSignature)
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            await SyncSlotAsync(updateContextWhenUnchanged: false);
+            if (!_disposed)
+            {
+                StateHasChanged();
+            }
+        });
+    }
+
+    private async Task SyncSlotAsync(bool updateContextWhenUnchanged)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var matching = MatchingExtensions;
+        var sig = BuildMountSignature(matching);
         if (sig != _mountedSignature)
         {
+            var generation = ++_syncGeneration;
             _mountedSignature = sig;
-            await MountAllAsync();
+            await MountAllAsync(matching, generation);
         }
-        else
+        else if (updateContextWhenUnchanged)
         {
-            await UpdateContextsAsync();
+            await UpdateContextsAsync(matching);
         }
     }
+
+    private string BuildMountSignature(List<UiExtensionMeta> extensions) =>
+        JsonSerializer.Serialize(new
+        {
+            Location,
+            ObjectTypeId,
+            RecordId,
+            AppIdFilter,
+            UidFilter,
+            Extensions = extensions.Select(e => new { e.AppId, e.Uid, e.BundleUrl })
+        });
 
     private string InstanceKey(UiExtensionMeta ext) => $"{Location}:{ext.AppId}:{ext.Uid}:{ObjectTypeId}:{RecordId}";
 
@@ -89,27 +135,47 @@
             }
         });
 
-    private async Task MountAllAsync()
+    private async Task MountAllAsync(List<UiExtensionMeta> extensions, int generation)
     {
         await UnmountAllAsync();
-        foreach (var ext in MatchingExtensions)
+        if (_disposed || generation != _syncGeneration)
         {
+            return;
+        }
+
+        foreach (var ext in extensions)
+        {
+            if (_disposed || generation != _syncGeneration)
+            {
+                return;
+            }
+
             var key = InstanceKey(ext);
             var bridge = new SlotBridge(this, key);
             var dotNetRef = DotNetObjectReference.Create(bridge);
             _bridges[key] = dotNetRef;
             _extensionsByKey[key] = ext;
             await JS.InvokeVoidAsync("hubSpotExtHost.mountExtension", key, ext.BundleUrl, BuildContextJson(ext), dotNetRef);
+            if (_disposed || generation != _syncGeneration)
+            {
+                return;
+            }
         }
     }
 
-    private async Task UpdateContextsAsync()
+    private async Task UpdateContextsAsync(List<UiExtensionMeta> extensions)
     {
-        foreach (var ext in MatchingExtensions)
+        foreach (var ext in extensions)
         {
+            if (_disposed)
+            {
+                return;
+            }
+
             var key = InstanceKey(ext);
             if (_bridges.ContainsKey(key))
             {
+                _extensionsByKey[key] = ext;
                 await JS.InvokeVoidAsync("hubSpotExtHost.updateContext", key, BuildContextJson(ext));
             }
         }
@@ -117,15 +183,24 @@
 
     private async Task UnmountAllAsync()
     {
-        foreach (var (key, dotNetRef) in _bridges)
-        {
-            try { await JS.InvokeVoidAsync("hubSpotExtHost.unmountExtension", key); } catch { }
-            dotNetRef.Dispose();
-        }
+        var existing = _bridges.ToList();
         _bridges.Clear();
         _extensionsByKey.Clear();
         _trees.Clear();
         _errors.Clear();
+
+        foreach (var (key, dotNetRef) in existing)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("hubSpotExtHost.unmountExtension", key);
+            }
+            catch
+            {
+            }
+
+            dotNetRef.Dispose();
+        }
     }
 
     private async Task HandleInvokeAsync(string instanceKey, string handlerId, string? payload)
@@ -136,6 +211,11 @@
 
     internal void HandleTreeUpdated(string key, string treeJson)
     {
+        if (_disposed || !_bridges.ContainsKey(key))
+        {
+            return;
+        }
+
         _errors.Remove(key);
         _trees[key] = JsonSerializer.Deserialize<JsonElement>(treeJson);
         InvokeAsync(StateHasChanged);
@@ -143,6 +223,11 @@
 
     internal void HandleError(string key, string message)
     {
+        if (_disposed || !_bridges.ContainsKey(key))
+        {
+            return;
+        }
+
         _errors[key] = message;
         InvokeAsync(StateHasChanged);
     }
@@ -331,7 +416,13 @@
         return "{}";
     }
 
-    public async ValueTask DisposeAsync() => await UnmountAllAsync();
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _syncGeneration++;
+        State.OnChanged -= HandleStateChanged;
+        await UnmountAllAsync();
+    }
 
     public sealed class SlotBridge(UiExtensionSlot owner, string key)
     {

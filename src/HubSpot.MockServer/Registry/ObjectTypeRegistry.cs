@@ -7,6 +7,9 @@ namespace DamianH.HubSpot.MockServer.Registry;
 
 public sealed class ObjectTypeRegistry : ISnapshotParticipant
 {
+    private static readonly long MinUnixTimeMilliseconds = DateTimeOffset.MinValue.ToUnixTimeMilliseconds();
+    private static readonly long MaxUnixTimeMilliseconds = DateTimeOffset.MaxValue.ToUnixTimeMilliseconds();
+
     private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
     private readonly HubSpotSimulatorOptions _options;
@@ -1145,8 +1148,7 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
 
             case "date":
             case "datetime":
-                if (!long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _) &&
-                    !DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _))
+                if (!IsValidDateValue(value))
                 {
                     errors.Add(new PropertyValidationError(
                         propDef.Name,
@@ -1174,6 +1176,16 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
 
                 break;
         }
+    }
+
+    private static bool IsValidDateValue(string value)
+    {
+        if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ms))
+        {
+            return ms >= MinUnixTimeMilliseconds && ms <= MaxUnixTimeMilliseconds;
+        }
+
+        return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _);
     }
 
     private static void ValidateCustomRule(
