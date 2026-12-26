@@ -7,6 +7,7 @@ internal class PropertyValidationRepository(TimeProvider timeProvider)
 {
     private readonly TimeProvider _timeProvider = timeProvider;
     private readonly ConcurrentDictionary<string, List<JsonElement>> _validations = new();
+    private readonly ConcurrentDictionary<(string ObjectType, string PropertyName, string RuleType), ValidationRule> _rules = new();
 
     private static string GetKey(string objectType, string propertyName) => $"{objectType}:{propertyName}";
 
@@ -97,4 +98,34 @@ internal class PropertyValidationRepository(TimeProvider timeProvider)
         validations.RemoveAt(index);
         return Task.FromResult(true);
     }
+
+    public record ValidationRule(string RuleType, string[] RuleArguments, bool ShouldApplyNormalization);
+
+    public Dictionary<string, ValidationRule[]> GetRulesByProperty(string objectType) => _rules
+        .Where(entry => entry.Key.ObjectType == objectType)
+        .GroupBy(entry => entry.Key.PropertyName, entry => entry.Value)
+        .ToDictionary(group => group.Key, group => group.ToArray());
+
+    public ValidationRule[] GetRules(string objectType, string propertyName) => _rules
+        .Where(entry => entry.Key.ObjectType == objectType && entry.Key.PropertyName == propertyName)
+        .Select(entry => entry.Value)
+        .ToArray();
+
+    public ValidationRule? GetRule(string objectType, string propertyName, string ruleType) =>
+        _rules.GetValueOrDefault((objectType, propertyName, ruleType));
+
+    public void PutRule(
+        string objectType,
+        string propertyName,
+        string ruleType,
+        string[]? ruleArguments,
+        bool? shouldApplyNormalization) =>
+        _rules.AddOrUpdate(
+            (objectType, propertyName, ruleType),
+            new ValidationRule(ruleType, ruleArguments ?? [], shouldApplyNormalization ?? false),
+            (_, current) => current with
+            {
+                RuleArguments = ruleArguments ?? current.RuleArguments,
+                ShouldApplyNormalization = shouldApplyNormalization ?? current.ShouldApplyNormalization
+            });
 }

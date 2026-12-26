@@ -42,6 +42,7 @@ public class CrmAppointmentsKiotaTests : IAsyncLifetime
 
         result.ShouldNotBeNull();
         result.Id.ShouldNotBeNullOrWhiteSpace();
+        result.Properties.ShouldNotBeNull();
         result.Properties.AdditionalData.ShouldContainKey("hs_appointment_name");
     }
 

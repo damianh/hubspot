@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
+  <Import Project="..\Directory.Build.props" />
+
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <IsPackable>true</IsPackable>
@@ -32,10 +34,6 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReadmePath>README.md</PackageReadmePath>
 
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)'=='Release'">
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>

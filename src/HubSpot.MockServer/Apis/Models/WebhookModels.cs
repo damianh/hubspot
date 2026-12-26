@@ -11,6 +11,7 @@ public class WebhookSubscriptionCreateRequest
 public class WebhookSubscriptionPatchRequest
 {
     public bool? Active { get; set; }
+    public bool? Enabled { get; set; }
 }
 
 public class WebhookSubscriptionBatchUpdateRequest

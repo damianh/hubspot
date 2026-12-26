@@ -23,6 +23,8 @@ internal static partial class ApiRoutes
             group.MapGet("/events/{eventId}", GetMarketingEvent);
             group.MapPatch("/events/{eventId}", UpdateMarketingEvent);
             group.MapDelete("/events/{eventId}", DeleteMarketingEvent);
+
+            app.MapGet("/marketing/marketing-events/2026-09", ListMarketingEventsV202609);
         }
 
         public static void RegisterMarketingEmailsApi(WebApplication app)
@@ -155,6 +157,24 @@ internal static partial class ApiRoutes
             var events = repository.GetAll();
             return Results.Ok(new { results = events });
         }
+
+        private static IResult ListMarketingEventsV202609(MarketingEventRepository repository) => Results.Ok(new
+        {
+            results = repository.GetAll().Select(marketingEvent => new
+            {
+                objectId = marketingEvent.Id,
+                marketingEvent.EventName,
+                marketingEvent.EventType,
+                marketingEvent.StartDateTime,
+                marketingEvent.EndDateTime,
+                marketingEvent.EventOrganizer,
+                marketingEvent.EventDescription,
+                marketingEvent.EventUrl,
+                marketingEvent.EventCancelled,
+                marketingEvent.CreatedAt,
+                marketingEvent.UpdatedAt
+            })
+        });
 
         private static IResult GetMarketingEvent(MarketingEventRepository repository, string eventId)
         {

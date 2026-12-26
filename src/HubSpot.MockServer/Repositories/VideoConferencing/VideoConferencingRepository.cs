@@ -5,6 +5,11 @@ namespace DamianH.HubSpot.MockServer.Repositories.VideoConferencing;
 
 internal class VideoConferencingRepository
 {
+    private static readonly string[] _callbackFields =
+    [
+        "createMeetingUrl", "updateMeetingUrl", "deleteMeetingUrl", "fetchAccountsUri", "userVerifyUrl"
+    ];
+
     private readonly TimeProvider _timeProvider;
     private readonly ConcurrentDictionary<string, JsonElement> _settings = new();
 
@@ -54,6 +59,7 @@ internal class VideoConferencingRepository
             ["updatedAt"] = _timeProvider.GetUtcNow()
         };
 
+        CopyCallbacks(body, settings);
         return JsonSerializer.SerializeToElement(settings);
     }
 
@@ -79,6 +85,18 @@ internal class VideoConferencingRepository
 
         settings["updatedAt"] = _timeProvider.GetUtcNow();
 
+        CopyCallbacks(updates, settings);
         return JsonSerializer.SerializeToElement(settings);
+    }
+
+    private static void CopyCallbacks(JsonElement body, Dictionary<string, object?> settings)
+    {
+        foreach (var field in _callbackFields)
+        {
+            if (body.TryGetProperty(field, out var value))
+            {
+                settings[field] = value.GetString();
+            }
+        }
     }
 }

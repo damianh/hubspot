@@ -11,6 +11,7 @@ using DamianH.HubSpot.MockServer.Repositories.Conversation;
 using DamianH.HubSpot.MockServer.Repositories.CrmCard;
 using DamianH.HubSpot.MockServer.Repositories.Currency;
 using DamianH.HubSpot.MockServer.Repositories.CustomChannel;
+using DamianH.HubSpot.MockServer.Repositories.DealSplit;
 using DamianH.HubSpot.MockServer.Repositories.Domain;
 using DamianH.HubSpot.MockServer.Repositories.Event;
 using DamianH.HubSpot.MockServer.Repositories.Export;
@@ -88,6 +89,7 @@ public class HubSpotMockServer : IAsyncDisposable
             .AddSingleton<TransactionalEmailRepository>()
             .AddSingleton<WebhookRepository>()
             .AddSingleton<AssociationRepository>()
+            .AddSingleton<DealSplitRepository>()
             .AddSingleton<PropertyDefinitionRepository>()
             .AddSingleton<PipelineRepository>()
             .AddSingleton<OwnerRepository>()
@@ -149,6 +151,8 @@ public class HubSpotMockServer : IAsyncDisposable
 
         var app = builder.Build();
 
+        ApiRoutes.RegisterV202609RouteAliases(app);
+
         // Register API route groups
         ApiRoutes.RegisterCrmCompanies(app);
         ApiRoutes.RegisterCrmContacts(app);
@@ -187,6 +191,7 @@ public class HubSpotMockServer : IAsyncDisposable
         ApiRoutes.RegisterCrmCourses(app);
         ApiRoutes.RegisterCrmServices(app);
         ApiRoutes.RegisterCrmDealSplits(app);
+        ApiRoutes.RegisterDealSplitBatches(app);
         ApiRoutes.RegisterCrmGoalTargets(app);
         ApiRoutes.RegisterCrmPartnerClients(app);
         ApiRoutes.RegisterCrmPartnerServices(app);
@@ -197,12 +202,12 @@ public class HubSpotMockServer : IAsyncDisposable
         ApiRoutes.Associations.RegisterAssociationsV4(app);
         ApiRoutes.Associations.RegisterAssociationsV202509(app);
         ApiRoutes.Associations.RegisterAssociationsV202509AtKiotaPath(app);
+        ApiRoutes.Associations.RegisterAssociationLabelWritesV202609(app);
 
         // Register V202509 CRM Objects API (before generic to ensure proper route matching)
         ApiRoutes.RegisterCrmObjectsV202509(app);
 
-        // Register V202603 CRM Objects API (same as V202509 but without gdpr-delete)
-        ApiRoutes.RegisterCrmObjectsV202603(app);
+        ApiRoutes.RegisterCrmObjectsV202603AndV202609(app);
 
         // Register generic CRM Objects API for dynamic/custom object types
         // Note: This must be registered AFTER specific object routes and associations
@@ -214,6 +219,7 @@ public class HubSpotMockServer : IAsyncDisposable
         ApiRoutes.Properties.RegisterPropertiesV202509(app);
         ApiRoutes.Properties.RegisterPropertiesV202509AtKiotaPath(app);
         ApiRoutes.Properties.RegisterPropertyValidationsV3(app);
+        ApiRoutes.Properties.RegisterPropertyValidationRules(app);
 
         // Register Pipelines APIs
         ApiRoutes.Pipelines.RegisterPipelinesV3(app);

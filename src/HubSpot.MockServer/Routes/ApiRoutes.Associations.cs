@@ -283,34 +283,7 @@ internal static partial class ApiRoutes
                 .WithTags("Associations V4");
 
             // Get associations for a single object
-            app.MapGet("/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/{toObjectType}", (
-                [FromRoute] string fromObjectType,
-                [FromRoute] string fromObjectId,
-                [FromRoute] string toObjectType,
-                AssociationRepository repo) =>
-            {
-                var associations = repo.GetAssociations(fromObjectType, fromObjectId, toObjectType);
-
-                var response = new
-                {
-                    results = associations.Select(a => new
-                    {
-                        toObjectId = a.ToObjectId,
-                        associationTypes = new[]
-                        {
-                            new
-                            {
-                                category = "HUBSPOT_DEFINED",
-                                typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                label = a.AssociationLabel ?? a.AssociationTypeId
-                            }
-                        }
-                    }).ToArray(),
-                    paging = (object?)null
-                };
-
-                return Results.Ok(response);
-            });
+            app.MapGet("/crm/v4/objects/{objectType}/{objectId}/associations/{toObjectType}", ListObjectAssociations);
 
             // V4 batch read - similar to V3 but with enhanced label support
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
@@ -516,6 +489,79 @@ internal static partial class ApiRoutes
             });
         }
 
+        internal static void RegisterAssociationLabelWritesV202609(WebApplication app)
+        {
+            var group = app.MapGroup("/crm/associations/2026-09/{fromObjectType}/{toObjectType}/labels")
+                .WithTags("Association Schemas V202609");
+
+            group.MapPost("", (
+                [FromRoute] string fromObjectType,
+                [FromRoute] string toObjectType,
+                [FromBody] CreateAssociationTypeRequest request,
+                AssociationRepository repo) =>
+            {
+                var label = request.Label ?? request.Name;
+                if (string.IsNullOrWhiteSpace(label))
+                {
+                    return Results.BadRequest("An association label is required.");
+                }
+
+                var definition = repo.CreateAssociationType(label, "USER_DEFINED");
+                return Results.Created(
+                    $"/crm/associations/2026-09/{fromObjectType}/{toObjectType}/labels/{definition.Id}",
+                    new
+                    {
+                        results = new[]
+                        {
+                            new
+                            {
+                                definition.Category,
+                                typeId = int.Parse(definition.Id),
+                                label = definition.Name
+                            }
+                        }
+                    });
+            });
+
+            group.MapPut("", ([FromBody] UpdateAssociationLabelRequest request, AssociationRepository repo) =>
+            {
+                if (request.AssociationTypeId is null || string.IsNullOrWhiteSpace(request.Label))
+                {
+                    return Results.BadRequest("An association type ID and label are required.");
+                }
+
+                return repo.UpdateCustomAssociationType(request.AssociationTypeId.Value.ToString(), request.Label)
+                    ? Results.NoContent()
+                    : Results.NotFound();
+            });
+        }
+
+        internal static IResult ListObjectAssociations(
+            [FromRoute] string objectType,
+            [FromRoute] string objectId,
+            [FromRoute] string toObjectType,
+            AssociationRepository repo)
+        {
+            var associations = repo.GetAssociations(objectType, objectId, toObjectType);
+            return Results.Ok(new
+            {
+                results = associations.Select(a => new
+                {
+                    toObjectId = a.ToObjectId,
+                    associationTypes = new[]
+                    {
+                        new
+                        {
+                            category = "HUBSPOT_DEFINED",
+                            typeId = int.TryParse(a.AssociationTypeId, out var typeId) ? typeId : 0,
+                            label = a.AssociationLabel ?? a.AssociationTypeId
+                        }
+                    }
+                }).ToArray(),
+                paging = (object?)null
+            });
+        }
+
         /// <summary>
         /// Register CRM Associations V202509 API routes
         /// </summary>
@@ -606,6 +652,8 @@ internal static partial class ApiRoutes
 
                 return Results.Ok(response);
             });
+
+            group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", ArchiveAssociationsV202509);
         }
 
         internal static void RegisterAssociationsV202509AtKiotaPath(WebApplication app)
@@ -694,6 +742,21 @@ internal static partial class ApiRoutes
 
                 return Results.Ok(response);
             });
+
+            group.MapPost("/{fromObjectType}/{toObjectType}/batch/archive", ArchiveAssociationsV202509);
+        }
+
+        private static IResult ArchiveAssociationsV202509(
+            [FromRoute] string fromObjectType,
+            [FromRoute] string toObjectType,
+            [FromBody] BatchAssociationArchiveRequest request,
+            AssociationRepository repo)
+        {
+            var inputs = request.Inputs.SelectMany(input =>
+                input.To.Select(to => (input.From.Id, to.Id)));
+
+            repo.DeleteBatch(inputs, fromObjectType, toObjectType);
+            return Results.NoContent();
         }
 
         // Request/Response models
@@ -768,6 +831,27 @@ internal static partial class ApiRoutes
             public AssociationInput[] Inputs { get; init; } = [];
         }
 
+        private record BatchAssociationArchiveRequest
+        {
+            [System.Text.Json.Serialization.JsonPropertyName("inputs")]
+            public BatchAssociationArchiveInput[] Inputs { get; init; } = [];
+        }
+
+        private record BatchAssociationArchiveInput
+        {
+            [System.Text.Json.Serialization.JsonPropertyName("from")]
+            public ArchiveObjectReference From { get; init; } = new();
+
+            [System.Text.Json.Serialization.JsonPropertyName("to")]
+            public ArchiveObjectReference[] To { get; init; } = [];
+        }
+
+        private record ArchiveObjectReference
+        {
+            [System.Text.Json.Serialization.JsonPropertyName("id")]
+            public string Id { get; init; } = string.Empty;
+        }
+
         private record BatchLabelsRequest(LabelInput[] Inputs);
         private record LabelInput(ObjectIdInput From, ObjectIdInput To, string[] Labels);
 
@@ -775,6 +859,7 @@ internal static partial class ApiRoutes
 
         private record CreateAssociationTypeRequest(string? Name, string? Label);
         private record UpdateAssociationTypeRequest(string Label);
+        private record UpdateAssociationLabelRequest(int? AssociationTypeId, string? Label);
     }
 }
 

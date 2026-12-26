@@ -124,6 +124,10 @@ internal class WebhookRepository
             {
                 subscription.Active = request.Active.Value;
             }
+            else if (request.Enabled.HasValue)
+            {
+                subscription.Active = request.Enabled.Value;
+            }
             subscription.UpdatedAt = _timeProvider.GetUtcNow();
 
             return subscription;
