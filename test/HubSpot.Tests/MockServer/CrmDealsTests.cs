@@ -183,6 +183,7 @@ public class CrmDealsTests : IAsyncLifetime
 
         updated.ShouldNotBeNull();
         updated.Id.ShouldBe(dealId);
+        updated.Properties.ShouldNotBeNull();
         updated.Properties.AdditionalData.ShouldContainKeyAndValue("email", "charlie@example.com");
         updated.Properties.AdditionalData.ShouldContainKeyAndValue("phone", "555-1234");
     }
@@ -222,8 +223,8 @@ public class CrmDealsTests : IAsyncLifetime
         list.ShouldNotBeNull();
         list.Results.ShouldNotBeNull();
         list.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        list.Results.Any(c => c.Properties.AdditionalData["email"] as string == "deal1@example.com").ShouldBeTrue();
-        list.Results.Any(c => c.Properties.AdditionalData["email"] as string == "deal2@example.com").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "deal1@example.com").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "deal2@example.com").ShouldBeTrue();
     }
 
     [Fact]
@@ -330,8 +331,8 @@ public class CrmDealsTests : IAsyncLifetime
         archivedList.ShouldNotBeNull();
         archivedList.Results.ShouldNotBeNull();
         archivedList.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        archivedList.Results.Any(c => c.Properties.AdditionalData["email"] as string == "archived1@example.com").ShouldBeTrue();
-        archivedList.Results.Any(c => c.Properties.AdditionalData["email"] as string == "archived2@example.com").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived1@example.com").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived2@example.com").ShouldBeTrue();
     }
 
     public ValueTask DisposeAsync() => _server.DisposeAsync();

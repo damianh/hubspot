@@ -354,7 +354,9 @@ public class CrmExtensionsIntegrationTests : IAsyncLifetime
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
         result.GetProperty("id").GetString().ShouldNotBeNullOrEmpty();
         result.GetProperty("engagementId").GetString().ShouldBe(engagementId);
-        result.GetProperty("text").GetString().ShouldContain("call transcription");
+        var text = result.GetProperty("text").GetString();
+        text.ShouldNotBeNull();
+        text.ShouldContain("call transcription");
         result.GetProperty("confidence").GetDouble().ShouldBe(0.95, 0.01);
         result.GetProperty("language").GetString().ShouldBe("en");
     }
@@ -377,7 +379,9 @@ public class CrmExtensionsIntegrationTests : IAsyncLifetime
 
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
         result.GetProperty("engagementId").GetString().ShouldBe(engagementId);
-        result.GetProperty("text").GetString().ShouldContain("Meeting transcription");
+        var text = result.GetProperty("text").GetString();
+        text.ShouldNotBeNull();
+        text.ShouldContain("Meeting transcription");
         result.GetProperty("confidence").GetDouble().ShouldBe(0.92, 0.01);
     }
 

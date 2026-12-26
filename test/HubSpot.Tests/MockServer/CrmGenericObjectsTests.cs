@@ -43,6 +43,7 @@ public class CrmGenericObjectsTests : IAsyncLifetime
 
         result.ShouldNotBeNull();
         result.Id.ShouldNotBeNullOrWhiteSpace();
+        result.Properties.ShouldNotBeNull();
         result.Properties.AdditionalData["name"].ShouldBe("Fluffy");
         result.Properties.AdditionalData["species"].ShouldBe("Cat");
         result.Properties.AdditionalData["age"].ShouldBe("3");
@@ -80,7 +81,8 @@ public class CrmGenericObjectsTests : IAsyncLifetime
         var result = await _client.Crm.V3.Objects[customObjectType].GetAsync();
 
         result.ShouldNotBeNull();
-        result!.Results.Count.ShouldBe(2);
+        result.Results.ShouldNotBeNull();
+        result.Results.Count.ShouldBe(2);
     }
 
     [Fact]
@@ -108,8 +110,12 @@ public class CrmGenericObjectsTests : IAsyncLifetime
         var apples = await _client.Crm.V3.Objects[type1].GetAsync();
         var oranges = await _client.Crm.V3.Objects[type2].GetAsync();
 
-        apples!.Results.Count.ShouldBe(1);
-        oranges!.Results.Count.ShouldBe(1);
+        apples.ShouldNotBeNull();
+        apples.Results.ShouldNotBeNull();
+        apples.Results.Count.ShouldBe(1);
+        oranges.ShouldNotBeNull();
+        oranges.Results.ShouldNotBeNull();
+        oranges.Results.Count.ShouldBe(1);
     }
 
     [Fact]
@@ -147,8 +153,9 @@ public class CrmGenericObjectsTests : IAsyncLifetime
         });
 
         result.ShouldNotBeNull();
+        result.Results.ShouldNotBeNull();
         result.Results.Count.ShouldBe(2);
-        result.Results.Select(item => item.Properties.AdditionalData["license_id"] as string)
+        result.Results.Select(item => item.Properties?.AdditionalData["license_id"] as string)
             .ShouldBe(["license-1", "license-3"], ignoreOrder: true);
     }
 }

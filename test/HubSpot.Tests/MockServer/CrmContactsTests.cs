@@ -145,6 +145,7 @@ public class CrmContactsTests : IAsyncLifetime
 
         updated.ShouldNotBeNull();
         updated.Id.ShouldBe(contactId);
+        updated.Properties.ShouldNotBeNull();
         updated.Properties.AdditionalData.ShouldContainKeyAndValue("firstname", "Alicia");
         updated.Properties.AdditionalData.ShouldContainKeyAndValue("email", "alice@example.com");
         updated.UpdatedAt.ShouldNotBe(updated.CreatedAt);
@@ -182,6 +183,7 @@ public class CrmContactsTests : IAsyncLifetime
 
         updated.ShouldNotBeNull();
         updated.Id.ShouldBe(contactId);
+        updated.Properties.ShouldNotBeNull();
         updated.Properties.AdditionalData.ShouldContainKeyAndValue("email", "charlie@example.com");
         updated.Properties.AdditionalData.ShouldContainKeyAndValue("phone", "555-1234");
     }
@@ -221,8 +223,8 @@ public class CrmContactsTests : IAsyncLifetime
         list.ShouldNotBeNull();
         list.Results.ShouldNotBeNull();
         list.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        list.Results.Any(c => c.Properties.AdditionalData["email"] as string == "contact1@example.com").ShouldBeTrue();
-        list.Results.Any(c => c.Properties.AdditionalData["email"] as string == "contact2@example.com").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "contact1@example.com").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "contact2@example.com").ShouldBeTrue();
     }
 
     [Fact]
@@ -329,8 +331,8 @@ public class CrmContactsTests : IAsyncLifetime
         archivedList.ShouldNotBeNull();
         archivedList.Results.ShouldNotBeNull();
         archivedList.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        archivedList.Results.Any(c => c.Properties.AdditionalData["email"] as string == "archived1@example.com").ShouldBeTrue();
-        archivedList.Results.Any(c => c.Properties.AdditionalData["email"] as string == "archived2@example.com").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived1@example.com").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived2@example.com").ShouldBeTrue();
     }
 
     public ValueTask DisposeAsync() => _server.DisposeAsync();

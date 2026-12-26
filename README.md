@@ -41,6 +41,8 @@ have changed or been removed.
 
 ## CI tests
 
+Release builds treat compiler warnings as errors in every project.
+
 CI runs on pull requests, pushes to `main`, and manual dispatch. For a branch
 without a pull request, use **Run workflow** to validate it on demand.
 The `test-reports` artifact contains xUnit XML reports with per-test durations.
