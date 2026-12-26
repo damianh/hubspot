@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 using DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V3.Models;
 using DamianH.HubSpot.MockServer.Apis.Models;
@@ -8,153 +7,176 @@ namespace DamianH.HubSpot.MockServer.Repositories.Webhook;
 
 internal class WebhookRepository : ISnapshotParticipant
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, SubscriptionResponse>> _subscriptions = new();
-    private readonly ConcurrentDictionary<string, SettingsResponse> _settings = new();
+    private readonly Dictionary<string, Dictionary<string, SubscriptionResponse>> _subscriptions = new();
+    private readonly Dictionary<string, SettingsResponse> _settings = new();
     private int _subscriptionCounter;
 
     public WebhookRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
     public string SnapshotKey => "webhooks";
 
-    public JsonElement ExportSnapshot() =>
-        JsonSerializer.SerializeToElement(new
+    public JsonElement ExportSnapshot()
+    {
+        lock (_lock)
         {
-            subscriptionCounter = _subscriptionCounter,
-            settings = _settings.ToDictionary(kv => kv.Key, kv => new { targetUrl = kv.Value.TargetUrl, maxConcurrentRequests = kv.Value.Throttling?.MaxConcurrentRequests }),
-            subscriptions = _subscriptions.ToDictionary(
-                kv => kv.Key,
-                kv => kv.Value.Values.Select(s => new
-                {
-                    id = s.Id,
-                    eventType = s.EventType?.ToString(),
-                    objectTypeId = s.ObjectTypeId,
-                    propertyName = s.PropertyName,
-                    active = s.Active
-                }).ToList())
-        });
+            return JsonSerializer.SerializeToElement(new
+            {
+                subscriptionCounter = _subscriptionCounter,
+                settings = _settings.ToDictionary(kv => kv.Key, kv => new { targetUrl = kv.Value.TargetUrl, maxConcurrentRequests = kv.Value.Throttling?.MaxConcurrentRequests }),
+                subscriptions = _subscriptions.ToDictionary(
+                    kv => kv.Key,
+                    kv => kv.Value.Values.Select(s => new
+                    {
+                        id = s.Id,
+                        eventType = s.EventType?.ToString(),
+                        objectTypeId = s.ObjectTypeId,
+                        propertyName = s.PropertyName,
+                        active = s.Active
+                    }).ToList())
+            });
+        }
+    }
 
     public void ImportSnapshot(JsonElement state)
     {
-        Reset();
-        var maxId = 0;
-
-        if (state.TryGetProperty("settings", out var settingsEl) && settingsEl.ValueKind == JsonValueKind.Object)
+        lock (_lock)
         {
-            foreach (var appProp in settingsEl.EnumerateObject())
+            Reset();
+            var maxId = 0;
+
+            if (state.TryGetProperty("settings", out var settingsEl) && settingsEl.ValueKind == JsonValueKind.Object)
             {
-                var targetUrl = appProp.Value.TryGetProperty("targetUrl", out var u) ? u.GetString() : null;
-                var maxConc = appProp.Value.TryGetProperty("maxConcurrentRequests", out var mc) &&
-                              mc.ValueKind == JsonValueKind.Number &&
-                              mc.TryGetInt32(out var m)
-                    ? m
-                    : 100;
-                if (!string.IsNullOrEmpty(targetUrl))
+                foreach (var appProp in settingsEl.EnumerateObject())
                 {
-                    UpdateSettings(appProp.Name, new WebhookSettingsChangeRequest
+                    var targetUrl = appProp.Value.TryGetProperty("targetUrl", out var u) ? u.GetString() : null;
+                    var maxConc = appProp.Value.TryGetProperty("maxConcurrentRequests", out var mc) &&
+                                  mc.ValueKind == JsonValueKind.Number &&
+                                  mc.TryGetInt32(out var m)
+                        ? m
+                        : 100;
+                    if (!string.IsNullOrEmpty(targetUrl))
                     {
-                        TargetUrl = targetUrl,
-                        Throttling = new WebhookThrottling { MaxConcurrentRequests = maxConc }
-                    });
+                        UpdateSettings(appProp.Name, new WebhookSettingsChangeRequest
+                        {
+                            TargetUrl = targetUrl,
+                            Throttling = new WebhookThrottling { MaxConcurrentRequests = maxConc }
+                        });
+                    }
                 }
             }
-        }
 
-        if (state.TryGetProperty("subscriptions", out var subsEl) && subsEl.ValueKind == JsonValueKind.Object)
-        {
-            var now = _timeProvider.GetUtcNow();
-            foreach (var appProp in subsEl.EnumerateObject())
+            if (state.TryGetProperty("subscriptions", out var subsEl) && subsEl.ValueKind == JsonValueKind.Object)
             {
-                if (appProp.Value.ValueKind != JsonValueKind.Array) continue;
-                var appSubscriptions = _subscriptions.GetOrAdd(appProp.Name, _ => new ConcurrentDictionary<string, SubscriptionResponse>());
-                foreach (var subEl in appProp.Value.EnumerateArray())
+                var now = _timeProvider.GetUtcNow();
+                foreach (var appProp in subsEl.EnumerateObject())
                 {
-                    var id = subEl.TryGetProperty("id", out var idEl) ? idEl.GetString() : null;
-                    if (string.IsNullOrWhiteSpace(id))
+                    if (appProp.Value.ValueKind != JsonValueKind.Array) continue;
+                    if (!_subscriptions.TryGetValue(appProp.Name, out var appSubscriptions))
                     {
-                        id = Interlocked.Increment(ref _subscriptionCounter).ToString();
+                        appSubscriptions = new Dictionary<string, SubscriptionResponse>();
+                        _subscriptions[appProp.Name] = appSubscriptions;
                     }
-                    else if (int.TryParse(id, out var numericId) && numericId > maxId)
+                    foreach (var subEl in appProp.Value.EnumerateArray())
                     {
-                        maxId = numericId;
-                    }
-
-                    SubscriptionResponse_eventType? eventType = null;
-                    if (subEl.TryGetProperty("eventType", out var etEl) && etEl.ValueKind == JsonValueKind.String)
-                    {
-                        var etStr = etEl.GetString();
-                        if (!string.IsNullOrWhiteSpace(etStr))
+                        var id = subEl.TryGetProperty("id", out var idEl) ? idEl.GetString() : null;
+                        if (string.IsNullOrWhiteSpace(id))
                         {
-                            if (Enum.TryParse<SubscriptionResponse_eventType>(etStr, ignoreCase: true, out var parsedEt))
+                            id = (++_subscriptionCounter).ToString();
+                        }
+                        else if (int.TryParse(id, out var numericId) && numericId > maxId)
+                        {
+                            maxId = numericId;
+                        }
+
+                        SubscriptionResponse_eventType? eventType = null;
+                        if (subEl.TryGetProperty("eventType", out var etEl) && etEl.ValueKind == JsonValueKind.String)
+                        {
+                            var etStr = etEl.GetString();
+                            if (!string.IsNullOrWhiteSpace(etStr))
                             {
-                                eventType = parsedEt;
-                            }
-                            else
-                            {
-                                eventType = MapEventType(etStr);
+                                if (Enum.TryParse<SubscriptionResponse_eventType>(etStr, ignoreCase: true, out var parsedEt))
+                                {
+                                    eventType = parsedEt;
+                                }
+                                else
+                                {
+                                    eventType = MapEventType(etStr);
+                                }
                             }
                         }
+
+                        var subscription = new SubscriptionResponse
+                        {
+                            Id = id,
+                            EventType = eventType,
+                            ObjectTypeId = subEl.TryGetProperty("objectTypeId", out var otEl) ? otEl.GetString() : null,
+                            PropertyName = subEl.TryGetProperty("propertyName", out var pnEl) ? pnEl.GetString() : null,
+                            Active = !subEl.TryGetProperty("active", out var actEl) || actEl.ValueKind != JsonValueKind.False,
+                            CreatedAt = now,
+                            UpdatedAt = now
+                        };
+
+                        appSubscriptions[id] = subscription;
                     }
-
-                    var subscription = new SubscriptionResponse
-                    {
-                        Id = id,
-                        EventType = eventType,
-                        ObjectTypeId = subEl.TryGetProperty("objectTypeId", out var otEl) ? otEl.GetString() : null,
-                        PropertyName = subEl.TryGetProperty("propertyName", out var pnEl) ? pnEl.GetString() : null,
-                        Active = !subEl.TryGetProperty("active", out var actEl) || actEl.ValueKind != JsonValueKind.False,
-                        CreatedAt = now,
-                        UpdatedAt = now
-                    };
-
-                    appSubscriptions[id] = subscription;
                 }
             }
-        }
 
-        if (state.TryGetProperty("subscriptionCounter", out var counterEl) && counterEl.TryGetInt32(out var counter))
-        {
-            _subscriptionCounter = Math.Max(counter, maxId);
-        }
-        else if (maxId > _subscriptionCounter)
-        {
-            _subscriptionCounter = maxId;
+            if (state.TryGetProperty("subscriptionCounter", out var counterEl) && counterEl.TryGetInt32(out var counter))
+            {
+                _subscriptionCounter = Math.Max(counter, maxId);
+            }
+            else if (maxId > _subscriptionCounter)
+            {
+                _subscriptionCounter = maxId;
+            }
         }
     }
 
     public void Reset()
     {
-        _subscriptions.Clear();
-        _settings.Clear();
-        _subscriptionCounter = 0;
+        lock (_lock)
+        {
+            _subscriptions.Clear();
+            _settings.Clear();
+            _subscriptionCounter = 0;
+        }
     }
 
     public SubscriptionResponse CreateSubscription(string appId, WebhookSubscriptionCreateRequest request)
     {
-        var subscriptionId = Interlocked.Increment(ref _subscriptionCounter).ToString();
-        var now = _timeProvider.GetUtcNow();
-
-        SubscriptionResponse_eventType? eventType = null;
-        if (!string.IsNullOrEmpty(request.EventType))
+        lock (_lock)
         {
-            eventType = MapEventType(request.EventType);
+            var subscriptionId = (++_subscriptionCounter).ToString();
+            var now = _timeProvider.GetUtcNow();
+
+            SubscriptionResponse_eventType? eventType = null;
+            if (!string.IsNullOrEmpty(request.EventType))
+            {
+                eventType = MapEventType(request.EventType);
+            }
+
+            var subscription = new SubscriptionResponse
+            {
+                Id = subscriptionId,
+                EventType = eventType,
+                ObjectTypeId = request.ObjectTypeId,
+                PropertyName = request.PropertyName,
+                Active = request.Active ?? true,
+                CreatedAt = now,
+                UpdatedAt = now
+            };
+
+            if (!_subscriptions.TryGetValue(appId, out var appSubscriptions))
+            {
+                appSubscriptions = new Dictionary<string, SubscriptionResponse>();
+                _subscriptions[appId] = appSubscriptions;
+            }
+            appSubscriptions[subscriptionId] = subscription;
+
+            return subscription;
         }
-
-        var subscription = new SubscriptionResponse
-        {
-            Id = subscriptionId,
-            EventType = eventType,
-            ObjectTypeId = request.ObjectTypeId,
-            PropertyName = request.PropertyName,
-            Active = request.Active ?? true,
-            CreatedAt = now,
-            UpdatedAt = now
-        };
-
-        var appSubscriptions = _subscriptions.GetOrAdd(appId, _ => new ConcurrentDictionary<string, SubscriptionResponse>());
-        appSubscriptions[subscriptionId] = subscription;
-
-        return subscription;
     }
 
     private static SubscriptionResponse_eventType MapEventType(string eventTypeString) => eventTypeString switch
@@ -211,108 +233,148 @@ internal class WebhookRepository : ISnapshotParticipant
 
     public SubscriptionResponse? GetSubscription(string appId, string subscriptionId)
     {
-        if (_subscriptions.TryGetValue(appId, out var appSubscriptions))
+        lock (_lock)
         {
-            appSubscriptions.TryGetValue(subscriptionId, out var subscription);
-            return subscription;
+            if (_subscriptions.TryGetValue(appId, out var appSubscriptions))
+            {
+                appSubscriptions.TryGetValue(subscriptionId, out var subscription);
+                return subscription;
+            }
+            return null;
         }
-        return null;
     }
 
     public SubscriptionListResponse ListSubscriptions(string appId)
     {
-        var appSubscriptions = _subscriptions.GetOrAdd(appId, _ => new ConcurrentDictionary<string, SubscriptionResponse>());
-
-        return new SubscriptionListResponse
+        lock (_lock)
         {
-            Results = appSubscriptions.Values.ToList()
-        };
+            if (!_subscriptions.TryGetValue(appId, out var appSubscriptions))
+            {
+                appSubscriptions = new Dictionary<string, SubscriptionResponse>();
+                _subscriptions[appId] = appSubscriptions;
+            }
+
+            return new SubscriptionListResponse
+            {
+                Results = appSubscriptions.Values.ToList()
+            };
+        }
     }
 
     public SubscriptionResponse? UpdateSubscription(string appId, string subscriptionId, WebhookSubscriptionPatchRequest request)
     {
-        if (_subscriptions.TryGetValue(appId, out var appSubscriptions) &&
-            appSubscriptions.TryGetValue(subscriptionId, out var subscription))
+        lock (_lock)
         {
-            if (request.Active.HasValue)
+            if (_subscriptions.TryGetValue(appId, out var appSubscriptions) &&
+                appSubscriptions.TryGetValue(subscriptionId, out var subscription))
             {
-                subscription.Active = request.Active.Value;
-            }
-            else if (request.Enabled.HasValue)
-            {
-                subscription.Active = request.Enabled.Value;
-            }
-            subscription.UpdatedAt = _timeProvider.GetUtcNow();
+                if (request.Active.HasValue)
+                {
+                    subscription.Active = request.Active.Value;
+                }
+                else if (request.Enabled.HasValue)
+                {
+                    subscription.Active = request.Enabled.Value;
+                }
+                subscription.UpdatedAt = _timeProvider.GetUtcNow();
 
-            return subscription;
+                return subscription;
+            }
+            return null;
         }
-        return null;
     }
 
-    public bool DeleteSubscription(string appId, string subscriptionId) =>
-        _subscriptions.TryGetValue(appId, out var appSubscriptions) && appSubscriptions.TryRemove(subscriptionId, out _);
+    public bool DeleteSubscription(string appId, string subscriptionId)
+    {
+        lock (_lock)
+        {
+            return _subscriptions.TryGetValue(appId, out var appSubscriptions) && appSubscriptions.Remove(subscriptionId);
+        }
+    }
 
     public BatchResponseSubscriptionResponse BatchUpdateSubscriptions(string appId, WebhookBatchInputRequest request)
     {
-        var results = new List<SubscriptionResponse>();
-
-        foreach (var updateRequest in request.Inputs ?? [])
+        lock (_lock)
         {
-            if (updateRequest.Id == null)
+            var results = new List<SubscriptionResponse>();
+
+            foreach (var updateRequest in request.Inputs ?? [])
             {
-                continue;
+                if (updateRequest.Id == null)
+                {
+                    continue;
+                }
+
+                var updated = UpdateSubscription(appId, updateRequest.Id.Value.ToString(), new WebhookSubscriptionPatchRequest
+                {
+                    Active = updateRequest.Active
+                });
+
+                if (updated != null)
+                {
+                    results.Add(updated);
+                }
             }
 
-            var updated = UpdateSubscription(appId, updateRequest.Id.Value.ToString(), new WebhookSubscriptionPatchRequest
+            var now = _timeProvider.GetUtcNow();
+            return new BatchResponseSubscriptionResponse
             {
-                Active = updateRequest.Active
-            });
-
-            if (updated != null)
-            {
-                results.Add(updated);
-            }
+                Status = BatchResponseSubscriptionResponse_status.COMPLETE,
+                Results = results,
+                StartedAt = now,
+                CompletedAt = now
+            };
         }
-
-        return new BatchResponseSubscriptionResponse
-        {
-            Status = BatchResponseSubscriptionResponse_status.COMPLETE,
-            Results = results,
-            StartedAt = _timeProvider.GetUtcNow(),
-            CompletedAt = _timeProvider.GetUtcNow()
-        };
     }
 
     public SettingsResponse? GetSettings(string appId)
     {
-        _settings.TryGetValue(appId, out var settings);
-        return settings;
+        lock (_lock)
+        {
+            _settings.TryGetValue(appId, out var settings);
+            return settings;
+        }
     }
 
     public SettingsResponse UpdateSettings(string appId, WebhookSettingsChangeRequest request)
     {
-        var now = _timeProvider.GetUtcNow();
-
-        var throttling = request.Throttling != null
-            ? new ThrottlingSettings
-            {
-                MaxConcurrentRequests = request.Throttling.MaxConcurrentRequests ?? 100
-            }
-            : null;
-
-        var settings = new SettingsResponse
+        lock (_lock)
         {
-            TargetUrl = request.TargetUrl,
-            Throttling = throttling,
-            CreatedAt = _settings.TryGetValue(appId, out var setting) ? setting.CreatedAt : now,
-            UpdatedAt = now
-        };
+            var now = _timeProvider.GetUtcNow();
 
-        _settings[appId] = settings;
-        return settings;
+            var throttling = request.Throttling != null
+                ? new ThrottlingSettings
+                {
+                    MaxConcurrentRequests = request.Throttling.MaxConcurrentRequests ?? 100
+                }
+                : null;
+
+            var settings = new SettingsResponse
+            {
+                TargetUrl = request.TargetUrl,
+                Throttling = throttling,
+                CreatedAt = _settings.TryGetValue(appId, out var setting) ? setting.CreatedAt : now,
+                UpdatedAt = now
+            };
+
+            _settings[appId] = settings;
+            return settings;
+        }
     }
 
-    public bool ClearSettings(string appId) => _settings.TryRemove(appId, out _);
+    public bool ClearSettings(string appId)
+    {
+        lock (_lock)
+        {
+            return _settings.Remove(appId);
+        }
+    }
 
-    public IEnumerable<string> GetAppIds() => _subscriptions.Keys;
+    public IEnumerable<string> GetAppIds()
+    {
+        lock (_lock)
+        {
+            return _subscriptions.Keys.ToList();
+        }
+    }
 }

@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 namespace DamianH.HubSpot.MockServer.Repositories.Pipeline;
 
 /// <summary>
@@ -7,9 +5,10 @@ namespace DamianH.HubSpot.MockServer.Repositories.Pipeline;
 /// </summary>
 internal class PipelineRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, Pipeline> _pipelines = new();
-    private readonly ConcurrentDictionary<string, PipelineStage> _stages = new();
+    private readonly Dictionary<string, Pipeline> _pipelines = new();
+    private readonly Dictionary<string, PipelineStage> _stages = new();
     private int _nextPipelineId = 1;
     private int _nextStageId = 1;
 
@@ -58,28 +57,40 @@ internal class PipelineRepository
 
     public Pipeline? GetPipeline(string objectType, string pipelineId)
     {
-        var key = GetPipelineKey(objectType, pipelineId);
-        return _pipelines.GetValueOrDefault(key);
+        lock (_lock)
+        {
+            var key = GetPipelineKey(objectType, pipelineId);
+            return _pipelines.GetValueOrDefault(key);
+        }
     }
 
-    public IReadOnlyList<Pipeline> GetPipelines(string objectType) => _pipelines.Values
-            .Where(p => p.ObjectType == objectType)
-            .OrderBy(p => p.DisplayOrder)
-            .ThenBy(p => p.Label)
-            .ToList();
+    public IReadOnlyList<Pipeline> GetPipelines(string objectType)
+    {
+        lock (_lock)
+        {
+            return _pipelines.Values
+                .Where(p => p.ObjectType == objectType)
+                .OrderBy(p => p.DisplayOrder)
+                .ThenBy(p => p.Label)
+                .ToList();
+        }
+    }
 
     public Pipeline CreatePipeline(
         string objectType,
         string label,
         int displayOrder = 0)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var id = Interlocked.Increment(ref _nextPipelineId).ToString();
-        var pipeline = new Pipeline(id, label, objectType, displayOrder, now, now);
+        lock (_lock)
+        {
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var id = (++_nextPipelineId).ToString();
+            var pipeline = new Pipeline(id, label, objectType, displayOrder, now, now);
 
-        var key = GetPipelineKey(objectType, id);
-        _pipelines[key] = pipeline;
-        return pipeline;
+            var key = GetPipelineKey(objectType, id);
+            _pipelines[key] = pipeline;
+            return pipeline;
+        }
     }
 
     public Pipeline? UpdatePipeline(
@@ -88,52 +99,66 @@ internal class PipelineRepository
         string? label = null,
         int? displayOrder = null)
     {
-        var existing = GetPipeline(objectType, pipelineId);
-        if (existing == null)
+        lock (_lock)
         {
-            return null;
+            var key = GetPipelineKey(objectType, pipelineId);
+            if (!_pipelines.TryGetValue(key, out var existing))
+            {
+                return null;
+            }
+
+            var updated = existing with
+            {
+                Label = label ?? existing.Label,
+                DisplayOrder = displayOrder ?? existing.DisplayOrder,
+                UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime
+            };
+
+            _pipelines[key] = updated;
+            return updated;
         }
-
-        var updated = existing with
-        {
-            Label = label ?? existing.Label,
-            DisplayOrder = displayOrder ?? existing.DisplayOrder,
-            UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime
-        };
-
-        var key = GetPipelineKey(objectType, pipelineId);
-        _pipelines[key] = updated;
-        return updated;
     }
 
     public bool DeletePipeline(string objectType, string pipelineId)
     {
-        // Delete all stages in this pipeline
-        var stagesToDelete = _stages.Values
-            .Where(s => s.PipelineId == pipelineId)
-            .ToList();
-
-        foreach (var stage in stagesToDelete)
+        lock (_lock)
         {
-            var stageKey = GetStageKey(pipelineId, stage.Id);
-            _stages.TryRemove(stageKey, out _);
-        }
+            // Delete all stages in this pipeline
+            var stagesToDelete = _stages.Values
+                .Where(s => s.PipelineId == pipelineId)
+                .ToList();
 
-        var key = GetPipelineKey(objectType, pipelineId);
-        return _pipelines.TryRemove(key, out _);
+            foreach (var stage in stagesToDelete)
+            {
+                var stageKey = GetStageKey(pipelineId, stage.Id);
+                _stages.Remove(stageKey);
+            }
+
+            var key = GetPipelineKey(objectType, pipelineId);
+            return _pipelines.Remove(key);
+        }
     }
 
     public PipelineStage? GetStage(string pipelineId, string stageId)
     {
-        var key = GetStageKey(pipelineId, stageId);
-        return _stages.GetValueOrDefault(key);
+        lock (_lock)
+        {
+            var key = GetStageKey(pipelineId, stageId);
+            return _stages.GetValueOrDefault(key);
+        }
     }
 
-    public IReadOnlyList<PipelineStage> GetStages(string pipelineId) => _stages.Values
-            .Where(s => s.PipelineId == pipelineId)
-            .OrderBy(s => s.DisplayOrder)
-            .ThenBy(s => s.Label)
-            .ToList();
+    public IReadOnlyList<PipelineStage> GetStages(string pipelineId)
+    {
+        lock (_lock)
+        {
+            return _stages.Values
+                .Where(s => s.PipelineId == pipelineId)
+                .OrderBy(s => s.DisplayOrder)
+                .ThenBy(s => s.Label)
+                .ToList();
+        }
+    }
 
     public PipelineStage CreateStage(
         string pipelineId,
@@ -141,12 +166,15 @@ internal class PipelineRepository
         int displayOrder = 0,
         Dictionary<string, string>? metadata = null)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var id = Interlocked.Increment(ref _nextStageId).ToString();
-        var stage = new PipelineStage(id, pipelineId, label, displayOrder, metadata, now, now);
+        lock (_lock)
+        {
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var id = (++_nextStageId).ToString();
+            var stage = new PipelineStage(id, pipelineId, label, displayOrder, metadata, now, now);
 
-        AddStage(stage);
-        return stage;
+            AddStage(stage);
+            return stage;
+        }
     }
 
     public PipelineStage? UpdateStage(
@@ -156,37 +184,46 @@ internal class PipelineRepository
         int? displayOrder = null,
         Dictionary<string, string>? metadata = null)
     {
-        var existing = GetStage(pipelineId, stageId);
-        if (existing == null)
+        lock (_lock)
         {
-            return null;
+            var key = GetStageKey(pipelineId, stageId);
+            if (!_stages.TryGetValue(key, out var existing))
+            {
+                return null;
+            }
+
+            var updated = existing with
+            {
+                Label = label ?? existing.Label,
+                DisplayOrder = displayOrder ?? existing.DisplayOrder,
+                Metadata = metadata ?? existing.Metadata,
+                UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime
+            };
+
+            AddStage(updated);
+            return updated;
         }
-
-        var updated = existing with
-        {
-            Label = label ?? existing.Label,
-            DisplayOrder = displayOrder ?? existing.DisplayOrder,
-            Metadata = metadata ?? existing.Metadata,
-            UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime
-        };
-
-        AddStage(updated);
-        return updated;
     }
 
     public bool DeleteStage(string pipelineId, string stageId)
     {
-        var key = GetStageKey(pipelineId, stageId);
-        return _stages.TryRemove(key, out _);
+        lock (_lock)
+        {
+            var key = GetStageKey(pipelineId, stageId);
+            return _stages.Remove(key);
+        }
     }
 
     public void Clear()
     {
-        _pipelines.Clear();
-        _stages.Clear();
-        _nextPipelineId = 1;
-        _nextStageId = 1;
-        SeedDefaultPipelines();
+        lock (_lock)
+        {
+            _pipelines.Clear();
+            _stages.Clear();
+            _nextPipelineId = 1;
+            _nextStageId = 1;
+            SeedDefaultPipelines();
+        }
     }
 
     private void AddStage(PipelineStage stage)

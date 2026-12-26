@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 using DamianH.HubSpot.MockServer.Core;
 
@@ -6,35 +5,49 @@ namespace DamianH.HubSpot.MockServer.Repositories.CrmCard;
 
 internal class CrmCardRepository : ISnapshotParticipant
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, List<JsonElement>> _cardsByApp = new();
+    private readonly Dictionary<string, List<JsonElement>> _cardsByApp = new();
     private int _nextId;
 
     public CrmCardRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
     public string SnapshotKey => "crmCards";
 
-    public IReadOnlyDictionary<string, List<JsonElement>> GetAllCardsByApp() =>
-        _cardsByApp.ToDictionary(kv => kv.Key, kv => kv.Value.ToList());
-
-    public JsonElement ExportSnapshot() =>
-        JsonSerializer.SerializeToElement(new
+    public IReadOnlyDictionary<string, List<JsonElement>> GetAllCardsByApp()
+    {
+        lock (_lock)
         {
-            nextId = _nextId,
-            cardsByApp = _cardsByApp.ToDictionary(kv => kv.Key, kv => kv.Value.ToList())
-        });
+            return _cardsByApp.ToDictionary(kv => kv.Key, kv => kv.Value.ToList());
+        }
+    }
+
+    public JsonElement ExportSnapshot()
+    {
+        lock (_lock)
+        {
+            return JsonSerializer.SerializeToElement(new
+            {
+                nextId = _nextId,
+                cardsByApp = _cardsByApp.ToDictionary(kv => kv.Key, kv => kv.Value.ToList())
+            });
+        }
+    }
 
     public void ImportSnapshot(JsonElement state)
     {
-        Reset();
-        if (state.TryGetProperty("nextId", out var nid) && nid.TryGetInt32(out var idVal)) _nextId = idVal;
-        if (state.TryGetProperty("cardsByApp", out var cEl) && cEl.ValueKind == JsonValueKind.Object)
+        lock (_lock)
         {
-            foreach (var appProp in cEl.EnumerateObject())
+            Reset();
+            if (state.TryGetProperty("nextId", out var nid) && nid.TryGetInt32(out var idVal)) _nextId = idVal;
+            if (state.TryGetProperty("cardsByApp", out var cEl) && cEl.ValueKind == JsonValueKind.Object)
             {
-                if (appProp.Value.ValueKind == JsonValueKind.Array)
+                foreach (var appProp in cEl.EnumerateObject())
                 {
-                    _cardsByApp[appProp.Name] = appProp.Value.EnumerateArray().Select(e => e.Clone()).ToList();
+                    if (appProp.Value.ValueKind == JsonValueKind.Array)
+                    {
+                        _cardsByApp[appProp.Name] = appProp.Value.EnumerateArray().Select(e => e.Clone()).ToList();
+                    }
                 }
             }
         }
@@ -42,60 +55,77 @@ internal class CrmCardRepository : ISnapshotParticipant
 
     public void Reset()
     {
-        _cardsByApp.Clear();
-        _nextId = 0;
+        lock (_lock)
+        {
+            _cardsByApp.Clear();
+            _nextId = 0;
+        }
     }
 
     public Task<List<JsonElement>> GetCardsAsync(string appId)
     {
-        var cards = _cardsByApp.GetValueOrDefault(appId) ?? [];
-        return Task.FromResult(cards);
+        lock (_lock)
+        {
+            var cards = _cardsByApp.TryGetValue(appId, out var list) ? list.ToList() : [];
+            return Task.FromResult(cards);
+        }
     }
 
     public Task<JsonElement> CreateCardAsync(string appId, JsonElement body)
     {
-        var cardId = Interlocked.Increment(ref _nextId).ToString();
-        var card = CreateCardObject(cardId, appId, body);
+        lock (_lock)
+        {
+            var cardId = (++_nextId).ToString();
+            var card = CreateCardObject(cardId, appId, body);
 
-        var cards = _cardsByApp.GetOrAdd(appId, _ => []);
-        cards.Add(card);
+            if (!_cardsByApp.TryGetValue(appId, out var cards))
+            {
+                cards = [];
+                _cardsByApp[appId] = cards;
+            }
+            cards.Add(card);
 
-        return Task.FromResult(card);
+            return Task.FromResult(card);
+        }
     }
 
     public Task<JsonElement?> UpdateCardAsync(string appId, string cardId, JsonElement body)
     {
-        var cards = _cardsByApp.GetValueOrDefault(appId);
-        if (cards == null)
+        lock (_lock)
         {
-            return Task.FromResult<JsonElement?>(null);
+            if (!_cardsByApp.TryGetValue(appId, out var cards))
+            {
+                return Task.FromResult<JsonElement?>(null);
+            }
+
+            var index = cards.FindIndex(c =>
+                c.TryGetProperty("id", out var id) && id.GetString() == cardId);
+
+            if (index == -1)
+            {
+                return Task.FromResult<JsonElement?>(null);
+            }
+
+            var existingCard = cards[index];
+            var updatedCard = MergeCard(existingCard, body);
+            cards[index] = updatedCard;
+
+            return Task.FromResult<JsonElement?>(updatedCard);
         }
-
-        var index = cards.FindIndex(c =>
-            c.TryGetProperty("id", out var id) && id.GetString() == cardId);
-
-        if (index == -1)
-        {
-            return Task.FromResult<JsonElement?>(null);
-        }
-
-        var existingCard = cards[index];
-        var updatedCard = MergeCard(existingCard, body);
-        cards[index] = updatedCard;
-
-        return Task.FromResult<JsonElement?>(updatedCard);
     }
 
     public Task DeleteCardAsync(string appId, string cardId)
     {
-        var cards = _cardsByApp.GetValueOrDefault(appId);
-        if (cards != null)
+        lock (_lock)
         {
-            var index = cards.FindIndex(c =>
-                c.TryGetProperty("id", out var id) && id.GetString() == cardId);
-            if (index != -1)
+            if (_cardsByApp.TryGetValue(appId, out var cards))
             {
-                cards.RemoveAt(index);
+                var index = cards.FindIndex(c =>
+                    c.TryGetProperty("id", out var id) && id.GetString() == cardId);
+                if (index != -1)
+                {
+                    cards.RemoveAt(index);
+                }
             }
         }
 
@@ -104,16 +134,18 @@ internal class CrmCardRepository : ISnapshotParticipant
 
     public Task<JsonElement?> GetCardAsync(string appId, string cardId)
     {
-        var cards = _cardsByApp.GetValueOrDefault(appId);
-        if (cards == null)
+        lock (_lock)
         {
-            return Task.FromResult<JsonElement?>(null);
+            if (!_cardsByApp.TryGetValue(appId, out var cards))
+            {
+                return Task.FromResult<JsonElement?>(null);
+            }
+
+            var card = cards.FirstOrDefault(c =>
+                c.TryGetProperty("id", out var id) && id.GetString() == cardId);
+
+            return Task.FromResult(card.ValueKind != JsonValueKind.Undefined ? (JsonElement?)card : null);
         }
-
-        var card = cards.FirstOrDefault(c =>
-            c.TryGetProperty("id", out var id) && id.GetString() == cardId);
-
-        return Task.FromResult(card.ValueKind != JsonValueKind.Undefined ? (JsonElement?)card : null);
     }
 
     private JsonElement CreateCardObject(string cardId, string appId, JsonElement body)

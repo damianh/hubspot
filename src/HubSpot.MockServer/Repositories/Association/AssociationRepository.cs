@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 namespace DamianH.HubSpot.MockServer.Repositories.Association;
 
 /// <summary>
@@ -7,8 +5,10 @@ namespace DamianH.HubSpot.MockServer.Repositories.Association;
 /// </summary>
 internal class AssociationRepository
 {
-    private readonly ConcurrentDictionary<string, Association> _associations = new();
+    private readonly Lock _lock = new();
+    private readonly Dictionary<string, Association> _associations = new();
     private int _nextId = 1;
+    private int _nextCustomTypeId = 1000;
 
     public record AssociationTypeDefinition(
         string Id,
@@ -51,7 +51,7 @@ internal class AssociationRepository
         ["68"] = new("68", "Line Item to Quote", "HUBSPOT_DEFINED"),
     };
 
-    private readonly ConcurrentDictionary<string, AssociationTypeDefinition> _customTypes = new();
+    private readonly Dictionary<string, AssociationTypeDefinition> _customTypes = new();
 
     /// <summary>
     /// Create a new association between two objects
@@ -64,19 +64,22 @@ internal class AssociationRepository
         string associationTypeId,
         string? associationLabel = null)
     {
-        var key = GetKey(fromObjectType, fromObjectId, toObjectType, toObjectId, associationTypeId);
+        lock (_lock)
+        {
+            var key = GetKey(fromObjectType, fromObjectId, toObjectType, toObjectId, associationTypeId);
 
-        var association = new Association(
-            Interlocked.Increment(ref _nextId).ToString(),
-            fromObjectType,
-            fromObjectId,
-            toObjectType,
-            toObjectId,
-            associationTypeId,
-            associationLabel);
+            var association = new Association(
+                (++_nextId).ToString(),
+                fromObjectType,
+                fromObjectId,
+                toObjectType,
+                toObjectId,
+                associationTypeId,
+                associationLabel);
 
-        _associations[key] = association;
-        return association;
+            _associations[key] = association;
+            return association;
+        }
     }
 
     /// <summary>
@@ -87,12 +90,15 @@ internal class AssociationRepository
         string fromObjectType,
         string toObjectType)
     {
-        var results = new List<Association>();
-        foreach (var (fromId, toId, typeId, label) in inputs)
+        lock (_lock)
         {
-            results.Add(Create(fromObjectType, fromId, toObjectType, toId, typeId, label));
+            var results = new List<Association>();
+            foreach (var (fromId, toId, typeId, label) in inputs)
+            {
+                results.Add(Create(fromObjectType, fromId, toObjectType, toId, typeId, label));
+            }
+            return results;
         }
-        return results;
     }
 
     /// <summary>
@@ -101,11 +107,17 @@ internal class AssociationRepository
     public IReadOnlyList<Association> GetAssociations(
         string fromObjectType,
         string fromObjectId,
-        string toObjectType) => _associations.Values
-            .Where(a => a.FromObjectType == fromObjectType &&
-                       a.FromObjectId == fromObjectId &&
-                       a.ToObjectType == toObjectType)
-            .ToList();
+        string toObjectType)
+    {
+        lock (_lock)
+        {
+            return _associations.Values
+                .Where(a => a.FromObjectType == fromObjectType &&
+                           a.FromObjectId == fromObjectId &&
+                           a.ToObjectType == toObjectType)
+                .ToList();
+        }
+    }
 
     /// <summary>
     /// Get associations for multiple objects in batch
@@ -113,9 +125,15 @@ internal class AssociationRepository
     public Dictionary<string, IReadOnlyList<Association>> GetAssociationsBatch(
         IEnumerable<string> fromObjectIds,
         string fromObjectType,
-        string toObjectType) => fromObjectIds.ToDictionary(
-            id => id,
-            id => GetAssociations(fromObjectType, id, toObjectType));
+        string toObjectType)
+    {
+        lock (_lock)
+        {
+            return fromObjectIds.ToDictionary(
+                id => id,
+                id => GetAssociations(fromObjectType, id, toObjectType));
+        }
+    }
 
     /// <summary>
     /// Delete an association
@@ -127,8 +145,11 @@ internal class AssociationRepository
         string toObjectId,
         string associationTypeId)
     {
-        var key = GetKey(fromObjectType, fromObjectId, toObjectType, toObjectId, associationTypeId);
-        return _associations.TryRemove(key, out _);
+        lock (_lock)
+        {
+            var key = GetKey(fromObjectType, fromObjectId, toObjectType, toObjectId, associationTypeId);
+            return _associations.Remove(key);
+        }
     }
 
     /// <summary>
@@ -139,9 +160,12 @@ internal class AssociationRepository
         string fromObjectType,
         string toObjectType)
     {
-        foreach (var (fromId, toId, typeId) in inputs)
+        lock (_lock)
         {
-            Delete(fromObjectType, fromId, toObjectType, toId, typeId);
+            foreach (var (fromId, toId, typeId) in inputs)
+            {
+                Delete(fromObjectType, fromId, toObjectType, toId, typeId);
+            }
         }
     }
 
@@ -150,18 +174,21 @@ internal class AssociationRepository
         string fromObjectType,
         string toObjectType)
     {
-        foreach (var (fromId, toId) in inputs)
+        lock (_lock)
         {
-            var associations = _associations.Values
-                .Where(a => a.FromObjectType == fromObjectType &&
-                            a.FromObjectId == fromId &&
-                            a.ToObjectType == toObjectType &&
-                            a.ToObjectId == toId)
-                .ToArray();
-
-            foreach (var association in associations)
+            foreach (var (fromId, toId) in inputs)
             {
-                Delete(fromObjectType, fromId, toObjectType, toId, association.AssociationTypeId);
+                var associations = _associations.Values
+                    .Where(a => a.FromObjectType == fromObjectType &&
+                                a.FromObjectId == fromId &&
+                                a.ToObjectType == toObjectType &&
+                                a.ToObjectId == toId)
+                    .ToArray();
+
+                foreach (var association in associations)
+                {
+                    Delete(fromObjectType, fromId, toObjectType, toId, association.AssociationTypeId);
+                }
             }
         }
     }
@@ -171,38 +198,55 @@ internal class AssociationRepository
     /// </summary>
     public void DeleteAllForObject(string objectType, string objectId)
     {
-        var toRemove = _associations.Values
-            .Where(a => (a.FromObjectType == objectType && a.FromObjectId == objectId) ||
-                       (a.ToObjectType == objectType && a.ToObjectId == objectId))
-            .ToList();
-
-        foreach (var association in toRemove)
+        lock (_lock)
         {
-            var key = GetKey(
-                association.FromObjectType,
-                association.FromObjectId,
-                association.ToObjectType,
-                association.ToObjectId,
-                association.AssociationTypeId);
-            _associations.TryRemove(key, out _);
+            var toRemove = _associations.Values
+                .Where(a => (a.FromObjectType == objectType && a.FromObjectId == objectId) ||
+                           (a.ToObjectType == objectType && a.ToObjectId == objectId))
+                .ToList();
+
+            foreach (var association in toRemove)
+            {
+                var key = GetKey(
+                    association.FromObjectType,
+                    association.FromObjectId,
+                    association.ToObjectType,
+                    association.ToObjectId,
+                    association.AssociationTypeId);
+                _associations.Remove(key);
+            }
         }
     }
 
     /// <summary>
     /// Get an association type definition
     /// </summary>
-    public AssociationTypeDefinition? GetAssociationType(string associationTypeId) => _standardTypes.TryGetValue(associationTypeId, out var type)
-            ? type
-            : _customTypes.GetValueOrDefault(associationTypeId);
+    public AssociationTypeDefinition? GetAssociationType(string associationTypeId)
+    {
+        if (_standardTypes.TryGetValue(associationTypeId, out var type))
+        {
+            return type;
+        }
+
+        lock (_lock)
+        {
+            return _customTypes.GetValueOrDefault(associationTypeId);
+        }
+    }
 
     /// <summary>
     /// Get all association type definitions for a pair of object types.
     /// Returns all standard + custom types (simplified - real HubSpot filters by object types).
     /// </summary>
-    public IReadOnlyList<AssociationTypeDefinition> GetAssociationTypes(string fromObjectType, string toObjectType) =>
-        _standardTypes.Values
-            .Concat(_customTypes.Values)
-            .ToList();
+    public IReadOnlyList<AssociationTypeDefinition> GetAssociationTypes(string fromObjectType, string toObjectType)
+    {
+        lock (_lock)
+        {
+            return _standardTypes.Values
+                .Concat(_customTypes.Values)
+                .ToList();
+        }
+    }
 
     /// <summary>
     /// Create a custom association type definition
@@ -211,23 +255,27 @@ internal class AssociationRepository
         string name,
         string? category = null)
     {
-        var id = (1000 + _customTypes.Count).ToString();
-        var definition = new AssociationTypeDefinition(id, name, category ?? "USER_DEFINED");
-        _customTypes[id] = definition;
-        return definition;
+        lock (_lock)
+        {
+            var id = (_nextCustomTypeId++).ToString();
+            var definition = new AssociationTypeDefinition(id, name, category ?? "USER_DEFINED");
+            _customTypes[id] = definition;
+            return definition;
+        }
     }
 
     public bool UpdateCustomAssociationType(string associationTypeId, string label)
     {
-        while (_customTypes.TryGetValue(associationTypeId, out var definition))
+        lock (_lock)
         {
-            if (_customTypes.TryUpdate(associationTypeId, definition with { Name = label }, definition))
+            if (!_customTypes.TryGetValue(associationTypeId, out var definition))
             {
-                return true;
+                return false;
             }
-        }
 
-        return false;
+            _customTypes[associationTypeId] = definition with { Name = label };
+            return true;
+        }
     }
 
     /// <summary>
@@ -241,7 +289,10 @@ internal class AssociationRepository
             return false;
         }
 
-        return _customTypes.TryRemove(associationTypeId, out _);
+        lock (_lock)
+        {
+            return _customTypes.Remove(associationTypeId);
+        }
     }
 
     /// <summary>
@@ -249,9 +300,13 @@ internal class AssociationRepository
     /// </summary>
     public void Clear()
     {
-        _associations.Clear();
-        _customTypes.Clear();
-        _nextId = 1;
+        lock (_lock)
+        {
+            _associations.Clear();
+            _customTypes.Clear();
+            _nextId = 1;
+            _nextCustomTypeId = 1000;
+        }
     }
 
     private static string GetKey(
