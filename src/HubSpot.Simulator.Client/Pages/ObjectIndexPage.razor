@@ -73,6 +73,14 @@
     </div>
 </div>
 
+@if (!string.IsNullOrEmpty(_loadError))
+{
+    <div style="background: #fde8e8; color: #9b1c1c; border-bottom: 1px solid #f8b4b4; padding: 10px 20px;" class="hs-flex-between" role="alert">
+        <span>Failed to load records: @_loadError</span>
+        <button type="button" class="hs-btn hs-btn-sm" @onclick="LoadRecordsAsync">Retry</button>
+    </div>
+}
+
 @if (_showFilters && _meta is not null)
 {
     <div style="background: var(--hs-surface-subtle); border-bottom: 1px solid var(--hs-border); padding: 12px 20px;">
@@ -245,15 +253,34 @@ else
         }
     }
 
+    private string? _lastCanonicalObjectTypeId;
+    private string? _loadError;
+
     protected override void OnInitialized()
     {
         State.OnChanged += HandleStateChanged;
+        State.OnDomainEvent += HandleDomainEvent;
+        State.OnPortalDataChanged += HandlePortalDataChanged;
     }
 
     protected override async Task OnParametersSetAsync()
     {
         await State.EnsureInitializedAsync();
         _meta = State.GetObjectType(ObjectTypeId);
+        var canonicalObjectTypeId = _meta?.ObjectTypeId ?? ObjectTypeId;
+
+        if (!string.Equals(_lastCanonicalObjectTypeId, canonicalObjectTypeId, StringComparison.OrdinalIgnoreCase))
+        {
+            _lastCanonicalObjectTypeId = canonicalObjectTypeId;
+            _searchQuery = string.Empty;
+            _filters.Clear();
+            _showFilters = false;
+            _sortProperty = null;
+            _sortDesc = false;
+            _records = [];
+            _total = 0;
+        }
+
         _selectedIds.Clear();
         ResetPaging();
         await LoadRecordsAsync();
@@ -283,6 +310,7 @@ else
         var currentAfter = _currentAfter;
 
         _loading = true;
+        _loadError = null;
         StateHasChanged();
         try
         {
@@ -320,6 +348,11 @@ else
                         limit: 100,
                         after: cursor);
                     if (generation != _loadGeneration) return;
+                    if (resp.IsError)
+                    {
+                        _loadError = resp.Error;
+                        return;
+                    }
                     allRecords.AddRange(resp.Results);
                     total = resp.Total > 0 ? resp.Total : allRecords.Count;
                     cursor = resp.Paging?.Next?.After;
@@ -343,6 +376,11 @@ else
                     limit: 100,
                     after: currentAfter);
                 if (generation != _loadGeneration) return;
+                if (resp.IsError)
+                {
+                    _loadError = resp.Error;
+                    return;
+                }
                 _records = resp.Results;
                 _total = resp.Total > 0 ? resp.Total : resp.Results.Count;
                 _nextAfter = resp.Paging?.Next?.After;
@@ -477,5 +515,53 @@ else
         InvokeAsync(StateHasChanged);
     }
 
-    public void Dispose() => State.OnChanged -= HandleStateChanged;
+    private void HandleDomainEvent(DomainEventDto evt)
+    {
+        if (evt.EventType is not ("record.created" or "record.deleted" or "record.merged" or "record.propertyChanged"))
+        {
+            return;
+        }
+
+        var canonicalId = _meta?.ObjectTypeId ?? State.GetObjectType(ObjectTypeId)?.ObjectTypeId;
+        if (string.IsNullOrEmpty(canonicalId) ||
+            !string.Equals(evt.ObjectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            _meta = State.GetObjectType(ObjectTypeId);
+            await LoadRecordsAsync();
+        });
+    }
+
+    private void HandlePortalDataChanged(string? objectTypeId)
+    {
+        var canonicalId = _meta?.ObjectTypeId ?? State.GetObjectType(ObjectTypeId)?.ObjectTypeId;
+        if (objectTypeId is not null &&
+            !string.IsNullOrEmpty(canonicalId) &&
+            !string.Equals(objectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            _meta = State.GetObjectType(ObjectTypeId);
+            if (objectTypeId is null)
+            {
+                _selectedIds.Clear();
+                ResetPaging();
+            }
+            await LoadRecordsAsync();
+        });
+    }
+
+    public void Dispose()
+    {
+        State.OnChanged -= HandleStateChanged;
+        State.OnDomainEvent -= HandleDomainEvent;
+        State.OnPortalDataChanged -= HandlePortalDataChanged;
+    }
 }

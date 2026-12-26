@@ -398,6 +398,7 @@
     {
         await Api.ResetPortalAsync(seed);
         await State.RefreshMetadataAsync();
+        State.NotifyPortalDataChanged();
         State.ShowToast(seed is null ? "Portal reset to empty" : $"Seed pack '{seed}' loaded", "success");
     }
 
@@ -416,6 +417,7 @@
         {
             _importJson = string.Empty;
             await State.RefreshMetadataAsync();
+            State.NotifyPortalDataChanged();
             State.ShowToast("Portal snapshot restored", "success");
         }
         else

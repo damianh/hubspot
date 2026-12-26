@@ -13,6 +13,14 @@
     </div>
 </div>
 
+@if (!string.IsNullOrEmpty(_loadError))
+{
+    <div style="background: #fde8e8; color: #9b1c1c; border-bottom: 1px solid #f8b4b4; padding: 10px 20px;" class="hs-flex-between" role="alert">
+        <span>Failed to load tickets: @_loadError</span>
+        <button type="button" class="hs-btn hs-btn-sm" @onclick="LoadTicketsAsync">Retry</button>
+    </div>
+}
+
 <div class="hs-helpdesk-grid">
     <section style="background: var(--hs-surface); border-right: 1px solid var(--hs-border); overflow-y: auto;">
         <div style="padding: 10px 12px; border-bottom: 1px solid var(--hs-border);">
@@ -123,6 +131,7 @@
     private string _replyText = string.Empty;
     private bool _showCreate;
     private bool _ticketNotFound;
+    private string? _loadError;
 
     private IEnumerable<CrmRecordDto> FilteredTickets =>
         string.IsNullOrWhiteSpace(_filter)
@@ -164,7 +173,15 @@
     private async Task LoadTicketsAsync()
     {
         _ticketNotFound = false;
+        _loadError = null;
         var resp = await Api.SearchObjectsAsync("0-5", limit: 100);
+        if (resp.IsError)
+        {
+            _loadError = resp.Error;
+            State.ShowToast(resp.Error ?? "Failed to load tickets", "danger");
+            return;
+        }
+
         _tickets = resp.Results;
         if (!string.IsNullOrEmpty(TicketId))
         {
@@ -210,13 +227,24 @@
 
     private async Task PostReplyAsync()
     {
-        if (_selected is null || string.IsNullOrWhiteSpace(_replyText)) return;
-        var (ok, note, _) = await Api.CreateObjectAsync("notes", new Dictionary<string, string?> { ["hs_note_body"] = _replyText });
+        var ticketId = _selected?.Id;
+        var replyText = _replyText;
+        if (string.IsNullOrEmpty(ticketId) || string.IsNullOrWhiteSpace(replyText)) return;
+
+        var (ok, note, err) = await Api.CreateObjectAsync("notes", new Dictionary<string, string?> { ["hs_note_body"] = replyText });
         if (ok && note is not null)
         {
-            await Api.CreateDefaultAssociationAsync("0-5", _selected.Id, "notes", note.Id);
-            _replyText = string.Empty;
+            await Api.CreateDefaultAssociationAsync("0-5", ticketId, "notes", note.Id);
+            if (string.Equals(_selected?.Id, ticketId, StringComparison.Ordinal) &&
+                string.Equals(_replyText, replyText, StringComparison.Ordinal))
+            {
+                _replyText = string.Empty;
+            }
             State.ShowToast("Ticket note logged", "success");
+        }
+        else
+        {
+            State.ShowToast(err ?? "Could not log ticket note", "danger");
         }
     }
 

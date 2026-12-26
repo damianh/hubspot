@@ -50,8 +50,10 @@
 
     private async Task HandleQuickCreated(CrmRecordDto _)
     {
+        var createdObjectTypeId = _quickCreateObjectTypeId;
         _quickCreateObjectTypeId = null;
         await State.RefreshMetadataAsync();
+        State.NotifyPortalDataChanged(createdObjectTypeId);
     }
 
     private void HandleStateChanged() => InvokeAsync(StateHasChanged);

@@ -25,6 +25,7 @@ public sealed class SimulatorState(SimulatorApiClient api, IJSRuntime js) : IAsy
 
     public event Action? OnChanged;
     public event Action<DomainEventDto>? OnDomainEvent;
+    public event Action<string?>? OnPortalDataChanged;
 
     public Task EnsureInitializedAsync()
     {
@@ -180,6 +181,8 @@ public sealed class SimulatorState(SimulatorApiClient api, IJSRuntime js) : IAsy
     }
 
     public void NotifyChanged() => OnChanged?.Invoke();
+
+    public void NotifyPortalDataChanged(string? objectTypeId = null) => OnPortalDataChanged?.Invoke(objectTypeId);
 
     public async ValueTask DisposeAsync()
     {

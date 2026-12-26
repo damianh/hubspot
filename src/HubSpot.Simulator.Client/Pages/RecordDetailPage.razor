@@ -563,23 +563,40 @@ else
 
     private async Task CreateEngagementAsync()
     {
-        if (_meta is null || _record is null) return;
-        var props = _composerType switch
+        var objectTypeId = _meta?.ObjectTypeId;
+        var recordId = _record?.Id;
+        var composerType = _composerType;
+        var subject = _composerSubject;
+        var body = _composerBody;
+        if (string.IsNullOrEmpty(objectTypeId) || string.IsNullOrEmpty(recordId)) return;
+
+        var props = composerType switch
         {
-            "notes" => new Dictionary<string, string?> { ["hs_note_body"] = string.IsNullOrWhiteSpace(_composerBody) ? _composerSubject : _composerBody },
-            "emails" => new Dictionary<string, string?> { ["hs_email_subject"] = _composerSubject, ["hs_email_text"] = _composerBody },
-            "calls" => new Dictionary<string, string?> { ["hs_call_title"] = _composerSubject, ["hs_call_body"] = _composerBody },
-            "tasks" => new Dictionary<string, string?> { ["hs_task_subject"] = _composerSubject, ["hs_task_body"] = _composerBody, ["hs_task_status"] = "NOT_STARTED" },
-            _ => new Dictionary<string, string?> { ["hs_meeting_title"] = _composerSubject, ["hs_meeting_body"] = _composerBody }
+            "notes" => new Dictionary<string, string?> { ["hs_note_body"] = string.IsNullOrWhiteSpace(body) ? subject : body },
+            "emails" => new Dictionary<string, string?> { ["hs_email_subject"] = subject, ["hs_email_text"] = body },
+            "calls" => new Dictionary<string, string?> { ["hs_call_title"] = subject, ["hs_call_body"] = body },
+            "tasks" => new Dictionary<string, string?> { ["hs_task_subject"] = subject, ["hs_task_body"] = body, ["hs_task_status"] = "NOT_STARTED" },
+            _ => new Dictionary<string, string?> { ["hs_meeting_title"] = subject, ["hs_meeting_body"] = body }
         };
 
-        var (ok, created, err) = await Api.CreateObjectAsync(_composerType, props);
+        var (ok, created, err) = await Api.CreateObjectAsync(composerType, props);
         if (ok && created is not null)
         {
-            await Api.CreateDefaultAssociationAsync(_meta.ObjectTypeId, _record.Id, _composerType, created.Id);
-            _showComposer = false;
-            State.ShowToast($"{_composerType} logged", "success");
-            await LoadRecordAsync();
+            await Api.CreateDefaultAssociationAsync(objectTypeId, recordId, composerType, created.Id);
+            var isSameRecord = string.Equals(_meta?.ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) &&
+                               string.Equals(_record?.Id, recordId, StringComparison.Ordinal);
+            if (isSameRecord && string.Equals(_composerType, composerType, StringComparison.OrdinalIgnoreCase))
+            {
+                _showComposer = false;
+                _composerSubject = string.Empty;
+                _composerBody = string.Empty;
+            }
+
+            State.ShowToast($"{composerType} logged", "success");
+            if (isSameRecord)
+            {
+                await LoadRecordAsync();
+            }
         }
         else
         {
@@ -591,6 +608,12 @@ else
     {
         _assocTargetMeta = targetMeta;
         var resp = await Api.SearchObjectsAsync(targetMeta.ObjectTypeId, limit: 30);
+        if (resp.IsError)
+        {
+            _assocCandidates = [];
+            State.ShowToast(resp.Error ?? "Failed to search records", "danger");
+            return;
+        }
         _assocCandidates = resp.Results;
     }
 

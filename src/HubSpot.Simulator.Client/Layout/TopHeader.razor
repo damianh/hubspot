@@ -18,6 +18,10 @@
                 {
                     <div style="padding: 10px 12px;" class="hs-muted">Searching...</div>
                 }
+                else if (!string.IsNullOrEmpty(_searchError))
+                {
+                    <div style="padding: 10px 12px; color: #9b1c1c;" role="alert">Search failed: @_searchError</div>
+                }
                 else if (_hits.Count == 0)
                 {
                     <div style="padding: 10px 12px;" class="hs-muted">No matching records found.</div>
@@ -84,6 +88,7 @@
     private bool _searchFocused;
     private bool _searching;
     private bool _showCreateMenu;
+    private string? _searchError;
     private List<SearchHit> _hits = [];
 
     protected override void OnInitialized() => State.OnChanged += HandleStateChanged;
@@ -103,11 +108,13 @@
         if (string.IsNullOrWhiteSpace(query) || query.Length < 2)
         {
             _hits.Clear();
+            _searchError = null;
             _searching = false;
             return;
         }
 
         _searching = true;
+        _searchError = null;
         StateHasChanged();
         try
         {
@@ -120,6 +127,12 @@
                 if (meta is null) continue;
                 var resp = await Api.SearchObjectsAsync(otId, query: query, limit: 4);
                 if (generation != _searchGeneration) return;
+                if (resp.IsError)
+                {
+                    _searchError = resp.Error;
+                    _hits.Clear();
+                    return;
+                }
                 foreach (var rec in resp.Results)
                 {
                     results.Add(new SearchHit(
@@ -153,6 +166,7 @@
         _searchGeneration++;
         _searchFocused = false;
         _query = string.Empty;
+        _searchError = null;
         _hits.Clear();
         _searching = false;
         Nav.NavigateTo($"/objects/{hit.ObjectTypeId}/{hit.RecordId}");

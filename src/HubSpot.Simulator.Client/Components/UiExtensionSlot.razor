@@ -293,7 +293,38 @@
 
         if (type == "fetchCrmObjectProperties" && !string.IsNullOrEmpty(ObjectTypeId) && !string.IsNullOrEmpty(RecordId))
         {
-            var record = await Api.GetObjectAsync(ObjectTypeId, RecordId);
+            List<string>? requestedProperties = null;
+            if (!string.IsNullOrWhiteSpace(payloadJson))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(payloadJson);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                    {
+                        requestedProperties = doc.RootElement.EnumerateArray()
+                            .Where(e => e.ValueKind == JsonValueKind.String)
+                            .Select(e => e.GetString()!)
+                            .Where(s => !string.IsNullOrWhiteSpace(s))
+                            .ToList();
+                    }
+                    else if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                             doc.RootElement.TryGetProperty("properties", out var propsEl) &&
+                             propsEl.ValueKind == JsonValueKind.Array)
+                    {
+                        requestedProperties = propsEl.EnumerateArray()
+                            .Where(e => e.ValueKind == JsonValueKind.String)
+                            .Select(e => e.GetString()!)
+                            .Where(s => !string.IsNullOrWhiteSpace(s))
+                            .ToList();
+                    }
+                }
+                catch (JsonException)
+                {
+                    // Ignore malformed RPC payload
+                }
+            }
+
+            var record = await Api.GetObjectAsync(ObjectTypeId, RecordId, requestedProperties);
             return JsonSerializer.Serialize(record?.Properties ?? new Dictionary<string, string?>());
         }
 

@@ -117,6 +117,9 @@ public sealed class CrmListResponse
     public int Total { get; set; }
     public List<CrmRecordDto> Results { get; set; } = [];
     public PagingDto? Paging { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public string? Error { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public int? StatusCode { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore] public bool IsError => !string.IsNullOrEmpty(Error);
 }
 
 public sealed class PagingDto

@@ -61,9 +61,28 @@ public sealed class SimulatorApiClient(HttpClient http)
             after
         };
 
-        var resp = await http.PostAsJsonAsync($"/crm/v3/objects/{Uri.EscapeDataString(objectTypeId)}/search", body);
-        resp.EnsureSuccessStatusCode();
-        return await resp.Content.ReadFromJsonAsync<CrmListResponse>(JsonOptions) ?? new CrmListResponse();
+        try
+        {
+            var resp = await http.PostAsJsonAsync($"/crm/v3/objects/{Uri.EscapeDataString(objectTypeId)}/search", body);
+            if (!resp.IsSuccessStatusCode)
+            {
+                var err = await ExtractErrorAsync(resp);
+                return new CrmListResponse
+                {
+                    StatusCode = (int)resp.StatusCode,
+                    Error = $"HTTP {(int)resp.StatusCode}: {err}"
+                };
+            }
+
+            return await resp.Content.ReadFromJsonAsync<CrmListResponse>(JsonOptions) ?? new CrmListResponse();
+        }
+        catch (HttpRequestException ex)
+        {
+            return new CrmListResponse
+            {
+                Error = ex.Message
+            };
+        }
     }
 
     public async Task<CrmRecordDto?> GetObjectAsync(string objectTypeId, string recordId, IEnumerable<string>? properties = null, bool withHistory = false)
