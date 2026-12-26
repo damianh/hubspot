@@ -9,6 +9,9 @@ using DamianH.HubSpot.MockServer.Query;
 using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Webhooks;
 using DamianH.HubSpot.Simulator;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 
 namespace DamianH.HubSpot.MockServer;
 
@@ -724,5 +727,104 @@ public class SimulatorReviewFixesTests
             properties = new Dictionary<string, string> { ["email"] = "stillworks@example.com" }
         }, TestContext.Current.CancellationToken);
         createContact.StatusCode.ShouldBe(HttpStatusCode.Created);
+    }
+
+    [Fact]
+    public async Task CreateProperty_rejects_duplicates_with_409_and_preserves_readonly_system_property()
+    {
+        await using var server = await HubSpotMockServer.StartNew(opts => opts.StrictValidation = true);
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        // Posting hs_object_id must return 409 Conflict and preserve ReadOnlyValue = true
+        var conflictV3 = await http.PostAsJsonAsync("/crm/v3/properties/contacts", new
+        {
+            name = "hs_object_id",
+            label = "Hijacked ID",
+            type = "string",
+            fieldType = "text",
+            groupName = "contactinformation"
+        }, TestContext.Current.CancellationToken);
+        conflictV3.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+
+        var conflictV202509 = await http.PostAsJsonAsync("/crm/properties/2025-09/contacts", new
+        {
+            name = "hs_object_id",
+            label = "Hijacked ID",
+            type = "string",
+            fieldType = "text",
+            groupName = "contactinformation"
+        }, TestContext.Current.CancellationToken);
+        conflictV202509.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+
+        var prop = server.Registry.GetProperty("0-1", "hs_object_id");
+        prop.ShouldNotBeNull();
+        prop.ReadOnlyValue.ShouldBeTrue();
+
+        // Strict validation must still reject writes to hs_object_id
+        var writeResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
+        {
+            properties = new Dictionary<string, string>
+            {
+                ["email"] = "readonly-check@example.com",
+                ["hs_object_id"] = "99999"
+            }
+        }, TestContext.Current.CancellationToken);
+        writeResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task ExtensionFetchProxy_does_not_leak_upstream_cookies_across_apps()
+    {
+        var upstreamBuilder = WebApplication.CreateBuilder();
+        upstreamBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var upstream = upstreamBuilder.Build();
+        upstream.MapGet("/login", (HttpContext ctx) =>
+        {
+            ctx.Response.Headers.Append("Set-Cookie", "app_session=secret-from-app-a; Path=/");
+            return Results.Ok(new { loggedIn = true });
+        });
+        upstream.MapGet("/whoami", (HttpContext ctx) =>
+            Results.Ok(new { cookie = ctx.Request.Headers.Cookie.ToString() }));
+        await upstream.StartAsync(TestContext.Current.CancellationToken);
+        var upstreamBase = upstream.Urls.First();
+
+        await using var server = await HubSpotMockServer.StartNew();
+        server.Extensions.RegisterApp(new UiExtensionApp
+        {
+            AppId = "app-a",
+            Uid = "app-a",
+            Name = "App A",
+            PermittedFetchUrls = [upstreamBase],
+            AllowLocalhostFetch = false
+        });
+        server.Extensions.RegisterApp(new UiExtensionApp
+        {
+            AppId = "app-b",
+            Uid = "app-b",
+            Name = "App B",
+            PermittedFetchUrls = [upstreamBase],
+            AllowLocalhostFetch = false
+        });
+
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var loginResp = await http.PostAsJsonAsync("/_sim/extensions/proxy", new
+        {
+            appId = "app-a",
+            url = $"{upstreamBase}/login",
+            method = "GET"
+        }, TestContext.Current.CancellationToken);
+        loginResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var whoamiResp = await http.PostAsJsonAsync("/_sim/extensions/proxy", new
+        {
+            appId = "app-b",
+            url = $"{upstreamBase}/whoami",
+            method = "GET"
+        }, TestContext.Current.CancellationToken);
+        whoamiResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var body = await whoamiResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var receivedCookie = JsonDocument.Parse(body.GetProperty("body").GetString()!).RootElement.GetProperty("cookie").GetString();
+        receivedCookie.ShouldBeEmpty();
     }
 }

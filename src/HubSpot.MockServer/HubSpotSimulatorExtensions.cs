@@ -82,7 +82,8 @@ public static class HubSpotSimulatorExtensions
             .AddHttpClient("HubSpotExtensionProxy")
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
             {
-                AllowAutoRedirect = false
+                AllowAutoRedirect = false,
+                UseCookies = false
             });
 
         services

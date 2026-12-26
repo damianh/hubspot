@@ -175,7 +175,7 @@ public class SimulatorCorePhases1To3Tests
         using var http = new HttpClient { BaseAddress = server.Uri };
 
         server.Registry.CreateProperty(
-            "0-1", "tags", "Tags", "enumeration", "checkbox",
+            "0-1", "segment_tags", "Segment Tags", "enumeration", "checkbox",
             options:
             [
                 new() { Value = "vip", Label = "VIP" },
@@ -207,8 +207,8 @@ public class SimulatorCorePhases1To3Tests
         body.GetProperty("results")[0].GetProperty("properties").GetProperty("dealname").GetString().ShouldBe("Medium");
 
         // Multi-select CONTAINS_TOKEN on `;`-delimited values
-        await http.PostAsJsonAsync("/crm/v3/objects/contacts", new { properties = new { email = "vip@example.com", tags = "vip;beta" } });
-        await http.PostAsJsonAsync("/crm/v3/objects/contacts", new { properties = new { email = "other@example.com", tags = "churn" } });
+        await http.PostAsJsonAsync("/crm/v3/objects/contacts", new { properties = new { email = "vip@example.com", segment_tags = "vip;beta" } });
+        await http.PostAsJsonAsync("/crm/v3/objects/contacts", new { properties = new { email = "other@example.com", segment_tags = "churn" } });
 
         var tagSearch = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
         {
@@ -218,7 +218,7 @@ public class SimulatorCorePhases1To3Tests
                 {
                     filters = new[]
                     {
-                        new { propertyName = "tags", @operator = "CONTAINS_TOKEN", value = "beta" }
+                        new { propertyName = "segment_tags", @operator = "CONTAINS_TOKEN", value = "beta" }
                     }
                 }
             }

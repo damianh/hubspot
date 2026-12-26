@@ -202,26 +202,37 @@ internal static partial class ApiRoutes
                 ObjectTypeRegistry registry,
                 CalculatedPropertyEngine calcEngine) =>
             {
-                var isCalc = (request.Calculated ?? false) || !string.IsNullOrWhiteSpace(request.CalculationFormula) || request.Rollup is not null;
-                var property = registry.CreateProperty(
-                    objectType,
-                    request.Name,
-                    request.Label,
-                    request.Type,
-                    request.FieldType,
-                    request.GroupName,
-                    request.Description,
-                    ParseOptions(request.Options),
-                    calculated: isCalc,
-                    calculationFormula: request.CalculationFormula,
-                    rollup: request.Rollup);
-
-                if (isCalc)
+                try
                 {
-                    calcEngine.RecalculateAllForProperty(objectType, property.Name);
-                }
+                    var isCalc = (request.Calculated ?? false) || !string.IsNullOrWhiteSpace(request.CalculationFormula) || request.Rollup is not null;
+                    var property = registry.CreateProperty(
+                        objectType,
+                        request.Name,
+                        request.Label,
+                        request.Type,
+                        request.FieldType,
+                        request.GroupName,
+                        request.Description,
+                        ParseOptions(request.Options),
+                        calculated: isCalc,
+                        calculationFormula: request.CalculationFormula,
+                        rollup: request.Rollup);
 
-                return Results.Created($"/crm/v3/properties/{objectType}/{property.Name}", FormatProperty(property));
+                    if (isCalc)
+                    {
+                        calcEngine.RecalculateAllForProperty(objectType, property.Name);
+                    }
+
+                    return Results.Created($"/crm/v3/properties/{objectType}/{property.Name}", FormatProperty(property));
+                }
+                catch (ArgumentException ex)
+                {
+                    return Results.BadRequest(new { status = "error", message = ex.Message, category = "VALIDATION_ERROR" });
+                }
+                catch (InvalidOperationException ex)
+                {
+                    return Results.Conflict(new { status = "error", message = ex.Message, category = "CONFLICT" });
+                }
             });
 
             group.MapGet("/{propertyName}", (
@@ -355,26 +366,37 @@ internal static partial class ApiRoutes
                 ObjectTypeRegistry registry,
                 CalculatedPropertyEngine calculatedProperties) =>
             {
-                var property = registry.CreateProperty(
-                    objectType,
-                    request.Name,
-                    request.Label,
-                    request.Type,
-                    request.FieldType,
-                    request.GroupName,
-                    request.Description,
-                    ParseOptions(request.Options),
-                    calculated: request.Calculated ?? false,
-                    calculationFormula: request.CalculationFormula,
-                    rollup: request.Rollup);
-
-                if (property.Calculated)
+                try
                 {
-                    calculatedProperties.RecalculateAllForProperty(objectType, property.Name);
-                }
+                    var property = registry.CreateProperty(
+                        objectType,
+                        request.Name,
+                        request.Label,
+                        request.Type,
+                        request.FieldType,
+                        request.GroupName,
+                        request.Description,
+                        ParseOptions(request.Options),
+                        calculated: request.Calculated ?? false,
+                        calculationFormula: request.CalculationFormula,
+                        rollup: request.Rollup);
 
-                var pathPrefix = basePath.Replace("{objectType}", objectType, StringComparison.Ordinal);
-                return Results.Created($"{pathPrefix}/{property.Name}", FormatProperty(property));
+                    if (property.Calculated)
+                    {
+                        calculatedProperties.RecalculateAllForProperty(objectType, property.Name);
+                    }
+
+                    var pathPrefix = basePath.Replace("{objectType}", objectType, StringComparison.Ordinal);
+                    return Results.Created($"{pathPrefix}/{property.Name}", FormatProperty(property));
+                }
+                catch (ArgumentException ex)
+                {
+                    return Results.BadRequest(new { status = "error", message = ex.Message, category = "VALIDATION_ERROR" });
+                }
+                catch (InvalidOperationException ex)
+                {
+                    return Results.Conflict(new { status = "error", message = ex.Message, category = "CONFLICT" });
+                }
             });
         }
 

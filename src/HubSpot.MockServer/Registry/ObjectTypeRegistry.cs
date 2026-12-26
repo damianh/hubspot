@@ -404,6 +404,11 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         string? calculationFormula = null,
         RollupConfig? rollup = null)
     {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Property name is required.", nameof(name));
+        }
+
         lock (_lock)
         {
             var id = ResolveOrFallback(objectTypeOrAlias);
@@ -413,11 +418,18 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
                 _properties[id] = map;
             }
 
+            var normalizedName = name.Trim();
+            if (map.ContainsKey(normalizedName))
+            {
+                throw new InvalidOperationException(
+                    $"Property '{normalizedName}' already exists on object type '{id}'.");
+            }
+
             var now = _timeProvider.GetUtcNow();
             var prop = new PropertyMetadata
             {
                 ObjectTypeId = id,
-                Name = name,
+                Name = normalizedName,
                 Label = label,
                 Type = type,
                 FieldType = fieldType,
@@ -432,7 +444,7 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
                 UpdatedAt = now
             };
 
-            map[name] = prop;
+            map[normalizedName] = prop;
             return prop;
         }
     }
