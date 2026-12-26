@@ -4,6 +4,7 @@ using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Events;
 using DamianH.HubSpot.MockServer.Extensions;
 using DamianH.HubSpot.MockServer.Policies;
+using DamianH.HubSpot.MockServer.Query;
 using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.List;
 using DamianH.HubSpot.MockServer.Repositories.Owner;
@@ -218,22 +219,36 @@ internal static class ControlPlaneRoutes
 
         sim.MapPost("/workflows", ([FromBody] WorkflowDefinition wf, WorkflowEngine workflows) =>
         {
-            var created = workflows.CreateWorkflow(wf);
-            return Results.Created($"/_sim/workflows/{created.Id}", created);
+            try
+            {
+                var created = workflows.CreateWorkflow(wf);
+                return Results.Created($"/_sim/workflows/{created.Id}", created);
+            }
+            catch (FilterValidationException ex)
+            {
+                return Results.BadRequest(new { status = "error", message = ex.Message, category = "VALIDATION_ERROR" });
+            }
         });
 
         sim.MapPut("/workflows/{id}", (string id, [FromBody] WorkflowDefinition update, WorkflowEngine workflows) =>
         {
-            var updated = workflows.UpdateWorkflow(id, wf =>
+            try
             {
-                wf.Name = update.Name;
-                wf.ObjectTypeId = update.ObjectTypeId;
-                wf.Enabled = update.Enabled;
-                wf.AllowReEnrollment = update.AllowReEnrollment;
-                wf.Trigger = update.Trigger;
-                wf.Actions = update.Actions;
-            });
-            return updated is null ? Results.NotFound() : Results.Ok(updated);
+                var updated = workflows.UpdateWorkflow(id, wf =>
+                {
+                    wf.Name = update.Name;
+                    wf.ObjectTypeId = update.ObjectTypeId;
+                    wf.Enabled = update.Enabled;
+                    wf.AllowReEnrollment = update.AllowReEnrollment;
+                    wf.Trigger = update.Trigger;
+                    wf.Actions = update.Actions;
+                });
+                return updated is null ? Results.NotFound() : Results.Ok(updated);
+            }
+            catch (FilterValidationException ex)
+            {
+                return Results.BadRequest(new { status = "error", message = ex.Message, category = "VALIDATION_ERROR" });
+            }
         });
 
         sim.MapDelete("/workflows/{id}", (string id, WorkflowEngine workflows) =>

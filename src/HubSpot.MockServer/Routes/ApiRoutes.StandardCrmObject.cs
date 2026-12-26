@@ -174,7 +174,15 @@ internal static partial class ApiRoutes
         {
             var canonicalTypeId = registry.ResolveOrFallback(route);
             var all = store.GetAll(canonicalTypeId, archived: false);
-            var execution = compiler.Execute(canonicalTypeId, all, CrmRouteHelpers.ToSearchQuerySpec(request));
+            SearchExecutionResult execution;
+            try
+            {
+                execution = compiler.Execute(canonicalTypeId, all, CrmRouteHelpers.ToSearchQuerySpec(request));
+            }
+            catch (FilterValidationException ex)
+            {
+                return CrmRouteHelpers.ToErrorResult(WriteValidationResult.InvalidRequest(ex.Message));
+            }
 
             var results = execution.Results
                 .Select(r => CrmRouteHelpers.ToSimplePublicObjectWithAssociations(r, associationsGraph, request.Properties))

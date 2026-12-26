@@ -51,6 +51,9 @@ public sealed class HubSpotClientOptions
             return;
         }
 
+        Uri? parsedBaseUrl = null;
+        string? parsedAccessToken = null;
+
         foreach (var segment in trimmed.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             var equalsIndex = segment.IndexOf('=', StringComparison.Ordinal);
@@ -71,14 +74,24 @@ public sealed class HubSpotClientOptions
                     throw new FormatException($"Invalid HubSpot connection string {key} URI: '{value}'.");
                 }
 
-                BaseUrl = parsedUri;
+                parsedBaseUrl = parsedUri;
             }
             else if (key.Equals("AccessToken", StringComparison.OrdinalIgnoreCase) ||
                      key.Equals("Token", StringComparison.OrdinalIgnoreCase) ||
                      key.Equals("ApiKey", StringComparison.OrdinalIgnoreCase))
             {
-                AccessToken = value;
+                parsedAccessToken = value;
             }
+        }
+
+        if (parsedBaseUrl is not null)
+        {
+            BaseUrl = parsedBaseUrl;
+            AccessToken = parsedAccessToken;
+        }
+        else if (parsedAccessToken is not null)
+        {
+            AccessToken = parsedAccessToken;
         }
     }
 }

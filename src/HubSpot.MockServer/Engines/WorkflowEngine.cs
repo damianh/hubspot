@@ -132,6 +132,9 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         lock (_lock)
         {
             var now = _clock.GetUtcNow();
+            var objectTypeId = _registry.ResolveOrFallback(workflow.ObjectTypeId);
+            ValidateWorkflowFilters(objectTypeId, workflow);
+
             workflow.Id = string.IsNullOrWhiteSpace(workflow.Id)
                 ? (_nextWorkflowId++).ToString(CultureInfo.InvariantCulture)
                 : workflow.Id;
@@ -140,7 +143,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                 _nextWorkflowId = numericId + 1;
             }
 
-            workflow.ObjectTypeId = _registry.ResolveOrFallback(workflow.ObjectTypeId);
+            workflow.ObjectTypeId = objectTypeId;
             workflow.CreatedAt = now;
             workflow.UpdatedAt = now;
             _workflows[workflow.Id] = workflow;
@@ -154,10 +157,45 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         lock (_lock)
         {
             if (!_workflows.TryGetValue(id, out var wf)) return null;
-            mutate(wf);
-            wf.ObjectTypeId = _registry.ResolveOrFallback(wf.ObjectTypeId);
-            wf.UpdatedAt = _clock.GetUtcNow();
-            return wf;
+            var candidate = new WorkflowDefinition
+            {
+                Id = wf.Id,
+                Name = wf.Name,
+                ObjectTypeId = wf.ObjectTypeId,
+                Enabled = wf.Enabled,
+                AllowReEnrollment = wf.AllowReEnrollment,
+                Trigger = wf.Trigger,
+                Actions = wf.Actions,
+                CreatedAt = wf.CreatedAt,
+                UpdatedAt = wf.UpdatedAt
+            };
+            mutate(candidate);
+            candidate.ObjectTypeId = _registry.ResolveOrFallback(candidate.ObjectTypeId);
+            ValidateWorkflowFilters(candidate.ObjectTypeId, candidate);
+            candidate.UpdatedAt = _clock.GetUtcNow();
+            _workflows[id] = candidate;
+            return candidate;
+        }
+    }
+
+    private void ValidateWorkflowFilters(string objectTypeId, WorkflowDefinition wf)
+    {
+        _ = _filterCompiler.CompilePredicate(objectTypeId, wf.Trigger.FilterGroups);
+        ValidateActionFilters(objectTypeId, wf.Actions);
+    }
+
+    private void ValidateActionFilters(string objectTypeId, IReadOnlyList<WorkflowAction>? actions)
+    {
+        if (actions is null) return;
+        foreach (var action in actions)
+        {
+            if (action.BranchFilterGroups is not null)
+            {
+                _ = _filterCompiler.CompilePredicate(objectTypeId, action.BranchFilterGroups);
+            }
+
+            ValidateActionFilters(objectTypeId, action.ThenActions);
+            ValidateActionFilters(objectTypeId, action.ElseActions);
         }
     }
 

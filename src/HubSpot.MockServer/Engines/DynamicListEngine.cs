@@ -145,6 +145,16 @@ internal sealed class DynamicListEngine(
         }
     }
 
+    public void ValidateFilterBranch(ListDefinition list)
+    {
+        if (list.FilterBranch is null)
+        {
+            return;
+        }
+
+        _ = BuildPredicate(list);
+    }
+
     private Func<CrmRecord, bool> BuildPredicate(ListDefinition list)
     {
         if (list.FilterBranch is null)

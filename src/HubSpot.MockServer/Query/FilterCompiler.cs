@@ -27,6 +27,23 @@ public sealed record SearchExecutionResult(
     int Total,
     string? NextAfter);
 
+public sealed class FilterValidationException : ArgumentException
+{
+    public FilterValidationException()
+    {
+    }
+
+    public FilterValidationException(string message)
+        : base(message)
+    {
+    }
+
+    public FilterValidationException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+}
+
 public sealed class FilterCompiler(ObjectTypeRegistry registry)
 {
     public Func<CrmRecord, bool> CompilePredicate(string objectTypeOrAlias, IReadOnlyList<QueryFilterGroup>? filterGroups, string? fullTextQuery = null)
@@ -197,7 +214,7 @@ public sealed class FilterCompiler(ObjectTypeRegistry registry)
             "NOT_IN" => r => !MatchesAny(r.GetEffectivePropertyValue(filter.PropertyName), filter.Values, propType),
             "CONTAINS_TOKEN" => r => ContainsToken(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType),
             "NOT_CONTAINS_TOKEN" => r => !ContainsToken(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType),
-            _ => _ => true
+            _ => throw new FilterValidationException($"Unsupported filter operator '{filter.Operator}' on property '{filter.PropertyName}'.")
         };
     }
 

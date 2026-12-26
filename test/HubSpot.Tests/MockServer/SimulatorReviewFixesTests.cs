@@ -1251,4 +1251,91 @@ public class SimulatorReviewFixesTests
         server.Workflows.ProcessDueDelays().ShouldBe(0);
         server.Outbox.GetEmails().ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task FilterCompiler_rejects_unsupported_operators_with_400_across_search_lists_and_workflows()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "alice@example.com" });
+
+        // Standard CRM v3 search rejects misspelled operator with 400
+        var searchResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
+        {
+            filterGroups = new[]
+            {
+                new
+                {
+                    filters = new[]
+                    {
+                        new { propertyName = "email", @operator = "EQUALS_TYPO", value = "alice@example.com" }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        searchResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // V2025-09 search rejects misspelled operator with 400
+        var v202509SearchResp = await http.PostAsJsonAsync("/crm/objects/2025-09/contacts/search", new
+        {
+            filterGroups = new[]
+            {
+                new
+                {
+                    filters = new[]
+                    {
+                        new { propertyName = "email", @operator = "NOT_AN_OP", value = "alice@example.com" }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        v202509SearchResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // Dynamic list creation rejects unsupported operator with 400 and does not persist list
+        var listResp = await http.PostAsJsonAsync("/crm/v3/lists", new
+        {
+            name = "Invalid Op List",
+            objectTypeId = "0-1",
+            processingType = "DYNAMIC",
+            filterBranch = new
+            {
+                filterGroups = new[]
+                {
+                    new
+                    {
+                        filters = new[]
+                        {
+                            new { propertyName = "email", @operator = "BOGUS_OP", value = "alice@example.com" }
+                        }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        listResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // Workflow creation rejects unsupported operator with 400 and does not persist workflow
+        var wfResp = await http.PostAsJsonAsync("/_sim/workflows", new
+        {
+            name = "Invalid Op Workflow",
+            objectTypeId = "0-1",
+            enabled = true,
+            trigger = new
+            {
+                eventTypes = new[] { "record.created" },
+                filterGroups = new[]
+                {
+                    new
+                    {
+                        filters = new[]
+                        {
+                            new { propertyName = "email", @operator = "BOGUS_OP", value = "alice@example.com" }
+                        }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        wfResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        server.Workflows.GetAllWorkflows().ShouldNotContain(w => w.Name == "Invalid Op Workflow");
+    }
 }
