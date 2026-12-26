@@ -51,6 +51,12 @@ public sealed class WorkflowDefinition
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
+public sealed class WorkflowContinuationFrame
+{
+    public List<WorkflowAction> Actions { get; set; } = [];
+    public int NextIndex { get; set; }
+}
+
 public sealed class WorkflowExecutionLogEntry
 {
     public required string ExecutionId { get; set; }
@@ -60,6 +66,7 @@ public sealed class WorkflowExecutionLogEntry
     public required string RecordId { get; set; }
     public string Status { get; set; } = "Completed"; // Completed, WaitingDelay, Failed
     public int CurrentStepIndex { get; set; }
+    public List<WorkflowContinuationFrame> PendingFrames { get; set; } = [];
     public DateTimeOffset? ResumeAt { get; set; }
     public List<string> StepsExecuted { get; set; } = [];
     public string? Error { get; set; }
@@ -265,7 +272,11 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
             exec.Status = "Running";
             exec.ResumeAt = null;
-            RunActions(wf, exec, wf.Actions, exec.CurrentStepIndex, exec.CorrelationId ?? Guid.NewGuid().ToString("N"), causationId: null, exec.Depth);
+            var frames = exec.PendingFrames.Count > 0
+                ? new List<WorkflowContinuationFrame>(exec.PendingFrames)
+                : [new WorkflowContinuationFrame { Actions = wf.Actions, NextIndex = exec.CurrentStepIndex }];
+            exec.PendingFrames.Clear();
+            RunFrames(wf, exec, frames, exec.CorrelationId ?? Guid.NewGuid().ToString("N"), causationId: null, exec.Depth);
             resumed++;
         }
 
@@ -319,15 +330,20 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
             causationId: causationId,
             depth: depth);
 
-        RunActions(wf, execution, wf.Actions, startIndex: 0, correlationId, causationId, depth);
+        RunFrames(
+            wf,
+            execution,
+            [new WorkflowContinuationFrame { Actions = wf.Actions, NextIndex = 0 }],
+            correlationId,
+            causationId,
+            depth);
         return execution;
     }
 
-    private void RunActions(
+    private void RunFrames(
         WorkflowDefinition wf,
         WorkflowExecutionLogEntry execution,
-        List<WorkflowAction> actions,
-        int startIndex,
+        List<WorkflowContinuationFrame> frames,
         string correlationId,
         string? causationId,
         int depth)
@@ -336,220 +352,249 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
         try
         {
-            for (var i = startIndex; i < actions.Count; i++)
+            while (frames.Count > 0)
             {
-                var action = actions[i];
-                var record = _records.TryGet(wf.ObjectTypeId, execution.RecordId);
-                if (record is null)
-                {
-                    execution.Status = "Failed";
-                    execution.Error = "Enrolled record no longer exists.";
-                    execution.CompletedAt = _clock.GetUtcNow();
-                    return;
-                }
+                var topIndex = frames.Count - 1;
+                var frame = frames[topIndex];
+                frames.RemoveAt(topIndex);
 
-                var actionType = action.Type.ToUpperInvariant();
-                switch (actionType)
+                for (var i = frame.NextIndex; i < frame.Actions.Count; i++)
                 {
-                    case "DELAY":
-                        execution.CurrentStepIndex = i + 1;
-                        execution.Status = "WaitingDelay";
-                        execution.ResumeAt = _clock.GetUtcNow().AddSeconds(Math.Max(1, action.DelaySeconds));
-                        execution.StepsExecuted.Add($"DELAY({action.DelaySeconds}s -> resume {execution.ResumeAt:O})");
+                    var action = frame.Actions[i];
+                    var record = _records.TryGet(wf.ObjectTypeId, execution.RecordId);
+                    if (record is null)
+                    {
+                        execution.Status = "Failed";
+                        execution.Error = "Enrolled record no longer exists.";
+                        execution.CompletedAt = _clock.GetUtcNow();
                         return;
+                    }
 
-                    case "SET_PROPERTY":
-                        if (!string.IsNullOrWhiteSpace(action.PropertyName))
-                        {
-                            var interpolated = Interpolate(action.Value ?? string.Empty, record);
-                            _commandBus.UpdateRecord(
-                                wf.ObjectTypeId,
-                                execution.RecordId,
-                                new Dictionary<string, string?> { [action.PropertyName] = interpolated },
-                                attribution,
-                                correlationId,
-                                causationId,
-                                depth);
-                            execution.StepsExecuted.Add($"SET_PROPERTY({action.PropertyName}={interpolated})");
-                        }
-                        break;
-
-                    case "CLEAR_PROPERTY":
-                        if (!string.IsNullOrWhiteSpace(action.PropertyName))
-                        {
-                            _commandBus.UpdateRecord(
-                                wf.ObjectTypeId,
-                                execution.RecordId,
-                                new Dictionary<string, string?> { [action.PropertyName] = string.Empty },
-                                attribution,
-                                correlationId,
-                                causationId,
-                                depth);
-                            execution.StepsExecuted.Add($"CLEAR_PROPERTY({action.PropertyName})");
-                        }
-                        break;
-
-                    case "INCREMENT_PROPERTY":
-                        if (!string.IsNullOrWhiteSpace(action.PropertyName))
-                        {
-                            var currentStr = record.GetEffectivePropertyValue(action.PropertyName);
-                            var currentVal = decimal.TryParse(currentStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0m;
-                            var nextVal = currentVal + (action.Amount ?? 1m);
-                            var formatted = nextVal.ToString(CultureInfo.InvariantCulture);
-                            _commandBus.UpdateRecord(
-                                wf.ObjectTypeId,
-                                execution.RecordId,
-                                new Dictionary<string, string?> { [action.PropertyName] = formatted },
-                                attribution,
-                                correlationId,
-                                causationId,
-                                depth);
-                            execution.StepsExecuted.Add($"INCREMENT_PROPERTY({action.PropertyName}->{formatted})");
-                        }
-                        break;
-
-                    case "CREATE_RECORD":
-                    case "CREATE_TASK":
-                        {
-                            var targetType = actionType == "CREATE_TASK"
-                                ? "0-27"
-                                : _registry.ResolveOrFallback(action.TargetObjectType ?? "0-27");
-                            var props = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-                            if (action.Properties is not null)
+                    var actionType = action.Type.ToUpperInvariant();
+                    switch (actionType)
+                    {
+                        case "DELAY":
+                            execution.CurrentStepIndex = i + 1;
+                            execution.PendingFrames = [.. frames];
+                            if (i + 1 < frame.Actions.Count)
                             {
-                                foreach (var (k, v) in action.Properties)
+                                execution.PendingFrames.Add(new WorkflowContinuationFrame
                                 {
-                                    props[k] = v is null ? null : Interpolate(v, record);
-                                }
+                                    Actions = frame.Actions,
+                                    NextIndex = i + 1
+                                });
                             }
-                            if (actionType == "CREATE_TASK" && !props.ContainsKey("hs_task_subject") && !string.IsNullOrWhiteSpace(action.Subject))
-                            {
-                                props["hs_task_subject"] = Interpolate(action.Subject, record);
-                            }
+                            execution.Status = "WaitingDelay";
+                            execution.ResumeAt = _clock.GetUtcNow().AddSeconds(Math.Max(1, action.DelaySeconds));
+                            execution.StepsExecuted.Add($"DELAY({action.DelaySeconds}s -> resume {execution.ResumeAt:O})");
+                            return;
 
-                            var createdResult = _commandBus.CreateRecord(
-                                targetType,
-                                props,
-                                attribution: attribution,
-                                correlationId: correlationId,
-                                causationId: causationId,
-                                depth: depth);
-                            if (createdResult.IsSuccess && createdResult.Value is not null)
+                        case "SET_PROPERTY":
+                            if (!string.IsNullOrWhiteSpace(action.PropertyName))
                             {
-                                if (action.AssociateWithEnrolled)
-                                {
-                                    _associations.CreateByStringType(
-                                        wf.ObjectTypeId,
-                                        execution.RecordId,
-                                        targetType,
-                                        createdResult.Value.Id,
-                                        $"{wf.ObjectTypeId}_to_{targetType}");
-                                }
-                                execution.StepsExecuted.Add($"{actionType}({targetType}:{createdResult.Value.Id})");
+                                var interpolated = Interpolate(action.Value ?? string.Empty, record);
+                                _commandBus.UpdateRecord(
+                                    wf.ObjectTypeId,
+                                    execution.RecordId,
+                                    new Dictionary<string, string?> { [action.PropertyName] = interpolated },
+                                    attribution,
+                                    correlationId,
+                                    causationId,
+                                    depth);
+                                execution.StepsExecuted.Add($"SET_PROPERTY({action.PropertyName}={interpolated})");
                             }
                             break;
-                        }
 
-                    case "ADD_TO_LIST":
-                        if (!string.IsNullOrWhiteSpace(action.ListId))
-                        {
-                            _listRepository.AddMemberships(action.ListId, [execution.RecordId]);
-                            execution.StepsExecuted.Add($"ADD_TO_LIST({action.ListId})");
-                        }
-                        break;
-
-                    case "REMOVE_FROM_LIST":
-                        if (!string.IsNullOrWhiteSpace(action.ListId))
-                        {
-                            _listRepository.RemoveMemberships(action.ListId, [execution.RecordId]);
-                            execution.StepsExecuted.Add($"REMOVE_FROM_LIST({action.ListId})");
-                        }
-                        break;
-
-                    case "SEND_EMAIL":
-                        {
-                            var toProp = string.IsNullOrWhiteSpace(action.ToProperty) ? "email" : action.ToProperty;
-                            var toAddr = record.GetEffectivePropertyValue(toProp);
-                            var subject = Interpolate(action.Subject ?? $"Workflow: {wf.Name}", record);
-                            _outbox.RecordEmail("workflow", action.EmailId ?? wf.Id, toAddr, null, subject, null, null, correlationId);
-                            execution.StepsExecuted.Add($"SEND_EMAIL({toAddr})");
+                        case "CLEAR_PROPERTY":
+                            if (!string.IsNullOrWhiteSpace(action.PropertyName))
+                            {
+                                _commandBus.UpdateRecord(
+                                    wf.ObjectTypeId,
+                                    execution.RecordId,
+                                    new Dictionary<string, string?> { [action.PropertyName] = string.Empty },
+                                    attribution,
+                                    correlationId,
+                                    causationId,
+                                    depth);
+                                execution.StepsExecuted.Add($"CLEAR_PROPERTY({action.PropertyName})");
+                            }
                             break;
-                        }
 
-                    case "SEND_WEBHOOK":
-                        if (!string.IsNullOrWhiteSpace(action.WebhookUrl))
-                        {
-                            var payload = JsonSerializer.Serialize(new
+                        case "INCREMENT_PROPERTY":
+                            if (!string.IsNullOrWhiteSpace(action.PropertyName))
                             {
-                                workflowId = wf.Id,
-                                objectTypeId = wf.ObjectTypeId,
-                                recordId = execution.RecordId,
-                                properties = record.Properties
-                            });
-                            var targetUrl = action.WebhookUrl;
-                            _ = Task.Run(async () =>
+                                var currentStr = record.GetEffectivePropertyValue(action.PropertyName);
+                                var currentVal = decimal.TryParse(currentStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0m;
+                                var nextVal = currentVal + (action.Amount ?? 1m);
+                                var formatted = nextVal.ToString(CultureInfo.InvariantCulture);
+                                _commandBus.UpdateRecord(
+                                    wf.ObjectTypeId,
+                                    execution.RecordId,
+                                    new Dictionary<string, string?> { [action.PropertyName] = formatted },
+                                    attribution,
+                                    correlationId,
+                                    causationId,
+                                    depth);
+                                execution.StepsExecuted.Add($"INCREMENT_PROPERTY({action.PropertyName}->{formatted})");
+                            }
+                            break;
+
+                        case "CREATE_RECORD":
+                        case "CREATE_TASK":
                             {
-                                try
+                                var targetType = actionType == "CREATE_TASK"
+                                    ? "0-27"
+                                    : _registry.ResolveOrFallback(action.TargetObjectType ?? "0-27");
+                                var props = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+                                if (action.Properties is not null)
                                 {
-                                    var client = _httpClientFactory.CreateClient();
-                                    using var req = new HttpRequestMessage(HttpMethod.Post, targetUrl)
+                                    foreach (var (k, v) in action.Properties)
                                     {
-                                        Content = new StringContent(payload, Encoding.UTF8, "application/json")
-                                    };
-                                    using var resp = await client.SendAsync(req);
-                                    var respBody = await resp.Content.ReadAsStringAsync();
-                                    _outbox.RecordWebhookDelivery(new WebhookDeliveryLogEntry(
-                                        Guid.NewGuid().ToString("N"),
-                                        $"wf:{wf.Id}",
-                                        targetUrl,
-                                        payload,
-                                        new Dictionary<string, string>(),
-                                        (int)resp.StatusCode,
-                                        respBody,
-                                        1,
-                                        resp.IsSuccessStatusCode,
-                                        null,
-                                        _clock.GetUtcNow(),
-                                        correlationId));
+                                        props[k] = v is null ? null : Interpolate(v, record);
+                                    }
                                 }
-                                catch (Exception ex)
+                                if (actionType == "CREATE_TASK" && !props.ContainsKey("hs_task_subject") && !string.IsNullOrWhiteSpace(action.Subject))
                                 {
-                                    _outbox.RecordWebhookDelivery(new WebhookDeliveryLogEntry(
-                                        Guid.NewGuid().ToString("N"),
-                                        $"wf:{wf.Id}",
-                                        targetUrl,
-                                        payload,
-                                        new Dictionary<string, string>(),
-                                        null,
-                                        null,
-                                        1,
-                                        false,
-                                        ex.Message,
-                                        _clock.GetUtcNow(),
-                                        correlationId));
+                                    props["hs_task_subject"] = Interpolate(action.Subject, record);
                                 }
-                            });
-                            execution.StepsExecuted.Add($"SEND_WEBHOOK({targetUrl})");
-                        }
-                        break;
 
-                    case "BRANCH":
-                        {
-                            var branchPred = _filterCompiler.CompilePredicate(wf.ObjectTypeId, action.BranchFilterGroups);
-                            var matched = branchPred(record);
-                            var nested = matched ? action.ThenActions : action.ElseActions;
-                            execution.StepsExecuted.Add($"BRANCH({(matched ? "THEN" : "ELSE")})");
-                            if (nested is { Count: > 0 })
+                                var createdResult = _commandBus.CreateRecord(
+                                    targetType,
+                                    props,
+                                    attribution: attribution,
+                                    correlationId: correlationId,
+                                    causationId: causationId,
+                                    depth: depth);
+                                if (createdResult.IsSuccess && createdResult.Value is not null)
+                                {
+                                    if (action.AssociateWithEnrolled)
+                                    {
+                                        _associations.CreateByStringType(
+                                            wf.ObjectTypeId,
+                                            execution.RecordId,
+                                            targetType,
+                                            createdResult.Value.Id,
+                                            $"{wf.ObjectTypeId}_to_{targetType}");
+                                    }
+                                    execution.StepsExecuted.Add($"{actionType}({targetType}:{createdResult.Value.Id})");
+                                }
+                                break;
+                            }
+
+                        case "ADD_TO_LIST":
+                            if (!string.IsNullOrWhiteSpace(action.ListId))
                             {
-                                RunActions(wf, execution, nested, 0, correlationId, causationId, depth);
-                                if (execution.Status is "WaitingDelay" or "Failed") return;
+                                _listRepository.AddMemberships(action.ListId, [execution.RecordId]);
+                                execution.StepsExecuted.Add($"ADD_TO_LIST({action.ListId})");
                             }
                             break;
-                        }
+
+                        case "REMOVE_FROM_LIST":
+                            if (!string.IsNullOrWhiteSpace(action.ListId))
+                            {
+                                _listRepository.RemoveMemberships(action.ListId, [execution.RecordId]);
+                                execution.StepsExecuted.Add($"REMOVE_FROM_LIST({action.ListId})");
+                            }
+                            break;
+
+                        case "SEND_EMAIL":
+                            {
+                                var toProp = string.IsNullOrWhiteSpace(action.ToProperty) ? "email" : action.ToProperty;
+                                var toAddr = record.GetEffectivePropertyValue(toProp);
+                                var subject = Interpolate(action.Subject ?? $"Workflow: {wf.Name}", record);
+                                _outbox.RecordEmail("workflow", action.EmailId ?? wf.Id, toAddr, null, subject, null, null, correlationId);
+                                execution.StepsExecuted.Add($"SEND_EMAIL({toAddr})");
+                                break;
+                            }
+
+                        case "SEND_WEBHOOK":
+                            if (!string.IsNullOrWhiteSpace(action.WebhookUrl))
+                            {
+                                var payload = JsonSerializer.Serialize(new
+                                {
+                                    workflowId = wf.Id,
+                                    objectTypeId = wf.ObjectTypeId,
+                                    recordId = execution.RecordId,
+                                    properties = record.Properties
+                                });
+                                var targetUrl = action.WebhookUrl;
+                                _ = Task.Run(async () =>
+                                {
+                                    try
+                                    {
+                                        var client = _httpClientFactory.CreateClient();
+                                        using var req = new HttpRequestMessage(HttpMethod.Post, targetUrl)
+                                        {
+                                            Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                                        };
+                                        using var resp = await client.SendAsync(req);
+                                        var respBody = await resp.Content.ReadAsStringAsync();
+                                        _outbox.RecordWebhookDelivery(new WebhookDeliveryLogEntry(
+                                            Guid.NewGuid().ToString("N"),
+                                            $"wf:{wf.Id}",
+                                            targetUrl,
+                                            payload,
+                                            new Dictionary<string, string>(),
+                                            (int)resp.StatusCode,
+                                            respBody,
+                                            1,
+                                            resp.IsSuccessStatusCode,
+                                            null,
+                                            _clock.GetUtcNow(),
+                                            correlationId));
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        _outbox.RecordWebhookDelivery(new WebhookDeliveryLogEntry(
+                                            Guid.NewGuid().ToString("N"),
+                                            $"wf:{wf.Id}",
+                                            targetUrl,
+                                            payload,
+                                            new Dictionary<string, string>(),
+                                            null,
+                                            null,
+                                            1,
+                                            false,
+                                            ex.Message,
+                                            _clock.GetUtcNow(),
+                                            correlationId));
+                                    }
+                                });
+                                execution.StepsExecuted.Add($"SEND_WEBHOOK({targetUrl})");
+                            }
+                            break;
+
+                        case "BRANCH":
+                            {
+                                var branchPred = _filterCompiler.CompilePredicate(wf.ObjectTypeId, action.BranchFilterGroups);
+                                var matched = branchPred(record);
+                                var nested = matched ? action.ThenActions : action.ElseActions;
+                                execution.StepsExecuted.Add($"BRANCH({(matched ? "THEN" : "ELSE")})");
+                                if (nested is { Count: > 0 })
+                                {
+                                    if (i + 1 < frame.Actions.Count)
+                                    {
+                                        frames.Add(new WorkflowContinuationFrame
+                                        {
+                                            Actions = frame.Actions,
+                                            NextIndex = i + 1
+                                        });
+                                    }
+                                    frames.Add(new WorkflowContinuationFrame
+                                    {
+                                        Actions = nested,
+                                        NextIndex = 0
+                                    });
+                                    i = frame.Actions.Count; // exit inner loop to execute pushed branch frame first
+                                }
+                                break;
+                            }
+                    }
                 }
             }
 
-            execution.CurrentStepIndex = actions.Count;
+            execution.PendingFrames.Clear();
+            execution.CurrentStepIndex = wf.Actions.Count;
             execution.Status = "Completed";
             execution.CompletedAt = _clock.GetUtcNow();
 

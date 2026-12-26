@@ -80,7 +80,7 @@
             <strong>Filter Groups (AND)</strong>
             <div class="hs-flex">
                 <button type="button" class="hs-btn hs-btn-sm" @onclick="AddFilter">+ Add condition</button>
-                <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="LoadRecordsAsync">Apply Filters</button>
+                <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="ApplyFiltersAsync">Apply Filters</button>
                 <button type="button" class="hs-btn hs-btn-sm" @onclick="ClearFiltersAsync">Clear</button>
             </div>
         </div>
@@ -182,6 +182,16 @@ else
                         }
                     </tbody>
                 </table>
+                @if (_cursorHistory.Count > 0 || !string.IsNullOrEmpty(_nextAfter))
+                {
+                    <div class="hs-flex-between" style="padding: 10px 14px; border-top: 1px solid var(--hs-border);">
+                        <span class="hs-muted">Page @(_cursorHistory.Count + 1) • Showing @_records.Count of @_total records</span>
+                        <div class="hs-flex">
+                            <button type="button" class="hs-btn hs-btn-sm" disabled="@(_cursorHistory.Count == 0)" @onclick="PreviousPageAsync">← Previous</button>
+                            <button type="button" class="hs-btn hs-btn-sm" disabled="@string.IsNullOrEmpty(_nextAfter)" @onclick="NextPageAsync">Next →</button>
+                        </div>
+                    </div>
+                }
             }
         </div>
     </div>
@@ -210,6 +220,9 @@ else
     private bool _sortDesc;
     private readonly List<SimFilterCondition> _filters = [];
     private readonly HashSet<string> _selectedIds = [];
+    private readonly Stack<string?> _cursorHistory = new();
+    private string? _currentAfter;
+    private string? _nextAfter;
 
     private string ActiveView => string.IsNullOrWhiteSpace(ViewId) ? "all" : ViewId;
     private bool IsBoardMode => string.Equals(Mode, "board", StringComparison.OrdinalIgnoreCase);
@@ -242,7 +255,15 @@ else
         await State.EnsureInitializedAsync();
         _meta = State.GetObjectType(ObjectTypeId);
         _selectedIds.Clear();
+        ResetPaging();
         await LoadRecordsAsync();
+    }
+
+    private void ResetPaging()
+    {
+        _cursorHistory.Clear();
+        _currentAfter = null;
+        _nextAfter = null;
     }
 
     private async Task LoadRecordsAsync()
@@ -268,16 +289,48 @@ else
             }
 
             var props = _meta.Properties.Select(p => p.Name).Take(25).ToList();
-            var resp = await Api.SearchObjectsAsync(
-                _meta.ObjectTypeId,
-                query: _searchQuery,
-                filters: effectiveFilters,
-                properties: props,
-                sortProperty: _sortProperty,
-                sortDesc: _sortDesc,
-                limit: 100);
-            _records = resp.Results;
-            _total = resp.Total > 0 ? resp.Total : resp.Results.Count;
+            if (IsBoardMode)
+            {
+                var allRecords = new List<CrmRecordDto>();
+                string? cursor = null;
+                var total = 0;
+                const int maxPages = 50;
+                for (var page = 0; page < maxPages; page++)
+                {
+                    var resp = await Api.SearchObjectsAsync(
+                        _meta.ObjectTypeId,
+                        query: _searchQuery,
+                        filters: effectiveFilters,
+                        properties: props,
+                        sortProperty: _sortProperty,
+                        sortDesc: _sortDesc,
+                        limit: 100,
+                        after: cursor);
+                    allRecords.AddRange(resp.Results);
+                    total = resp.Total > 0 ? resp.Total : allRecords.Count;
+                    cursor = resp.Paging?.Next?.After;
+                    if (string.IsNullOrEmpty(cursor)) break;
+                }
+
+                _records = allRecords;
+                _total = total;
+                _nextAfter = null;
+            }
+            else
+            {
+                var resp = await Api.SearchObjectsAsync(
+                    _meta.ObjectTypeId,
+                    query: _searchQuery,
+                    filters: effectiveFilters,
+                    properties: props,
+                    sortProperty: _sortProperty,
+                    sortDesc: _sortDesc,
+                    limit: 100,
+                    after: _currentAfter);
+                _records = resp.Results;
+                _total = resp.Total > 0 ? resp.Total : resp.Results.Count;
+                _nextAfter = resp.Paging?.Next?.After;
+            }
         }
         finally
         {
@@ -286,9 +339,25 @@ else
         }
     }
 
+    private async Task NextPageAsync()
+    {
+        if (string.IsNullOrEmpty(_nextAfter)) return;
+        _cursorHistory.Push(_currentAfter);
+        _currentAfter = _nextAfter;
+        await LoadRecordsAsync();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (_cursorHistory.Count == 0) return;
+        _currentAfter = _cursorHistory.Pop();
+        await LoadRecordsAsync();
+    }
+
     private async Task OnSearchInput(ChangeEventArgs e)
     {
         _searchQuery = e.Value?.ToString() ?? string.Empty;
+        ResetPaging();
         await LoadRecordsAsync();
     }
 
@@ -307,9 +376,16 @@ else
         _filters.Add(new SimFilterCondition { PropertyName = firstProp, Operator = "EQ", Value = string.Empty });
     }
 
+    private async Task ApplyFiltersAsync()
+    {
+        ResetPaging();
+        await LoadRecordsAsync();
+    }
+
     private async Task ClearFiltersAsync()
     {
         _filters.Clear();
+        ResetPaging();
         await LoadRecordsAsync();
     }
 
@@ -317,6 +393,7 @@ else
     {
         if (_sortProperty == col) _sortDesc = !_sortDesc;
         else { _sortProperty = col; _sortDesc = false; }
+        ResetPaging();
         await LoadRecordsAsync();
     }
 

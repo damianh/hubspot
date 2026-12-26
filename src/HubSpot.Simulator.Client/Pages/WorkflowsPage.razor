@@ -39,7 +39,7 @@
                         <tr>
                             <td style="font-weight: 600;">@wf.Name</td>
                             <td class="hs-mono">@wf.ObjectTypeId</td>
-                            <td class="hs-mono">@wf.Trigger.Type @(wf.Trigger.PropertyName is not null ? $"({wf.Trigger.PropertyName}={wf.Trigger.ExpectedValue})" : "")</td>
+                            <td class="hs-mono">@FormatTrigger(wf.Trigger)</td>
                             <td>@string.Join(" → ", wf.Actions.Select(a => a.Type))</td>
                             <td><span class="hs-tag @(wf.Enabled ? "hs-tag-success" : "")">@(wf.Enabled ? "ON" : "OFF")</span></td>
                             <td>
@@ -71,7 +71,7 @@
                         <th>Workflow</th>
                         <th>Record</th>
                         <th>Status</th>
-                        <th>Log</th>
+                        <th>Steps</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -80,9 +80,9 @@
                         <tr>
                             <td class="hs-mono">@ex.StartedAt.ToString("HH:mm:ss")</td>
                             <td>@ex.WorkflowName</td>
-                            <td><a href="/objects/@ex.ObjectTypeId/@ex.ObjectId">@ex.ObjectTypeId/@ex.ObjectId</a></td>
-                            <td><span class="hs-tag @(ex.Status == "COMPLETED" ? "hs-tag-success" : "hs-tag-warning")">@ex.Status</span></td>
-                            <td class="hs-mono" style="font-size: 11px;">@string.Join(" | ", ex.Logs)</td>
+                            <td><a href="/objects/@ex.ObjectTypeId/@ex.RecordId">@ex.ObjectTypeId/@ex.RecordId</a></td>
+                            <td><span class="hs-tag @(string.Equals(ex.Status, "Completed", StringComparison.OrdinalIgnoreCase) ? "hs-tag-success" : "hs-tag-warning")">@ex.Status</span></td>
+                            <td class="hs-mono" style="font-size: 11px;">@string.Join(" | ", ex.StepsExecuted) @(ex.Error is not null ? $"[ERR: {ex.Error}]" : "")</td>
                         </tr>
                     }
                 </tbody>
@@ -115,20 +115,17 @@
                         </select>
                     </div>
                     <div class="hs-field">
-                        <label class="hs-label">Trigger</label>
+                        <label class="hs-label">Trigger Event</label>
                         <select class="hs-select" @bind="_newTriggerType">
-                            <option value="RECORD_CREATED">Record Created</option>
-                            <option value="PROPERTY_CHANGED">Property Changed</option>
+                            <option value="record.created">Record Created</option>
+                            <option value="record.propertyChanged">Property Changed</option>
                         </select>
                     </div>
                 </div>
-                @if (_newTriggerType == "PROPERTY_CHANGED")
-                {
-                    <div class="hs-grid-2">
-                        <div class="hs-field"><label class="hs-label">Trigger Property</label><input class="hs-input" @bind="_newTriggerProp" placeholder="dealstage" /></div>
-                        <div class="hs-field"><label class="hs-label">Expected Value (optional)</label><input class="hs-input" @bind="_newTriggerVal" placeholder="closedwon" /></div>
-                    </div>
-                }
+                <div class="hs-grid-2">
+                    <div class="hs-field"><label class="hs-label">Filter Property (optional)</label><input class="hs-input" @bind="_newTriggerProp" placeholder="dealstage" /></div>
+                    <div class="hs-field"><label class="hs-label">Expected Value (optional)</label><input class="hs-input" @bind="_newTriggerVal" placeholder="closedwon" /></div>
+                </div>
                 <div class="hs-grid-3">
                     <div class="hs-field">
                         <label class="hs-label">Action</label>
@@ -139,7 +136,7 @@
                         </select>
                     </div>
                     <div class="hs-field"><label class="hs-label">Property / Subject</label><input class="hs-input" @bind="_newActionProp" placeholder="hs_lead_status" /></div>
-                    <div class="hs-field"><label class="hs-label">Value / Body</label><input class="hs-input" @bind="_newActionVal" placeholder="IN_PROGRESS" /></div>
+                    <div class="hs-field"><label class="hs-label">Value / Email To Property</label><input class="hs-input" @bind="_newActionVal" placeholder="IN_PROGRESS" /></div>
                 </div>
             </div>
             <div class="hs-modal-footer">
@@ -178,7 +175,7 @@
     private bool _showCreate;
     private string _newName = string.Empty;
     private string _newObjectTypeId = "0-1";
-    private string _newTriggerType = "RECORD_CREATED";
+    private string _newTriggerType = "record.created";
     private string _newTriggerProp = string.Empty;
     private string _newTriggerVal = string.Empty;
     private string _newActionType = "SET_PROPERTY";
@@ -200,9 +197,56 @@
         _executions = await Api.GetWorkflowExecutionsAsync();
     }
 
+    private static string FormatTrigger(WorkflowTriggerDto trigger)
+    {
+        var events = trigger.EventTypes.Count > 0 ? string.Join(", ", trigger.EventTypes) : "any";
+        var filters = trigger.FilterGroups
+            .SelectMany(g => g.Filters)
+            .Select(f => f.Value is not null ? $"{f.PropertyName} {f.Operator} {f.Value}" : $"{f.PropertyName} {f.Operator}")
+            .ToList();
+        return filters.Count > 0 ? $"{events} [{string.Join(" & ", filters)}]" : events;
+    }
+
     private async Task CreateWorkflowAsync()
     {
         if (string.IsNullOrWhiteSpace(_newName)) return;
+        var filterGroups = new List<QueryFilterGroupDto>();
+        if (!string.IsNullOrWhiteSpace(_newTriggerProp))
+        {
+            filterGroups.Add(new QueryFilterGroupDto
+            {
+                Filters =
+                [
+                    new QueryFilterDto
+                    {
+                        PropertyName = _newTriggerProp.Trim(),
+                        Operator = string.IsNullOrWhiteSpace(_newTriggerVal) ? "HAS_PROPERTY" : "EQ",
+                        Value = string.IsNullOrWhiteSpace(_newTriggerVal) ? null : _newTriggerVal
+                    }
+                ]
+            });
+        }
+
+        var action = new WorkflowActionDto { Type = _newActionType };
+        if (_newActionType == "SET_PROPERTY")
+        {
+            action.PropertyName = _newActionProp;
+            action.Value = _newActionVal;
+        }
+        else if (_newActionType == "SEND_EMAIL")
+        {
+            action.Subject = _newActionProp;
+            action.ToProperty = string.IsNullOrWhiteSpace(_newActionVal) ? "email" : _newActionVal;
+        }
+        else
+        {
+            action.Subject = _newActionProp;
+            if (!string.IsNullOrWhiteSpace(_newActionVal))
+            {
+                action.Properties = new Dictionary<string, string?> { ["hs_task_body"] = _newActionVal };
+            }
+        }
+
         var wf = new WorkflowDto
         {
             Name = _newName,
@@ -210,21 +254,10 @@
             Enabled = true,
             Trigger = new WorkflowTriggerDto
             {
-                Type = _newTriggerType,
-                PropertyName = string.IsNullOrWhiteSpace(_newTriggerProp) ? null : _newTriggerProp,
-                ExpectedValue = string.IsNullOrWhiteSpace(_newTriggerVal) ? null : _newTriggerVal
+                EventTypes = [_newTriggerType],
+                FilterGroups = filterGroups
             },
-            Actions =
-            [
-                new WorkflowActionDto
-                {
-                    Type = _newActionType,
-                    PropertyName = _newActionType == "SET_PROPERTY" ? _newActionProp : null,
-                    Value = _newActionType == "SET_PROPERTY" ? _newActionVal : null,
-                    Subject = _newActionType != "SET_PROPERTY" ? _newActionProp : null,
-                    Body = _newActionType != "SET_PROPERTY" ? _newActionVal : null
-                }
-            ]
+            Actions = [action]
         };
 
         if (await Api.CreateWorkflowAsync(wf))

@@ -236,6 +236,12 @@ public sealed class CommandBus(
         int depth = 0)
     {
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
+        if (string.Equals(primaryRecordId, secondaryRecordId, StringComparison.Ordinal))
+        {
+            return CommandResult<CrmRecord>.Invalid(
+                WriteValidationResult.InvalidRequest($"Cannot merge record '{primaryRecordId}' with itself."));
+        }
+
         var source = attribution ?? ChangeAttribution.Merge;
         var mergeResult = recordStore.Merge(canonicalTypeId, primaryRecordId, secondaryRecordId, source);
         if (mergeResult is null)

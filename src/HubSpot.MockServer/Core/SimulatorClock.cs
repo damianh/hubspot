@@ -117,6 +117,25 @@ public sealed class SimulatorClock : TimeProvider
         return now;
     }
 
+    internal void Restore(DateTimeOffset utcNow, bool frozen)
+    {
+        lock (_lock)
+        {
+            if (frozen)
+            {
+                _frozen = true;
+                _frozenAt = utcNow;
+                _offset = TimeSpan.Zero;
+            }
+            else
+            {
+                _frozen = false;
+                _frozenAt = default;
+                _offset = utcNow - _baseProvider.GetUtcNow();
+            }
+        }
+    }
+
     public void Reset()
     {
         lock (_lock)

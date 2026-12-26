@@ -35,7 +35,11 @@
     </section>
 
     <section style="padding: 16px; overflow-y: auto;">
-        @if (_selected is null)
+        @if (_ticketNotFound)
+        {
+            <div class="hs-empty-state">Ticket <span class="hs-mono">@TicketId</span> was not found. Select a ticket from the inbox or check the ID.</div>
+        }
+        else if (_selected is null)
         {
             <div class="hs-empty-state">Select a ticket from the inbox to inspect or reply.</div>
         }
@@ -118,6 +122,7 @@
     private string _filter = string.Empty;
     private string _replyText = string.Empty;
     private bool _showCreate;
+    private bool _ticketNotFound;
 
     private IEnumerable<CrmRecordDto> FilteredTickets =>
         string.IsNullOrWhiteSpace(_filter)
@@ -133,11 +138,29 @@
 
     private async Task LoadTicketsAsync()
     {
+        _ticketNotFound = false;
         var resp = await Api.SearchObjectsAsync("0-5", limit: 100);
         _tickets = resp.Results;
-        _selected = !string.IsNullOrEmpty(TicketId)
-            ? _tickets.FirstOrDefault(t => t.Id == TicketId) ?? _tickets.FirstOrDefault()
-            : _tickets.FirstOrDefault();
+        if (!string.IsNullOrEmpty(TicketId))
+        {
+            var found = _tickets.FirstOrDefault(t => t.Id == TicketId);
+            if (found is null)
+            {
+                var props = _ticketMeta?.Properties.Select(p => p.Name).ToList();
+                found = await Api.GetObjectAsync("0-5", TicketId, props);
+                if (found is not null)
+                {
+                    _tickets.Insert(0, found);
+                }
+            }
+
+            _selected = found;
+            _ticketNotFound = found is null;
+        }
+        else
+        {
+            _selected = _tickets.FirstOrDefault();
+        }
     }
 
     private void SelectTicket(CrmRecordDto t)

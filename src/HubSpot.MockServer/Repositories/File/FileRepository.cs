@@ -1,14 +1,17 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.File;
 
-internal class FileRepository
+internal class FileRepository : ISnapshotParticipant
 {
     private readonly TimeProvider _timeProvider;
     private readonly ConcurrentDictionary<string, FileMetadata> _files = new();
     private long _nextFileId = 1;
 
-
+    public int Order => 60;
+    public string SnapshotKey => "files";
 
     public FileRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
@@ -55,4 +58,38 @@ internal class FileRepository
     public bool DeleteFile(string fileId) => _files.TryRemove(fileId, out _);
 
     public byte[]? GetFileContent(string fileId) => _files.TryGetValue(fileId, out var file) ? file.Content : null;
+
+    private static readonly JsonSerializerOptions SnapshotOptions = new(JsonSerializerDefaults.Web);
+
+    public JsonElement ExportSnapshot()
+    {
+        var dto = new FileRepositorySnapshot(
+            Interlocked.Read(ref _nextFileId),
+            _files.Values.ToList());
+        return JsonSerializer.SerializeToElement(dto, SnapshotOptions);
+    }
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        Reset();
+        var dto = state.Deserialize<FileRepositorySnapshot>(SnapshotOptions);
+        if (dto is null) return;
+
+        Interlocked.Exchange(ref _nextFileId, Math.Max(1, dto.NextFileId));
+        foreach (var file in dto.Files)
+        {
+            if (!string.IsNullOrEmpty(file.Id))
+            {
+                _files[file.Id] = file;
+            }
+        }
+    }
+
+    public void Reset()
+    {
+        _files.Clear();
+        Interlocked.Exchange(ref _nextFileId, 1);
+    }
+
+    private sealed record FileRepositorySnapshot(long NextFileId, List<FileMetadata> Files);
 }

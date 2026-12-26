@@ -1,13 +1,17 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.PropertyValidation;
 
-internal class PropertyValidationRepository(TimeProvider timeProvider)
+internal class PropertyValidationRepository(TimeProvider timeProvider) : ISnapshotParticipant
 {
     private readonly TimeProvider _timeProvider = timeProvider;
     private readonly ConcurrentDictionary<string, List<JsonElement>> _validations = new();
     private readonly ConcurrentDictionary<(string ObjectType, string PropertyName, string RuleType), ValidationRule> _rules = new();
+
+    public int Order => 62;
+    public string SnapshotKey => "propertyValidations";
 
     private static string GetKey(string objectType, string propertyName) => $"{objectType}:{propertyName}";
 
@@ -128,4 +132,30 @@ internal class PropertyValidationRepository(TimeProvider timeProvider)
                 RuleArguments = ruleArguments ?? current.RuleArguments,
                 ShouldApplyNormalization = shouldApplyNormalization ?? current.ShouldApplyNormalization
             });
+
+    private static readonly JsonSerializerOptions SnapshotOptions = new(JsonSerializerDefaults.Web);
+
+    public JsonElement ExportSnapshot()
+    {
+        var snapshot = _validations.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToList());
+        return JsonSerializer.SerializeToElement(snapshot, SnapshotOptions);
+    }
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        Reset();
+        var snapshot = state.Deserialize<Dictionary<string, List<JsonElement>>>(SnapshotOptions);
+        if (snapshot is null) return;
+
+        foreach (var (key, list) in snapshot)
+        {
+            _validations[key] = list.Select(v => v.Clone()).ToList();
+        }
+    }
+
+    public void Reset()
+    {
+        _validations.Clear();
+        _rules.Clear();
+    }
 }

@@ -121,7 +121,7 @@ public sealed class CalculatedPropertyEngine(
         string? causationId,
         int depth)
     {
-        var calcProps = registry.GetCalculatedProperties(objectTypeId);
+        var calcProps = OrderCalculatedPropertiesTopologically(registry.GetCalculatedProperties(objectTypeId));
         if (calcProps.Count == 0) return;
 
         var record = records.TryGet(objectTypeId, recordId);
@@ -176,6 +176,127 @@ public sealed class CalculatedPropertyEngine(
                 causationId: causationId,
                 depth: depth + 1);
         }
+    }
+
+    private static List<PropertyMetadata> OrderCalculatedPropertiesTopologically(IReadOnlyList<PropertyMetadata> calcProps)
+    {
+        if (calcProps.Count <= 1)
+        {
+            return [.. calcProps];
+        }
+
+        var byName = new Dictionary<string, PropertyMetadata>(StringComparer.OrdinalIgnoreCase);
+        foreach (var prop in calcProps)
+        {
+            byName[prop.Name] = prop;
+        }
+
+        var inDegree = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var dependents = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var prop in calcProps)
+        {
+            inDegree[prop.Name] = 0;
+            dependents[prop.Name] = [];
+        }
+
+        foreach (var prop in calcProps)
+        {
+            if (string.IsNullOrWhiteSpace(prop.CalculationFormula))
+            {
+                continue;
+            }
+
+            foreach (var dep in ExtractFormulaIdentifiers(prop.CalculationFormula))
+            {
+                if (!string.Equals(dep, prop.Name, StringComparison.OrdinalIgnoreCase) && byName.ContainsKey(dep))
+                {
+                    dependents[dep].Add(prop.Name);
+                    inDegree[prop.Name]++;
+                }
+            }
+        }
+
+        var queue = new Queue<PropertyMetadata>();
+        foreach (var prop in calcProps)
+        {
+            if (inDegree[prop.Name] == 0)
+            {
+                queue.Enqueue(prop);
+            }
+        }
+
+        var ordered = new List<PropertyMetadata>(calcProps.Count);
+        var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (!added.Add(current.Name)) continue;
+            ordered.Add(current);
+
+            foreach (var nextName in dependents[current.Name])
+            {
+                inDegree[nextName]--;
+                if (inDegree[nextName] == 0)
+                {
+                    queue.Enqueue(byName[nextName]);
+                }
+            }
+        }
+
+        // Append any cyclic properties in original order so cycles terminate without stalling
+        foreach (var prop in calcProps)
+        {
+            if (added.Add(prop.Name))
+            {
+                ordered.Add(prop);
+            }
+        }
+
+        return ordered;
+    }
+
+    private static HashSet<string> ExtractFormulaIdentifiers(string formula)
+    {
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var i = 0;
+        while (i < formula.Length)
+        {
+            var ch = formula[i];
+            if (ch is '\'' or '"')
+            {
+                var quote = ch;
+                i++;
+                while (i < formula.Length && formula[i] != quote)
+                {
+                    if (formula[i] == '\\' && i + 1 < formula.Length) i++;
+                    i++;
+                }
+                i++;
+                continue;
+            }
+
+            if (char.IsLetter(ch) || ch == '_')
+            {
+                var start = i;
+                while (i < formula.Length && (char.IsLetterOrDigit(formula[i]) || formula[i] == '_')) i++;
+                var token = formula[start..i];
+                // Skip function calls (followed by '(') and boolean/null literals
+                var peek = i;
+                while (peek < formula.Length && char.IsWhiteSpace(formula[peek])) peek++;
+                if ((peek >= formula.Length || formula[peek] != '(') &&
+                    !string.Equals(token, "true", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(token, "false", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(token, "null", StringComparison.OrdinalIgnoreCase))
+                {
+                    ids.Add(token);
+                }
+                continue;
+            }
+
+            i++;
+        }
+
+        return ids;
     }
 
     private string EvaluateRollup(string ownerObjectTypeId, string ownerRecordId, RollupConfig rollup)

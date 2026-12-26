@@ -63,22 +63,19 @@ public sealed class PortalState
 
         lock (_lock)
         {
-            if (snapshot.ClockUtcNow.HasValue)
+            if (snapshot.PortalId != 0)
             {
-                if (snapshot.ClockFrozen)
-                {
-                    _clock.Freeze(snapshot.ClockUtcNow.Value);
-                }
-                else
-                {
-                    _clock.Unfreeze();
-                    _clock.SetUtcNow(snapshot.ClockUtcNow.Value);
-                }
+                _options.PortalId = snapshot.PortalId;
             }
 
             foreach (var participant in _participants)
             {
                 participant.Reset();
+            }
+
+            if (snapshot.ClockUtcNow.HasValue)
+            {
+                _clock.Restore(snapshot.ClockUtcNow.Value, snapshot.ClockFrozen);
             }
 
             foreach (var participant in _participants)

@@ -87,25 +87,24 @@
                         <tr>
                             <th>Time</th>
                             <th>App</th>
-                            <th>Event</th>
                             <th>Target URL</th>
                             <th>Status</th>
                             <th>Attempt</th>
-                            <th>Duration</th>
+                            <th>Signature</th>
                             <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var wh in _webhooks)
                         {
+                            var sig = wh.RequestHeaders.GetValueOrDefault("X-HubSpot-Signature-v3");
                             <tr>
                                 <td>@wh.Timestamp.ToString("HH:mm:ss")</td>
                                 <td>@wh.AppId</td>
-                                <td>@wh.EventType</td>
                                 <td>@wh.TargetUrl</td>
-                                <td style="color: @(wh.Succeeded ? "#00BDA5" : "#F2545B");">@(wh.StatusCode?.ToString() ?? wh.ErrorMessage ?? "ERR")</td>
-                                <td>@wh.Attempt</td>
-                                <td>@(wh.DurationMs)ms</td>
+                                <td style="color: @(wh.Succeeded ? "#00BDA5" : "#F2545B");">@(wh.StatusCode?.ToString() ?? wh.Error ?? "ERR")</td>
+                                <td>@wh.AttemptNumber</td>
+                                <td class="hs-mono">@(sig is { Length: > 10 } ? sig[..10] + "…" : (sig ?? "—"))</td>
                                 <td><button type="button" class="hs-btn hs-btn-sm" @onclick="() => ReplayWebhookAsync(wh.DeliveryId)">Replay</button></td>
                             </tr>
                         }
@@ -127,8 +126,8 @@
                         @foreach (var em in _emails)
                         {
                             <div style="padding: 8px; border: 1px solid #33475B; border-radius: 4px; margin-bottom: 6px; background: #141D26;">
-                                <div><strong>@em.Subject</strong> <span style="color: #8CA3BA;">→ @em.To</span></div>
-                                <div style="color: #B0C1D4; margin-top: 3px;">@em.Body</div>
+                                <div><strong>@(em.Subject ?? em.Kind)</strong> <span style="color: #8CA3BA;">→ @(em.To ?? "—")</span></div>
+                                <div style="color: #B0C1D4; margin-top: 3px; font-size: 11px;">@em.SentAt.ToString("HH:mm:ss") @(em.EmailId is not null ? $"• Email #{em.EmailId}" : "")</div>
                             </div>
                         }
                     }
@@ -144,8 +143,11 @@
                         @foreach (var tl in _timeline)
                         {
                             <div style="padding: 8px; border: 1px solid #33475B; border-radius: 4px; margin-bottom: 6px; background: #141D26;">
-                                <div><strong>@tl.Header</strong> <span style="color: #8CA3BA;">(@tl.ObjectTypeId/@tl.ObjectId)</span></div>
-                                <div style="color: #B0C1D4;">@tl.Body</div>
+                                <div><strong>Template @tl.EventTemplateId</strong> <span style="color: #8CA3BA;">(@(tl.ObjectId ?? tl.Email ?? "—") • @tl.OccurredAt.ToString("HH:mm:ss"))</span></div>
+                                @if (tl.Tokens is { Count: > 0 })
+                                {
+                                    <div style="color: #B0C1D4; font-size: 11px;">@string.Join(", ", tl.Tokens.Select(kv => $"{kv.Key}={kv.Value}"))</div>
+                                }
                             </div>
                         }
                     }
@@ -331,9 +333,9 @@
     private void SyncRateLimitFields()
     {
         _rlEnabled = State.Metadata.RateLimit.Enabled;
-        _rlBurst = State.Metadata.RateLimit.BurstMax;
-        _rlWindowMs = State.Metadata.RateLimit.BurstIntervalMs;
-        _rlDaily = State.Metadata.RateLimit.DailyMax;
+        _rlBurst = State.Metadata.RateLimit.BurstLimit;
+        _rlWindowMs = State.Metadata.RateLimit.BurstWindowMs;
+        _rlDaily = State.Metadata.RateLimit.DailyLimit;
     }
 
     private async Task SetTab(string tab)

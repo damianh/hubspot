@@ -152,6 +152,9 @@ public sealed class WriteValidationResult
     public static WriteValidationResult ObjectTypeNotFound(string objectType) =>
         new(false, 404, "OBJECT_TYPE_NOT_FOUND", $"Object type '{objectType}' does not exist.", []);
 
+    public static WriteValidationResult InvalidRequest(string message) =>
+        new(false, 400, "VALIDATION_ERROR", message, []);
+
     public static WriteValidationResult Failed(IReadOnlyList<PropertyValidationError> errors) =>
         new(
             false,

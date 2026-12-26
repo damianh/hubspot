@@ -3,6 +3,7 @@
 
 let _context = {};
 let _handlers = new Map();
+let _modalHandlers = new Map();
 let _handlerSeq = 0;
 let _rpcSeq = 0;
 let _pendingRpc = new Map();
@@ -70,8 +71,8 @@ const actions = {
         _propUpdateListeners.push({ properties, callback });
     },
     openIframeModal: (config, onClose) => {
-        const cbId = typeof onClose === 'function' ? `cb_${++_handlerSeq}` : null;
-        if (cbId) _handlers.set(cbId, onClose);
+        const cbId = typeof onClose === 'function' ? `modal_${++_handlerSeq}` : null;
+        if (cbId) _modalHandlers.set(cbId, onClose);
         self.postMessage({ kind: 'action', action: 'openIframeModal', payload: { ...config, onCloseCallbackId: cbId } });
     },
     copyTextToClipboard: (text) => self.postMessage({ kind: 'action', action: 'copyTextToClipboard', payload: { text: String(text) } }),
@@ -116,6 +117,25 @@ const blockedNetwork = () => {
     throw new Error('Direct network access is blocked inside HubSpot UI Extensions. Use hubspot.fetch() instead.');
 };
 
+const blockedCtor = function () { blockedNetwork(); };
+
+function lockDownWorkerGlobals() {
+    for (const name of ['fetch', 'importScripts']) {
+        try {
+            Object.defineProperty(self, name, { value: blockedNetwork, configurable: false, writable: false });
+        } catch {
+            self[name] = blockedNetwork;
+        }
+    }
+    for (const name of ['XMLHttpRequest', 'WebSocket', 'EventSource', 'Worker', 'SharedWorker']) {
+        try {
+            Object.defineProperty(self, name, { value: blockedCtor, configurable: false, writable: false });
+        } catch {
+            self[name] = blockedCtor;
+        }
+    }
+}
+
 self.onmessage = async (event) => {
     const msg = event.data;
     if (!msg) return;
@@ -123,12 +143,18 @@ self.onmessage = async (event) => {
     if (msg.kind === 'init') {
         _context = msg.context || {};
         try {
-            self.fetch = blockedNetwork;
-            self.XMLHttpRequest = function () { blockedNetwork(); };
-            const runner = new Function('hubspot', 'h', 'context', 'actions', 'logger', msg.source);
+            lockDownWorkerGlobals();
+            const source = typeof msg.source === 'string' ? msg.source : '';
+            if (/^\s*(import|export)\b/m.test(source)) {
+                throw new Error('Unsupported extension bundle format: ES modules (import/export), JSX, and TypeScript must be pre-bundled to classic JavaScript before loading in the simulator worker.');
+            }
+            const runner = new Function('hubspot', 'h', 'context', 'actions', 'logger', source);
             runner(hubspot, h, _context, actions, logger);
         } catch (err) {
-            self.postMessage({ kind: 'error', message: err?.message || String(err) });
+            const message = err instanceof SyntaxError
+                ? `Extension bundle failed to parse (${err.message}). Raw JSX, TypeScript, or ES module syntax must be pre-bundled to classic JavaScript.`
+                : (err?.message || String(err));
+            self.postMessage({ kind: 'error', message });
         }
     } else if (msg.kind === 'updateContext') {
         _context = msg.context || {};
@@ -137,7 +163,9 @@ self.onmessage = async (event) => {
         }
         renderTree();
     } else if (msg.kind === 'invoke') {
-        const cb = _handlers.get(msg.handlerId);
+        const isModal = typeof msg.handlerId === 'string' && msg.handlerId.startsWith('modal_');
+        const cb = isModal ? _modalHandlers.get(msg.handlerId) : _handlers.get(msg.handlerId);
+        if (isModal) _modalHandlers.delete(msg.handlerId);
         if (typeof cb === 'function') {
             try {
                 await cb(msg.payload);

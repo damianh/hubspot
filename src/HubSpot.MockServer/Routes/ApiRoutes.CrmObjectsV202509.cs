@@ -201,15 +201,20 @@ internal static partial class ApiRoutes
         if (typeError is not null) return typeError;
 
         var canonicalTypeId = registry.ResolveOrFallback(objectType);
+        var useIdProperty = !string.IsNullOrWhiteSpace(input.IdProperty) &&
+                            !string.Equals(input.IdProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase);
+        var historyProps = input.PropertiesWithHistory?.ToArray();
         var started = timeProvider.GetUtcNow().UtcDateTime;
         var results = new List<SimplePublicObject>();
 
         foreach (var item in input.Inputs)
         {
-            var record = store.TryGet(canonicalTypeId, item.Id, includeArchived: false);
+            var record = useIdProperty
+                ? store.FindByProperty(canonicalTypeId, input.IdProperty!, item.Id, includeArchived: false)
+                : store.TryGet(canonicalTypeId, item.Id, includeArchived: false);
             if (record is not null)
             {
-                results.Add(CrmRouteHelpers.ToSimplePublicObject(record, associationsGraph, input.Properties));
+                results.Add(CrmRouteHelpers.ToSimplePublicObject(record, associationsGraph, input.Properties, historyProps));
             }
         }
 
@@ -357,6 +362,7 @@ internal static partial class ApiRoutes
             input.ObjectIdToMerge,
             ChangeAttribution.FromHttpContext(context));
 
+        if (result.ValidationError is not null) return CrmRouteHelpers.ToErrorResult(result.ValidationError);
         if (result.NotFound || !result.IsSuccess) return Results.NotFound();
         return Results.Ok(CrmRouteHelpers.ToSimplePublicObjectWithAssociations(result.Value!, associationsGraph));
     }

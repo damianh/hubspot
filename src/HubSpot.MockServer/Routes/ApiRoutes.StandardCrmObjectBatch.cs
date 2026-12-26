@@ -78,15 +78,20 @@ internal static partial class ApiRoutes
 
             var canonicalTypeId = registry.ResolveOrFallback(route);
             var effectiveProps = properties is { Length: > 0 } ? properties : batchInput.Properties?.ToArray();
+            var historyProps = batchInput.PropertiesWithHistory?.ToArray();
+            var useIdProperty = !string.IsNullOrWhiteSpace(batchInput.IdProperty) &&
+                                !string.Equals(batchInput.IdProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase);
             var started = timeProvider.GetUtcNow().UtcDateTime;
             var results = new List<SimplePublicObject>();
 
             foreach (var input in batchInput.Inputs)
             {
-                var record = store.TryGet(canonicalTypeId, input.Id, includeArchived: false);
+                var record = useIdProperty
+                    ? store.FindByProperty(canonicalTypeId, batchInput.IdProperty!, input.Id, includeArchived: false)
+                    : store.TryGet(canonicalTypeId, input.Id, includeArchived: false);
                 if (record is not null)
                 {
-                    results.Add(CrmRouteHelpers.ToSimplePublicObject(record, associationsGraph, effectiveProps));
+                    results.Add(CrmRouteHelpers.ToSimplePublicObject(record, associationsGraph, effectiveProps, historyProps));
                 }
             }
 

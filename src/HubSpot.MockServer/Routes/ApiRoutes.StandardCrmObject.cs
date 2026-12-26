@@ -203,6 +203,11 @@ internal static partial class ApiRoutes
                 input.ObjectIdToMerge,
                 ChangeAttribution.FromHttpContext(context));
 
+            if (result.ValidationError is not null)
+            {
+                return CrmRouteHelpers.ToErrorResult(result.ValidationError);
+            }
+
             if (result.NotFound || !result.IsSuccess)
             {
                 return Results.NotFound();

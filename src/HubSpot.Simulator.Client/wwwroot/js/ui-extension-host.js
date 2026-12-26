@@ -108,6 +108,23 @@ window.hubSpotExtHost = {
         if (this._iframeListenerRegistered) return;
         this._iframeListenerRegistered = true;
         window.addEventListener('message', (ev) => {
+            const activeIframe = document.getElementById('hs-sim-iframe-modal');
+            if (!activeIframe || ev.source !== activeIframe.contentWindow) return;
+
+            if (activeIframe.hasAttribute('srcdoc')) {
+                if (ev.origin !== 'null') return;
+            } else {
+                const srcAttr = activeIframe.getAttribute('src');
+                if (!srcAttr) return;
+                let expectedOrigin;
+                try {
+                    expectedOrigin = new URL(srcAttr, window.location.href).origin;
+                } catch {
+                    return;
+                }
+                if (!expectedOrigin || expectedOrigin === 'null' || ev.origin !== expectedOrigin) return;
+            }
+
             const data = ev.data;
             if (!data || typeof data !== 'object') return;
             if (data.action === 'DONE' || data.action === 'CANCEL') {

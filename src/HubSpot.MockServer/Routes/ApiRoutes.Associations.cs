@@ -225,6 +225,30 @@ internal static partial class ApiRoutes
 
             app.MapGet("/crm/v4/objects/{objectType}/{objectId}/associations/{toObjectType}", ListObjectAssociations);
 
+            app.MapPut("/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/default/{toObjectType}/{toObjectId}", (
+                HttpContext context,
+                [FromRoute] string fromObjectType,
+                [FromRoute] string fromObjectId,
+                [FromRoute] string toObjectType,
+                [FromRoute] string toObjectId,
+                AssociationGraph graph,
+                CommandBus commandBus) =>
+            {
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                var defaultTypeId = graph.ResolveTypeId(fromObjectType, toObjectType, string.Empty);
+                var edge = commandBus.CreateAssociation(
+                    fromObjectType, fromObjectId, toObjectType, toObjectId, defaultTypeId, "HUBSPOT_DEFINED", null, attribution);
+
+                return Results.Ok(new
+                {
+                    fromObjectTypeId = edge.FromObjectTypeId,
+                    fromObjectId = edge.FromObjectId,
+                    toObjectTypeId = edge.ToObjectTypeId,
+                    toObjectId = edge.ToObjectId,
+                    labels = edge.Label is not null ? new[] { edge.Label } : Array.Empty<string>()
+                });
+            });
+
             app.MapPut("/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/{toObjectType}/{toObjectId}", (
                 HttpContext context,
                 [FromRoute] string fromObjectType,

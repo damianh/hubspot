@@ -85,11 +85,16 @@ internal static partial class ApiRoutes
                 var validation = await repo.CreateValidationAsync(objectType, propertyName, body);
                 var validationId = validation.TryGetProperty("id", out var id) ? id.GetString() : "";
 
-                // Also register rule into ObjectTypeRegistry for live write enforcement
-                var ruleType = body.TryGetProperty("ruleType", out var rt) ? rt.GetString() : null;
+                // Also register rule into ObjectTypeRegistry with the same ID for live write enforcement
+                var ruleType = body.TryGetProperty("ruleType", out var rt) ? rt.GetString()
+                    : body.TryGetProperty("type", out var t) ? t.GetString() : null;
                 var ruleArgs = body.TryGetProperty("ruleArguments", out var ra) && ra.ValueKind == JsonValueKind.Array
                     ? ra.EnumerateArray().Select(x => x.ToString()).FirstOrDefault() ?? string.Empty
-                    : string.Empty;
+                    : body.TryGetProperty("pattern", out var p) ? p.GetString() ?? string.Empty : string.Empty;
+                var message = body.TryGetProperty("message", out var msg) && !string.IsNullOrWhiteSpace(msg.GetString())
+                    ? msg.GetString()!
+                    : $"Validation failed for {propertyName} ({ruleType})";
+                var enabled = !body.TryGetProperty("enabled", out var en) || en.ValueKind != JsonValueKind.False;
                 if (!string.IsNullOrEmpty(ruleType))
                 {
                     registry.CreateValidationRule(
@@ -97,21 +102,43 @@ internal static partial class ApiRoutes
                         propertyName,
                         ruleType,
                         ruleArgs,
-                        $"Validation failed for {propertyName} ({ruleType})");
+                        message,
+                        enabled,
+                        id: validationId);
                 }
 
                 return Results.Created($"/crm/v3/properties/{objectType}/{propertyName}/validations/{validationId}", validation);
             });
 
-            group.MapPatch("/{validationId}", async (string objectType, string propertyName, string validationId, JsonElement body, PropertyValidationRepository repo) =>
+            group.MapPatch("/{validationId}", async (string objectType, string propertyName, string validationId, JsonElement body, PropertyValidationRepository repo, ObjectTypeRegistry registry) =>
             {
                 var validation = await repo.UpdateValidationAsync(objectType, propertyName, validationId, body);
-                return validation.HasValue ? Results.Ok(validation.Value) : Results.NotFound();
+                if (!validation.HasValue)
+                {
+                    return Results.NotFound();
+                }
+
+                var ruleType = body.TryGetProperty("ruleType", out var rt) ? rt.GetString()
+                    : body.TryGetProperty("type", out var t) ? t.GetString() : null;
+                var ruleArgs = body.TryGetProperty("ruleArguments", out var ra) && ra.ValueKind == JsonValueKind.Array
+                    ? ra.EnumerateArray().Select(x => x.ToString()).FirstOrDefault()
+                    : body.TryGetProperty("pattern", out var p) ? p.GetString() : null;
+                var message = body.TryGetProperty("message", out var msg) ? msg.GetString() : null;
+                bool? enabled = body.TryGetProperty("enabled", out var en) && (en.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                    ? en.GetBoolean()
+                    : null;
+                registry.UpdateValidationRule(objectType, propertyName, validationId, ruleType, ruleArgs, message, enabled);
+
+                return Results.Ok(validation.Value);
             });
 
-            group.MapDelete("/{validationId}", async (string objectType, string propertyName, string validationId, PropertyValidationRepository repo) =>
+            group.MapDelete("/{validationId}", async (string objectType, string propertyName, string validationId, PropertyValidationRepository repo, ObjectTypeRegistry registry) =>
             {
                 var deleted = await repo.DeleteValidationAsync(objectType, propertyName, validationId);
+                if (deleted)
+                {
+                    registry.DeleteValidationRule(objectType, propertyName, validationId);
+                }
                 return deleted ? Results.NoContent() : Results.NotFound();
             });
         }

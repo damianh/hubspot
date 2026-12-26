@@ -108,94 +108,116 @@ public sealed class ExtensionFetchProxy
             var timeoutMs = Math.Clamp(req.TimeoutMs ?? DefaultTimeoutMs, 100, MaxTimeoutMs);
             var method = new HttpMethod(string.IsNullOrWhiteSpace(req.Method) ? "GET" : req.Method.ToUpperInvariant());
 
-            HttpResponseMessage? upstream = null;
             Exception? lastException = null;
 
             for (var attempt = 1; attempt <= 2; attempt++)
             {
-                using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                timeoutCts.CancelAfter(timeoutMs);
+                var (response, shouldRetry, error) = await TrySendAttemptAsync(
+                    method,
+                    enrichedUrl,
+                    app.ClientSecret,
+                    req,
+                    timeoutMs,
+                    attempt,
+                    sw,
+                    ct);
 
-                using var httpReq = BuildProxiedRequest(method, enrichedUrl, app.ClientSecret, req.Headers, req.Body);
-                try
+                if (response is not null)
                 {
-                    var client = _httpClientFactory.CreateClient("HubSpotExtensionProxy");
-                    upstream = await client.SendAsync(httpReq, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token);
+                    return response;
+                }
 
-                    if ((int)upstream.StatusCode >= 500 && attempt == 1)
-                    {
-                        upstream.Dispose();
-                        upstream = null;
-                        continue;
-                    }
-
+                lastException = error;
+                if (!shouldRetry)
+                {
                     break;
                 }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-                {
-                    return LogAndReturn(req, sw, new ExtensionProxyResponse
-                    {
-                        Status = StatusCodes.Status504GatewayTimeout,
-                        Ok = false,
-                        Error = $"hubspot.fetch() timed out after {timeoutMs}ms.",
-                        ErrorSource = "proxy"
-                    });
-                }
-                catch (HttpRequestException ex)
-                {
-                    lastException = ex;
-                    if (attempt == 2)
-                    {
-                        return LogAndReturn(req, sw, new ExtensionProxyResponse
-                        {
-                            Status = StatusCodes.Status502BadGateway,
-                            Ok = false,
-                            Error = $"Upstream connection failed: {ex.Message}",
-                            ErrorSource = "proxy"
-                        });
-                    }
-                }
             }
 
-            if (upstream is null)
+            return LogAndReturn(req, sw, new ExtensionProxyResponse
             {
-                return LogAndReturn(req, sw, new ExtensionProxyResponse
-                {
-                    Status = StatusCodes.Status502BadGateway,
-                    Ok = false,
-                    Error = lastException?.Message ?? "No upstream response.",
-                    ErrorSource = "proxy"
-                });
-            }
-
-            using (upstream)
-            {
-                // Enforce 1 MB response body cap & strip ALL response headers
-                var bytes = await ReadCappedAsync(upstream.Content, MaxBodyBytes + 1, ct);
-                if (bytes.Length > MaxBodyBytes)
-                {
-                    return LogAndReturn(req, sw, new ExtensionProxyResponse
-                    {
-                        Status = StatusCodes.Status413PayloadTooLarge,
-                        Ok = false,
-                        Error = $"Response body exceeded HubSpot hubspot.fetch() limit of {MaxBodyBytes} bytes.",
-                        ErrorSource = "proxy"
-                    });
-                }
-
-                var bodyText = Encoding.UTF8.GetString(bytes);
-                return LogAndReturn(req, sw, new ExtensionProxyResponse
-                {
-                    Status = (int)upstream.StatusCode,
-                    Ok = upstream.IsSuccessStatusCode,
-                    Body = bodyText,
-                    ErrorSource = upstream.IsSuccessStatusCode ? null : "upstream"
-                });
-            }
+                Status = StatusCodes.Status502BadGateway,
+                Ok = false,
+                Error = lastException?.Message ?? "No upstream response.",
+                ErrorSource = "proxy"
+            });
         }
         finally
         {
             sem.Release();
+        }
+    }
+
+    private async Task<(ExtensionProxyResponse? Response, bool ShouldRetry, Exception? Error)> TrySendAttemptAsync(
+        HttpMethod method,
+        string enrichedUrl,
+        string clientSecret,
+        ExtensionProxyRequest req,
+        int timeoutMs,
+        int attempt,
+        Stopwatch sw,
+        CancellationToken ct)
+    {
+        using var attemptTimeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        attemptTimeoutCts.CancelAfter(timeoutMs);
+
+        using var httpReq = BuildProxiedRequest(method, enrichedUrl, clientSecret, req.Headers, req.Body);
+        try
+        {
+            var client = _httpClientFactory.CreateClient("HubSpotExtensionProxy");
+            using var upstream = await client.SendAsync(httpReq, HttpCompletionOption.ResponseHeadersRead, attemptTimeoutCts.Token);
+
+            if ((int)upstream.StatusCode >= 500 && attempt == 1)
+            {
+                return (null, true, null);
+            }
+
+            // Enforce 1 MB response body cap & keep timeout active through the body read
+            var bytes = await ReadCappedAsync(upstream.Content, MaxBodyBytes + 1, attemptTimeoutCts.Token);
+            if (bytes.Length > MaxBodyBytes)
+            {
+                return (LogAndReturn(req, sw, new ExtensionProxyResponse
+                {
+                    Status = StatusCodes.Status413PayloadTooLarge,
+                    Ok = false,
+                    Error = $"Response body exceeded HubSpot hubspot.fetch() limit of {MaxBodyBytes} bytes.",
+                    ErrorSource = "proxy"
+                }), false, null);
+            }
+
+            var bodyText = Encoding.UTF8.GetString(bytes);
+            return (LogAndReturn(req, sw, new ExtensionProxyResponse
+            {
+                Status = (int)upstream.StatusCode,
+                Ok = upstream.IsSuccessStatusCode,
+                Body = bodyText,
+                ErrorSource = upstream.IsSuccessStatusCode ? null : "upstream"
+            }), false, null);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return (LogAndReturn(req, sw, new ExtensionProxyResponse
+            {
+                Status = StatusCodes.Status504GatewayTimeout,
+                Ok = false,
+                Error = $"hubspot.fetch() timed out after {timeoutMs}ms.",
+                ErrorSource = "proxy"
+            }), false, null);
+        }
+        catch (HttpRequestException ex)
+        {
+            if (attempt == 2)
+            {
+                return (LogAndReturn(req, sw, new ExtensionProxyResponse
+                {
+                    Status = StatusCodes.Status502BadGateway,
+                    Ok = false,
+                    Error = $"Upstream connection failed: {ex.Message}",
+                    ErrorSource = "proxy"
+                }), false, ex);
+            }
+
+            return (null, true, ex);
         }
     }
 
@@ -334,17 +356,50 @@ public sealed class ExtensionFetchProxy
         return results;
     }
 
-    private static bool IsUrlPermitted(UiExtensionApp app, Uri targetUri)
+    private bool IsUrlPermitted(UiExtensionApp app, Uri targetUri)
     {
-        if (app.AllowLocalhostFetch && targetUri.IsLoopback)
+        if (!string.IsNullOrEmpty(targetUri.UserInfo))
+        {
+            return false;
+        }
+
+        if (_options.AllowLocalhostExtensionFetch && app.AllowLocalhostFetch && targetUri.IsLoopback)
         {
             return true;
         }
 
-        var urlStr = targetUri.ToString();
-        return app.PermittedFetchUrls.Any(prefix =>
-            !string.IsNullOrWhiteSpace(prefix) &&
-            urlStr.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+        foreach (var entry in app.PermittedFetchUrls)
+        {
+            if (string.IsNullOrWhiteSpace(entry) ||
+                !Uri.TryCreate(entry, UriKind.Absolute, out var allowedUri) ||
+                (allowedUri.Scheme != Uri.UriSchemeHttp && allowedUri.Scheme != Uri.UriSchemeHttps))
+            {
+                continue;
+            }
+
+            if (!string.Equals(targetUri.Scheme, allowedUri.Scheme, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(targetUri.Host, allowedUri.Host, StringComparison.OrdinalIgnoreCase) ||
+                targetUri.Port != allowedUri.Port)
+            {
+                continue;
+            }
+
+            var allowedPath = allowedUri.AbsolutePath;
+            if (string.IsNullOrEmpty(allowedPath) || allowedPath == "/")
+            {
+                return true;
+            }
+
+            var targetPath = targetUri.AbsolutePath;
+            var normalizedAllowed = allowedPath.TrimEnd('/');
+            if (string.Equals(targetPath, normalizedAllowed, StringComparison.Ordinal) ||
+                targetPath.StartsWith(normalizedAllowed + "/", StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private string AppendHubSpotQueryParams(Uri targetUri, string appId, string? userId, string? userEmail)

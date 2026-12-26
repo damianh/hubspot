@@ -517,15 +517,16 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         string type,
         string pattern,
         string message,
-        bool enabled = true)
+        bool enabled = true,
+        string? id = null)
     {
         lock (_lock)
         {
-            var id = ResolveOrFallback(objectTypeOrAlias);
-            if (!_validations.TryGetValue(id, out var map))
+            var objectTypeId = ResolveOrFallback(objectTypeOrAlias);
+            if (!_validations.TryGetValue(objectTypeId, out var map))
             {
                 map = new Dictionary<string, List<PropertyValidationRuleMetadata>>(StringComparer.OrdinalIgnoreCase);
-                _validations[id] = map;
+                _validations[objectTypeId] = map;
             }
 
             if (!map.TryGetValue(propertyName, out var list))
@@ -537,8 +538,8 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
             var now = _timeProvider.GetUtcNow();
             var rule = new PropertyValidationRuleMetadata
             {
-                Id = Guid.NewGuid().ToString(),
-                ObjectTypeId = id,
+                Id = string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString() : id,
+                ObjectTypeId = objectTypeId,
                 PropertyName = propertyName,
                 Type = type,
                 Pattern = pattern,

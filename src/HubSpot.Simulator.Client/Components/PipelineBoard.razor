@@ -140,10 +140,17 @@
     {
         if (string.IsNullOrWhiteSpace(targetStageId)) return;
         var stageProp = Meta.StagePropertyName ?? "dealstage";
-        var (ok, _, err) = await Api.UpdateObjectAsync(Meta.ObjectTypeId, recordId, new Dictionary<string, string?>
+        var pipeProp = Meta.PipelinePropertyName ?? "pipeline";
+        var props = new Dictionary<string, string?>
         {
             [stageProp] = targetStageId
-        });
+        };
+        if (ActivePipeline is not null && !string.IsNullOrWhiteSpace(ActivePipeline.Id))
+        {
+            props[pipeProp] = ActivePipeline.Id;
+        }
+
+        var (ok, _, err) = await Api.UpdateObjectAsync(Meta.ObjectTypeId, recordId, props);
         if (ok)
         {
             State.ShowToast("Stage updated via CRM_UI", "success");

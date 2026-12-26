@@ -11,8 +11,10 @@ public sealed class UiMetadataResponse
     public ClockState Clock { get; set; } = new();
     public List<ObjectTypeMeta> ObjectTypes { get; set; } = [];
     public List<OwnerDto> Owners { get; set; } = [];
-    public int ListCount { get; set; }
-    public int WorkflowCount { get; set; }
+    public List<ListSummaryDto> Lists { get; set; } = [];
+    public List<WorkflowDto> Workflows { get; set; } = [];
+    public int ListCount => Lists.Count;
+    public int WorkflowCount => Workflows.Count;
     public RateLimitConfigDto RateLimit { get; set; } = new();
     public List<FaultRuleDto> Faults { get; set; } = [];
     public List<FaultRuleDto> FaultRules => Faults;
@@ -129,7 +131,7 @@ public sealed class PagingNextDto
 
 public sealed class AssociationV4ResultDto
 {
-    public long ToObjectId { get; set; }
+    public string ToObjectId { get; set; } = string.Empty;
     public List<AssociationTypeTagDto> AssociationTypes { get; set; } = [];
 }
 
@@ -147,19 +149,29 @@ public sealed class SimFilterCondition
     public string Value { get; set; } = string.Empty;
 }
 
+public sealed class ChangeAttributionDto
+{
+    public string SourceType { get; set; } = string.Empty;
+    public string? SourceId { get; set; }
+    public string? SourceLabel { get; set; }
+}
+
 public sealed class DomainEventDto
 {
     public string EventId { get; set; } = string.Empty;
     public string EventType { get; set; } = string.Empty;
     public string? ObjectTypeId { get; set; }
-    public string? ObjectId { get; set; }
-    public string? PropertyName { get; set; }
-    public string? SourceType { get; set; }
+    public string? RecordId { get; set; }
+    public ChangeAttributionDto? Attribution { get; set; }
+    public Dictionary<string, string?>? Data { get; set; }
     public string CorrelationId { get; set; } = string.Empty;
     public string? CausationId { get; set; }
     public int Depth { get; set; }
     public DateTimeOffset OccurredAt { get; set; }
-    public JsonElement? Payload { get; set; }
+
+    public string? ObjectId => RecordId;
+    public string? PropertyName => Data?.GetValueOrDefault("propertyName");
+    public string? SourceType => Attribution?.SourceType;
 }
 
 public sealed class WebhookDeliveryDto
@@ -167,46 +179,48 @@ public sealed class WebhookDeliveryDto
     public string DeliveryId { get; set; } = string.Empty;
     public string AppId { get; set; } = string.Empty;
     public string TargetUrl { get; set; } = string.Empty;
-    public string EventType { get; set; } = string.Empty;
-    public int Attempt { get; set; }
+    public string RequestBody { get; set; } = string.Empty;
+    public Dictionary<string, string> RequestHeaders { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public int AttemptNumber { get; set; }
     public int? StatusCode { get; set; }
+    public string? ResponseBody { get; set; }
     public bool Succeeded { get; set; }
-    public string? ErrorMessage { get; set; }
-    public string? SignatureV3 { get; set; }
-    public long DurationMs { get; set; }
+    public string? Error { get; set; }
     public DateTimeOffset Timestamp { get; set; }
-    public string? PayloadJson { get; set; }
+    public string? CorrelationId { get; set; }
 }
 
 public sealed class OutboxEmailDto
 {
     public string Id { get; set; } = string.Empty;
-    public string To { get; set; } = string.Empty;
-    public string From { get; set; } = string.Empty;
-    public string Subject { get; set; } = string.Empty;
-    public string Body { get; set; } = string.Empty;
+    public string Kind { get; set; } = string.Empty;
+    public string? EmailId { get; set; }
+    public string? To { get; set; }
+    public string? From { get; set; }
+    public string? Subject { get; set; }
+    public string? StatusId { get; set; }
+    public JsonElement? Payload { get; set; }
     public DateTimeOffset SentAt { get; set; }
-    public string? Source { get; set; }
+    public string? CorrelationId { get; set; }
 }
 
 public sealed class OutboxTimelineDto
 {
     public string Id { get; set; } = string.Empty;
-    public string ObjectTypeId { get; set; } = string.Empty;
-    public string ObjectId { get; set; } = string.Empty;
-    public string Header { get; set; } = string.Empty;
-    public string? Body { get; set; }
-    public DateTimeOffset Timestamp { get; set; }
+    public string EventTemplateId { get; set; } = string.Empty;
+    public string? ObjectId { get; set; }
+    public string? Email { get; set; }
+    public Dictionary<string, string>? Tokens { get; set; }
+    public DateTimeOffset OccurredAt { get; set; }
+    public string? CorrelationId { get; set; }
 }
 
 public sealed class RateLimitConfigDto
 {
     public bool Enabled { get; set; }
-    public int BurstMax { get; set; } = 100;
-    public int BurstIntervalMs { get; set; } = 10000;
-    public int DailyMax { get; set; } = 250000;
-    public int BurstRemaining { get; set; }
-    public int DailyRemaining { get; set; }
+    public int BurstLimit { get; set; } = 100;
+    public int BurstWindowMs { get; set; } = 10000;
+    public int DailyLimit { get; set; } = 250000;
 }
 
 public sealed class FaultRuleDto
@@ -227,6 +241,20 @@ public sealed class SeedInfoDto
     public string Description { get; set; } = string.Empty;
 }
 
+public sealed class QueryFilterDto
+{
+    public string PropertyName { get; set; } = string.Empty;
+    public string Operator { get; set; } = "EQ";
+    public string? Value { get; set; }
+    public string? HighValue { get; set; }
+    public List<string>? Values { get; set; }
+}
+
+public sealed class QueryFilterGroupDto
+{
+    public List<QueryFilterDto> Filters { get; set; } = [];
+}
+
 public sealed class WorkflowDto
 {
     public string Id { get; set; } = string.Empty;
@@ -240,9 +268,8 @@ public sealed class WorkflowDto
 
 public sealed class WorkflowTriggerDto
 {
-    public string Type { get; set; } = "RECORD_CREATED";
-    public string? PropertyName { get; set; }
-    public string? ExpectedValue { get; set; }
+    public List<string> EventTypes { get; set; } = ["record.created", "record.propertyChanged"];
+    public List<QueryFilterGroupDto> FilterGroups { get; set; } = [];
 }
 
 public sealed class WorkflowActionDto
@@ -250,11 +277,19 @@ public sealed class WorkflowActionDto
     public string Type { get; set; } = "SET_PROPERTY";
     public string? PropertyName { get; set; }
     public string? Value { get; set; }
-    public int DelaySeconds { get; set; }
-    public string? TargetUrl { get; set; }
-    public string? Subject { get; set; }
-    public string? Body { get; set; }
+    public decimal? Amount { get; set; }
+    public string? TargetObjectType { get; set; }
+    public Dictionary<string, string?>? Properties { get; set; }
+    public bool AssociateWithEnrolled { get; set; } = true;
     public string? ListId { get; set; }
+    public string? WebhookUrl { get; set; }
+    public string? EmailId { get; set; }
+    public string? Subject { get; set; }
+    public string? ToProperty { get; set; }
+    public int DelaySeconds { get; set; }
+    public List<QueryFilterGroupDto>? BranchFilterGroups { get; set; }
+    public List<WorkflowActionDto>? ThenActions { get; set; }
+    public List<WorkflowActionDto>? ElseActions { get; set; }
 }
 
 public sealed class WorkflowExecutionDto
@@ -263,11 +298,16 @@ public sealed class WorkflowExecutionDto
     public string WorkflowId { get; set; } = string.Empty;
     public string WorkflowName { get; set; } = string.Empty;
     public string ObjectTypeId { get; set; } = string.Empty;
-    public string ObjectId { get; set; } = string.Empty;
+    public string RecordId { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
+    public int CurrentStepIndex { get; set; }
+    public DateTimeOffset? ResumeAt { get; set; }
+    public List<string> StepsExecuted { get; set; } = [];
+    public string? Error { get; set; }
+    public string? CorrelationId { get; set; }
+    public int Depth { get; set; }
     public DateTimeOffset StartedAt { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }
-    public List<string> Logs { get; set; } = [];
 }
 
 public sealed class ListSummaryDto

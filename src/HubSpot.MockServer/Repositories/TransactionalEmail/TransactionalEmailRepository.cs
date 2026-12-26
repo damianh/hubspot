@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
 using DamianH.HubSpot.KiotaClient.Marketing.TransactionalSingleSend.V3.Models;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.TransactionalEmail;
 
-internal class TransactionalEmailRepository
+internal class TransactionalEmailRepository : ISnapshotParticipant
 {
     private readonly TimeProvider _timeProvider;
     private readonly ConcurrentDictionary<string, EmailSendStatusView> _emailSends = new();
@@ -11,7 +13,8 @@ internal class TransactionalEmailRepository
     private int _emailSendCounter;
     private int _smtpTokenCounter;
 
-
+    public int Order => 61;
+    public string SnapshotKey => "transactionalEmails";
 
     public TransactionalEmailRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
@@ -163,4 +166,104 @@ internal class TransactionalEmailRepository
     }
 
     public bool DeleteSmtpToken(string tokenId) => _smtpTokens.TryRemove(tokenId, out _);
+
+    private static readonly JsonSerializerOptions SnapshotOptions = new(JsonSerializerDefaults.Web);
+
+    public JsonElement ExportSnapshot()
+    {
+        var dto = new TransactionalEmailSnapshot(
+            Volatile.Read(ref _emailSendCounter),
+            Volatile.Read(ref _smtpTokenCounter),
+            _emailSends.Values.Select(s => new EmailSendStatusSnapshot(
+                s.StatusId ?? string.Empty,
+                s.Status?.ToString(),
+                s.SendResult?.ToString(),
+                s.RequestedAt,
+                s.StartedAt,
+                s.CompletedAt,
+                s.EventId?.Id,
+                s.EventId?.Created)).ToList(),
+            _smtpTokens.Values.Select(t => new SmtpTokenSnapshot(
+                t.Id ?? string.Empty,
+                t.CampaignName,
+                t.EmailCampaignId,
+                t.CreateContact,
+                t.Password,
+                t.CreatedAt,
+                t.CreatedBy)).ToList());
+        return JsonSerializer.SerializeToElement(dto, SnapshotOptions);
+    }
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        Reset();
+        var dto = state.Deserialize<TransactionalEmailSnapshot>(SnapshotOptions);
+        if (dto is null) return;
+
+        Interlocked.Exchange(ref _emailSendCounter, dto.EmailSendCounter);
+        Interlocked.Exchange(ref _smtpTokenCounter, dto.SmtpTokenCounter);
+
+        foreach (var s in dto.EmailSends)
+        {
+            if (string.IsNullOrEmpty(s.StatusId)) continue;
+            _emailSends[s.StatusId] = new EmailSendStatusView
+            {
+                StatusId = s.StatusId,
+                Status = Enum.TryParse<EmailSendStatusView_status>(s.Status, true, out var st) ? st : EmailSendStatusView_status.COMPLETE,
+                SendResult = Enum.TryParse<EmailSendStatusView_sendResult>(s.SendResult, true, out var sr) ? sr : EmailSendStatusView_sendResult.SENT,
+                RequestedAt = s.RequestedAt,
+                StartedAt = s.StartedAt,
+                CompletedAt = s.CompletedAt,
+                EventId = s.EventId.HasValue ? new EventIdView { Id = s.EventId.Value, Created = s.EventCreated } : null
+            };
+        }
+
+        foreach (var t in dto.SmtpTokens)
+        {
+            if (string.IsNullOrEmpty(t.Id)) continue;
+            _smtpTokens[t.Id] = new SmtpApiTokenView
+            {
+                Id = t.Id,
+                CampaignName = t.CampaignName,
+                EmailCampaignId = t.EmailCampaignId,
+                CreateContact = t.CreateContact,
+                Password = t.Password,
+                CreatedAt = t.CreatedAt,
+                CreatedBy = t.CreatedBy
+            };
+        }
+    }
+
+    public void Reset()
+    {
+        _emailSends.Clear();
+        _smtpTokens.Clear();
+        Interlocked.Exchange(ref _emailSendCounter, 0);
+        Interlocked.Exchange(ref _smtpTokenCounter, 0);
+    }
+
+    private sealed record EmailSendStatusSnapshot(
+        string StatusId,
+        string? Status,
+        string? SendResult,
+        DateTimeOffset? RequestedAt,
+        DateTimeOffset? StartedAt,
+        DateTimeOffset? CompletedAt,
+        Guid? EventId,
+        DateTimeOffset? EventCreated);
+
+    private sealed record SmtpTokenSnapshot(
+        string Id,
+        string? CampaignName,
+        string? EmailCampaignId,
+        bool? CreateContact,
+        string? Password,
+        DateTimeOffset? CreatedAt,
+        string? CreatedBy);
+
+    private sealed record TransactionalEmailSnapshot(
+        int EmailSendCounter,
+        int SmtpTokenCounter,
+        List<EmailSendStatusSnapshot> EmailSends,
+        List<SmtpTokenSnapshot> SmtpTokens);
 }

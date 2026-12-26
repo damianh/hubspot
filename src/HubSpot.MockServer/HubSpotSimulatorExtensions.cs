@@ -201,6 +201,9 @@ public static class HubSpotSimulatorExtensions
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<UiExtensionRegistry>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<DomainEventBus>());
         services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<SimulatorOutbox>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<FileRepository>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<TransactionalEmailRepository>());
+        services.AddSingleton<ISnapshotParticipant>(sp => sp.GetRequiredService<PropertyValidationRepository>());
 
         // Event subscribers
         services.AddSingleton<IDomainEventSubscriber>(sp => sp.GetRequiredService<CalculatedPropertyEngine>());

@@ -61,7 +61,7 @@
     <div class="hs-topbar-right">
         @if (State.Metadata.RateLimit.Enabled)
         {
-            <span class="hs-tag hs-tag-warning" title="Rate limiting active">RL: @State.Metadata.RateLimit.BurstRemaining/@State.Metadata.RateLimit.BurstMax</span>
+            <span class="hs-tag hs-tag-warning" title="Rate limiting active">RL: @State.Metadata.RateLimit.BurstLimit/@(State.Metadata.RateLimit.BurstWindowMs)ms</span>
         }
         @if (State.Metadata.FaultRules.Any(r => r.Enabled))
         {

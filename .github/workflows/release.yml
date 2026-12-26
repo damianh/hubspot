@@ -106,9 +106,10 @@ jobs:
           --configuration Release \
           -t:PublishContainer \
           -p:Version="$VERSION" \
-          -p:RuntimeIdentifiers="linux-x64;linux-arm64" \
+          -p:RuntimeIdentifiers="linux-x64%3Blinux-arm64" \
+          -p:ContainerRuntimeIdentifiers="linux-x64%3Blinux-arm64" \
           -p:ContainerRegistry=ghcr.io \
-          -p:ContainerImageTags="$VERSION;latest"
+          -p:ContainerImageTags="$VERSION%3Blatest"
     
     - name: NuGet login
       if: ${{ inputs.push_to_nuget }}

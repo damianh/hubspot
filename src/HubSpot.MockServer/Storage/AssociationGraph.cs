@@ -152,6 +152,11 @@ public sealed class AssociationGraph : ISnapshotParticipant
             var inverseLabel = inverseSpec?.Label ?? inverseSpec?.Name ?? effectiveLabel;
             var inverseIsPrimary = inverseSpec?.IsPrimary ?? false;
 
+            if (inverseIsPrimary)
+            {
+                RemoveExistingPrimaryInternal(toTypeId, toObjectId, fromTypeId, fromObjectId, inverseTypeId);
+            }
+
             var reciprocal = new AssociationEdge(
                 toTypeId,
                 toObjectId,
@@ -415,10 +420,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
                             string.Equals(t.ToObjectTypeId, toId, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-            // Always return custom types registered for this pair plus fallback standard list if pair has none
-            return matching.Count > 0
-                ? matching
-                : _customTypes.Values.ToList();
+            return matching;
         }
     }
 

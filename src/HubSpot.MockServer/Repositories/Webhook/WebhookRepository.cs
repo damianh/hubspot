@@ -37,6 +37,8 @@ internal class WebhookRepository : ISnapshotParticipant
     public void ImportSnapshot(JsonElement state)
     {
         Reset();
+        var maxId = 0;
+
         if (state.TryGetProperty("settings", out var settingsEl) && settingsEl.ValueKind == JsonValueKind.Object)
         {
             foreach (var appProp in settingsEl.EnumerateObject())
@@ -52,6 +54,67 @@ internal class WebhookRepository : ISnapshotParticipant
                     });
                 }
             }
+        }
+
+        if (state.TryGetProperty("subscriptions", out var subsEl) && subsEl.ValueKind == JsonValueKind.Object)
+        {
+            var now = _timeProvider.GetUtcNow();
+            foreach (var appProp in subsEl.EnumerateObject())
+            {
+                if (appProp.Value.ValueKind != JsonValueKind.Array) continue;
+                var appSubscriptions = _subscriptions.GetOrAdd(appProp.Name, _ => new ConcurrentDictionary<string, SubscriptionResponse>());
+                foreach (var subEl in appProp.Value.EnumerateArray())
+                {
+                    var id = subEl.TryGetProperty("id", out var idEl) ? idEl.GetString() : null;
+                    if (string.IsNullOrWhiteSpace(id))
+                    {
+                        id = Interlocked.Increment(ref _subscriptionCounter).ToString();
+                    }
+                    else if (int.TryParse(id, out var numericId) && numericId > maxId)
+                    {
+                        maxId = numericId;
+                    }
+
+                    SubscriptionResponse_eventType? eventType = null;
+                    if (subEl.TryGetProperty("eventType", out var etEl) && etEl.ValueKind == JsonValueKind.String)
+                    {
+                        var etStr = etEl.GetString();
+                        if (!string.IsNullOrWhiteSpace(etStr))
+                        {
+                            if (Enum.TryParse<SubscriptionResponse_eventType>(etStr, ignoreCase: true, out var parsedEt))
+                            {
+                                eventType = parsedEt;
+                            }
+                            else
+                            {
+                                eventType = MapEventType(etStr);
+                            }
+                        }
+                    }
+
+                    var subscription = new SubscriptionResponse
+                    {
+                        Id = id,
+                        EventType = eventType,
+                        ObjectTypeId = subEl.TryGetProperty("objectTypeId", out var otEl) ? otEl.GetString() : null,
+                        PropertyName = subEl.TryGetProperty("propertyName", out var pnEl) ? pnEl.GetString() : null,
+                        Active = !subEl.TryGetProperty("active", out var actEl) || actEl.ValueKind != JsonValueKind.False,
+                        CreatedAt = now,
+                        UpdatedAt = now
+                    };
+
+                    appSubscriptions[id] = subscription;
+                }
+            }
+        }
+
+        if (state.TryGetProperty("subscriptionCounter", out var counterEl) && counterEl.TryGetInt32(out var counter))
+        {
+            _subscriptionCounter = Math.Max(counter, maxId);
+        }
+        else if (maxId > _subscriptionCounter)
+        {
+            _subscriptionCounter = maxId;
         }
     }
 

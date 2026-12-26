@@ -238,6 +238,11 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
         ChangeAttribution? attribution = null)
     {
         var source = attribution ?? ChangeAttribution.Merge;
+        if (string.Equals(primaryRecordId, secondaryRecordId, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
         lock (_lock)
         {
             if (!_partitions.TryGetValue(objectTypeId, out var partition) ||

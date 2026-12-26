@@ -13,14 +13,16 @@
             <div style="padding: 0; background: #fff;">
                 @if (!string.IsNullOrWhiteSpace(modal.HtmlPreview))
                 {
-                    <iframe title="@modal.Title"
+                    <iframe id="hs-sim-iframe-modal"
+                            title="@modal.Title"
                             sandbox="allow-scripts allow-forms"
                             srcdoc="@modal.HtmlPreview"
                             style="width: 100%; height: @(modal.Height)px; border: 0; display: block;"></iframe>
                 }
                 else
                 {
-                    <iframe title="@modal.Title"
+                    <iframe id="hs-sim-iframe-modal"
+                            title="@modal.Title"
                             sandbox="allow-scripts allow-forms allow-same-origin"
                             src="@modal.Uri"
                             style="width: 100%; height: @(modal.Height)px; border: 0; display: block;"></iframe>

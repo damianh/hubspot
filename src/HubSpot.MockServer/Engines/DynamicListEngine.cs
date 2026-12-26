@@ -41,6 +41,15 @@ internal sealed class DynamicListEngine(
             ? null
             : records.TryGet(domainEvent.ObjectTypeId, domainEvent.RecordId);
 
+        string? mergedSecondaryId = null;
+        if (domainEvent.EventType == "record.merged" &&
+            domainEvent.Data is not null &&
+            domainEvent.Data.TryGetValue("mergedObjectId", out var secondary) &&
+            !string.IsNullOrWhiteSpace(secondary))
+        {
+            mergedSecondaryId = secondary;
+        }
+
         foreach (var list in dynamicLists)
         {
             if (list.Id is null) continue;
@@ -49,6 +58,20 @@ internal sealed class DynamicListEngine(
             var shouldBeMember = record is not null && predicate(record);
             var currentMembers = listRepository.GetMemberships(list.Id).ToHashSet(StringComparer.Ordinal);
             var isMember = currentMembers.Contains(domainEvent.RecordId);
+
+            if (mergedSecondaryId is not null && currentMembers.Contains(mergedSecondaryId))
+            {
+                listRepository.RemoveMemberships(list.Id, [mergedSecondaryId]);
+                eventBus.Publish(
+                    "list.membership.removed",
+                    ChangeAttribution.Workflow,
+                    domainEvent.ObjectTypeId,
+                    mergedSecondaryId,
+                    new Dictionary<string, string?> { ["listId"] = list.Id, ["listName"] = list.Name },
+                    correlationId: context.CorrelationId,
+                    causationId: domainEvent.EventId,
+                    depth: domainEvent.Depth + 1);
+            }
 
             if (shouldBeMember && !isMember)
             {

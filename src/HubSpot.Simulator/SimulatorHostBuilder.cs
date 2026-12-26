@@ -11,11 +11,12 @@ public static class SimulatorHostBuilder
         Action<WebApplicationBuilder>? configureBuilder = null)
     {
         var parsed = ParseArguments(args);
-        var builder = WebApplication.CreateBuilder(args);
+        var builder = WebApplication.CreateBuilder(parsed.RemainingArgs);
 
         if (parsed.Port.HasValue)
         {
-            builder.WebHost.UseUrls($"http://127.0.0.1:{parsed.Port.Value}");
+            var host = parsed.Port.Value == 0 ? "127.0.0.1" : "0.0.0.0";
+            builder.WebHost.UseUrls($"http://{host}:{parsed.Port.Value}");
         }
         else if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")) &&
                  string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("URLS")))
@@ -47,6 +48,18 @@ public static class SimulatorHostBuilder
             app.UseWebAssemblyDebugging();
         }
 
+        // Enforce strict CSP on the UI Extension Web Worker so extension code cannot open sockets or sub-workers
+        app.Use(async (ctx, next) =>
+        {
+            if (string.Equals(ctx.Request.Path.Value, "/js/ui-extension-worker.js", StringComparison.OrdinalIgnoreCase))
+            {
+                ctx.Response.Headers.ContentSecurityPolicy =
+                    "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'; worker-src 'none'; child-src 'none'";
+            }
+
+            await next();
+        });
+
         app.UseBlazorFrameworkFiles();
         app.UseStaticFiles();
         app.MapHubSpotSimulator();
@@ -64,16 +77,23 @@ public static class SimulatorHostBuilder
         var rateLimit = ParseBoolEnv("HUBSPOT_SIM_RATE_LIMIT");
         var extensions = Environment.GetEnvironmentVariable("HUBSPOT_SIM_EXTENSIONS");
         var portalId = ParseLongEnv("HUBSPOT_SIM_PORTAL_ID");
+        var remaining = new List<string>(args.Length);
 
         for (var i = 0; i < args.Length; i++)
         {
             var arg = args[i];
-            string? NextVal() => i + 1 < args.Length ? args[++i] : null;
+            var eqIdx = arg.IndexOf('=');
+            var flag = eqIdx > 0 ? arg[..eqIdx] : arg;
+            var inlineVal = eqIdx > 0 ? arg[(eqIdx + 1)..] : null;
+            string? NextVal() => inlineVal ?? (i + 1 < args.Length ? args[++i] : null);
 
-            switch (arg)
+            switch (flag)
             {
-                case "--port" when int.TryParse(NextVal(), out var p):
-                    port = p;
+                case "--port":
+                    if (int.TryParse(NextVal(), out var p))
+                    {
+                        port = p;
+                    }
                     break;
                 case "--seed":
                     seed = NextVal();
@@ -81,11 +101,21 @@ public static class SimulatorHostBuilder
                 case "--snapshot":
                     snapshot = NextVal();
                     break;
-                case "--strict-validation" when bool.TryParse(NextVal(), out var s):
-                    strict = s;
+                case "--strict-validation":
+                    if (bool.TryParse(NextVal(), out var s))
+                    {
+                        strict = s;
+                    }
                     break;
                 case "--rate-limit":
-                    if (i + 1 < args.Length && bool.TryParse(args[i + 1], out var rl))
+                    if (inlineVal is not null)
+                    {
+                        if (bool.TryParse(inlineVal, out var rlInline))
+                        {
+                            rateLimit = rlInline;
+                        }
+                    }
+                    else if (i + 1 < args.Length && bool.TryParse(args[i + 1], out var rl))
                     {
                         rateLimit = rl;
                         i++;
@@ -98,13 +128,19 @@ public static class SimulatorHostBuilder
                 case "--extensions":
                     extensions = NextVal();
                     break;
-                case "--portal-id" when long.TryParse(NextVal(), out var pid):
-                    portalId = pid;
+                case "--portal-id":
+                    if (long.TryParse(NextVal(), out var pid))
+                    {
+                        portalId = pid;
+                    }
+                    break;
+                default:
+                    remaining.Add(arg);
                     break;
             }
         }
 
-        return new ParsedSimArgs(port, seed, snapshot, strict, rateLimit, extensions, portalId);
+        return new ParsedSimArgs(port, seed, snapshot, strict, rateLimit, extensions, portalId, remaining.ToArray());
     }
 
     private static int? ParseIntEnv(string key) =>
@@ -123,5 +159,6 @@ public static class SimulatorHostBuilder
         bool? StrictValidation,
         bool? EnableRateLimiting,
         string? ExtensionsDirectory,
-        long? PortalId);
+        long? PortalId,
+        string[] RemainingArgs);
 }
