@@ -208,6 +208,34 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
                 }
             }
 
+            var initialPropertyList = initialProperties?.ToList();
+            if (initialPropertyList != null)
+            {
+                var seenPropertyNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var prop in initialPropertyList)
+                {
+                    if (string.IsNullOrWhiteSpace(prop.Name))
+                    {
+                        throw new ArgumentException("Property name is required.", nameof(initialProperties));
+                    }
+
+                    var propName = prop.Name.Trim();
+                    if (ObjectTypeCatalog.SystemPropertyNames.Contains(propName))
+                    {
+                        throw new InvalidOperationException(
+                            $"Property '{propName}' is a reserved system property and cannot be defined on schema '{normalizedName}'.");
+                    }
+
+                    if (!seenPropertyNames.Add(propName))
+                    {
+                        throw new InvalidOperationException(
+                            $"Duplicate property '{propName}' in schema '{normalizedName}'.");
+                    }
+
+                    prop.Name = propName;
+                }
+            }
+
             var now = _timeProvider.GetUtcNow();
             var id = $"2-{_nextCustomSchemaId++}";
             var def = new ObjectTypeDefinition
@@ -240,10 +268,10 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
             ObjectTypeCatalog.SeedSystemProperties(this, id, now);
 
             // Auto-seed primaryDisplayProperty & requiredProperties if not explicitly supplied
-            if (initialProperties != null)
+            if (initialPropertyList != null)
             {
                 var order = 10;
-                foreach (var prop in initialProperties)
+                foreach (var prop in initialPropertyList)
                 {
                     prop.ObjectTypeId = id;
                     prop.DisplayOrder = prop.DisplayOrder == 0 ? order++ : prop.DisplayOrder;

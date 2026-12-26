@@ -1338,4 +1338,100 @@ public class SimulatorReviewFixesTests
         wfResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         server.Workflows.GetAllWorkflows().ShouldNotContain(w => w.Name == "Invalid Op Workflow");
     }
+
+    [Fact]
+    public async Task CustomSchemaApi_rejects_reserved_system_properties_without_registering_partial_schema()
+    {
+        await using var server = await HubSpotMockServer.StartNew(opts => opts.StrictValidation = true);
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var reservedResp = await http.PostAsJsonAsync("/crm/v3/schemas", new
+        {
+            name = "vehicles",
+            labels = new Dictionary<string, string> { ["singular"] = "Vehicle", ["plural"] = "Vehicles" },
+            primaryDisplayProperty = "vin",
+            properties = new[]
+            {
+                new { name = "vin", label = "VIN", type = "string", fieldType = "text" },
+                new { name = "hs_object_id", label = "Hijacked ID", type = "string", fieldType = "text" }
+            }
+        }, TestContext.Current.CancellationToken);
+        reservedResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // Failed creation must not leave behind a partially registered schema
+        server.Registry.GetObjectType("vehicles").ShouldBeNull();
+
+        // Duplicate initial property names are also rejected cleanly without leaving partial state
+        var duplicateResp = await http.PostAsJsonAsync("/crm/v3/schemas", new
+        {
+            name = "vehicles",
+            labels = new Dictionary<string, string> { ["singular"] = "Vehicle", ["plural"] = "Vehicles" },
+            primaryDisplayProperty = "vin",
+            properties = new[]
+            {
+                new { name = "vin", label = "VIN", type = "string", fieldType = "text" },
+                new { name = "VIN", label = "Duplicate VIN", type = "string", fieldType = "text" }
+            }
+        }, TestContext.Current.CancellationToken);
+        duplicateResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        server.Registry.GetObjectType("vehicles").ShouldBeNull();
+
+        // Valid creation after rejected attempts succeeds and keeps hs_object_id read-only
+        var validResp = await http.PostAsJsonAsync("/crm/v3/schemas", new
+        {
+            name = "vehicles",
+            labels = new Dictionary<string, string> { ["singular"] = "Vehicle", ["plural"] = "Vehicles" },
+            primaryDisplayProperty = "vin",
+            properties = new[]
+            {
+                new { name = "vin", label = "VIN", type = "string", fieldType = "text" }
+            }
+        }, TestContext.Current.CancellationToken);
+        validResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var schemaDef = server.Registry.GetObjectType("vehicles");
+        schemaDef.ShouldNotBeNull();
+        server.Registry.GetProperty(schemaDef.ObjectTypeId, "hs_object_id")!.ReadOnlyValue.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task SimulatorApiClient_SearchListsAsync_returns_created_lists_and_member_counts()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "vip@example.com",
+            ["lifecyclestage"] = "customer"
+        }).Value!.Id;
+
+        var createResp = await http.PostAsJsonAsync("/crm/v3/lists", new
+        {
+            name = "VIP Customers",
+            objectTypeId = "0-1",
+            processingType = "MANUAL"
+        }, TestContext.Current.CancellationToken);
+        createResp.EnsureSuccessStatusCode();
+        var created = await createResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var listId = created.GetProperty("listId").GetString()!;
+
+        var api = new DamianH.HubSpot.Simulator.Client.Services.SimulatorApiClient(http);
+        (await api.AddListMembersAsync(listId, [contactId])).ShouldBeTrue();
+
+        var all = await api.SearchListsAsync();
+        all.Count.ShouldBe(1);
+        all[0].ListId.ShouldBe(listId);
+        all[0].Name.ShouldBe("VIP Customers");
+        all[0].Size.ShouldBe(1);
+
+        var filtered = await api.SearchListsAsync("vip");
+        filtered.Count.ShouldBe(1);
+
+        var nonMatching = await api.SearchListsAsync("does-not-exist");
+        nonMatching.ShouldBeEmpty();
+
+        (await api.RemoveListMembersAsync(listId, [contactId])).ShouldBeTrue();
+        (await api.SearchListsAsync())[0].Size.ShouldBe(0);
+    }
 }

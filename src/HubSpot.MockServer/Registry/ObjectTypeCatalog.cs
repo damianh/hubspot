@@ -509,6 +509,16 @@ internal static class ObjectTypeCatalog
         }
     }
 
+    internal static IReadOnlySet<string> SystemPropertyNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "hs_object_id",
+        "createdate",
+        "hs_lastmodifieddate",
+        "lastmodifieddate",
+        "hs_merged_object_ids",
+        "hubspot_owner_id"
+    };
+
     internal static void SeedSystemProperties(ObjectTypeRegistry registry, string objectTypeId, DateTimeOffset now)
     {
         registry.SeedProperty(new PropertyMetadata

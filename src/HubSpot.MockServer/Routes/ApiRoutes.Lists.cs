@@ -26,6 +26,7 @@ internal static partial class ApiRoutes
                     name = l.Name,
                     objectTypeId = l.ObjectTypeId,
                     processingType = l.ProcessingType,
+                    size = l.Id is not null ? repo.GetMemberships(l.Id).Count() : 0,
                     createdAt = l.CreatedAt,
                     updatedAt = l.UpdatedAt,
                     filterBranch = l.FilterBranch

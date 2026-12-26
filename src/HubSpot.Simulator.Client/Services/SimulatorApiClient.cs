@@ -181,7 +181,7 @@ public sealed class SimulatorApiClient(HttpClient http)
     // --- Lists ---
     public async Task<List<ListSummaryDto>> SearchListsAsync(string? query = null)
     {
-        var resp = await http.PostAsJsonAsync("/crm/v3/lists/search", new { query = query ?? string.Empty, count = 100 });
+        var resp = await http.GetAsync("/crm/v3/lists/");
         if (!resp.IsSuccessStatusCode) return [];
         var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(JsonOptions);
         var result = new List<ListSummaryDto>();
@@ -189,14 +189,18 @@ public sealed class SimulatorApiClient(HttpClient http)
         {
             foreach (var item in listsEl.EnumerateArray())
             {
-                result.Add(new ListSummaryDto
+                var dto = new ListSummaryDto
                 {
                     ListId = item.TryGetProperty("listId", out var lid) ? lid.ToString() : string.Empty,
                     Name = item.TryGetProperty("name", out var n) ? n.GetString() ?? string.Empty : string.Empty,
                     ObjectTypeId = item.TryGetProperty("objectTypeId", out var ot) ? ot.GetString() ?? "0-1" : "0-1",
                     ProcessingType = item.TryGetProperty("processingType", out var pt) ? pt.GetString() ?? "MANUAL" : "MANUAL",
                     Size = item.TryGetProperty("size", out var sz) && sz.TryGetInt32(out var s) ? s : 0
-                });
+                };
+                if (string.IsNullOrWhiteSpace(query) || dto.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.Add(dto);
+                }
             }
         }
         return result;
@@ -262,13 +266,13 @@ public sealed class SimulatorApiClient(HttpClient http)
 
     public async Task<bool> AddListMembersAsync(string listId, List<string> recordIds)
     {
-        var resp = await http.PutAsJsonAsync($"/crm/v3/lists/{Uri.EscapeDataString(listId)}/memberships/add", recordIds);
+        var resp = await http.PutAsJsonAsync($"/crm/v3/lists/{Uri.EscapeDataString(listId)}/memberships/add", new { recordIds });
         return resp.IsSuccessStatusCode;
     }
 
     public async Task<bool> RemoveListMembersAsync(string listId, List<string> recordIds)
     {
-        var resp = await http.PutAsJsonAsync($"/crm/v3/lists/{Uri.EscapeDataString(listId)}/memberships/remove", recordIds);
+        var resp = await http.PutAsJsonAsync($"/crm/v3/lists/{Uri.EscapeDataString(listId)}/memberships/remove", new { recordIds });
         return resp.IsSuccessStatusCode;
     }
 
