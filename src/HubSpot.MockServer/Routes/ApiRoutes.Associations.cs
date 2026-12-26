@@ -558,15 +558,21 @@ internal static partial class ApiRoutes
         }
 
         private static IResult ArchiveAssociationsV202509(
+            HttpContext context,
             [FromRoute] string fromObjectType,
             [FromRoute] string toObjectType,
             [FromBody] BatchAssociationArchiveRequest request,
-            AssociationRepository repo)
+            CommandBus commandBus)
         {
-            var inputs = request.Inputs.SelectMany(input =>
-                input.To.Select(to => (input.From.Id, to.Id)));
+            var attribution = ChangeAttribution.FromHttpContext(context);
+            foreach (var input in request.Inputs)
+            {
+                foreach (var to in input.To)
+                {
+                    commandBus.DeleteAssociation(fromObjectType, input.From.Id, toObjectType, to.Id, null, attribution);
+                }
+            }
 
-            repo.DeleteBatch(inputs, fromObjectType, toObjectType);
             return Results.NoContent();
         }
 
