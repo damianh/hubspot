@@ -39,6 +39,14 @@ Calendar versions indicate release timing, **not backwards compatibility**.
 Review release notes before upgrading, particularly when generated HubSpot APIs
 have changed or been removed.
 
+## CI tests
+
+CI runs on pull requests, pushes to `main`, and manual dispatch. For a branch
+without a pull request, use **Run workflow** to validate it on demand.
+The `test-reports` artifact contains xUnit XML reports with per-test durations.
+Tests in different xUnit classes run in parallel by default; mock server
+integration tests use a fresh server and in-memory state for each test.
+
 ## Quick Start
 
 ### Using the HubSpot Client
