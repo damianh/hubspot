@@ -88,6 +88,7 @@ public static class HubSpotSimulatorExtensions
 
         services
             .AddSingleton(options)
+            .AddSingleton<PortalConcurrencyGate>()
             .AddSingleton(_ => new SimulatorClock(options.TimeProvider))
             .AddSingleton<TimeProvider>(sp => sp.GetRequiredService<SimulatorClock>())
             .AddSingleton<ObjectTypeRegistry>()
@@ -100,6 +101,7 @@ public static class HubSpotSimulatorExtensions
             .AddSingleton<CalculatedPropertyEngine>()
             .AddSingleton<DynamicListEngine>()
             .AddSingleton(sp => new WorkflowEngine(
+                sp.GetRequiredService<PortalConcurrencyGate>(),
                 sp.GetRequiredService<ObjectTypeRegistry>(),
                 sp.GetRequiredService<CrmRecordStore>(),
                 sp.GetRequiredService<AssociationGraph>(),
@@ -121,6 +123,7 @@ public static class HubSpotSimulatorExtensions
                 sp.GetRequiredService<CrmRecordStore>(),
                 sp.GetRequiredService<CrmCardRepository>()))
             .AddSingleton(sp => new SeedCatalog(
+                sp.GetRequiredService<PortalConcurrencyGate>(),
                 sp.GetRequiredService<PortalState>(),
                 sp.GetRequiredService<ObjectTypeRegistry>(),
                 sp.GetRequiredService<CommandBus>(),
@@ -233,6 +236,9 @@ public static class HubSpotSimulatorExtensions
 
     public static WebApplication MapHubSpotSimulator(this WebApplication app)
     {
+        // Portal-wide concurrency gate (coordinates API requests against exclusive snapshot/reset/seed operations)
+        app.UseMiddleware<SimulatorConcurrencyMiddleware>();
+
         // Policy middleware (rate limiting + fault injection; skips /_sim and UI paths)
         app.UseMiddleware<SimulatorPolicyMiddleware>();
 

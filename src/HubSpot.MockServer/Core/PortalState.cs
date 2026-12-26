@@ -13,16 +13,18 @@ public sealed class PortalState
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    private readonly Lock _lock = new();
+    private readonly PortalConcurrencyGate _gate;
     private readonly List<ISnapshotParticipant> _participants;
     private readonly SimulatorClock _clock;
     private readonly HubSpotSimulatorOptions _options;
 
     public PortalState(
+        PortalConcurrencyGate gate,
         SimulatorClock clock,
         HubSpotSimulatorOptions options,
         IEnumerable<ISnapshotParticipant> participants)
     {
+        _gate = gate;
         _clock = clock;
         _options = options;
         _participants = participants
@@ -35,10 +37,8 @@ public sealed class PortalState
 
     public PortalSnapshot ExportSnapshot()
     {
-        lock (_lock)
-        {
-            return ExportSnapshotCore();
-        }
+        using var _ = _gate.EnterWrite();
+        return ExportSnapshotCore();
     }
 
     public string ExportJson() => JsonSerializer.Serialize(ExportSnapshot(), SnapshotJsonOptions);
@@ -51,18 +51,16 @@ public sealed class PortalState
             throw new InvalidOperationException("Snapshot sections object is required.");
         }
 
-        lock (_lock)
+        using var _ = _gate.EnterWrite();
+        var previous = ExportSnapshotCore();
+        try
         {
-            var previous = ExportSnapshotCore();
-            try
-            {
-                ApplySnapshotCore(snapshot, alwaysRestorePortalId: false);
-            }
-            catch
-            {
-                ApplySnapshotCore(previous, alwaysRestorePortalId: true);
-                throw;
-            }
+            ApplySnapshotCore(snapshot, alwaysRestorePortalId: false);
+        }
+        catch
+        {
+            ApplySnapshotCore(previous, alwaysRestorePortalId: true);
+            throw;
         }
     }
 
@@ -120,15 +118,13 @@ public sealed class PortalState
 
     public void Reset()
     {
-        lock (_lock)
+        using var _ = _gate.EnterWrite();
+        foreach (var participant in _participants)
         {
-            foreach (var participant in _participants)
-            {
-                participant.Reset();
-            }
-
-            _clock.Reset();
+            participant.Reset();
         }
+
+        _clock.Reset();
     }
 
     public IReadOnlyList<string> GetParticipantKeys() =>

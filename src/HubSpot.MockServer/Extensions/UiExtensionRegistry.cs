@@ -7,11 +7,12 @@ namespace DamianH.HubSpot.MockServer.Extensions;
 
 public sealed class UiExtensionRegistry : ISnapshotParticipant
 {
+    private readonly Lock _lock = new();
     private readonly ObjectTypeRegistry _objectTypes;
     private readonly HubSpotSimulatorOptions _options;
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, UiExtensionApp> _apps = new(StringComparer.OrdinalIgnoreCase);
-    private readonly ConcurrentDictionary<string, UiExtensionDefinition> _extensions = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, UiExtensionApp> _apps = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, UiExtensionDefinition> _extensions = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentQueue<ExtensionLogEntry> _logs = new();
     private const int MaxLogs = 500;
 
@@ -34,9 +35,21 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
 
     public string SnapshotKey => "uiExtensions";
 
-    public IReadOnlyList<UiExtensionApp> ListApps() => _apps.Values.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    public IReadOnlyList<UiExtensionApp> ListApps()
+    {
+        lock (_lock)
+        {
+            return _apps.Values.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+    }
 
-    public UiExtensionApp? GetApp(string appId) => _apps.GetValueOrDefault(appId);
+    public UiExtensionApp? GetApp(string appId)
+    {
+        lock (_lock)
+        {
+            return _apps.GetValueOrDefault(appId);
+        }
+    }
 
     public IReadOnlyList<UiExtensionDefinition> ListExtensions(string? location = null, string? objectTypeId = null)
     {
@@ -44,21 +57,35 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
             ? null
             : _objectTypes.ResolveOrFallback(objectTypeId);
 
-        return _extensions.Values
-            .Where(e => string.IsNullOrWhiteSpace(location) || string.Equals(e.Location, location, StringComparison.OrdinalIgnoreCase))
-            .Where(e => canonical is null ||
-                        e.ObjectTypes.Count == 0 ||
-                        e.ObjectTypes.Contains("*", StringComparer.OrdinalIgnoreCase) ||
-                        e.ObjectTypes.Contains(canonical, StringComparer.OrdinalIgnoreCase))
-            .OrderBy(e => e.IsBuiltIn ? 1 : 0)
-            .ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        lock (_lock)
+        {
+            return _extensions.Values
+                .Where(e => string.IsNullOrWhiteSpace(location) || string.Equals(e.Location, location, StringComparison.OrdinalIgnoreCase))
+                .Where(e => canonical is null ||
+                            e.ObjectTypes.Count == 0 ||
+                            e.ObjectTypes.Contains("*", StringComparer.OrdinalIgnoreCase) ||
+                            e.ObjectTypes.Contains(canonical, StringComparer.OrdinalIgnoreCase))
+                .OrderBy(e => e.IsBuiltIn ? 1 : 0)
+                .ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
     }
 
-    public UiExtensionDefinition? GetExtension(string appId, string uid) =>
-        _extensions.GetValueOrDefault(ExtKey(appId, uid));
+    public UiExtensionDefinition? GetExtension(string appId, string uid)
+    {
+        lock (_lock)
+        {
+            return _extensions.GetValueOrDefault(ExtKey(appId, uid));
+        }
+    }
 
-    public void RegisterApp(UiExtensionApp app) => _apps[app.AppId] = app;
+    public void RegisterApp(UiExtensionApp app)
+    {
+        lock (_lock)
+        {
+            _apps[app.AppId] = app;
+        }
+    }
 
     public void RegisterExtension(UiExtensionDefinition ext)
     {
@@ -67,28 +94,34 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        if (!_apps.ContainsKey(ext.AppId))
+        lock (_lock)
         {
-            _apps[ext.AppId] = new UiExtensionApp
+            if (!_apps.ContainsKey(ext.AppId))
             {
-                AppId = ext.AppId,
-                Uid = ext.AppId,
-                Name = ext.AppId
-            };
-        }
+                _apps[ext.AppId] = new UiExtensionApp
+                {
+                    AppId = ext.AppId,
+                    Uid = ext.AppId,
+                    Name = ext.AppId
+                };
+            }
 
-        _extensions[ExtKey(ext.AppId, ext.Uid)] = ext;
+            _extensions[ExtKey(ext.AppId, ext.Uid)] = ext;
+        }
     }
 
     public bool RemoveApp(string appId)
     {
-        var removed = _apps.TryRemove(appId, out _);
-        foreach (var key in _extensions.Keys.Where(k => k.StartsWith($"{appId}:", StringComparison.OrdinalIgnoreCase)).ToList())
+        lock (_lock)
         {
-            _extensions.TryRemove(key, out _);
-            removed = true;
+            var removed = _apps.Remove(appId);
+            foreach (var key in _extensions.Keys.Where(k => k.StartsWith($"{appId}:", StringComparison.OrdinalIgnoreCase)).ToList())
+            {
+                _extensions.Remove(key);
+                removed = true;
+            }
+            return removed;
         }
-        return removed;
     }
 
     public string? GetExtensionSource(string appId, string uid)
@@ -310,45 +343,56 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
         };
     }
 
-    public JsonElement ExportSnapshot() =>
-        JsonSerializer.SerializeToElement(new
+    public JsonElement ExportSnapshot()
+    {
+        lock (_lock)
         {
-            apps = _apps.Values.Where(a => !a.IsBuiltIn).ToList(),
-            extensions = _extensions.Values.Where(e => !e.IsBuiltIn).ToList()
-        });
+            return JsonSerializer.SerializeToElement(new
+            {
+                apps = _apps.Values.Where(a => !a.IsBuiltIn).ToList(),
+                extensions = _extensions.Values.Where(e => !e.IsBuiltIn).ToList()
+            });
+        }
+    }
 
     public void ImportSnapshot(JsonElement state)
     {
-        Reset();
-        if (state.TryGetProperty("apps", out var appsEl) && appsEl.ValueKind == JsonValueKind.Array)
+        lock (_lock)
         {
-            var apps = JsonSerializer.Deserialize<List<UiExtensionApp>>(appsEl.GetRawText()) ?? [];
-            foreach (var app in apps) RegisterApp(app);
-        }
-        if (state.TryGetProperty("extensions", out var extEl) && extEl.ValueKind == JsonValueKind.Array)
-        {
-            var exts = JsonSerializer.Deserialize<List<UiExtensionDefinition>>(extEl.GetRawText()) ?? [];
-            foreach (var ext in exts)
+            Reset();
+            if (state.TryGetProperty("apps", out var appsEl) && appsEl.ValueKind == JsonValueKind.Array)
             {
-                if (!IsFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath))
+                var apps = JsonSerializer.Deserialize<List<UiExtensionApp>>(appsEl.GetRawText()) ?? [];
+                foreach (var app in apps) RegisterApp(app);
+            }
+            if (state.TryGetProperty("extensions", out var extEl) && extEl.ValueKind == JsonValueKind.Array)
+            {
+                var exts = JsonSerializer.Deserialize<List<UiExtensionDefinition>>(extEl.GetRawText()) ?? [];
+                foreach (var ext in exts)
                 {
-                    ext.EntrypointFilePath = null;
+                    if (!IsFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath))
+                    {
+                        ext.EntrypointFilePath = null;
+                    }
+                    RegisterExtension(ext);
                 }
-                RegisterExtension(ext);
             }
         }
     }
 
     public void Reset()
     {
-        _apps.Clear();
-        _extensions.Clear();
-        ClearLogs();
-        RegisterBuiltInDemoExtensions();
-
-        if (!string.IsNullOrWhiteSpace(_options.ExtensionsDirectory) && Directory.Exists(_options.ExtensionsDirectory))
+        lock (_lock)
         {
-            LoadFromDirectory(_options.ExtensionsDirectory);
+            _apps.Clear();
+            _extensions.Clear();
+            ClearLogs();
+            RegisterBuiltInDemoExtensions();
+
+            if (!string.IsNullOrWhiteSpace(_options.ExtensionsDirectory) && Directory.Exists(_options.ExtensionsDirectory))
+            {
+                LoadFromDirectory(_options.ExtensionsDirectory);
+            }
         }
     }
 

@@ -12,6 +12,7 @@ public sealed record SeedPackInfo(string Name, string Description);
 
 public sealed class SeedCatalog
 {
+    private readonly PortalConcurrencyGate _gate;
     private readonly PortalState _portal;
     private readonly ObjectTypeRegistry _registry;
     private readonly CommandBus _commands;
@@ -22,6 +23,7 @@ public sealed class SeedCatalog
     private readonly SimulatorClock _clock;
 
     internal SeedCatalog(
+        PortalConcurrencyGate gate,
         PortalState portal,
         ObjectTypeRegistry registry,
         CommandBus commands,
@@ -31,6 +33,7 @@ public sealed class SeedCatalog
         ListRepository listRepository,
         SimulatorClock clock)
     {
+        _gate = gate;
         _portal = portal;
         _registry = registry;
         _commands = commands;
@@ -51,6 +54,7 @@ public sealed class SeedCatalog
     public bool ApplySeed(string seedName)
     {
         var key = seedName.Trim().ToLowerInvariant();
+        using var _ = _gate.EnterWrite();
         switch (key)
         {
             case "empty":

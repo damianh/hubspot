@@ -6,8 +6,7 @@ internal class HubSpotObjectIdGenerator
 
     public HubSpotObjectId Generate()
     {
-        var id = _idCounter++;
-        var hubSpotObjectId = HubSpotObjectId.From(id);
-        return hubSpotObjectId;
+        var id = Interlocked.Increment(ref _idCounter) - 1;
+        return HubSpotObjectId.From(id);
     }
 }

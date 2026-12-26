@@ -20,11 +20,14 @@ public sealed record CommandResult<T>(
 }
 
 public sealed class CommandBus(
+    PortalConcurrencyGate gate,
     ObjectTypeRegistry registry,
     CrmRecordStore recordStore,
     AssociationGraph associationGraph,
     DomainEventBus eventBus)
 {
+    private readonly Lock _upsertLock = new();
+
     public CommandResult<CrmRecord> CreateRecord(
         string objectTypeOrAlias,
         IReadOnlyDictionary<string, string?> properties,
@@ -36,6 +39,7 @@ public sealed class CommandBus(
         bool allowSystemWrite = false,
         string? explicitId = null)
     {
+        using var _ = gate.EnterRead();
         var validation = registry.ValidateWrite(objectTypeOrAlias, properties, isCreate: true, allowSystemWrite: allowSystemWrite);
         if (!validation.IsValid)
         {
@@ -92,6 +96,7 @@ public sealed class CommandBus(
         int depth = 0,
         bool allowSystemWrite = false)
     {
+        using var _ = gate.EnterRead();
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
         var existing = recordStore.TryGet(canonicalTypeId, recordId);
         if (existing is null)
@@ -148,31 +153,35 @@ public sealed class CommandBus(
         IReadOnlyDictionary<string, string?> properties,
         ChangeAttribution? attribution = null)
     {
-        var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
-        CrmRecord? existing = null;
-
-        if (!string.IsNullOrWhiteSpace(idOrPropertyValue))
+        using var _ = gate.EnterRead();
+        lock (_upsertLock)
         {
-            existing = !string.IsNullOrWhiteSpace(idProperty) && !string.Equals(idProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase)
-                ? recordStore.FindByProperty(canonicalTypeId, idProperty, idOrPropertyValue)
-                : recordStore.TryGet(canonicalTypeId, idOrPropertyValue);
-        }
+            var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
+            CrmRecord? existing = null;
 
-        if (existing is not null)
-        {
-            return UpdateRecord(canonicalTypeId, existing.Id, properties, attribution);
-        }
+            if (!string.IsNullOrWhiteSpace(idOrPropertyValue))
+            {
+                existing = !string.IsNullOrWhiteSpace(idProperty) && !string.Equals(idProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase)
+                    ? recordStore.FindByProperty(canonicalTypeId, idProperty, idOrPropertyValue)
+                    : recordStore.TryGet(canonicalTypeId, idOrPropertyValue);
+            }
 
-        var createProps = new Dictionary<string, string?>(properties, StringComparer.OrdinalIgnoreCase);
-        if (!string.IsNullOrWhiteSpace(idProperty) &&
-            !string.Equals(idProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase) &&
-            !string.IsNullOrWhiteSpace(idOrPropertyValue) &&
-            !createProps.ContainsKey(idProperty))
-        {
-            createProps[idProperty] = idOrPropertyValue;
-        }
+            if (existing is not null)
+            {
+                return UpdateRecord(canonicalTypeId, existing.Id, properties, attribution);
+            }
 
-        return CreateRecord(canonicalTypeId, createProps, attribution: attribution);
+            var createProps = new Dictionary<string, string?>(properties, StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(idProperty) &&
+                !string.Equals(idProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(idOrPropertyValue) &&
+                !createProps.ContainsKey(idProperty))
+            {
+                createProps[idProperty] = idOrPropertyValue;
+            }
+
+            return CreateRecord(canonicalTypeId, createProps, attribution: attribution);
+        }
     }
 
     public CommandResult<bool> ArchiveRecord(
@@ -183,6 +192,7 @@ public sealed class CommandBus(
         string? causationId = null,
         int depth = 0)
     {
+        using var _ = gate.EnterRead();
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
         var archived = recordStore.Archive(canonicalTypeId, recordId);
         if (!archived)
@@ -235,6 +245,7 @@ public sealed class CommandBus(
         string? causationId = null,
         int depth = 0)
     {
+        using var _ = gate.EnterRead();
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
         if (string.Equals(primaryRecordId, secondaryRecordId, StringComparison.Ordinal))
         {
@@ -299,6 +310,7 @@ public sealed class CommandBus(
         string? causationId = null,
         int depth = 0)
     {
+        using var _ = gate.EnterRead();
         var edge = associationGraph.Create(fromObjectType, fromObjectId, toObjectType, toObjectId, typeId, out var displacedEdges, category, label);
         var source = attribution ?? ChangeAttribution.Api;
 
@@ -351,6 +363,7 @@ public sealed class CommandBus(
         string? causationId = null,
         int depth = 0)
     {
+        using var _ = gate.EnterRead();
         var fromTypeId = registry.ResolveOrFallback(fromObjectType);
         var toTypeId = registry.ResolveOrFallback(toObjectType);
         var deleted = associationGraph.Delete(fromTypeId, fromObjectId, toTypeId, toObjectId, typeId);

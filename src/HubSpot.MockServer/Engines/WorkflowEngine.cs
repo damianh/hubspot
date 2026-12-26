@@ -86,6 +86,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
     private Timer? _delayTimer;
     private bool _disposed;
 
+    private readonly PortalConcurrencyGate _gate;
     private readonly ObjectTypeRegistry _registry;
     private readonly CrmRecordStore _records;
     private readonly AssociationGraph _associations;
@@ -98,6 +99,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
     private readonly IHttpClientFactory _httpClientFactory;
 
     internal WorkflowEngine(
+        PortalConcurrencyGate gate,
         ObjectTypeRegistry registry,
         CrmRecordStore records,
         AssociationGraph associations,
@@ -109,6 +111,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         SimulatorClock clock,
         IHttpClientFactory httpClientFactory)
     {
+        _gate = gate;
         _registry = registry;
         _records = records;
         _associations = associations;
@@ -302,6 +305,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
     public WorkflowExecutionLogEntry? EnrollManually(string workflowId, string recordId)
     {
+        using var _ = _gate.EnterRead();
         WorkflowDefinition? wf;
         lock (_lock) _workflows.TryGetValue(workflowId, out wf);
         if (wf is null) return null;
@@ -314,6 +318,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
     public int ProcessDueDelays()
     {
+        using var _ = _gate.EnterRead();
         var now = _clock.GetUtcNow();
         var due = new List<(WorkflowDefinition Workflow, WorkflowExecutionLogEntry Execution, List<WorkflowContinuationFrame> Frames)>();
 
@@ -400,19 +405,22 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
         if (_delayTimer is null)
         {
-            _delayTimer = new Timer(_ =>
+            using (ExecutionContext.SuppressFlow())
             {
-                try
+                _delayTimer = new Timer(_ =>
                 {
-                    if (!_disposed && !_clock.IsFrozen)
+                    try
                     {
-                        ProcessDueDelays();
+                        if (!_disposed && !_clock.IsFrozen)
+                        {
+                            ProcessDueDelays();
+                        }
                     }
-                }
-                catch (ObjectDisposedException)
-                {
-                }
-            }, null, remaining, Timeout.InfiniteTimeSpan);
+                    catch (ObjectDisposedException)
+                    {
+                    }
+                }, null, remaining, Timeout.InfiniteTimeSpan);
+            }
         }
         else
         {
