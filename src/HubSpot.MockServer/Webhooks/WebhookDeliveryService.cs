@@ -104,7 +104,8 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                 domainEvent.RecordId,
                 domainEvent.OccurredAt,
                 domainEvent.Data ?? new Dictionary<string, string?>(),
-                domainEvent.CorrelationId),
+                domainEvent.CorrelationId,
+                domainEvent.Attribution),
             "record.propertyChanged" when domainEvent.Data is not null &&
                                           domainEvent.Data.TryGetValue("propertyName", out var propName) &&
                                           !string.IsNullOrEmpty(propName) =>
@@ -115,12 +116,14 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                     propName,
                     domainEvent.Data.GetValueOrDefault("oldValue"),
                     domainEvent.Data.GetValueOrDefault("newValue"),
-                    domainEvent.CorrelationId),
+                    domainEvent.CorrelationId,
+                    domainEvent.Attribution),
             "record.deleted" => new ObjectDeletedEvent(
                 objectName,
                 domainEvent.RecordId,
                 domainEvent.OccurredAt,
-                domainEvent.CorrelationId),
+                domainEvent.CorrelationId,
+                domainEvent.Attribution),
             _ => null
         };
 
@@ -192,9 +195,19 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
         return requestBody;
     }
 
+    private static string MapChangeSource(ChangeAttribution? attribution) =>
+        string.IsNullOrWhiteSpace(attribution?.SourceType)
+            ? "API"
+            : attribution.SourceType.Trim().ToUpperInvariant() switch
+            {
+                "WORKFLOW" => "WORKFLOWS",
+                var sourceType => sourceType
+            };
+
     private async Task DeliverAsync(WebhookEvent webhookEvent, CancellationToken cancellationToken)
     {
         var occurredAtMs = webhookEvent.OccurredAt.ToUnixTimeMilliseconds();
+        var changeSource = MapChangeSource(webhookEvent.Attribution);
         var pendingDeliveries = new List<(string AppId, string TargetUrl, List<WebhookEventPayload> Payloads)>();
 
         using (await _gate.EnterReadAsync(cancellationToken))
@@ -264,7 +277,7 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                             ObjectId = webhookEvent.ObjectId,
                             PropertyName = propEvent.PropertyName,
                             PropertyValue = propEvent.NewValue,
-                            ChangeSource = "API"
+                            ChangeSource = changeSource
                         });
                     }
                     else
@@ -285,7 +298,7 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                             SubscriptionType = $"{hubSpotObjectType}.{subscriptionTypeSuffix}",
                             AttemptNumber = 0,
                             ObjectId = webhookEvent.ObjectId,
-                            ChangeSource = "API"
+                            ChangeSource = changeSource
                         });
                     }
                 }

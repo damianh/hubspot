@@ -282,7 +282,7 @@ public sealed class CommandBus(
             return CommandResult<CrmRecord>.Missing();
         }
 
-        associationGraph.RePointForMerge(canonicalTypeId, secondaryRecordId, primaryRecordId);
+        var displacedEdges = associationGraph.RePointForMerge(canonicalTypeId, secondaryRecordId, primaryRecordId);
 
         var mergedEvent = eventBus.Publish(
             "record.merged",
@@ -296,6 +296,24 @@ public sealed class CommandBus(
             correlationId,
             causationId,
             depth);
+
+        foreach (var displaced in displacedEdges)
+        {
+            eventBus.Publish(
+                "association.deleted",
+                source,
+                displaced.FromObjectTypeId,
+                displaced.FromObjectId,
+                new Dictionary<string, string?>
+                {
+                    ["toObjectTypeId"] = displaced.ToObjectTypeId,
+                    ["toObjectId"] = displaced.ToObjectId,
+                    ["typeId"] = displaced.TypeId.ToString(CultureInfo.InvariantCulture)
+                },
+                mergedEvent.CorrelationId,
+                mergedEvent.EventId,
+                depth + 1);
+        }
 
         foreach (var change in mergeResult.Changes)
         {

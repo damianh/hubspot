@@ -1063,12 +1063,27 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
                     string.Equals(propName, objectDef.PipelinePropertyName, StringComparison.OrdinalIgnoreCase))
                 {
                     var pipelines = _pipelines.GetValueOrDefault(canonicalId);
-                    if (pipelines is { Count: > 0 } && !pipelines.ContainsKey(propValue))
+                    if (pipelines is { Count: > 0 })
                     {
-                        errors.Add(new PropertyValidationError(
-                            propName,
-                            "INVALID_OPTION",
-                            $"Pipeline '{propValue}' is not valid for '{objectDef.Name}'."));
+                        if (!pipelines.TryGetValue(propValue, out var targetPipeline))
+                        {
+                            errors.Add(new PropertyValidationError(
+                                propName,
+                                "INVALID_OPTION",
+                                $"Pipeline '{propValue}' is not valid for '{objectDef.Name}'."));
+                        }
+                        else if (!string.IsNullOrEmpty(objectDef.StagePropertyName) &&
+                                 !TryGetPropertyIgnoreCase(properties, objectDef.StagePropertyName, out _) &&
+                                 existingProperties is not null &&
+                                 TryGetPropertyIgnoreCase(existingProperties, objectDef.StagePropertyName, out var existingStage) &&
+                                 !string.IsNullOrEmpty(existingStage) &&
+                                 !targetPipeline.Stages.Any(s => string.Equals(s.Id, existingStage, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            errors.Add(new PropertyValidationError(
+                                objectDef.StagePropertyName,
+                                "INVALID_OPTION",
+                                $"Stage '{existingStage}' is not valid for pipeline '{propValue}' on '{objectDef.Name}'."));
+                        }
                     }
 
                     continue;
@@ -1084,12 +1099,12 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
                         string? effectivePipelineId = null;
                         if (!string.IsNullOrEmpty(objectDef.PipelinePropertyName))
                         {
-                            if (properties.TryGetValue(objectDef.PipelinePropertyName, out var pVal) && !string.IsNullOrEmpty(pVal))
+                            if (TryGetPropertyIgnoreCase(properties, objectDef.PipelinePropertyName, out var pVal) && !string.IsNullOrEmpty(pVal))
                             {
                                 effectivePipelineId = pVal;
                             }
                             else if (existingProperties != null &&
-                                     existingProperties.TryGetValue(objectDef.PipelinePropertyName, out var epVal) &&
+                                     TryGetPropertyIgnoreCase(existingProperties, objectDef.PipelinePropertyName, out var epVal) &&
                                      !string.IsNullOrEmpty(epVal))
                             {
                                 effectivePipelineId = epVal;
@@ -1129,6 +1144,29 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
                 ? WriteValidationResult.Success
                 : WriteValidationResult.Failed(errors);
         }
+    }
+
+    private static bool TryGetPropertyIgnoreCase(
+        IReadOnlyDictionary<string, string?> properties,
+        string key,
+        out string? value)
+    {
+        if (properties.TryGetValue(key, out value))
+        {
+            return true;
+        }
+
+        foreach (var (k, v) in properties)
+        {
+            if (string.Equals(k, key, StringComparison.OrdinalIgnoreCase))
+            {
+                value = v;
+                return true;
+            }
+        }
+
+        value = null;
+        return false;
     }
 
     private static void ValidatePropertyType(PropertyMetadata propDef, string value, List<PropertyValidationError> errors)

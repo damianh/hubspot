@@ -411,8 +411,9 @@ public sealed class AssociationGraph : ISnapshotParticipant
         }
     }
 
-    public void RePointForMerge(string objectType, string secondaryId, string primaryId)
+    public IReadOnlyList<AssociationEdge> RePointForMerge(string objectType, string secondaryId, string primaryId)
     {
+        var displacedEdges = new List<AssociationEdge>();
         lock (_lock)
         {
             var canonicalType = _registry.ResolveOrFallback(objectType);
@@ -428,9 +429,15 @@ public sealed class AssociationGraph : ISnapshotParticipant
                     continue;
                 }
 
-                Create(canonicalType, primaryId, edge.ToObjectTypeId, edge.ToObjectId, edge.TypeId, edge.Category, edge.Label);
+                Create(canonicalType, primaryId, edge.ToObjectTypeId, edge.ToObjectId, edge.TypeId, out var displaced, edge.Category, edge.Label);
+                if (displaced.Count > 0)
+                {
+                    displacedEdges.AddRange(displaced);
+                }
             }
         }
+
+        return displacedEdges;
     }
 
     public Dictionary<string, object>? FormatAssociationsForQuery(
@@ -534,12 +541,43 @@ public sealed class AssociationGraph : ISnapshotParticipant
         {
             if (_customTypes.TryGetValue(typeId, out var existing))
             {
-                var updated = existing with { Label = label ?? existing.Label, Name = label ?? existing.Name };
+                var effectiveLabel = label ?? existing.Label;
+                var updated = existing with { Label = effectiveLabel, Name = label ?? existing.Name };
                 _customTypes[typeId] = updated;
+
+                var affectedTypeIds = new HashSet<int> { typeId };
+                if (existing.InverseTypeId is int invId && _customTypes.TryGetValue(invId, out var invExisting))
+                {
+                    _customTypes[invId] = invExisting with { Label = effectiveLabel };
+                    affectedTypeIds.Add(invId);
+                }
+
+                UpdateEdgeLabelsInternal(_outgoing, affectedTypeIds, effectiveLabel);
+                UpdateEdgeLabelsInternal(_incoming, affectedTypeIds, effectiveLabel);
                 return updated;
             }
 
             return _standardTypes.GetValueOrDefault(typeId);
+        }
+    }
+
+    private static void UpdateEdgeLabelsInternal(
+        Dictionary<(string TypeId, string RecordId), Dictionary<string, List<AssociationEdge>>> index,
+        HashSet<int> typeIds,
+        string? label)
+    {
+        foreach (var byTarget in index.Values)
+        {
+            foreach (var edges in byTarget.Values)
+            {
+                for (var i = 0; i < edges.Count; i++)
+                {
+                    if (typeIds.Contains(edges[i].TypeId))
+                    {
+                        edges[i] = edges[i] with { Label = label };
+                    }
+                }
+            }
         }
     }
 

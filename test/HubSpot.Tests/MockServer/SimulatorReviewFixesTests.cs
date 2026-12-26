@@ -1564,4 +1564,216 @@ public class SimulatorReviewFixesTests
         (await api.RemoveListMembersAsync(listId, [contactId])).ShouldBeTrue();
         (await api.SearchListsAsync())[0].Size.ShouldBe(0);
     }
+
+    [Fact]
+    public async Task StrictValidation_rejects_pipeline_only_patch_when_existing_stage_is_incompatible()
+    {
+        await using var server = await HubSpotMockServer.StartNew(opts => opts.StrictValidation = true);
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        server.Registry.UpsertPipeline("0-3", new PipelineMetadata
+        {
+            Id = "enterprise",
+            Label = "Enterprise Sales",
+            DisplayOrder = 1,
+            Stages =
+            [
+                new PipelineStageMetadata
+                {
+                    Id = "ent_discovery",
+                    Label = "Enterprise Discovery",
+                    DisplayOrder = 0
+                }
+            ]
+        });
+
+        var createResp = await http.PostAsJsonAsync("/crm/v3/objects/deals", new
+        {
+            properties = new Dictionary<string, string>
+            {
+                ["dealname"] = "Pipeline Switch Deal",
+                ["pipeline"] = "default",
+                ["dealstage"] = "appointmentscheduled"
+            }
+        }, TestContext.Current.CancellationToken);
+        createResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var dealId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("id").GetString()!;
+
+        // Pipeline-only PATCH must fail because existing stage 'appointmentscheduled' does not exist in 'enterprise'
+        var invalidPatch = await http.PatchAsJsonAsync($"/crm/v3/objects/deals/{dealId}", new
+        {
+            properties = new Dictionary<string, string>
+            {
+                ["pipeline"] = "enterprise"
+            }
+        }, TestContext.Current.CancellationToken);
+        invalidPatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // Updating pipeline together with a valid stage in the target pipeline must succeed
+        var validPatch = await http.PatchAsJsonAsync($"/crm/v3/objects/deals/{dealId}", new
+        {
+            properties = new Dictionary<string, string>
+            {
+                ["pipeline"] = "enterprise",
+                ["dealstage"] = "ent_discovery"
+            }
+        }, TestContext.Current.CancellationToken);
+        validPatch.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task MergeRecords_publishes_association_deleted_for_displaced_primary_edges_and_updates_parent_rollup()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        server.Registry.CreateProperty(
+            "0-2",
+            "total_merged_deal_value",
+            "Total Merged Deal Value",
+            "number",
+            "calculation_rollup",
+            calculated: true,
+            rollup: new RollupConfig
+            {
+                TargetObjectType = "0-3",
+                TargetProperty = "amount",
+                Aggregation = "SUM"
+            });
+
+        var companyA = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Company A" }).Value!.Id;
+        var companyB = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Company B" }).Value!.Id;
+        var deal1 = server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Deal 1", ["amount"] = "300" }).Value!.Id;
+        var deal2 = server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Deal 2", ["amount"] = "200" }).Value!.Id;
+
+        // Primary deal -> company associations (type 5)
+        server.Commands.CreateAssociation("0-3", deal1, "0-2", companyA, 5);
+        server.Commands.CreateAssociation("0-3", deal2, "0-2", companyB, 5);
+
+        server.Records.TryGet("0-2", companyA)!.Properties["total_merged_deal_value"].ShouldBe("300");
+        server.Records.TryGet("0-2", companyB)!.Properties["total_merged_deal_value"].ShouldBe("200");
+
+        server.Commands.MergeRecords("0-3", deal1, deal2).IsSuccess.ShouldBeTrue();
+
+        // Merging deal2 into deal1 displaces deal1's primary companyA edge in favor of companyB
+        var deletedEvents = server.Events.GetRecentEvents(limit: 50)
+            .Where(e => e.EventType == "association.deleted")
+            .ToList();
+        deletedEvents.ShouldContain(e =>
+            e.ObjectTypeId == "0-3" &&
+            e.RecordId == deal1 &&
+            e.Data != null &&
+            e.Data.GetValueOrDefault("toObjectId") == companyA);
+
+        server.Records.TryGet("0-2", companyA)!.Properties["total_merged_deal_value"].ShouldBe("0");
+        server.Records.TryGet("0-2", companyB)!.Properties["total_merged_deal_value"].ShouldBe("300");
+    }
+
+    [Fact]
+    public async Task UpdateCustomAssociationType_updates_label_on_existing_forward_and_reverse_edges()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "label@example.com" }).Value!.Id;
+        var companyId = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Label Co" }).Value!.Id;
+
+        var customType = server.Associations.CreateCustomAssociationType("0-1", "0-2", "partner", "Partner");
+        server.Commands.CreateAssociation("0-1", contactId, "0-2", companyId, customType.TypeId);
+
+        server.Associations.GetAssociations("0-1", contactId, "0-2")[0].Label.ShouldBe("Partner");
+        server.Associations.GetAssociations("0-2", companyId, "0-1")[0].Label.ShouldBe("Partner");
+
+        server.Associations.UpdateCustomAssociationType(customType.TypeId, "Strategic Partner");
+
+        server.Associations.GetAssociations("0-1", contactId, "0-2")[0].Label.ShouldBe("Strategic Partner");
+        server.Associations.GetAssociations("0-2", companyId, "0-1")[0].Label.ShouldBe("Strategic Partner");
+    }
+
+    [Fact]
+    public async Task WebhookDelivery_preserves_event_attribution_in_changeSource()
+    {
+        var receivedPayloads = new System.Collections.Concurrent.ConcurrentQueue<JsonElement>();
+        var receiverBuilder = WebApplication.CreateBuilder();
+        receiverBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var receiver = receiverBuilder.Build();
+        receiver.MapPost("/hooks", async (HttpContext ctx) =>
+        {
+            using var doc = await JsonDocument.ParseAsync(ctx.Request.Body, cancellationToken: ctx.RequestAborted);
+            foreach (var el in doc.RootElement.EnumerateArray())
+            {
+                receivedPayloads.Enqueue(el.Clone());
+            }
+            return Results.Ok();
+        });
+        await receiver.StartAsync(TestContext.Current.CancellationToken);
+        var hookUrl = $"{receiver.Urls.First()}/hooks";
+
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        (await http.PutAsJsonAsync("/webhooks/v3/901/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+        (await http.PostAsJsonAsync("/webhooks/v3/901/subscriptions", new
+        {
+            eventType = "contact.creation",
+            active = true
+        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        (await http.PostAsJsonAsync("/webhooks/v3/901/subscriptions", new
+        {
+            eventType = "contact.propertyChange",
+            propertyName = "jobtitle",
+            active = true
+        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+
+        // Trigger creation from CRM_UI and property change from WORKFLOW
+        var contact = server.Commands.CreateRecord(
+            "0-1",
+            new Dictionary<string, string?> { ["email"] = "attrib@example.com" },
+            attribution: ChangeAttribution.CrmUi).Value!;
+
+        server.Commands.UpdateRecord(
+            "0-1",
+            contact.Id,
+            new Dictionary<string, string?> { ["jobtitle"] = "Automated Role" },
+            attribution: ChangeAttribution.Workflow);
+
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+        while (DateTimeOffset.UtcNow < deadline && receivedPayloads.Count < 2)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+
+        var items = receivedPayloads.ToArray();
+        items.ShouldContain(el =>
+            el.GetProperty("subscriptionType").GetString() == "contact.creation" &&
+            el.GetProperty("changeSource").GetString() == "CRM_UI");
+        items.ShouldContain(el =>
+            el.GetProperty("subscriptionType").GetString() == "contact.propertyChange" &&
+            el.GetProperty("changeSource").GetString() == "WORKFLOWS");
+    }
+
+    [Fact]
+    public async Task SimulatorApiClient_SearchObjectsAsync_returns_explicit_error_on_simulated_fault_or_rate_limit()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        server.Faults.AddRule(new DamianH.HubSpot.MockServer.Policies.FaultRule
+        {
+            PathPattern = "/crm/v3/objects/*/search",
+            Method = "POST",
+            StatusCode = 503,
+            ErrorMessage = "Simulated outage",
+            Enabled = true
+        });
+
+        var api = new DamianH.HubSpot.Simulator.Client.Services.SimulatorApiClient(http);
+        var resp = await api.SearchObjectsAsync("0-1", limit: 10);
+
+        resp.IsError.ShouldBeTrue();
+        resp.StatusCode.ShouldBe(503);
+        resp.Error.ShouldNotBeNull();
+        resp.Error.ShouldContain("Simulated outage");
+        resp.Results.ShouldBeEmpty();
+    }
 }
