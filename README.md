@@ -12,28 +12,33 @@ A comprehensive .NET library for interacting with HubSpot APIs.
 | Package | Description | NuGet | Downloads |
 |---------|-------------|-------|-----------|
 | **DamianH.HubSpot.KiotaClient** | Auto-generated HubSpot API client using Microsoft Kiota | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.KiotaClient.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.KiotaClient.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient/) |
-| **DamianH.HubSpot.MockServer** | In-memory mock HubSpot server for testing without external dependencies | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.MockServer.svg)](https://www.nuget.org/packages/DamianH.HubSpot.MockServer/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.MockServer.svg)](https://www.nuget.org/packages/DamianH.HubSpot.MockServer/) |
+| **DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection** | Host-agnostic .NET DI, configuration, keyed multi-portal, and health check extensions for Kiota clients | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection/) |
+| **DamianH.HubSpot.MockServer** | In-memory HubSpot simulator & mock server for testing without external dependencies | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.MockServer.svg)](https://www.nuget.org/packages/DamianH.HubSpot.MockServer/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.MockServer.svg)](https://www.nuget.org/packages/DamianH.HubSpot.MockServer/) |
+| **DamianH.HubSpot.Simulator.Aspire.Hosting** | .NET Aspire AppHost integration for the HubSpot Simulator (container and zero-Docker in-process modes) | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.Simulator.Aspire.Hosting.svg)](https://www.nuget.org/packages/DamianH.HubSpot.Simulator.Aspire.Hosting/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.Simulator.Aspire.Hosting.svg)](https://www.nuget.org/packages/DamianH.HubSpot.Simulator.Aspire.Hosting/) |
 | **DamianH.HubSpot.Cli** | CLI tool for interacting with the HubSpot API | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.Cli.svg)](https://www.nuget.org/packages/DamianH.HubSpot.Cli/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.Cli.svg)](https://www.nuget.org/packages/DamianH.HubSpot.Cli/) |
+
+Container image: `ghcr.io/damianh/hubspot-simulator` (multi-arch `linux/amd64` + `linux/arm64`).
 
 ## Versioning
 
-All three packages use calendar versioning: **YY.M.REVISION**, for example
-`26.11.1`. The year and month come from the UTC release date, without leading
-zeros. Stable revisions start at 1 and increment within each month, resetting
-to 1 in the next month.
+All packages and the `ghcr.io/damianh/hubspot-simulator` container image use
+calendar versioning: **YY.Mdd.N**, for example `26.1225.1` (Dec 25, 2026) or
+`26.105.1` (Jan 5, 2026). The year, unpadded month, and zero-padded day come
+from the UTC release date. Stable daily build numbers (`N`) start at 1 and
+increment within each UTC day, resetting to 1 on the next day.
 
 Run the `release` workflow to publish a stable release. It automatically chooses
-the next revision from existing `vYY.M.REVISION` tags and uses the same version
-for all packages and the GitHub release. The workflow always publishes to GitHub
-Packages; enable `push_to_nuget` to publish to NuGet.org as well. Existing tags
-are never replaced, and historical semantic-versioned releases remain intact.
-Release runs are serialized; a conflicting tag creation fails rather than
-overwriting a release.
+the next build number from existing `vYY.Mdd.N` tags and uses the same version
+for all NuGet packages, the GHCR container image, and the GitHub release. The
+workflow always publishes to GitHub Packages and GHCR; enable `push_to_nuget`
+to publish to NuGet.org as well. Existing tags are never replaced, and
+historical releases remain intact. Release runs are serialized; a conflicting
+tag creation fails rather than overwriting a release.
 
-Local builds default to `YY.M.0-dev`. CI packages use
-`YY.M.0-ci.RUN_ID.RUN_ATTEMPT` and are uploaded as artifacts, not published.
+Local builds default to `YY.Mdd.0-dev`. CI packages use
+`YY.Mdd.0-ci.RUN_ID.RUN_ATTEMPT` and are uploaded as artifacts, not published.
 Revision 0 is reserved for these prerelease builds. To build and pack with a
-specific version, pass the same `-p:Version=26.11.1` to both commands.
+specific version, pass the same `-p:Version=26.1225.1` to both commands.
 
 Calendar versions indicate release timing, **not backwards compatibility**.
 Review release notes before upgrading, particularly when generated HubSpot APIs
@@ -112,6 +117,76 @@ public class MyTests : IAsyncLifetime
     public async Task DisposeAsync() => await _mockServer.DisposeAsync();
 }
 ```
+
+### Running the Standalone HubSpot Simulator (Web UI + Container)
+
+`src/HubSpot.Simulator` hosts the full in-memory simulator alongside a **HubSpot Canvas Blazor WebAssembly UI** (zero Node/npm build step) and supports `.NET` SDK container publishing.
+
+```bash
+# Run locally with the default SaaS CRM seed pack (http://localhost:8080)
+dotnet run --project src/HubSpot.Simulator -- --port 8080 --seed saas-crm
+
+# Load a saved JSON portal snapshot, enable rate limiting, and mount local UI Extensions
+dotnet run --project src/HubSpot.Simulator -- \
+  --port 8080 \
+  --snapshot ./fixtures/portal.json \
+  --rate-limit true \
+  --extensions ./path/to/my-hubspot-app/src/app
+```
+
+**Supported CLI flags & environment variables:**
+- `--port` / `HUBSPOT_SIM_PORT` (default `8080`)
+- `--seed` / `HUBSPOT_SIM_SEED` (`saas-crm`, `empty`)
+- `--snapshot` / `HUBSPOT_SIM_SNAPSHOT` (path to JSON portal snapshot)
+- `--strict-validation` / `HUBSPOT_SIM_STRICT_VALIDATION` (default `true`)
+- `--rate-limit` / `HUBSPOT_SIM_RATE_LIMIT` (default `false`)
+- `--extensions` / `HUBSPOT_SIM_EXTENSIONS` (directory containing `app-hsmeta.json` and `*-hsmeta.json`)
+- `--portal-id` / `HUBSPOT_SIM_PORTAL_ID`
+
+**Publish & run as a container (no Dockerfile required):**
+```bash
+dotnet publish src/HubSpot.Simulator --os linux --arch x64 -t:PublishContainer
+docker run --rm -p 8080:8080 -e HUBSPOT_SIM_SEED=saas-crm ghcr.io/damianh/hubspot-simulator:latest
+```
+
+### Using the HubSpot Simulator with .NET Aspire
+
+Install `DamianH.HubSpot.Simulator.Aspire.Hosting` in your AppHost and `DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection` in your API/worker services:
+
+```csharp
+// AppHost Program.cs
+var builder = DistributedApplication.CreateBuilder(args);
+
+// Container mode (full Blazor WebAssembly Simulator UI + APIs):
+var hubspot = builder.AddHubSpotSimulator("hubspot")
+    .WithSeed("saas-crm")
+    .WithPortalId(12345678);
+
+// Or zero-Docker in-process mode (embedded Kestrel in AppHost):
+// var hubspot = builder.AddHubSpotInProcessSimulator("hubspot").WithSeed("saas-crm");
+
+builder.AddProject<Projects.MyApi>("api")
+    .WithReference(hubspot)
+    .WaitFor(hubspot);
+
+builder.Build().Run();
+```
+
+```csharp
+// Consuming API / Worker Program.cs (works identically in production and Aspire)
+builder.Services.AddHubSpotClient(builder.Configuration, connectionName: "hubspot");
+builder.Services.AddHubSpotApiClient<HubSpotCRMContactsV3Client>();
+builder.Services.AddHealthChecks().AddHubSpotHealthCheck();
+```
+
+**Simulator Control Plane (`/_sim/*`):**
+- `GET/POST /_sim/snapshot`, `POST /_sim/reset?seed=...`, `GET /_sim/seeds`
+- `GET /_sim/clock`, `POST /_sim/clock/freeze|advance|set|resume`
+- `GET /_sim/events`, `GET /_sim/events/stream` (live SSE stream with `CorrelationId`/`CausationId`)
+- `GET /_sim/webhooks/deliveries`, `POST /_sim/webhooks/deliveries/{id}/replay`, `GET /_sim/outbox/emails|timeline`
+- `GET/POST/PUT/DELETE /_sim/workflows`
+- `GET/PUT /_sim/policies/ratelimit`, `GET/POST/DELETE /_sim/policies/faults`
+- `GET/POST/DELETE /_sim/extensions`, `POST /_sim/extensions/proxy` (faithful Web Worker `hubspot.fetch()` proxy with allowlists, header stripping, v3 HMAC signing, and legacy CRM card proxying)
 
 ## Building & Testing
 

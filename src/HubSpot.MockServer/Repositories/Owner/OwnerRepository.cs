@@ -1,14 +1,16 @@
-using System.Collections.Concurrent;
+using System.Text.Json;
+using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.Owner;
 
 /// <summary>
 /// Repository for managing HubSpot owners (users and teams)
 /// </summary>
-internal class OwnerRepository
+internal class OwnerRepository : ISnapshotParticipant
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, Owner> _owners = new();
+    private readonly Dictionary<string, Owner> _owners = new();
     private int _nextId = 1;
 
     public OwnerRepository(TimeProvider timeProvider)
@@ -16,6 +18,36 @@ internal class OwnerRepository
         _timeProvider = timeProvider;
         SeedDefaultOwners();
     }
+
+    public string SnapshotKey => "owners";
+
+    public JsonElement ExportSnapshot()
+    {
+        lock (_lock)
+        {
+            return JsonSerializer.SerializeToElement(new { nextId = _nextId, owners = _owners.Values.ToList() });
+        }
+    }
+
+    public void ImportSnapshot(JsonElement state)
+    {
+        lock (_lock)
+        {
+            _owners.Clear();
+            if (state.TryGetProperty("nextId", out var nid) && nid.TryGetInt32(out var idVal)) _nextId = idVal;
+            if (state.TryGetProperty("owners", out var ownersEl) && ownersEl.ValueKind == JsonValueKind.Array)
+            {
+                var list = ownersEl.Deserialize<List<Owner>>();
+                if (list is not null)
+                {
+                    foreach (var o in list) _owners[o.Id] = o;
+                }
+            }
+            if (_owners.Count == 0) SeedDefaultOwners();
+        }
+    }
+
+    public void Reset() => Clear();
 
     private void SeedDefaultOwners()
     {
@@ -34,7 +66,13 @@ internal class OwnerRepository
         AddOwner(new Owner("100", "sales-team@example.com", "Sales", "Team", "QUEUE", now, now));
     }
 
-    public Owner? GetOwner(string ownerId) => _owners.GetValueOrDefault(ownerId);
+    public Owner? GetOwner(string ownerId)
+    {
+        lock (_lock)
+        {
+            return _owners.GetValueOrDefault(ownerId);
+        }
+    }
 
     public (IReadOnlyList<Owner> Results, string? NextAfter) GetAllOwners(
         string? email = null,
@@ -42,38 +80,41 @@ internal class OwnerRepository
         string? after = null,
         int? limit = null)
     {
-        var query = _owners.Values.AsEnumerable();
-
-        if (!string.IsNullOrWhiteSpace(email))
+        lock (_lock)
         {
-            query = query.Where(o => o.Email.Contains(email, StringComparison.OrdinalIgnoreCase));
+            var query = _owners.Values.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                query = query.Where(o => o.Email.Contains(email, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (archived.HasValue)
+            {
+                query = query.Where(o => o.Archived == archived.Value);
+            }
+
+            // Order by ID for consistent pagination
+            query = query.OrderBy(o => int.Parse(o.Id));
+
+            // Apply pagination using "after" cursor
+            if (!string.IsNullOrWhiteSpace(after))
+            {
+                query = query.SkipWhile(o => o.Id != after).Skip(1);
+            }
+
+            var pageSize = limit ?? 100;
+            var results = query.Take(pageSize + 1).ToList();
+
+            string? nextAfter = null;
+            if (results.Count > pageSize)
+            {
+                nextAfter = results[pageSize - 1].Id;
+                results = results.Take(pageSize).ToList();
+            }
+
+            return (results, nextAfter);
         }
-
-        if (archived.HasValue)
-        {
-            query = query.Where(o => o.Archived == archived.Value);
-        }
-
-        // Order by ID for consistent pagination
-        query = query.OrderBy(o => int.Parse(o.Id));
-
-        // Apply pagination using "after" cursor
-        if (!string.IsNullOrWhiteSpace(after))
-        {
-            query = query.SkipWhile(o => o.Id != after).Skip(1);
-        }
-
-        var pageSize = limit ?? 100;
-        var results = query.Take(pageSize + 1).ToList();
-
-        string? nextAfter = null;
-        if (results.Count > pageSize)
-        {
-            nextAfter = results[pageSize - 1].Id;
-            results = results.Take(pageSize).ToList();
-        }
-
-        return (results, nextAfter);
     }
 
     public Owner CreateOwner(
@@ -83,31 +124,40 @@ internal class OwnerRepository
         string type = "PERSON",
         List<Team>? teams = null)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var id = Interlocked.Increment(ref _nextId).ToString();
-        var userId = Interlocked.Increment(ref _nextId) + 1000;
-        var owner = new Owner(id, email, firstName, lastName, type, now, now,
-            UserId: userId, UserIdIncludingInactive: userId, Teams: teams);
+        lock (_lock)
+        {
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var id = (++_nextId).ToString();
+            var userId = (++_nextId) + 1000;
+            var owner = new Owner(id, email, firstName, lastName, type, now, now,
+                UserId: userId, UserIdIncludingInactive: userId, Teams: teams);
 
-        AddOwner(owner);
-        return owner;
+            AddOwner(owner);
+            return owner;
+        }
     }
 
     public Owner? ArchiveOwner(string ownerId)
     {
-        if (!_owners.TryGetValue(ownerId, out var owner))
-            return null;
+        lock (_lock)
+        {
+            if (!_owners.TryGetValue(ownerId, out var owner))
+                return null;
 
-        var archived = owner with { Archived = true, UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime };
-        _owners[ownerId] = archived;
-        return archived;
+            var archived = owner with { Archived = true, UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime };
+            _owners[ownerId] = archived;
+            return archived;
+        }
     }
 
     public void Clear()
     {
-        _owners.Clear();
-        _nextId = 1;
-        SeedDefaultOwners();
+        lock (_lock)
+        {
+            _owners.Clear();
+            _nextId = 1;
+            SeedDefaultOwners();
+        }
     }
 
     private void AddOwner(Owner owner) => _owners[owner.Id] = owner;

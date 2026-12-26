@@ -4,11 +4,18 @@ namespace DamianH.HubSpot.MockServer.Repositories.LimitsTracking;
 
 internal class LimitsTrackingRepository(TimeProvider timeProvider)
 {
+    private readonly Lock _lock = new();
     private readonly Dictionary<string, int> _apiCallCounts = new();
     private readonly Dictionary<string, DateTimeOffset> _resetTimes = new();
 
     public Task<JsonElement> GetRateLimitsAsync()
     {
+        int currentUsage;
+        lock (_lock)
+        {
+            currentUsage = _apiCallCounts.Sum(x => x.Value);
+        }
+
         var now = timeProvider.GetUtcNow();
         var limits = JsonSerializer.SerializeToElement(new
         {
@@ -18,7 +25,7 @@ internal class LimitsTrackingRepository(TimeProvider timeProvider)
                 {
                     name = "API Requests",
                     maxAllowed = 100000,
-                    currentUsage = _apiCallCounts.Sum(x => x.Value),
+                    currentUsage,
                     resetTime = now.AddHours(1).ToUnixTimeSeconds()
                 }
             },
@@ -56,13 +63,16 @@ internal class LimitsTrackingRepository(TimeProvider timeProvider)
 
     public Task TrackApiCallAsync(string endpoint)
     {
-        if (_apiCallCounts.TryGetValue(endpoint, out var count))
+        lock (_lock)
         {
-            _apiCallCounts[endpoint] = count + 1;
-        }
-        else
-        {
-            _apiCallCounts[endpoint] = 1;
+            if (_apiCallCounts.TryGetValue(endpoint, out var count))
+            {
+                _apiCallCounts[endpoint] = count + 1;
+            }
+            else
+            {
+                _apiCallCounts[endpoint] = 1;
+            }
         }
 
         return Task.CompletedTask;
@@ -70,8 +80,11 @@ internal class LimitsTrackingRepository(TimeProvider timeProvider)
 
     public Task ResetLimitsAsync()
     {
-        _apiCallCounts.Clear();
-        _resetTimes.Clear();
+        lock (_lock)
+        {
+            _apiCallCounts.Clear();
+            _resetTimes.Clear();
+        }
         return Task.CompletedTask;
     }
 }

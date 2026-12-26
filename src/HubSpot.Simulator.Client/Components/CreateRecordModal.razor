@@ -1,0 +1,183 @@
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+
+<div class="hs-backdrop" @onclick="Close">
+    <div class="hs-drawer" @onclick:stopPropagation="true">
+        <div class="hs-drawer-header">
+            <span>Create @(_meta?.SingularLabel ?? "Record")</span>
+            <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="Close">✕</button>
+        </div>
+
+        <div class="hs-drawer-body">
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <div class="hs-toast danger" style="margin-bottom: 12px;">@_error</div>
+            }
+
+            @if (_meta is not null)
+            {
+                @foreach (var prop in EditableFields)
+                {
+                    var isReq = _meta.RequiredProperties.Contains(prop.Name, StringComparer.OrdinalIgnoreCase);
+                    <div class="hs-field">
+                        <label class="hs-label">
+                            @prop.Label @(isReq ? "*" : "")
+                            <span class="hs-mono hs-muted" style="font-weight:400;">(@prop.Name)</span>
+                        </label>
+                        @if (prop.Options.Count > 0 && prop.FieldType != "checkbox")
+                        {
+                            <select class="hs-select" value="@GetVal(prop.Name)" @onchange="e => SetVal(prop.Name, e.Value?.ToString())">
+                                <option value="">— Select —</option>
+                                @foreach (var opt in prop.Options)
+                                {
+                                    <option value="@opt.Value">@opt.Label</option>
+                                }
+                            </select>
+                        }
+                        else if (prop.Type == "number")
+                        {
+                            <input type="number" step="any" class="hs-input" value="@GetVal(prop.Name)" @oninput="e => SetVal(prop.Name, e.Value?.ToString())" />
+                        }
+                        else
+                        {
+                            <input type="text" class="hs-input" value="@GetVal(prop.Name)" @oninput="e => SetVal(prop.Name, e.Value?.ToString())" />
+                        }
+                    </div>
+                }
+
+                @if (_meta.SupportsPipelines && _meta.Pipelines.Count > 0)
+                {
+                    var pipeProp = _meta.PipelinePropertyName ?? "pipeline";
+                    var stageProp = _meta.StagePropertyName ?? "dealstage";
+                    var selectedPipe = _meta.Pipelines.FirstOrDefault(p => p.Id == GetVal(pipeProp)) ?? _meta.Pipelines[0];
+                    <div class="hs-field">
+                        <label class="hs-label">Pipeline</label>
+                        <select class="hs-select" value="@selectedPipe.Id" @onchange="e => OnPipelineChanged(pipeProp, stageProp, e.Value?.ToString())">
+                            @foreach (var p in _meta.Pipelines)
+                            {
+                                <option value="@p.Id">@p.Label</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="hs-field">
+                        <label class="hs-label">Stage</label>
+                        <select class="hs-select" value="@GetVal(stageProp)" @onchange="e => SetVal(stageProp, e.Value?.ToString())">
+                            @foreach (var s in selectedPipe.Stages.OrderBy(st => st.DisplayOrder))
+                            {
+                                <option value="@s.Id">@s.Label</option>
+                            }
+                        </select>
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="hs-drawer-footer">
+            <button type="button" class="hs-btn" @onclick="Close">Cancel</button>
+            <button type="button" class="hs-btn hs-btn-primary" disabled="@_saving" @onclick="SaveAsync">
+                @(_saving ? "Creating..." : $"Create {_meta?.SingularLabel ?? "Record"}")
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ObjectTypeId { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<CrmRecordDto> OnCreated { get; set; }
+
+    private ObjectTypeMeta? _meta;
+    private readonly Dictionary<string, string?> _values = new(StringComparer.OrdinalIgnoreCase);
+    private bool _saving;
+    private string? _error;
+
+    private IEnumerable<PropertyMeta> EditableFields
+    {
+        get
+        {
+            if (_meta is null) return [];
+            var priority = new List<string>();
+            if (!string.IsNullOrWhiteSpace(_meta.PrimaryDisplayProperty)) priority.Add(_meta.PrimaryDisplayProperty);
+            priority.AddRange(_meta.RequiredProperties);
+            priority.AddRange(_meta.SecondaryDisplayProperties);
+            if (_meta.ObjectTypeId == "0-1") priority.AddRange(["firstname", "lastname", "email", "phone", "jobtitle", "lifecyclestage"]);
+            else if (_meta.ObjectTypeId == "0-2") priority.AddRange(["name", "domain", "industry", "city", "numberofemployees"]);
+            else if (_meta.ObjectTypeId == "0-3") priority.AddRange(["dealname", "amount", "closedate", "dealtype"]);
+            else if (_meta.ObjectTypeId == "0-5") priority.AddRange(["subject", "content", "hs_ticket_priority"]);
+
+            var requiredNames = new HashSet<string>(_meta.RequiredProperties, StringComparer.OrdinalIgnoreCase);
+            var candidates = _meta.Properties
+                .Where(p => !p.ReadOnlyValue && !p.Calculated &&
+                            !string.Equals(p.Name, _meta.PipelinePropertyName, StringComparison.OrdinalIgnoreCase) &&
+                            !string.Equals(p.Name, _meta.StagePropertyName, StringComparison.OrdinalIgnoreCase) &&
+                            !p.Name.StartsWith("hs_object_", StringComparison.OrdinalIgnoreCase) &&
+                            (requiredNames.Contains(p.Name) || !p.Name.EndsWith("date", StringComparison.OrdinalIgnoreCase) || priority.Contains(p.Name, StringComparer.OrdinalIgnoreCase)))
+                .OrderBy(p => requiredNames.Contains(p.Name) ? 0 : 1)
+                .ThenBy(p =>
+                {
+                    var idx = priority.FindIndex(x => string.Equals(x, p.Name, StringComparison.OrdinalIgnoreCase));
+                    return idx >= 0 ? idx : 100;
+                })
+                .ToList();
+
+            var required = candidates.Where(p => requiredNames.Contains(p.Name)).ToList();
+            var optionalLimit = Math.Max(0, 10 - required.Count);
+            return required.Concat(candidates.Where(p => !requiredNames.Contains(p.Name)).Take(optionalLimit));
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        _meta = State.GetObjectType(ObjectTypeId);
+        if (_meta is { SupportsPipelines: true, Pipelines.Count: > 0 })
+        {
+            var pipeProp = _meta.PipelinePropertyName ?? "pipeline";
+            var stageProp = _meta.StagePropertyName ?? "dealstage";
+            if (!_values.ContainsKey(pipeProp))
+            {
+                _values[pipeProp] = _meta.Pipelines[0].Id;
+                var firstStage = _meta.Pipelines[0].Stages.OrderBy(s => s.DisplayOrder).FirstOrDefault();
+                if (firstStage is not null) _values[stageProp] = firstStage.Id;
+            }
+        }
+    }
+
+    private string GetVal(string key) => _values.GetValueOrDefault(key) ?? string.Empty;
+    private void SetVal(string key, string? val) => _values[key] = val;
+
+    private void OnPipelineChanged(string pipeProp, string stageProp, string? pipeId)
+    {
+        _values[pipeProp] = pipeId;
+        var pipe = _meta?.Pipelines.FirstOrDefault(p => p.Id == pipeId);
+        var first = pipe?.Stages.OrderBy(s => s.DisplayOrder).FirstOrDefault();
+        if (first is not null) _values[stageProp] = first.Id;
+    }
+
+    private async Task SaveAsync()
+    {
+        _saving = true;
+        _error = null;
+        try
+        {
+            var nonEmpty = _values
+                .Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
+                .ToDictionary(kv => kv.Key, kv => kv.Value);
+            var (ok, rec, err) = await Api.CreateObjectAsync(ObjectTypeId, nonEmpty);
+            if (ok && rec is not null)
+            {
+                State.ShowToast($"{_meta?.SingularLabel ?? "Record"} created", "success");
+                await OnCreated.InvokeAsync(rec);
+            }
+            else
+            {
+                _error = err ?? "Failed to create record.";
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private Task Close() => OnClose.InvokeAsync();
+}

@@ -1,0 +1,800 @@
+@page "/objects/{ObjectTypeId}/{RecordId}"
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+@inject NavigationManager Nav
+
+<PageTitle>@(_record is not null ? State.GetRecordDisplayName(_meta, _record) : "Record") — HubSpot Simulator</PageTitle>
+
+@if (_loading)
+{
+    <div style="padding: 32px;" class="hs-muted">Loading record...</div>
+}
+else if (_record is null || _meta is null)
+{
+    <div class="hs-empty-state" style="margin: 32px auto; max-width: 460px;">
+        <h3>Record not found</h3>
+        <p>No record @RecordId exists for object type @ObjectTypeId.</p>
+        <a class="hs-btn hs-btn-primary" href="/objects/@ObjectTypeId/views/all/list">Back to list</a>
+    </div>
+}
+else
+{
+    <div class="hs-record-grid">
+        <!-- LEFT COLUMN: Identity & Properties -->
+        <section class="hs-record-col hs-record-col-left">
+            <div class="hs-flex-between" style="margin-bottom: 12px;">
+                <a href="/objects/@_meta.ObjectTypeId/views/all/list" style="font-weight: 600;">← @_meta.PluralLabel</a>
+                <div class="hs-flex">
+                    <button type="button" class="hs-btn hs-btn-sm" @onclick="() => _showMergeModal = true">Merge</button>
+                    <button type="button" class="hs-btn hs-btn-danger hs-btn-sm" @onclick="DeleteRecordAsync">Delete</button>
+                </div>
+            </div>
+
+            <div class="hs-flex" style="margin-bottom: 10px;">
+                <div class="hs-avatar">@GetInitials(State.GetRecordDisplayName(_meta, _record))</div>
+                <div style="min-width: 0;">
+                    <div style="font-size: 16px; font-weight: 700; word-break: break-word;">@State.GetRecordDisplayName(_meta, _record)</div>
+                    <div class="hs-muted hs-mono" style="font-size: 11px;">@_meta.ObjectTypeId / @_record.Id</div>
+                </div>
+            </div>
+
+            <div class="hs-quick-actions">
+                <button type="button" class="hs-quick-action-btn" @onclick='() => OpenEngagementComposer("notes")'>✎<span>Note</span></button>
+                <button type="button" class="hs-quick-action-btn" @onclick='() => OpenEngagementComposer("emails")'>✉<span>Email</span></button>
+                <button type="button" class="hs-quick-action-btn" @onclick='() => OpenEngagementComposer("calls")'>☎<span>Call</span></button>
+                <button type="button" class="hs-quick-action-btn" @onclick='() => OpenEngagementComposer("tasks")'>☑<span>Task</span></button>
+                <button type="button" class="hs-quick-action-btn" @onclick='() => OpenEngagementComposer("meetings")'>◷<span>Meet</span></button>
+            </div>
+
+            <div style="font-weight: 700; font-size: 13px; margin: 14px 0 8px;">About this @_meta.SingularLabel.ToLowerInvariant()</div>
+
+            @foreach (var prop in DisplayProperties)
+            {
+                var currentVal = GetEditValue(prop.Name);
+                var hasHistory = _record.PropertiesWithHistory?.TryGetValue(prop.Name, out var hist) == true && hist.Count > 0;
+                <div class="hs-prop-row">
+                    <div class="hs-prop-row-head">
+                        <label class="hs-label" style="margin: 0;">
+                            @prop.Label
+                            @if (prop.Calculated)
+                            {
+                                <span class="hs-tag hs-tag-calypso" style="font-size: 9px;">CALC</span>
+                            }
+                        </label>
+                        @if (hasHistory)
+                        {
+                            <button type="button" class="hs-prop-history-btn" @onclick="() => _historyProp = prop.Name">History</button>
+                        }
+                    </div>
+
+                    @if (prop.ReadOnlyValue || prop.Calculated)
+                    {
+                        <div class="hs-mono" style="font-size: 12px; color: var(--hs-ink-secondary); padding: 4px 0;">
+                            @(string.IsNullOrWhiteSpace(currentVal) ? "—" : currentVal)
+                        </div>
+                    }
+                    else if (IsPipelineProperty(prop))
+                    {
+                        var pipelines = _meta.Pipelines.OrderBy(p => p.DisplayOrder).ToList();
+                        var hasCurrent = !string.IsNullOrEmpty(currentVal) &&
+                            pipelines.Any(p => string.Equals(p.Id, currentVal, StringComparison.OrdinalIgnoreCase));
+                        <select class="hs-select" value="@currentVal" @onchange="e => OnPipelineChanged(prop.Name, e.Value?.ToString())">
+                            <option value="">—</option>
+                            @if (!string.IsNullOrEmpty(currentVal) && !hasCurrent)
+                            {
+                                <option value="@currentVal">@currentVal</option>
+                            }
+                            @foreach (var p in pipelines)
+                            {
+                                <option value="@p.Id">@p.Label</option>
+                            }
+                        </select>
+                    }
+                    else if (IsStageProperty(prop))
+                    {
+                        var selectedPipe = GetEffectivePipeline();
+                        var stages = selectedPipe?.Stages.OrderBy(s => s.DisplayOrder).ToList() ?? [];
+                        var hasCurrent = !string.IsNullOrEmpty(currentVal) &&
+                            stages.Any(s => string.Equals(s.Id, currentVal, StringComparison.OrdinalIgnoreCase));
+                        <select class="hs-select" value="@currentVal" @onchange="e => OnStageChanged(prop.Name, e.Value?.ToString())">
+                            <option value="">—</option>
+                            @if (!string.IsNullOrEmpty(currentVal) && !hasCurrent)
+                            {
+                                <option value="@currentVal">@currentVal</option>
+                            }
+                            @foreach (var s in stages)
+                            {
+                                <option value="@s.Id">@s.Label</option>
+                            }
+                        </select>
+                    }
+                    else if (prop.Options.Count > 0 && prop.FieldType != "checkbox")
+                    {
+                        <select class="hs-select" value="@currentVal" @onchange="e => SetEditValue(prop.Name, e.Value?.ToString())">
+                            <option value="">—</option>
+                            @foreach (var opt in prop.Options)
+                            {
+                                <option value="@opt.Value">@opt.Label</option>
+                            }
+                        </select>
+                    }
+                    else if (prop.Options.Count > 0 && prop.FieldType == "checkbox")
+                    {
+                        var selectedTokens = (currentVal ?? string.Empty).Split(';', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                        <div style="display: flex; flex-direction: column; gap: 3px; padding: 3px 0;">
+                            @foreach (var opt in prop.Options)
+                            {
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 12px;">
+                                    <input type="checkbox" checked="@selectedTokens.Contains(opt.Value)"
+                                           @onchange="e => ToggleMultiSelect(prop.Name, opt.Value, (bool)(e.Value ?? false))" />
+                                    @opt.Label
+                                </label>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <input class="hs-input" value="@currentVal" @oninput="e => SetEditValue(prop.Name, e.Value?.ToString())" />
+                    }
+                </div>
+            }
+
+            @if (_dirtyValues.Count > 0)
+            {
+                <div class="hs-sticky-save">
+                    <button type="button" class="hs-btn hs-btn-primary" disabled="@_saving" @onclick="SavePropertiesAsync">
+                        @(_saving ? "Saving..." : $"Save ({_dirtyValues.Count})")
+                    </button>
+                    <button type="button" class="hs-btn" @onclick="() => _dirtyValues.Clear()">Cancel</button>
+                </div>
+            }
+        </section>
+
+        <!-- MIDDLE COLUMN: Overview, Activities & Extension Tabs -->
+        <section class="hs-record-col hs-record-col-mid">
+            <div class="hs-tabs" style="background: var(--hs-surface); border: 1px solid var(--hs-border); border-radius: var(--hs-radius-md); padding: 0 8px; margin-bottom: 14px;">
+                <button type="button" class="hs-tab @(_midTab == "overview" ? "active" : "")" @onclick='() => _midTab = "overview"'>Overview</button>
+                <button type="button" class="hs-tab @(_midTab == "activities" ? "active" : "")" @onclick='() => _midTab = "activities"'>Activities (@_activities.Count)</button>
+            </div>
+
+            @if (_midTab == "overview")
+            {
+                <div class="hs-card">
+                    <div class="hs-card-header">Data Highlights</div>
+                    <div class="hs-grid-3">
+                        <div>
+                            <div class="hs-label">Created</div>
+                            <div>@(_record.CreatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</div>
+                        </div>
+                        <div>
+                            <div class="hs-label">Last Updated</div>
+                            <div>@(_record.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</div>
+                        </div>
+                        <div>
+                            <div class="hs-label">Associations</div>
+                            <div>@_associationsByType.Values.Sum(l => l.Count) linked records</div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (_showComposer)
+                {
+                    <div class="hs-card">
+                        <div class="hs-card-header">
+                            <span>Log @_composerType</span>
+                            <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" @onclick="() => _showComposer = false">✕</button>
+                        </div>
+                        <div class="hs-field">
+                            <label class="hs-label">Subject / Title</label>
+                            <input class="hs-input" @bind="_composerSubject" placeholder="Summary..." />
+                        </div>
+                        <div class="hs-field">
+                            <label class="hs-label">Body / Notes</label>
+                            <textarea class="hs-textarea" rows="3" @bind="_composerBody" placeholder="Write details..."></textarea>
+                        </div>
+                        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="CreateEngagementAsync">Save @_composerType</button>
+                    </div>
+                }
+
+                <UiExtensionSlot Location="crm.record.tab"
+                                 ObjectTypeId="@ObjectTypeId"
+                                 RecordId="@RecordId"
+                                 Properties="@_record.Properties"
+                                 OnPropertiesRefreshRequested="LoadRecordAsync" />
+
+                <div class="hs-card">
+                    <div class="hs-card-header">
+                        <span>Recent Activities</span>
+                        <button type="button" class="hs-btn hs-btn-sm" @onclick='() => OpenEngagementComposer("notes")'>+ Add Note</button>
+                    </div>
+                    @if (_activities.Count == 0)
+                    {
+                        <div class="hs-muted">No activities logged on this record yet.</div>
+                    }
+                    else
+                    {
+                        @foreach (var act in _activities.Take(6))
+                        {
+                            <div class="hs-activity-item">
+                                <div class="hs-activity-meta">
+                                    <span class="hs-tag hs-tag-calypso">@act.Kind</span>
+                                    <span>@act.Timestamp.ToString("yyyy-MM-dd HH:mm")</span>
+                                </div>
+                                <div style="font-weight: 600;">@act.Title</div>
+                                <div class="hs-muted">@act.Body</div>
+                            </div>
+                        }
+                    }
+                </div>
+            }
+            else if (_midTab == "activities")
+            {
+                <div class="hs-flex" style="margin-bottom: 12px;">
+                    <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick='() => OpenEngagementComposer("notes")'>+ Note</button>
+                    <button type="button" class="hs-btn hs-btn-sm" @onclick='() => OpenEngagementComposer("emails")'>+ Email</button>
+                    <button type="button" class="hs-btn hs-btn-sm" @onclick='() => OpenEngagementComposer("calls")'>+ Call</button>
+                    <button type="button" class="hs-btn hs-btn-sm" @onclick='() => OpenEngagementComposer("tasks")'>+ Task</button>
+                </div>
+
+                @if (_showComposer)
+                {
+                    <div class="hs-card">
+                        <div class="hs-card-header">New @_composerType</div>
+                        <div class="hs-field"><input class="hs-input" @bind="_composerSubject" placeholder="Subject" /></div>
+                        <div class="hs-field"><textarea class="hs-textarea" rows="3" @bind="_composerBody" placeholder="Details..."></textarea></div>
+                        <div class="hs-flex">
+                            <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="CreateEngagementAsync">Save</button>
+                            <button type="button" class="hs-btn hs-btn-sm" @onclick="() => _showComposer = false">Cancel</button>
+                        </div>
+                    </div>
+                }
+
+                @if (_activities.Count == 0)
+                {
+                    <div class="hs-empty-state">No activities recorded yet.</div>
+                }
+                else
+                {
+                    @foreach (var act in _activities)
+                    {
+                        <div class="hs-activity-item">
+                            <div class="hs-activity-meta">
+                                <span class="hs-tag hs-tag-calypso">@act.Kind</span>
+                                <span>@act.Timestamp.ToString("yyyy-MM-dd HH:mm")</span>
+                            </div>
+                            <div style="font-weight: 600;">@act.Title</div>
+                            <div>@act.Body</div>
+                        </div>
+                    }
+                }
+            }
+        </section>
+
+        <!-- RIGHT COLUMN: Associations & Sidebar Extensions -->
+        <section class="hs-record-col hs-record-col-right">
+            @foreach (var targetMeta in AssociationTargetTypes)
+            {
+                var linked = _associationsByType.GetValueOrDefault(targetMeta.ObjectTypeId) ?? [];
+                <div class="hs-card">
+                    <div class="hs-card-header">
+                        <span>@targetMeta.PluralLabel (@linked.Count)</span>
+                        <button type="button" class="hs-btn hs-btn-sm" @onclick="() => OpenAssociateModalAsync(targetMeta)">+ Add</button>
+                    </div>
+
+                    @if (linked.Count == 0)
+                    {
+                        <div class="hs-muted" style="font-size: 12px;">No associated @targetMeta.PluralLabel.ToLowerInvariant().</div>
+                    }
+                    else
+                    {
+                        @foreach (var item in linked)
+                        {
+                            <div class="hs-assoc-item">
+                                <div class="hs-assoc-item-head">
+                                    <a href="/objects/@targetMeta.ObjectTypeId/@item.RecordId" style="font-weight: 600;">@item.DisplayName</a>
+                                    <div class="hs-flex" style="gap: 4px;">
+                                        <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" title="Preview" @onclick="() => State.OpenPreview(targetMeta.ObjectTypeId, item.RecordId)">👁</button>
+                                        <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" title="Remove association" @onclick="() => RemoveAssociationAsync(targetMeta.ObjectTypeId, item.RecordId)">✕</button>
+                                    </div>
+                                </div>
+                                @if (item.Labels.Count > 0)
+                                {
+                                    <div class="hs-flex" style="margin-top: 4px; flex-wrap: wrap;">
+                                        @foreach (var lbl in item.Labels)
+                                        {
+                                            <span class="hs-tag hs-tag-calypso" style="font-size: 10px;">@lbl</span>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            }
+
+            <UiExtensionSlot Location="crm.record.sidebar"
+                             ObjectTypeId="@ObjectTypeId"
+                             RecordId="@RecordId"
+                             Properties="@_record.Properties"
+                             OnPropertiesRefreshRequested="LoadRecordAsync" />
+
+            <LegacyCrmCardSlot ObjectTypeId="@ObjectTypeId" RecordId="@RecordId" />
+        </section>
+    </div>
+}
+
+<!-- Property History Slide-Over Drawer -->
+@if (!string.IsNullOrEmpty(_historyProp) && _record?.PropertiesWithHistory?.TryGetValue(_historyProp, out var versions) == true)
+{
+    <div class="hs-backdrop" @onclick="() => _historyProp = null">
+        <div class="hs-drawer" @onclick:stopPropagation="true">
+            <div class="hs-drawer-header">
+                <span>Property History: @_historyProp</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _historyProp = null">✕</button>
+            </div>
+            <div class="hs-drawer-body">
+                @foreach (var v in versions)
+                {
+                    <div class="hs-card">
+                        <div style="font-weight: 700; margin-bottom: 4px;">@(string.IsNullOrEmpty(v.Value) ? "(empty)" : v.Value)</div>
+                        <div class="hs-flex-between hs-muted" style="font-size: 11px;">
+                            <span class="hs-tag hs-tag-calypso">@v.SourceType</span>
+                            <span class="hs-mono">@v.Timestamp.ToString("yyyy-MM-dd HH:mm:ss") UTC</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(v.SourceId))
+                        {
+                            <div class="hs-muted hs-mono" style="font-size: 10px; margin-top: 4px;">SourceId: @v.SourceId</div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Associate Record Modal -->
+@if (_assocTargetMeta is not null)
+{
+    <div class="hs-backdrop center" @onclick="() => _assocTargetMeta = null">
+        <div class="hs-modal" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>Associate @_assocTargetMeta.SingularLabel</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _assocTargetMeta = null">✕</button>
+            </div>
+            <div class="hs-modal-body">
+                @if (_assocCandidates.Count == 0)
+                {
+                    <div class="hs-muted">No @_assocTargetMeta.PluralLabel.ToLowerInvariant() available to associate.</div>
+                }
+                else
+                {
+                    @foreach (var cand in _assocCandidates)
+                    {
+                        <div class="hs-flex-between" style="padding: 8px 0; border-bottom: 1px solid var(--hs-surface-subtle);">
+                            <div>
+                                <div style="font-weight: 600;">@State.GetRecordDisplayName(_assocTargetMeta, cand)</div>
+                                <div class="hs-muted hs-mono" style="font-size: 11px;">ID #@cand.Id</div>
+                            </div>
+                            <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="() => AddAssociationAsync(_assocTargetMeta.ObjectTypeId, cand.Id)">Associate</button>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Merge Modal -->
+@if (_showMergeModal)
+{
+    <div class="hs-backdrop center" @onclick="() => _showMergeModal = false">
+        <div class="hs-modal" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>Merge into @_meta?.SingularLabel #@RecordId</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _showMergeModal = false">✕</button>
+            </div>
+            <div class="hs-modal-body">
+                <div class="hs-field">
+                    <label class="hs-label">Secondary Record ID to merge into #@RecordId</label>
+                    <input class="hs-input" @bind="_mergeSecondaryId" placeholder="e.g. 2" />
+                </div>
+                <p class="hs-muted">Secondary record properties will backfill empty properties and all associations will transfer.</p>
+            </div>
+            <div class="hs-modal-footer">
+                <button type="button" class="hs-btn" @onclick="() => _showMergeModal = false">Cancel</button>
+                <button type="button" class="hs-btn hs-btn-primary" @onclick="MergeRecordAsync">Merge Records</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string ObjectTypeId { get; set; } = "0-1";
+    [Parameter] public string RecordId { get; set; } = string.Empty;
+
+    private ObjectTypeMeta? _meta;
+    private CrmRecordDto? _record;
+    private bool _loading;
+    private bool _saving;
+    private string _midTab = "overview";
+    private string? _historyProp;
+    private readonly Dictionary<string, string?> _dirtyValues = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Dictionary<string, List<LinkedAssocVm>> _associationsByType = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<ActivityVm> _activities = [];
+
+    private bool _showComposer;
+    private string _composerType = "notes";
+    private string _composerSubject = string.Empty;
+    private string _composerBody = string.Empty;
+
+    private ObjectTypeMeta? _assocTargetMeta;
+    private List<CrmRecordDto> _assocCandidates = [];
+
+    private bool _showMergeModal;
+    private string _mergeSecondaryId = string.Empty;
+
+    private IEnumerable<ObjectTypeMeta> AssociationTargetTypes =>
+        State.Metadata.ObjectTypes
+            .Where(o => (o.ObjectTypeId is "0-1" or "0-2" or "0-3" or "0-5" || o.IsCustom) &&
+                        !string.Equals(o.ObjectTypeId, _meta?.ObjectTypeId, StringComparison.OrdinalIgnoreCase));
+
+    private IEnumerable<PropertyMeta> DisplayProperties =>
+        (_meta?.Properties ?? [])
+            .Where(p => !p.Name.StartsWith("hs_object_", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(p => p.Calculated ? 1 : 0)
+            .ThenBy(p => p.Label)
+            .Take(24);
+
+    private int _loadGeneration;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await State.EnsureInitializedAsync();
+        await LoadRecordAsync();
+    }
+
+    private async Task LoadRecordAsync()
+    {
+        var generation = ++_loadGeneration;
+        var objectTypeId = ObjectTypeId;
+        var recordId = RecordId;
+
+        _loading = true;
+        _dirtyValues.Clear();
+        _meta = State.GetObjectType(objectTypeId);
+        _record = null;
+        _associationsByType.Clear();
+        _activities.Clear();
+        StateHasChanged();
+        try
+        {
+            var meta = _meta;
+            var propNames = meta?.Properties.Select(p => p.Name).ToList();
+            var record = await Api.GetObjectAsync(objectTypeId, recordId, propNames, withHistory: true);
+            if (generation != _loadGeneration) return;
+
+            var associationsByType = new Dictionary<string, List<LinkedAssocVm>>();
+            var activities = new List<ActivityVm>();
+
+            if (record is not null && meta is not null)
+            {
+                var targetTypes = State.Metadata.ObjectTypes
+                    .Where(o => (o.ObjectTypeId is "0-1" or "0-2" or "0-3" or "0-5" || o.IsCustom) &&
+                                !string.Equals(o.ObjectTypeId, meta.ObjectTypeId, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (var target in targetTypes)
+                {
+                    var assocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, target.ObjectTypeId);
+                    if (generation != _loadGeneration) return;
+                    var items = new List<LinkedAssocVm>();
+                    foreach (var a in assocs)
+                    {
+                        var targetId = a.ToObjectId.ToString();
+                        var targetRec = await Api.GetObjectAsync(target.ObjectTypeId, targetId);
+                        if (generation != _loadGeneration) return;
+                        var name = targetRec is not null ? State.GetRecordDisplayName(target, targetRec) : $"{target.SingularLabel} #{targetId}";
+                        var labels = a.AssociationTypes.Where(t => !string.IsNullOrWhiteSpace(t.Label)).Select(t => t.Label!).Distinct().ToList();
+                        items.Add(new LinkedAssocVm(targetId, name, labels));
+                    }
+                    associationsByType[target.ObjectTypeId] = items;
+                }
+
+                // Load engagements (notes, emails, calls, tasks, meetings)
+                foreach (var (engType, kindLabel) in new[] { ("notes", "Note"), ("emails", "Email"), ("calls", "Call"), ("tasks", "Task"), ("meetings", "Meeting") })
+                {
+                    var engAssocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, engType);
+                    if (generation != _loadGeneration) return;
+                    foreach (var ea in engAssocs)
+                    {
+                        var engRec = await Api.GetObjectAsync(engType, ea.ToObjectId.ToString());
+                        if (generation != _loadGeneration) return;
+                        if (engRec is null) continue;
+                        var title = engRec.Properties.GetValueOrDefault("hs_task_subject")
+                            ?? engRec.Properties.GetValueOrDefault("hs_email_subject")
+                            ?? engRec.Properties.GetValueOrDefault("hs_call_title")
+                            ?? engRec.Properties.GetValueOrDefault("hs_meeting_title")
+                            ?? $"{kindLabel} #{engRec.Id}";
+                        var body = engRec.Properties.GetValueOrDefault("hs_note_body")
+                            ?? engRec.Properties.GetValueOrDefault("hs_email_text")
+                            ?? engRec.Properties.GetValueOrDefault("hs_call_body")
+                            ?? engRec.Properties.GetValueOrDefault("hs_task_body")
+                            ?? engRec.Properties.GetValueOrDefault("hs_meeting_body")
+                            ?? string.Empty;
+                        activities.Add(new ActivityVm(kindLabel, title, body, engRec.CreatedAt ?? DateTimeOffset.UtcNow));
+                    }
+                }
+                activities.Sort((a, b) => b.Timestamp.CompareTo(a.Timestamp));
+            }
+
+            if (generation != _loadGeneration) return;
+
+            _meta = meta;
+            _record = record;
+            _associationsByType.Clear();
+            foreach (var kv in associationsByType)
+            {
+                _associationsByType[kv.Key] = kv.Value;
+            }
+            _activities.Clear();
+            _activities.AddRange(activities);
+        }
+        finally
+        {
+            if (generation == _loadGeneration)
+            {
+                _loading = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private string GetEditValue(string propName) =>
+        _dirtyValues.TryGetValue(propName, out var v)
+            ? v ?? string.Empty
+            : _record?.Properties.GetValueOrDefault(propName) ?? string.Empty;
+
+    private void SetEditValue(string propName, string? val) => _dirtyValues[propName] = val;
+
+    private bool IsPipelineProperty(PropertyMeta prop) =>
+        _meta is { SupportsPipelines: true, Pipelines.Count: > 0 } &&
+        !string.IsNullOrEmpty(_meta.PipelinePropertyName) &&
+        string.Equals(prop.Name, _meta.PipelinePropertyName, StringComparison.OrdinalIgnoreCase);
+
+    private bool IsStageProperty(PropertyMeta prop) =>
+        _meta is { SupportsPipelines: true, Pipelines.Count: > 0 } &&
+        !string.IsNullOrEmpty(_meta.StagePropertyName) &&
+        string.Equals(prop.Name, _meta.StagePropertyName, StringComparison.OrdinalIgnoreCase);
+
+    private PipelineMeta? GetEffectivePipeline()
+    {
+        if (_meta is not { SupportsPipelines: true, Pipelines.Count: > 0 }) return null;
+
+        if (!string.IsNullOrEmpty(_meta.PipelinePropertyName))
+        {
+            var pipeId = GetEditValue(_meta.PipelinePropertyName);
+            if (!string.IsNullOrEmpty(pipeId))
+            {
+                var matched = _meta.Pipelines.FirstOrDefault(p =>
+                    string.Equals(p.Id, pipeId, StringComparison.OrdinalIgnoreCase));
+                if (matched is not null) return matched;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(_meta.StagePropertyName))
+        {
+            var stageId = GetEditValue(_meta.StagePropertyName);
+            if (!string.IsNullOrEmpty(stageId))
+            {
+                var byStage = _meta.Pipelines.FirstOrDefault(p =>
+                    p.Stages.Any(s => string.Equals(s.Id, stageId, StringComparison.OrdinalIgnoreCase)));
+                if (byStage is not null) return byStage;
+            }
+        }
+
+        return _meta.Pipelines.OrderBy(p => p.DisplayOrder).FirstOrDefault();
+    }
+
+    private void OnPipelineChanged(string pipeProp, string? newPipelineId)
+    {
+        _dirtyValues[pipeProp] = newPipelineId;
+
+        if (_meta is null || string.IsNullOrEmpty(_meta.StagePropertyName)) return;
+
+        if (string.IsNullOrEmpty(newPipelineId))
+        {
+            _dirtyValues[_meta.StagePropertyName] = string.Empty;
+            return;
+        }
+
+        var targetPipeline = _meta.Pipelines.FirstOrDefault(p =>
+            string.Equals(p.Id, newPipelineId, StringComparison.OrdinalIgnoreCase));
+        if (targetPipeline is null) return;
+
+        var currentStage = GetEditValue(_meta.StagePropertyName);
+        var stageBelongsToTarget = !string.IsNullOrEmpty(currentStage) &&
+            targetPipeline.Stages.Any(s => string.Equals(s.Id, currentStage, StringComparison.OrdinalIgnoreCase));
+        if (!stageBelongsToTarget)
+        {
+            _dirtyValues[_meta.StagePropertyName] = targetPipeline.Stages
+                .OrderBy(s => s.DisplayOrder)
+                .FirstOrDefault()?.Id ?? string.Empty;
+        }
+    }
+
+    private void OnStageChanged(string stageProp, string? newStageId)
+    {
+        var activePipe = GetEffectivePipeline();
+        _dirtyValues[stageProp] = newStageId;
+
+        if (_meta is null || string.IsNullOrEmpty(_meta.PipelinePropertyName) || string.IsNullOrEmpty(newStageId))
+        {
+            return;
+        }
+
+        if (activePipe is null) return;
+
+        var currentPipe = GetEditValue(_meta.PipelinePropertyName);
+        if (!string.Equals(currentPipe, activePipe.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            _dirtyValues[_meta.PipelinePropertyName] = activePipe.Id;
+        }
+    }
+
+    private void ToggleMultiSelect(string propName, string optionVal, bool isChecked)
+    {
+        var current = GetEditValue(propName).Split(';', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (isChecked) current.Add(optionVal);
+        else current.Remove(optionVal);
+        _dirtyValues[propName] = string.Join(";", current);
+    }
+
+    private async Task SavePropertiesAsync()
+    {
+        if (_meta is null || _record is null || _dirtyValues.Count == 0) return;
+        _saving = true;
+        try
+        {
+            var (ok, _, err) = await Api.UpdateObjectAsync(_meta.ObjectTypeId, _record.Id, _dirtyValues);
+            if (ok)
+            {
+                State.ShowToast("Properties updated", "success");
+                await LoadRecordAsync();
+            }
+            else
+            {
+                State.ShowToast(err ?? "Validation failed", "danger");
+            }
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void OpenEngagementComposer(string type)
+    {
+        _composerType = type;
+        _composerSubject = string.Empty;
+        _composerBody = string.Empty;
+        _showComposer = true;
+    }
+
+    private async Task CreateEngagementAsync()
+    {
+        var objectTypeId = _meta?.ObjectTypeId;
+        var recordId = _record?.Id;
+        var composerType = _composerType;
+        var subject = _composerSubject;
+        var body = _composerBody;
+        if (string.IsNullOrEmpty(objectTypeId) || string.IsNullOrEmpty(recordId)) return;
+
+        var props = composerType switch
+        {
+            "notes" => new Dictionary<string, string?> { ["hs_note_body"] = string.IsNullOrWhiteSpace(body) ? subject : body },
+            "emails" => new Dictionary<string, string?> { ["hs_email_subject"] = subject, ["hs_email_text"] = body },
+            "calls" => new Dictionary<string, string?> { ["hs_call_title"] = subject, ["hs_call_body"] = body },
+            "tasks" => new Dictionary<string, string?> { ["hs_task_subject"] = subject, ["hs_task_body"] = body, ["hs_task_status"] = "NOT_STARTED" },
+            _ => new Dictionary<string, string?> { ["hs_meeting_title"] = subject, ["hs_meeting_body"] = body }
+        };
+
+        var (ok, created, err) = await Api.CreateObjectAsync(composerType, props);
+        if (ok && created is not null)
+        {
+            await Api.CreateDefaultAssociationAsync(objectTypeId, recordId, composerType, created.Id);
+            var isSameRecord = string.Equals(_meta?.ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) &&
+                               string.Equals(_record?.Id, recordId, StringComparison.Ordinal);
+            if (isSameRecord && string.Equals(_composerType, composerType, StringComparison.OrdinalIgnoreCase))
+            {
+                _showComposer = false;
+                _composerSubject = string.Empty;
+                _composerBody = string.Empty;
+            }
+
+            State.ShowToast($"{composerType} logged", "success");
+            if (isSameRecord)
+            {
+                await LoadRecordAsync();
+            }
+        }
+        else
+        {
+            State.ShowToast(err ?? "Could not create activity", "danger");
+        }
+    }
+
+    private async Task OpenAssociateModalAsync(ObjectTypeMeta targetMeta)
+    {
+        _assocTargetMeta = targetMeta;
+        var resp = await Api.SearchObjectsAsync(targetMeta.ObjectTypeId, limit: 30);
+        if (resp.IsError)
+        {
+            _assocCandidates = [];
+            State.ShowToast(resp.Error ?? "Failed to search records", "danger");
+            return;
+        }
+        _assocCandidates = resp.Results;
+    }
+
+    private async Task AddAssociationAsync(string targetObjectTypeId, string targetRecordId)
+    {
+        if (_meta is null || _record is null) return;
+        if (await Api.CreateDefaultAssociationAsync(_meta.ObjectTypeId, _record.Id, targetObjectTypeId, targetRecordId))
+        {
+            _assocTargetMeta = null;
+            State.ShowToast("Association created", "success");
+            await LoadRecordAsync();
+        }
+    }
+
+    private async Task RemoveAssociationAsync(string targetObjectTypeId, string targetRecordId)
+    {
+        if (_meta is null || _record is null) return;
+        if (await Api.DeleteAssociationAsync(_meta.ObjectTypeId, _record.Id, targetObjectTypeId, targetRecordId))
+        {
+            State.ShowToast("Association removed", "info");
+            await LoadRecordAsync();
+        }
+    }
+
+    private async Task MergeRecordAsync()
+    {
+        if (_meta is null || _record is null || string.IsNullOrWhiteSpace(_mergeSecondaryId)) return;
+        var (ok, err) = await Api.MergeObjectsAsync(_meta.ObjectTypeId, _record.Id, _mergeSecondaryId.Trim());
+        if (ok)
+        {
+            _showMergeModal = false;
+            _mergeSecondaryId = string.Empty;
+            State.ShowToast("Records merged", "success");
+            await State.RefreshMetadataAsync();
+            await LoadRecordAsync();
+        }
+        else
+        {
+            State.ShowToast(err ?? "Merge failed", "danger");
+        }
+    }
+
+    private async Task DeleteRecordAsync()
+    {
+        if (_meta is null || _record is null) return;
+        if (await Api.DeleteObjectAsync(_meta.ObjectTypeId, _record.Id))
+        {
+            State.ShowToast($"{_meta.SingularLabel} deleted", "info");
+            await State.RefreshMetadataAsync();
+            Nav.NavigateTo($"/objects/{_meta.ObjectTypeId}/views/all/list");
+        }
+    }
+
+    private static string GetInitials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : name.Length > 0 ? char.ToUpperInvariant(name[0]).ToString() : "?";
+    }
+
+    private sealed record LinkedAssocVm(string RecordId, string DisplayName, List<string> Labels);
+    private sealed record ActivityVm(string Kind, string Title, string Body, DateTimeOffset Timestamp);
+}

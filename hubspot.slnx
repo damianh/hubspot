@@ -5,7 +5,11 @@
   <Folder Name="/src/">
     <Project Path="src/HubSpot.Cli/HubSpot.Cli.csproj" />
     <Project Path="src/HubSpot.KiotaClient/HubSpot.KiotaClient.csproj" />
+    <Project Path="src/HubSpot.KiotaClient.Extensions.DependencyInjection/HubSpot.KiotaClient.Extensions.DependencyInjection.csproj" />
     <Project Path="src/HubSpot.MockServer/HubSpot.MockServer.csproj" />
+    <Project Path="src/HubSpot.Simulator/HubSpot.Simulator.csproj" />
+    <Project Path="src/HubSpot.Simulator.Aspire.Hosting/HubSpot.Simulator.Aspire.Hosting.csproj" />
+    <Project Path="src/HubSpot.Simulator.Client/HubSpot.Simulator.Client.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/HubSpot.Tests/HubSpot.Tests.csproj" />

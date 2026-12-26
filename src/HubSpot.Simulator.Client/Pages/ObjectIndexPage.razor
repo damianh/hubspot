@@ -1,0 +1,567 @@
+@page "/objects/{ObjectTypeId}"
+@page "/objects/{ObjectTypeId}/views/{ViewId}/{Mode}"
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>@(_meta?.PluralLabel ?? ObjectTypeId) — HubSpot Simulator</PageTitle>
+
+<div class="hs-page-header">
+    <div class="hs-page-header-row">
+        <div class="hs-flex">
+            <h1 class="hs-page-title">
+                <select class="hs-select" style="width: auto; font-size: 18px; font-weight: 700; border: none; padding-left: 0;"
+                        value="@(_meta?.ObjectTypeId ?? ObjectTypeId)"
+                        @onchange="OnObjectTypeChanged">
+                    @foreach (var ot in State.Metadata.ObjectTypes.Where(o => o.ObjectTypeId is "0-1" or "0-2" or "0-3" or "0-5" || o.IsCustom))
+                    {
+                        <option value="@ot.ObjectTypeId">@ot.PluralLabel</option>
+                    }
+                </select>
+                <span class="hs-record-count">@_total records</span>
+            </h1>
+        </div>
+
+        <div class="hs-flex">
+            @if (_meta?.SupportsPipelines == true)
+            {
+                <div class="hs-segmented">
+                    <button type="button" class="@(!IsBoardMode ? "active" : "")" @onclick='() => SwitchMode("list")'>☰ List</button>
+                    <button type="button" class="@(IsBoardMode ? "active" : "")" @onclick='() => SwitchMode("board")'>▦ Board</button>
+                </div>
+            }
+            <button type="button" class="hs-btn" @onclick="() => _showFilters = !_showFilters">
+                ⚙ Filters @(_filters.Count > 0 ? $"({_filters.Count})" : "")
+            </button>
+            <button type="button" class="hs-btn hs-btn-primary" @onclick="() => _showCreate = true">
+                + Create @(_meta?.SingularLabel ?? "Record")
+            </button>
+        </div>
+    </div>
+
+    <div class="hs-tabs">
+        <button type="button" class="hs-tab @(ActiveView == "all" ? "active" : "")" @onclick='() => SelectView("all")'>
+            All @(_meta?.PluralLabel ?? "Records")
+        </button>
+        @if (_meta?.ObjectTypeId == "0-3")
+        {
+            <button type="button" class="hs-tab @(ActiveView == "open" ? "active" : "")" @onclick='() => SelectView("open")'>Open Deals</button>
+            <button type="button" class="hs-tab @(ActiveView == "won" ? "active" : "")" @onclick='() => SelectView("won")'>Closed Won</button>
+        }
+        else if (_meta?.ObjectTypeId == "0-1")
+        {
+            <button type="button" class="hs-tab @(ActiveView == "customers" ? "active" : "")" @onclick='() => SelectView("customers")'>Customers</button>
+        }
+    </div>
+</div>
+
+<div class="hs-toolbar">
+    <input class="hs-input" style="width: 280px;" placeholder="Search @(_meta?.PluralLabel.ToLowerInvariant() ?? "records")..."
+           value="@_searchQuery"
+           @oninput="OnSearchInput" />
+
+    @if (_selectedIds.Count > 0)
+    {
+        <span class="hs-tag hs-tag-calypso">@_selectedIds.Count selected</span>
+        <button type="button" class="hs-btn hs-btn-danger hs-btn-sm" @onclick="DeleteSelectedAsync">Delete selected</button>
+        <button type="button" class="hs-btn hs-btn-sm" @onclick="() => _selectedIds.Clear()">Clear</button>
+    }
+
+    <div style="margin-left: auto;" class="hs-flex">
+        <button type="button" class="hs-btn hs-btn-sm" @onclick="LoadRecordsAsync">↻ Refresh</button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(_loadError))
+{
+    <div style="background: #fde8e8; color: #9b1c1c; border-bottom: 1px solid #f8b4b4; padding: 10px 20px;" class="hs-flex-between" role="alert">
+        <span>Failed to load records: @_loadError</span>
+        <button type="button" class="hs-btn hs-btn-sm" @onclick="LoadRecordsAsync">Retry</button>
+    </div>
+}
+
+@if (_showFilters && _meta is not null)
+{
+    <div style="background: var(--hs-surface-subtle); border-bottom: 1px solid var(--hs-border); padding: 12px 20px;">
+        <div class="hs-flex-between" style="margin-bottom: 8px;">
+            <strong>Filter Groups (AND)</strong>
+            <div class="hs-flex">
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="AddFilter">+ Add condition</button>
+                <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="ApplyFiltersAsync">Apply Filters</button>
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="ClearFiltersAsync">Clear</button>
+            </div>
+        </div>
+        @for (var i = 0; i < _filters.Count; i++)
+        {
+            var idx = i;
+            var f = _filters[idx];
+            <div class="hs-flex" style="margin-bottom: 6px;">
+                <select class="hs-select" style="width: 210px;" @bind="f.PropertyName">
+                    @foreach (var p in _meta.Properties.OrderBy(x => x.Label))
+                    {
+                        <option value="@p.Name">@p.Label (@p.Name)</option>
+                    }
+                </select>
+                <select class="hs-select" style="width: 160px;" @bind="f.Operator">
+                    <option value="EQ">equals</option>
+                    <option value="NEQ">not equals</option>
+                    <option value="CONTAINS_TOKEN">contains</option>
+                    <option value="GT">greater than</option>
+                    <option value="GTE">greater or equal</option>
+                    <option value="LT">less than</option>
+                    <option value="HAS_PROPERTY">is known</option>
+                    <option value="NOT_HAS_PROPERTY">is unknown</option>
+                </select>
+                <input class="hs-input" style="width: 220px;" placeholder="Value" @bind="f.Value" />
+                <button type="button" class="hs-btn hs-btn-sm" @onclick="() => _filters.RemoveAt(idx)">✕</button>
+            </div>
+        }
+    </div>
+}
+
+@if (IsBoardMode && _meta is { SupportsPipelines: true })
+{
+    <PipelineBoard Meta="_meta" Records="_records" OnMoved="LoadRecordsAsync" />
+}
+else
+{
+    <div class="hs-table-wrap">
+        <div class="hs-table-card">
+            @if (_loading)
+            {
+                <div style="padding: 24px;" class="hs-muted">Loading @(_meta?.PluralLabel ?? "records")...</div>
+            }
+            else if (_records.Count == 0)
+            {
+                <div class="hs-empty-state" style="border: none;">
+                    <div class="hs-empty-icon">∅</div>
+                    <h3>No @(_meta?.PluralLabel ?? "records") found</h3>
+                    <p>Create a new @(_meta?.SingularLabel.ToLowerInvariant() ?? "record") or adjust your filters.</p>
+                    <button type="button" class="hs-btn hs-btn-primary" @onclick="() => _showCreate = true">
+                        + Create @(_meta?.SingularLabel ?? "Record")
+                    </button>
+                </div>
+            }
+            else
+            {
+                <table class="hs-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 34px;"><input type="checkbox" checked="@(_selectedIds.Count == _records.Count && _records.Count > 0)" @onchange="ToggleAll" /></th>
+                            <th>Name</th>
+                            @foreach (var col in VisibleColumns)
+                            {
+                                <th @onclick="() => ToggleSort(col)">
+                                    @GetColumnLabel(col)
+                                    @if (_sortProperty == col)
+                                    {
+                                        <span>@(_sortDesc ? " ↓" : " ↑")</span>
+                                    }
+                                </th>
+                            }
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rec in _records)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="checkbox" checked="@_selectedIds.Contains(rec.Id)" @onchange="e => ToggleRow(rec.Id, (bool)(e.Value ?? false))" />
+                                </td>
+                                <td>
+                                    <div class="hs-primary-cell">
+                                        <a href="/objects/@(_meta?.ObjectTypeId ?? ObjectTypeId)/@rec.Id" style="font-weight: 600;">
+                                            @State.GetRecordDisplayName(_meta, rec)
+                                        </a>
+                                        <button type="button" class="hs-btn hs-btn-sm hs-row-preview-btn"
+                                                @onclick="() => State.OpenPreview(_meta?.ObjectTypeId ?? ObjectTypeId, rec.Id)">
+                                            Preview
+                                        </button>
+                                    </div>
+                                </td>
+                                @foreach (var col in VisibleColumns)
+                                {
+                                    <td>@FormatCell(col, rec.Properties.GetValueOrDefault(col))</td>
+                                }
+                                <td class="hs-muted">@(rec.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (_cursorHistory.Count > 0 || !string.IsNullOrEmpty(_nextAfter))
+                {
+                    <div class="hs-flex-between" style="padding: 10px 14px; border-top: 1px solid var(--hs-border);">
+                        <span class="hs-muted">Page @(_cursorHistory.Count + 1) • Showing @_records.Count of @_total records</span>
+                        <div class="hs-flex">
+                            <button type="button" class="hs-btn hs-btn-sm" disabled="@(_cursorHistory.Count == 0)" @onclick="PreviousPageAsync">← Previous</button>
+                            <button type="button" class="hs-btn hs-btn-sm" disabled="@string.IsNullOrEmpty(_nextAfter)" @onclick="NextPageAsync">Next →</button>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@if (_showCreate)
+{
+    <CreateRecordModal ObjectTypeId="@(_meta?.ObjectTypeId ?? ObjectTypeId)"
+                       OnClose="() => _showCreate = false"
+                       OnCreated="HandleCreatedAsync" />
+}
+
+@code {
+    [Parameter] public string ObjectTypeId { get; set; } = "0-1";
+    [Parameter] public string? ViewId { get; set; }
+    [Parameter] public string? Mode { get; set; }
+
+    private ObjectTypeMeta? _meta;
+    private List<CrmRecordDto> _records = [];
+    private int _total;
+    private bool _loading;
+    private bool _showCreate;
+    private bool _showFilters;
+    private string _searchQuery = string.Empty;
+    private string? _sortProperty;
+    private bool _sortDesc;
+    private readonly List<SimFilterCondition> _filters = [];
+    private readonly HashSet<string> _selectedIds = [];
+    private readonly Stack<string?> _cursorHistory = new();
+    private string? _currentAfter;
+    private string? _nextAfter;
+
+    private string ActiveView => string.IsNullOrWhiteSpace(ViewId) ? "all" : ViewId;
+    private bool IsBoardMode => string.Equals(Mode, "board", StringComparison.OrdinalIgnoreCase);
+
+    private List<string> VisibleColumns
+    {
+        get
+        {
+            if (_meta is null) return [];
+            return _meta.ObjectTypeId switch
+            {
+                "0-1" => ["email", "phone", "jobtitle", "lifecyclestage"],
+                "0-2" => ["domain", "industry", "city", "numberofemployees"],
+                "0-3" => ["dealstage", "amount", "closedate", "pipeline"],
+                "0-5" => ["hs_pipeline_stage", "hs_ticket_priority", "hs_pipeline"],
+                _ => _meta.SecondaryDisplayProperties.Count > 0
+                    ? _meta.SecondaryDisplayProperties.Take(4).ToList()
+                    : _meta.Properties.Where(p => !p.ReadOnlyValue && p.Name != _meta.PrimaryDisplayProperty).Select(p => p.Name).Take(4).ToList()
+            };
+        }
+    }
+
+    private string? _lastCanonicalObjectTypeId;
+    private string? _loadError;
+
+    protected override void OnInitialized()
+    {
+        State.OnChanged += HandleStateChanged;
+        State.OnDomainEvent += HandleDomainEvent;
+        State.OnPortalDataChanged += HandlePortalDataChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await State.EnsureInitializedAsync();
+        _meta = State.GetObjectType(ObjectTypeId);
+        var canonicalObjectTypeId = _meta?.ObjectTypeId ?? ObjectTypeId;
+
+        if (!string.Equals(_lastCanonicalObjectTypeId, canonicalObjectTypeId, StringComparison.OrdinalIgnoreCase))
+        {
+            _lastCanonicalObjectTypeId = canonicalObjectTypeId;
+            _searchQuery = string.Empty;
+            _filters.Clear();
+            _showFilters = false;
+            _sortProperty = null;
+            _sortDesc = false;
+            _records = [];
+            _total = 0;
+        }
+
+        _selectedIds.Clear();
+        ResetPaging();
+        await LoadRecordsAsync();
+    }
+
+    private void ResetPaging()
+    {
+        _cursorHistory.Clear();
+        _currentAfter = null;
+        _nextAfter = null;
+    }
+
+    private int _loadGeneration;
+
+    private async Task LoadRecordsAsync()
+    {
+        var meta = _meta;
+        if (meta is null) return;
+
+        var generation = ++_loadGeneration;
+        var objectTypeId = meta.ObjectTypeId;
+        var activeView = ActiveView;
+        var isBoardMode = IsBoardMode;
+        var searchQuery = _searchQuery;
+        var sortProperty = _sortProperty;
+        var sortDesc = _sortDesc;
+        var currentAfter = _currentAfter;
+
+        _loading = true;
+        _loadError = null;
+        StateHasChanged();
+        try
+        {
+            var effectiveFilters = new List<SimFilterCondition>(_filters);
+            if (objectTypeId == "0-3" && activeView == "won")
+            {
+                effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "EQ", Value = "closedwon" });
+            }
+            else if (objectTypeId == "0-3" && activeView == "open")
+            {
+                effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "NEQ", Value = "closedwon" });
+                effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "NEQ", Value = "closedlost" });
+            }
+            else if (objectTypeId == "0-1" && activeView == "customers")
+            {
+                effectiveFilters.Add(new SimFilterCondition { PropertyName = "lifecyclestage", Operator = "EQ", Value = "customer" });
+            }
+
+            var props = meta.Properties.Select(p => p.Name).ToList();
+            if (isBoardMode)
+            {
+                var allRecords = new List<CrmRecordDto>();
+                string? cursor = null;
+                var total = 0;
+                const int maxPages = 50;
+                for (var page = 0; page < maxPages; page++)
+                {
+                    var resp = await Api.SearchObjectsAsync(
+                        objectTypeId,
+                        query: searchQuery,
+                        filters: effectiveFilters,
+                        properties: props,
+                        sortProperty: sortProperty,
+                        sortDesc: sortDesc,
+                        limit: 100,
+                        after: cursor);
+                    if (generation != _loadGeneration) return;
+                    if (resp.IsError)
+                    {
+                        _loadError = resp.Error;
+                        return;
+                    }
+                    allRecords.AddRange(resp.Results);
+                    total = resp.Total > 0 ? resp.Total : allRecords.Count;
+                    cursor = resp.Paging?.Next?.After;
+                    if (string.IsNullOrEmpty(cursor)) break;
+                }
+
+                if (generation != _loadGeneration) return;
+                _records = allRecords;
+                _total = total;
+                _nextAfter = null;
+            }
+            else
+            {
+                var resp = await Api.SearchObjectsAsync(
+                    objectTypeId,
+                    query: searchQuery,
+                    filters: effectiveFilters,
+                    properties: props,
+                    sortProperty: sortProperty,
+                    sortDesc: sortDesc,
+                    limit: 100,
+                    after: currentAfter);
+                if (generation != _loadGeneration) return;
+                if (resp.IsError)
+                {
+                    _loadError = resp.Error;
+                    return;
+                }
+                _records = resp.Results;
+                _total = resp.Total > 0 ? resp.Total : resp.Results.Count;
+                _nextAfter = resp.Paging?.Next?.After;
+            }
+        }
+        finally
+        {
+            if (generation == _loadGeneration)
+            {
+                _loading = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (string.IsNullOrEmpty(_nextAfter)) return;
+        _cursorHistory.Push(_currentAfter);
+        _currentAfter = _nextAfter;
+        await LoadRecordsAsync();
+    }
+
+    private async Task PreviousPageAsync()
+    {
+        if (_cursorHistory.Count == 0) return;
+        _currentAfter = _cursorHistory.Pop();
+        await LoadRecordsAsync();
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        _searchQuery = e.Value?.ToString() ?? string.Empty;
+        ResetPaging();
+        await LoadRecordsAsync();
+    }
+
+    private void OnObjectTypeChanged(ChangeEventArgs e)
+    {
+        var id = e.Value?.ToString();
+        if (!string.IsNullOrEmpty(id)) Nav.NavigateTo($"/objects/{id}/views/all/list");
+    }
+
+    private void SwitchMode(string mode) => Nav.NavigateTo($"/objects/{_meta?.ObjectTypeId ?? ObjectTypeId}/views/{ActiveView}/{mode}");
+    private void SelectView(string view) => Nav.NavigateTo($"/objects/{_meta?.ObjectTypeId ?? ObjectTypeId}/views/{view}/{(IsBoardMode ? "board" : "list")}");
+
+    private void AddFilter()
+    {
+        var firstProp = _meta?.Properties.FirstOrDefault()?.Name ?? "email";
+        _filters.Add(new SimFilterCondition { PropertyName = firstProp, Operator = "EQ", Value = string.Empty });
+    }
+
+    private async Task ApplyFiltersAsync()
+    {
+        ResetPaging();
+        await LoadRecordsAsync();
+    }
+
+    private async Task ClearFiltersAsync()
+    {
+        _filters.Clear();
+        ResetPaging();
+        await LoadRecordsAsync();
+    }
+
+    private async Task ToggleSort(string col)
+    {
+        if (_sortProperty == col) _sortDesc = !_sortDesc;
+        else { _sortProperty = col; _sortDesc = false; }
+        ResetPaging();
+        await LoadRecordsAsync();
+    }
+
+    private void ToggleAll(ChangeEventArgs e)
+    {
+        _selectedIds.Clear();
+        if ((bool)(e.Value ?? false))
+        {
+            foreach (var r in _records) _selectedIds.Add(r.Id);
+        }
+    }
+
+    private void ToggleRow(string id, bool selected)
+    {
+        if (selected) _selectedIds.Add(id);
+        else _selectedIds.Remove(id);
+    }
+
+    private async Task DeleteSelectedAsync()
+    {
+        if (_meta is null) return;
+        foreach (var id in _selectedIds.ToList())
+        {
+            await Api.DeleteObjectAsync(_meta.ObjectTypeId, id);
+        }
+        _selectedIds.Clear();
+        await State.RefreshMetadataAsync();
+        await LoadRecordsAsync();
+        State.ShowToast("Selected records deleted", "info");
+    }
+
+    private async Task HandleCreatedAsync(CrmRecordDto _)
+    {
+        _showCreate = false;
+        await State.RefreshMetadataAsync();
+        await LoadRecordsAsync();
+    }
+
+    private string GetColumnLabel(string name) =>
+        _meta?.Properties.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))?.Label ?? name;
+
+    private string FormatCell(string propName, string? val)
+    {
+        if (string.IsNullOrWhiteSpace(val)) return "—";
+        if (propName == "amount" && decimal.TryParse(val, out var amt)) return amt.ToString("C0");
+        var prop = _meta?.Properties.FirstOrDefault(p => string.Equals(p.Name, propName, StringComparison.OrdinalIgnoreCase));
+        var opt = prop?.Options.FirstOrDefault(o => string.Equals(o.Value, val, StringComparison.OrdinalIgnoreCase));
+        if (opt is not null) return opt.Label;
+
+        // Pipeline stage label lookup
+        if (_meta is { SupportsPipelines: true } && string.Equals(propName, _meta.StagePropertyName, StringComparison.OrdinalIgnoreCase))
+        {
+            var stage = _meta.Pipelines.SelectMany(p => p.Stages).FirstOrDefault(s => s.Id == val);
+            if (stage is not null) return stage.Label;
+        }
+        return val;
+    }
+
+    private void HandleStateChanged()
+    {
+        _meta = State.GetObjectType(ObjectTypeId);
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void HandleDomainEvent(DomainEventDto evt)
+    {
+        if (evt.EventType is not ("record.created" or "record.deleted" or "record.merged" or "record.propertyChanged"))
+        {
+            return;
+        }
+
+        var canonicalId = _meta?.ObjectTypeId ?? State.GetObjectType(ObjectTypeId)?.ObjectTypeId;
+        if (string.IsNullOrEmpty(canonicalId) ||
+            !string.Equals(evt.ObjectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            _meta = State.GetObjectType(ObjectTypeId);
+            await LoadRecordsAsync();
+        });
+    }
+
+    private void HandlePortalDataChanged(string? objectTypeId)
+    {
+        var canonicalId = _meta?.ObjectTypeId ?? State.GetObjectType(ObjectTypeId)?.ObjectTypeId;
+        if (objectTypeId is not null &&
+            !string.IsNullOrEmpty(canonicalId) &&
+            !string.Equals(objectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            _meta = State.GetObjectType(ObjectTypeId);
+            if (objectTypeId is null)
+            {
+                _selectedIds.Clear();
+                ResetPaging();
+            }
+            await LoadRecordsAsync();
+        });
+    }
+
+    public void Dispose()
+    {
+        State.OnChanged -= HandleStateChanged;
+        State.OnDomainEvent -= HandleDomainEvent;
+        State.OnPortalDataChanged -= HandlePortalDataChanged;
+    }
+}

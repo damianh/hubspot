@@ -1,0 +1,92 @@
+@using System.Text.Json
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+
+@if (_cards.Count > 0)
+{
+    @foreach (var card in _cards)
+    {
+        <div class="hs-card">
+            <div class="hs-card-header">
+                <span>@card.Title</span>
+                <span class="hs-tag" style="font-size: 10px;">Legacy CRM Card</span>
+            </div>
+
+            @if (!card.Ok)
+            {
+                <div class="hs-muted" style="color: var(--hs-danger); font-size: 12px;">
+                    HTTP @card.Status — @(card.Error ?? "Fetch failed")
+                </div>
+            }
+            else if (card.Data is { ValueKind: JsonValueKind.Object } data &&
+                     data.TryGetProperty("results", out var results) &&
+                     results.ValueKind == JsonValueKind.Array)
+            {
+                @foreach (var item in results.EnumerateArray())
+                {
+                    <div style="padding: 6px 0; border-bottom: 1px solid var(--hs-surface-subtle);">
+                        <div style="font-weight: 600;">
+                            @if (item.TryGetProperty("link", out var linkEl) && !string.IsNullOrWhiteSpace(linkEl.GetString()))
+                            {
+                                <a href="@linkEl.GetString()" target="_blank" rel="noopener noreferrer">@(item.TryGetProperty("title", out var tEl) ? tEl.GetString() : "Item")</a>
+                            }
+                            else
+                            {
+                                @(item.TryGetProperty("title", out var tEl) ? tEl.GetString() : "Item")
+                            }
+                        </div>
+                        @if (item.TryGetProperty("properties", out var propsEl) && propsEl.ValueKind == JsonValueKind.Array)
+                        {
+                            @foreach (var p in propsEl.EnumerateArray())
+                            {
+                                <div class="hs-flex-between" style="font-size: 11px; margin-top: 2px;">
+                                    <span class="hs-muted">@(p.TryGetProperty("label", out var l) ? l.GetString() : "")</span>
+                                    <span>@(p.TryGetProperty("value", out var v) ? v.ToString() : "")</span>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="hs-muted" style="font-size: 12px;">No items returned.</div>
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public string ObjectTypeId { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string RecordId { get; set; } = string.Empty;
+
+    private List<LegacyCardResultDto> _cards = [];
+    private string _loadedKey = string.Empty;
+    private int _loadGeneration;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var objectTypeId = ObjectTypeId;
+        var recordId = RecordId;
+        if (string.IsNullOrEmpty(objectTypeId) || string.IsNullOrEmpty(recordId))
+        {
+            _loadGeneration++;
+            _loadedKey = string.Empty;
+            _cards = [];
+            return;
+        }
+
+        var key = $"{objectTypeId}:{recordId}";
+        if (key == _loadedKey) return;
+        _loadedKey = key;
+        var generation = ++_loadGeneration;
+        _cards = [];
+        StateHasChanged();
+
+        var cards = await Api.GetLegacyCardsAsync(objectTypeId, recordId);
+        if (generation == _loadGeneration)
+        {
+            _cards = cards;
+        }
+    }
+}

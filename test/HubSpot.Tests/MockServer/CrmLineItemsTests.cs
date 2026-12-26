@@ -33,9 +33,9 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "test@example.com" },
-                    { "firstname", "John" },
-                    { "lastname", "Doe" }
+                    { "name", "Enterprise Seat" },
+                    { "price", "99" },
+                    { "quantity", "10" }
                 }
             }
         };
@@ -46,9 +46,9 @@ public class CrmLineItemsTests : IAsyncLifetime
         LineItem.ShouldNotBeNull();
         LineItem.Id.ShouldNotBeNullOrEmpty();
         LineItem.Properties.ShouldNotBeNull();
-        LineItem.Properties.AdditionalData.ShouldContainKeyAndValue("email", "test@example.com");
-        LineItem.Properties.AdditionalData.ShouldContainKeyAndValue("firstname", "John");
-        LineItem.Properties.AdditionalData.ShouldContainKeyAndValue("lastname", "Doe");
+        LineItem.Properties.AdditionalData.ShouldContainKeyAndValue("name", "Enterprise Seat");
+        LineItem.Properties.AdditionalData.ShouldContainKeyAndValue("price", "99");
+        LineItem.Properties.AdditionalData.ShouldContainKeyAndValue("quantity", "10");
         LineItem.CreatedAt.ShouldNotBeNull();
         LineItem.UpdatedAt.ShouldNotBeNull();
     }
@@ -62,8 +62,8 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "jane@example.com" },
-                    { "firstname", "Jane" }
+                    { "name", "Pro Plan" },
+                    { "price", "49" }
                 }
             }
         };
@@ -88,9 +88,9 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "bob@example.com" },
-                    { "firstname", "Bob" },
-                    { "lastname", "Smith" }
+                    { "name", "Addon Pack" },
+                    { "price", "19" },
+                    { "description", "Monthly addon" }
                 }
             }
         };
@@ -100,16 +100,16 @@ public class CrmLineItemsTests : IAsyncLifetime
 
         var retrieved = await _client.Crm.V3.Objects.Line_items[LineItemId].GetAsync(config =>
         {
-            config.QueryParameters.Properties = ["email", "firstname"];
+            config.QueryParameters.Properties = ["name", "price"];
         });
 
         retrieved.ShouldNotBeNull();
         retrieved.Id.ShouldBe(LineItemId);
         retrieved.Properties.ShouldNotBeNull();
         retrieved.Properties.AdditionalData.Count.ShouldBe(2);
-        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("email", "bob@example.com");
-        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("firstname", "Bob");
-        retrieved.Properties.AdditionalData.ContainsKey("lastname").ShouldBeFalse();
+        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("name", "Addon Pack");
+        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("price", "19");
+        retrieved.Properties.AdditionalData.ContainsKey("description").ShouldBeFalse();
     }
 
     [Fact]
@@ -121,8 +121,8 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "alice@example.com" },
-                    { "firstname", "Alice" }
+                    { "name", "Starter Seat" },
+                    { "price", "29" }
                 }
             }
         };
@@ -136,7 +136,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "firstname", "Alicia" }
+                    { "price", "39" }
                 }
             }
         };
@@ -146,8 +146,8 @@ public class CrmLineItemsTests : IAsyncLifetime
         updated.ShouldNotBeNull();
         updated.Id.ShouldBe(LineItemId);
         updated.Properties.ShouldNotBeNull();
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("firstname", "Alicia");
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("email", "alice@example.com");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("price", "39");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("name", "Starter Seat");
         updated.UpdatedAt.ShouldNotBe(updated.CreatedAt);
     }
 
@@ -160,7 +160,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "charlie@example.com" }
+                    { "name", "Support Package" }
                 }
             }
         };
@@ -174,7 +174,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "phone", "555-1234" }
+                    { "description", "24/7 SLA" }
                 }
             }
         };
@@ -184,8 +184,8 @@ public class CrmLineItemsTests : IAsyncLifetime
         updated.ShouldNotBeNull();
         updated.Id.ShouldBe(LineItemId);
         updated.Properties.ShouldNotBeNull();
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("email", "charlie@example.com");
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("phone", "555-1234");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("name", "Support Package");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("description", "24/7 SLA");
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "LineItem1@example.com" }
+                    { "name", "LineItem 1" }
                 }
             }
         };
@@ -207,7 +207,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "LineItem2@example.com" }
+                    { "name", "LineItem 2" }
                 }
             }
         };
@@ -217,14 +217,14 @@ public class CrmLineItemsTests : IAsyncLifetime
 
         var list = await _client.Crm.V3.Objects.Line_items.GetAsync(config =>
         {
-            config.QueryParameters.Properties = ["email"];
+            config.QueryParameters.Properties = ["name"];
         });
 
         list.ShouldNotBeNull();
         list.Results.ShouldNotBeNull();
         list.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "LineItem1@example.com").ShouldBeTrue();
-        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "LineItem2@example.com").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["name"] as string == "LineItem 1").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["name"] as string == "LineItem 2").ShouldBeTrue();
     }
 
     [Fact]
@@ -238,7 +238,7 @@ public class CrmLineItemsTests : IAsyncLifetime
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
-                        { "email", $"LineItem{i}@example.com" }
+                        { "name", $"LineItem {i}" }
                     }
                 }
             };
@@ -276,7 +276,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "todelete@example.com" }
+                    { "name", "LineItem To Delete" }
                 }
             }
         };
@@ -301,7 +301,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "archived1@example.com" }
+                    { "name", "Archived LineItem 1" }
                 }
             }
         };
@@ -311,7 +311,7 @@ public class CrmLineItemsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "archived2@example.com" }
+                    { "name", "Archived LineItem 2" }
                 }
             }
         };
@@ -325,14 +325,14 @@ public class CrmLineItemsTests : IAsyncLifetime
         var archivedList = await _client.Crm.V3.Objects.Line_items.GetAsync(config =>
         {
             config.QueryParameters.Archived = true;
-            config.QueryParameters.Properties = ["email"];
+            config.QueryParameters.Properties = ["name"];
         });
 
         archivedList.ShouldNotBeNull();
         archivedList.Results.ShouldNotBeNull();
         archivedList.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived1@example.com").ShouldBeTrue();
-        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived2@example.com").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["name"] as string == "Archived LineItem 1").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["name"] as string == "Archived LineItem 2").ShouldBeTrue();
     }
 
     public ValueTask DisposeAsync() => _server.DisposeAsync();

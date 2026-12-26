@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 namespace DamianH.HubSpot.MockServer.Repositories.PropertyDefinition;
 
 /// <summary>
@@ -7,9 +5,10 @@ namespace DamianH.HubSpot.MockServer.Repositories.PropertyDefinition;
 /// </summary>
 internal class PropertyDefinitionRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, PropertyDefinition> _properties = new();
-    private readonly ConcurrentDictionary<string, PropertyGroup> _groups = new();
+    private readonly Dictionary<string, PropertyDefinition> _properties = new();
+    private readonly Dictionary<string, PropertyGroup> _groups = new();
 
     public PropertyDefinitionRepository(TimeProvider timeProvider)
     {
@@ -78,15 +77,24 @@ internal class PropertyDefinitionRepository
 
     public PropertyDefinition? GetProperty(string objectType, string propertyName)
     {
-        var key = GetKey(objectType, propertyName);
-        return _properties.GetValueOrDefault(key);
+        lock (_lock)
+        {
+            var key = GetKey(objectType, propertyName);
+            return _properties.GetValueOrDefault(key);
+        }
     }
 
-    public IReadOnlyList<PropertyDefinition> GetProperties(string objectType) => _properties.Values
-            .Where(p => p.ObjectType == objectType)
-            .OrderBy(p => p.DisplayOrder)
-            .ThenBy(p => p.Name)
-            .ToList();
+    public IReadOnlyList<PropertyDefinition> GetProperties(string objectType)
+    {
+        lock (_lock)
+        {
+            return _properties.Values
+                .Where(p => p.ObjectType == objectType)
+                .OrderBy(p => p.DisplayOrder)
+                .ThenBy(p => p.Name)
+                .ToList();
+        }
+    }
 
     public PropertyDefinition CreateProperty(
         string objectType,
@@ -98,23 +106,26 @@ internal class PropertyDefinitionRepository
         string? description = null,
         string[]? options = null)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var property = new PropertyDefinition(
-            name,
-            label,
-            type,
-            fieldType,
-            objectType,
-            groupName,
-            description,
-            options,
-            false,
-            _properties.Count,
-            now,
-            now);
+        lock (_lock)
+        {
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var property = new PropertyDefinition(
+                name,
+                label,
+                type,
+                fieldType,
+                objectType,
+                groupName,
+                description,
+                options,
+                false,
+                _properties.Count,
+                now,
+                now);
 
-        AddProperty(property);
-        return property;
+            AddProperty(property);
+            return property;
+        }
     }
 
     public PropertyDefinition? UpdateProperty(
@@ -124,41 +135,56 @@ internal class PropertyDefinitionRepository
         string? description = null,
         string? groupName = null)
     {
-        var existing = GetProperty(objectType, propertyName);
-        if (existing == null)
+        lock (_lock)
         {
-            return null;
+            var key = GetKey(objectType, propertyName);
+            if (!_properties.TryGetValue(key, out var existing))
+            {
+                return null;
+            }
+
+            var updated = existing with
+            {
+                Label = label ?? existing.Label,
+                Description = description ?? existing.Description,
+                GroupName = groupName ?? existing.GroupName,
+                UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime
+            };
+
+            AddProperty(updated);
+            return updated;
         }
-
-        var updated = existing with
-        {
-            Label = label ?? existing.Label,
-            Description = description ?? existing.Description,
-            GroupName = groupName ?? existing.GroupName,
-            UpdatedAt = _timeProvider.GetUtcNow().UtcDateTime
-        };
-
-        AddProperty(updated);
-        return updated;
     }
 
     public bool DeleteProperty(string objectType, string propertyName)
     {
-        var key = GetKey(objectType, propertyName);
-        return _properties.TryRemove(key, out _);
+        lock (_lock)
+        {
+            var key = GetKey(objectType, propertyName);
+            return _properties.Remove(key);
+        }
     }
 
     public PropertyGroup? GetGroup(string objectType, string groupName)
     {
-        var key = GetKey(objectType, groupName);
-        return _groups.GetValueOrDefault(key);
+        lock (_lock)
+        {
+            var key = GetKey(objectType, groupName);
+            return _groups.GetValueOrDefault(key);
+        }
     }
 
-    public IReadOnlyList<PropertyGroup> GetGroups(string objectType) => _groups.Values
-            .Where(g => g.ObjectType == objectType)
-            .OrderBy(g => g.DisplayOrder)
-            .ThenBy(g => g.Name)
-            .ToList();
+    public IReadOnlyList<PropertyGroup> GetGroups(string objectType)
+    {
+        lock (_lock)
+        {
+            return _groups.Values
+                .Where(g => g.ObjectType == objectType)
+                .OrderBy(g => g.DisplayOrder)
+                .ThenBy(g => g.Name)
+                .ToList();
+        }
+    }
 
     public PropertyGroup CreateGroup(
         string objectType,
@@ -166,25 +192,34 @@ internal class PropertyDefinitionRepository
         string label,
         int displayOrder = 0)
     {
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var group = new PropertyGroup(name, label, objectType, displayOrder, now, now);
+        lock (_lock)
+        {
+            var now = _timeProvider.GetUtcNow().UtcDateTime;
+            var group = new PropertyGroup(name, label, objectType, displayOrder, now, now);
 
-        var key = GetKey(objectType, name);
-        _groups[key] = group;
-        return group;
+            var key = GetKey(objectType, name);
+            _groups[key] = group;
+            return group;
+        }
     }
 
     public bool DeleteGroup(string objectType, string groupName)
     {
-        var key = GetKey(objectType, groupName);
-        return _groups.TryRemove(key, out _);
+        lock (_lock)
+        {
+            var key = GetKey(objectType, groupName);
+            return _groups.Remove(key);
+        }
     }
 
     public void Clear()
     {
-        _properties.Clear();
-        _groups.Clear();
-        SeedDefaultProperties();
+        lock (_lock)
+        {
+            _properties.Clear();
+            _groups.Clear();
+            SeedDefaultProperties();
+        }
     }
 
     private void AddProperty(PropertyDefinition property)

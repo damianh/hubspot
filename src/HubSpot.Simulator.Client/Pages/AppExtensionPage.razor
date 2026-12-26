@@ -1,0 +1,41 @@
+@page "/apps/{AppId}/home/{Uid}"
+@page "/settings/apps/{AppId}/{Uid}"
+@inject SimulatorState State
+
+<PageTitle>@(_ext?.Name ?? "App Extension") — HubSpot Simulator</PageTitle>
+
+<div class="hs-page-header">
+    <div class="hs-page-header-row">
+        <div>
+            <h1 class="hs-page-title">@(_ext?.Name ?? $"{AppId} / {Uid}")</h1>
+            <div class="hs-muted" style="font-size: 12px;">@(_ext?.Description ?? "Web Worker UI Extension Page")</div>
+        </div>
+        <span class="hs-tag hs-tag-calypso">@(_ext?.Location ?? "home.page")</span>
+    </div>
+</div>
+
+<div class="hs-table-wrap">
+    @if (_ext is null)
+    {
+        <div class="hs-empty-state">Extension <code>@AppId/@Uid</code> is not registered.</div>
+    }
+    else
+    {
+        <UiExtensionSlot Location="@_ext.Location" AppIdFilter="@AppId" UidFilter="@Uid" ShowHeader="false" />
+    }
+</div>
+
+@code {
+    [Parameter] public string AppId { get; set; } = string.Empty;
+    [Parameter] public string Uid { get; set; } = string.Empty;
+
+    private UiExtensionMeta? _ext;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await State.EnsureInitializedAsync();
+        _ext = State.Metadata.Extensions.FirstOrDefault(e =>
+            string.Equals(e.AppId, AppId, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(e.Uid, Uid, StringComparison.OrdinalIgnoreCase));
+    }
+}

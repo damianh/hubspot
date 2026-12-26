@@ -1,0 +1,242 @@
+@page "/lists"
+@page "/lists/{ListId}"
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+
+<PageTitle>Lists — HubSpot Simulator</PageTitle>
+
+<div class="hs-page-header">
+    <div class="hs-page-header-row">
+        <h1 class="hs-page-title">Lists <span class="hs-record-count">@_lists.Count lists</span></h1>
+        <button type="button" class="hs-btn hs-btn-primary" @onclick="() => _showCreate = true">+ Create List</button>
+    </div>
+</div>
+
+<div class="hs-table-wrap">
+    <div class="hs-grid-2" style="align-items: start;">
+        <div class="hs-table-card">
+            <table class="hs-table">
+                <thead>
+                    <tr>
+                        <th>List Name</th>
+                        <th>Object</th>
+                        <th>Type</th>
+                        <th>Members</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (_lists.Count == 0)
+                    {
+                        <tr><td colspan="4" class="hs-muted" style="padding: 18px;">No lists yet. Create a Dynamic or Manual list.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var list in _lists)
+                        {
+                            <tr style="cursor: pointer;" @onclick="() => SelectListAsync(list)">
+                                <td style="font-weight: 600;">@list.Name</td>
+                                <td class="hs-mono">@list.ObjectTypeId</td>
+                                <td><span class="hs-tag @(list.ProcessingType == "DYNAMIC" ? "hs-tag-calypso" : "")">@list.ProcessingType</span></td>
+                                <td>@list.Size</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="hs-card">
+            @if (_selected is null)
+            {
+                <div class="hs-muted">Select a list to inspect live memberships.</div>
+            }
+            else
+            {
+                <div class="hs-card-header">
+                    <span>@_selected.Name (@_memberIds.Count members)</span>
+                    <span class="hs-tag hs-tag-calypso">@_selected.ProcessingType</span>
+                </div>
+
+                @if (_selected.ProcessingType == "MANUAL")
+                {
+                    <div class="hs-flex" style="margin-bottom: 10px;">
+                        <input class="hs-input" style="width: 160px;" @bind="_addMemberId" placeholder="Record ID..." />
+                        <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="AddMemberAsync">+ Add Member</button>
+                    </div>
+                }
+
+                @if (_memberIds.Count == 0)
+                {
+                    <div class="hs-muted">No records currently match this list.</div>
+                }
+                else
+                {
+                    @foreach (var mid in _memberIds)
+                    {
+                        <div class="hs-flex-between" style="padding: 6px 0; border-bottom: 1px solid var(--hs-surface-subtle);">
+                            <a href="/objects/@_selected.ObjectTypeId/@mid">Record #@mid</a>
+                            @if (_selected.ProcessingType == "MANUAL")
+                            {
+                                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" @onclick="() => RemoveMemberAsync(mid)">Remove</button>
+                            }
+                        </div>
+                    }
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@if (_showCreate)
+{
+    <div class="hs-backdrop center" @onclick="() => _showCreate = false">
+        <div class="hs-modal" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>Create List</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _showCreate = false">✕</button>
+            </div>
+            <div class="hs-modal-body">
+                <div class="hs-field">
+                    <label class="hs-label">List Name</label>
+                    <input class="hs-input" @bind="_newName" placeholder="e.g. Enterprise Customers" />
+                </div>
+                <div class="hs-grid-2">
+                    <div class="hs-field">
+                        <label class="hs-label">Object Type</label>
+                        <select class="hs-select" @bind="_newObjectTypeId">
+                            <option value="0-1">Contacts (0-1)</option>
+                            <option value="0-2">Companies (0-2)</option>
+                            <option value="0-3">Deals (0-3)</option>
+                            <option value="0-5">Tickets (0-5)</option>
+                        </select>
+                    </div>
+                    <div class="hs-field">
+                        <label class="hs-label">Processing Type</label>
+                        <select class="hs-select" @bind="_newProcessingType">
+                            <option value="DYNAMIC">DYNAMIC (Active)</option>
+                            <option value="MANUAL">MANUAL (Static)</option>
+                        </select>
+                    </div>
+                </div>
+                @if (_newProcessingType == "DYNAMIC")
+                {
+                    <div class="hs-grid-3">
+                        <div class="hs-field">
+                            <label class="hs-label">Filter Property</label>
+                            <input class="hs-input" @bind="_newFilterProp" placeholder="lifecyclestage" />
+                        </div>
+                        <div class="hs-field">
+                            <label class="hs-label">Operator</label>
+                            <select class="hs-select" @bind="_newFilterOp">
+                                <option value="EQ">EQ</option>
+                                <option value="NEQ">NEQ</option>
+                                <option value="CONTAINS_TOKEN">CONTAINS_TOKEN</option>
+                                <option value="GT">GT</option>
+                                <option value="GTE">GTE</option>
+                            </select>
+                        </div>
+                        <div class="hs-field">
+                            <label class="hs-label">Value</label>
+                            <input class="hs-input" @bind="_newFilterVal" placeholder="customer" />
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="hs-modal-footer">
+                <button type="button" class="hs-btn" @onclick="() => _showCreate = false">Cancel</button>
+                <button type="button" class="hs-btn hs-btn-primary" @onclick="CreateListAsync">Create List</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? ListId { get; set; }
+
+    private List<ListSummaryDto> _lists = [];
+    private ListSummaryDto? _selected;
+    private List<string> _memberIds = [];
+    private int _membershipLoadGeneration;
+    private string _addMemberId = string.Empty;
+
+    private bool _showCreate;
+    private string _newName = string.Empty;
+    private string _newObjectTypeId = "0-1";
+    private string _newProcessingType = "DYNAMIC";
+    private string _newFilterProp = "lifecyclestage";
+    private string _newFilterOp = "EQ";
+    private string _newFilterVal = "customer";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await State.EnsureInitializedAsync();
+        await LoadListsAsync();
+    }
+
+    private async Task LoadListsAsync()
+    {
+        _lists = await Api.SearchListsAsync();
+        if (!string.IsNullOrEmpty(ListId))
+        {
+            var found = _lists.FirstOrDefault(l => l.ListId == ListId);
+            if (found is not null) await SelectListAsync(found);
+        }
+        else if (_selected is null && _lists.Count > 0)
+        {
+            await SelectListAsync(_lists[0]);
+        }
+    }
+
+    private async Task SelectListAsync(ListSummaryDto list)
+    {
+        var generation = ++_membershipLoadGeneration;
+        _selected = list;
+        _memberIds = [];
+        StateHasChanged();
+
+        var members = await Api.GetListMembershipsAsync(list.ListId);
+        if (generation == _membershipLoadGeneration && _selected?.ListId == list.ListId)
+        {
+            _memberIds = members;
+        }
+    }
+
+    private async Task CreateListAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_newName)) return;
+        var (ok, err) = await Api.CreateListAsync(_newName, _newObjectTypeId, _newProcessingType, _newFilterProp, _newFilterOp, _newFilterVal);
+        if (ok)
+        {
+            _showCreate = false;
+            _newName = string.Empty;
+            State.ShowToast("List created", "success");
+            await State.RefreshMetadataAsync();
+            await LoadListsAsync();
+        }
+        else
+        {
+            State.ShowToast(err ?? "Failed to create list", "danger");
+        }
+    }
+
+    private async Task AddMemberAsync()
+    {
+        if (_selected is null || string.IsNullOrWhiteSpace(_addMemberId)) return;
+        if (await Api.AddListMembersAsync(_selected.ListId, [_addMemberId.Trim()]))
+        {
+            _addMemberId = string.Empty;
+            await SelectListAsync(_selected);
+            await LoadListsAsync();
+        }
+    }
+
+    private async Task RemoveMemberAsync(string id)
+    {
+        if (_selected is null) return;
+        if (await Api.RemoveListMembersAsync(_selected.ListId, [id]))
+        {
+            await SelectListAsync(_selected);
+            await LoadListsAsync();
+        }
+    }
+}

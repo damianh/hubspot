@@ -13,6 +13,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" Version="17.0.2" />
     <PackageReference Include="coverlet.msbuild" Version="10.1.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -26,7 +27,10 @@
   <ItemGroup>
     <ProjectReference Include="..\..\tool\Generate\Generate.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.KiotaClient\HubSpot.KiotaClient.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.KiotaClient.Extensions.DependencyInjection\HubSpot.KiotaClient.Extensions.DependencyInjection.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.MockServer\HubSpot.MockServer.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.Simulator\HubSpot.Simulator.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.Simulator.Aspire.Hosting\HubSpot.Simulator.Aspire.Hosting.csproj" />
   </ItemGroup>
 
   <ItemGroup>

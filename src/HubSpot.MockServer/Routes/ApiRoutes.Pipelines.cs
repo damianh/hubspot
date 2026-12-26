@@ -1,4 +1,4 @@
-using DamianH.HubSpot.MockServer.Repositories.Pipeline;
+using DamianH.HubSpot.MockServer.Registry;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,179 +9,88 @@ internal static partial class ApiRoutes
 {
     internal static partial class Pipelines
     {
-        /// <summary>
-        /// Register CRM Pipelines V3 API routes
-        /// </summary>
+        private static object FormatPipeline(PipelineMetadata p) => new
+        {
+            id = p.Id,
+            label = p.Label,
+            displayOrder = p.DisplayOrder,
+            stages = p.Stages.OrderBy(s => s.DisplayOrder).Select(s => new
+            {
+                id = s.Id,
+                label = s.Label,
+                displayOrder = s.DisplayOrder,
+                metadata = s.Metadata,
+                createdAt = s.CreatedAt,
+                updatedAt = s.UpdatedAt
+            }).ToArray(),
+            createdAt = p.CreatedAt,
+            updatedAt = p.UpdatedAt
+        };
+
         internal static void RegisterPipelinesV3(WebApplication app)
         {
             var group = app.MapGroup("/crm/v3/pipelines/{objectType}")
                 .WithTags("Pipelines V3");
 
-            // Get all pipelines for an object type
-            group.MapGet("", (
-                [FromRoute] string objectType,
-                PipelineRepository repo) =>
+            group.MapGet("", ([FromRoute] string objectType, ObjectTypeRegistry registry) =>
             {
-                var pipelines = repo.GetPipelines(objectType);
-
-                var response = new
-                {
-                    results = pipelines.Select(p => new
-                    {
-                        id = p.Id,
-                        label = p.Label,
-                        displayOrder = p.DisplayOrder,
-                        stages = repo.GetStages(p.Id).Select(s => new
-                        {
-                            id = s.Id,
-                            label = s.Label,
-                            displayOrder = s.DisplayOrder,
-                            metadata = s.Metadata
-                        }).ToArray(),
-                        createdAt = p.CreatedAt,
-                        updatedAt = p.UpdatedAt
-                    }).ToArray()
-                };
-
-                return Results.Ok(response);
+                var pipelines = registry.GetPipelines(objectType);
+                return Results.Ok(new { results = pipelines.Select(FormatPipeline).ToArray() });
             });
 
-            // Create a new pipeline
             group.MapPost("", (
                 [FromRoute] string objectType,
                 [FromBody] CreatePipelineRequest request,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var pipeline = repo.CreatePipeline(
-                    objectType,
-                    request.Label,
-                    request.DisplayOrder);
+                var pipeline = registry.CreatePipeline(objectType, request.Label, request.DisplayOrder);
 
-                // Create stages if provided
-                var stages = new List<object>();
-                if (request.Stages != null)
+                if (request.Stages is not null)
                 {
-                    foreach (var stageRequest in request.Stages)
+                    foreach (var s in request.Stages)
                     {
-                        var stage = repo.CreateStage(
-                            pipeline.Id,
-                            stageRequest.Label,
-                            stageRequest.DisplayOrder,
-                            stageRequest.Metadata);
-
-                        stages.Add(new
-                        {
-                            id = stage.Id,
-                            label = stage.Label,
-                            displayOrder = stage.DisplayOrder,
-                            metadata = stage.Metadata
-                        });
+                        registry.CreateStage(objectType, pipeline.Id, s.Label, s.DisplayOrder, s.Metadata);
                     }
                 }
 
-                var response = new
-                {
-                    id = pipeline.Id,
-                    label = pipeline.Label,
-                    displayOrder = pipeline.DisplayOrder,
-                    stages = stages.ToArray(),
-                    createdAt = pipeline.CreatedAt,
-                    updatedAt = pipeline.UpdatedAt
-                };
-
-                return Results.Created($"/crm/v3/pipelines/{objectType}/{pipeline.Id}", response);
+                var fresh = registry.GetPipeline(objectType, pipeline.Id) ?? pipeline;
+                return Results.Created($"/crm/v3/pipelines/{objectType}/{fresh.Id}", FormatPipeline(fresh));
             });
 
-            // Get a specific pipeline
             group.MapGet("/{pipelineId}", (
                 [FromRoute] string objectType,
                 [FromRoute] string pipelineId,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var pipeline = repo.GetPipeline(objectType, pipelineId);
-                if (pipeline == null)
-                {
-                    return Results.NotFound();
-                }
-
-                var response = new
-                {
-                    id = pipeline.Id,
-                    label = pipeline.Label,
-                    displayOrder = pipeline.DisplayOrder,
-                    stages = repo.GetStages(pipeline.Id).Select(s => new
-                    {
-                        id = s.Id,
-                        label = s.Label,
-                        displayOrder = s.DisplayOrder,
-                        metadata = s.Metadata
-                    }).ToArray(),
-                    createdAt = pipeline.CreatedAt,
-                    updatedAt = pipeline.UpdatedAt
-                };
-
-                return Results.Ok(response);
+                var pipeline = registry.GetPipeline(objectType, pipelineId);
+                return pipeline is null ? Results.NotFound() : Results.Ok(FormatPipeline(pipeline));
             });
 
-            // Update a pipeline
             group.MapPatch("/{pipelineId}", (
                 [FromRoute] string objectType,
                 [FromRoute] string pipelineId,
                 [FromBody] UpdatePipelineRequest request,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var pipeline = repo.UpdatePipeline(
-                    objectType,
-                    pipelineId,
-                    request.Label,
-                    request.DisplayOrder);
-
-                if (pipeline == null)
-                {
-                    return Results.NotFound();
-                }
-
-                var response = new
-                {
-                    id = pipeline.Id,
-                    label = pipeline.Label,
-                    displayOrder = pipeline.DisplayOrder,
-                    stages = repo.GetStages(pipeline.Id).Select(s => new
-                    {
-                        id = s.Id,
-                        label = s.Label,
-                        displayOrder = s.DisplayOrder,
-                        metadata = s.Metadata
-                    }).ToArray(),
-                    createdAt = pipeline.CreatedAt,
-                    updatedAt = pipeline.UpdatedAt
-                };
-
-                return Results.Ok(response);
+                var pipeline = registry.UpdatePipeline(objectType, pipelineId, request.Label, request.DisplayOrder);
+                return pipeline is null ? Results.NotFound() : Results.Ok(FormatPipeline(pipeline));
             });
 
-            // Delete a pipeline
             group.MapDelete("/{pipelineId}", (
                 [FromRoute] string objectType,
                 [FromRoute] string pipelineId,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var deleted = repo.DeletePipeline(objectType, pipelineId);
-                return deleted ? Results.NoContent() : Results.NotFound();
+                return registry.DeletePipeline(objectType, pipelineId) ? Results.NoContent() : Results.NotFound();
             });
 
-            // Pipeline Stages endpoints
             var stagesGroup = app.MapGroup("/crm/v3/pipelines/{objectType}/{pipelineId}/stages")
                 .WithTags("Pipeline Stages V3");
 
-            // Get all stages
-            stagesGroup.MapGet("", (
-                [FromRoute] string pipelineId,
-                PipelineRepository repo) =>
+            stagesGroup.MapGet("", ([FromRoute] string objectType, [FromRoute] string pipelineId, ObjectTypeRegistry registry) =>
             {
-                var stages = repo.GetStages(pipelineId);
-
-                var response = new
+                var stages = registry.GetStages(objectType, pipelineId);
+                return Results.Ok(new
                 {
                     results = stages.Select(s => new
                     {
@@ -192,105 +101,80 @@ internal static partial class ApiRoutes
                         createdAt = s.CreatedAt,
                         updatedAt = s.UpdatedAt
                     }).ToArray()
-                };
-
-                return Results.Ok(response);
+                });
             });
 
-            // Create a stage
             stagesGroup.MapPost("", (
+                [FromRoute] string objectType,
                 [FromRoute] string pipelineId,
                 [FromBody] CreateStageRequest request,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var stage = repo.CreateStage(
-                    pipelineId,
-                    request.Label,
-                    request.DisplayOrder,
-                    request.Metadata);
-
-                var response = new
-                {
-                    id = stage.Id,
-                    label = stage.Label,
-                    displayOrder = stage.DisplayOrder,
-                    metadata = stage.Metadata,
-                    createdAt = stage.CreatedAt,
-                    updatedAt = stage.UpdatedAt
-                };
-
-                return Results.Created($"/crm/v3/pipelines/{pipelineId}/stages/{stage.Id}", response);
+                var stage = registry.CreateStage(objectType, pipelineId, request.Label, request.DisplayOrder, request.Metadata);
+                return stage is null
+                    ? Results.NotFound()
+                    : Results.Created($"/crm/v3/pipelines/{objectType}/{pipelineId}/stages/{stage.Id}", new
+                    {
+                        id = stage.Id,
+                        label = stage.Label,
+                        displayOrder = stage.DisplayOrder,
+                        metadata = stage.Metadata,
+                        createdAt = stage.CreatedAt,
+                        updatedAt = stage.UpdatedAt
+                    });
             });
 
-            // Get a specific stage
             stagesGroup.MapGet("/{stageId}", (
+                [FromRoute] string objectType,
                 [FromRoute] string pipelineId,
                 [FromRoute] string stageId,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var stage = repo.GetStage(pipelineId, stageId);
-                if (stage == null)
-                {
-                    return Results.NotFound();
-                }
-
-                var response = new
-                {
-                    id = stage.Id,
-                    label = stage.Label,
-                    displayOrder = stage.DisplayOrder,
-                    metadata = stage.Metadata,
-                    createdAt = stage.CreatedAt,
-                    updatedAt = stage.UpdatedAt
-                };
-
-                return Results.Ok(response);
+                var stage = registry.GetStage(objectType, pipelineId, stageId);
+                return stage is null
+                    ? Results.NotFound()
+                    : Results.Ok(new
+                    {
+                        id = stage.Id,
+                        label = stage.Label,
+                        displayOrder = stage.DisplayOrder,
+                        metadata = stage.Metadata,
+                        createdAt = stage.CreatedAt,
+                        updatedAt = stage.UpdatedAt
+                    });
             });
 
-            // Update a stage
             stagesGroup.MapPatch("/{stageId}", (
+                [FromRoute] string objectType,
                 [FromRoute] string pipelineId,
                 [FromRoute] string stageId,
                 [FromBody] UpdateStageRequest request,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var stage = repo.UpdateStage(
-                    pipelineId,
-                    stageId,
-                    request.Label,
-                    request.DisplayOrder,
-                    request.Metadata);
-
-                if (stage == null)
-                {
-                    return Results.NotFound();
-                }
-
-                var response = new
-                {
-                    id = stage.Id,
-                    label = stage.Label,
-                    displayOrder = stage.DisplayOrder,
-                    metadata = stage.Metadata,
-                    createdAt = stage.CreatedAt,
-                    updatedAt = stage.UpdatedAt
-                };
-
-                return Results.Ok(response);
+                var stage = registry.UpdateStage(objectType, pipelineId, stageId, request.Label, request.DisplayOrder, request.Metadata);
+                return stage is null
+                    ? Results.NotFound()
+                    : Results.Ok(new
+                    {
+                        id = stage.Id,
+                        label = stage.Label,
+                        displayOrder = stage.DisplayOrder,
+                        metadata = stage.Metadata,
+                        createdAt = stage.CreatedAt,
+                        updatedAt = stage.UpdatedAt
+                    });
             });
 
-            // Delete a stage
             stagesGroup.MapDelete("/{stageId}", (
+                [FromRoute] string objectType,
                 [FromRoute] string pipelineId,
                 [FromRoute] string stageId,
-                PipelineRepository repo) =>
+                ObjectTypeRegistry registry) =>
             {
-                var deleted = repo.DeleteStage(pipelineId, stageId);
-                return deleted ? Results.NoContent() : Results.NotFound();
+                return registry.DeleteStage(objectType, pipelineId, stageId) ? Results.NoContent() : Results.NotFound();
             });
         }
 
-        // Request models
         private record CreatePipelineRequest(
             string Label,
             int DisplayOrder = 0,

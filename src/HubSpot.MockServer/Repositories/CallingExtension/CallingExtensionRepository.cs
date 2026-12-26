@@ -1,81 +1,104 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace DamianH.HubSpot.MockServer.Repositories.CallingExtension;
 
 internal class CallingExtensionRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, JsonElement> _settings = new();
-    private readonly ConcurrentDictionary<string, List<CallRecording>> _recordings = new();
-
-
+    private readonly Dictionary<string, JsonElement> _settings = new();
+    private readonly Dictionary<string, List<CallRecording>> _recordings = new();
 
     public CallingExtensionRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
     public Task<JsonElement?> GetSettingsAsync(string appId)
     {
-        _settings.TryGetValue(appId, out var settings);
-        return Task.FromResult<JsonElement?>(settings.ValueKind != JsonValueKind.Undefined ? settings : null);
+        lock (_lock)
+        {
+            _settings.TryGetValue(appId, out var settings);
+            return Task.FromResult<JsonElement?>(settings.ValueKind != JsonValueKind.Undefined ? settings : null);
+        }
     }
 
     public Task<JsonElement> CreateSettingsAsync(string appId, JsonElement body)
     {
-        var settings = CreateSettingsObject(appId, body);
-        _settings[appId] = settings;
-        return Task.FromResult(settings);
+        lock (_lock)
+        {
+            var settings = CreateSettingsObject(appId, body);
+            _settings[appId] = settings;
+            return Task.FromResult(settings);
+        }
     }
 
     public Task<JsonElement> UpdateSettingsAsync(string appId, JsonElement body)
     {
-        var existing = _settings.GetValueOrDefault(appId);
-        var settings = existing.ValueKind != JsonValueKind.Undefined
-            ? MergeSettings(existing, body, appId)
-            : CreateSettingsObject(appId, body);
+        lock (_lock)
+        {
+            var existing = _settings.GetValueOrDefault(appId);
+            var settings = existing.ValueKind != JsonValueKind.Undefined
+                ? MergeSettings(existing, body, appId)
+                : CreateSettingsObject(appId, body);
 
-        _settings[appId] = settings;
-        return Task.FromResult(settings);
+            _settings[appId] = settings;
+            return Task.FromResult(settings);
+        }
     }
 
     public Task MarkAsReadyAsync(string appId)
     {
-        if (_settings.TryGetValue(appId, out var existing))
+        lock (_lock)
         {
-            var updated = SetPropertyValue(existing, "isReady", true);
-            _settings[appId] = updated;
+            if (_settings.TryGetValue(appId, out var existing))
+            {
+                var updated = SetPropertyValue(existing, "isReady", true);
+                _settings[appId] = updated;
+            }
         }
         return Task.CompletedTask;
     }
 
     public Task DeleteSettingsAsync(string appId)
     {
-        _settings.TryRemove(appId, out _);
-        _recordings.TryRemove(appId, out _);
+        lock (_lock)
+        {
+            _settings.Remove(appId);
+            _recordings.Remove(appId);
+        }
         return Task.CompletedTask;
     }
 
     public Task<CallRecording> AddRecordingAsync(string engagementId, string recordingId, JsonElement body)
     {
-        var recording = new CallRecording
+        lock (_lock)
         {
-            Id = recordingId,
-            EngagementId = engagementId,
-            Url = body.TryGetProperty("url", out var url) ? url.GetString() : null,
-            Duration = body.TryGetProperty("duration", out var duration) ? duration.GetInt32() : 0,
-            Transcript = body.TryGetProperty("transcript", out var transcript) ? transcript.GetString() : null,
-            CreatedAt = _timeProvider.GetUtcNow()
-        };
+            var recording = new CallRecording
+            {
+                Id = recordingId,
+                EngagementId = engagementId,
+                Url = body.TryGetProperty("url", out var url) ? url.GetString() : null,
+                Duration = body.TryGetProperty("duration", out var duration) ? duration.GetInt32() : 0,
+                Transcript = body.TryGetProperty("transcript", out var transcript) ? transcript.GetString() : null,
+                CreatedAt = _timeProvider.GetUtcNow()
+            };
 
-        var recordings = _recordings.GetOrAdd(engagementId, _ => []);
-        recordings.Add(recording);
+            if (!_recordings.TryGetValue(engagementId, out var recordings))
+            {
+                recordings = [];
+                _recordings[engagementId] = recordings;
+            }
+            recordings.Add(recording);
 
-        return Task.FromResult(recording);
+            return Task.FromResult(recording);
+        }
     }
 
     public Task<List<CallRecording>> GetRecordingsAsync(string engagementId)
     {
-        var recordings = _recordings.GetValueOrDefault(engagementId) ?? [];
-        return Task.FromResult(recordings);
+        lock (_lock)
+        {
+            var recordings = _recordings.TryGetValue(engagementId, out var list) ? list.ToList() : [];
+            return Task.FromResult(recordings);
+        }
     }
 
     private JsonElement CreateSettingsObject(string appId, JsonElement body)

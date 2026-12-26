@@ -1,3 +1,6 @@
+using DamianH.HubSpot.MockServer.Engines;
+using DamianH.HubSpot.MockServer.Query;
+using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.List;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -23,6 +26,7 @@ internal static partial class ApiRoutes
                     name = l.Name,
                     objectTypeId = l.ObjectTypeId,
                     processingType = l.ProcessingType,
+                    size = l.Id is not null ? repo.GetMemberships(l.Id).Count() : 0,
                     createdAt = l.CreatedAt,
                     updatedAt = l.UpdatedAt,
                     filterBranch = l.FilterBranch
@@ -32,17 +36,35 @@ internal static partial class ApiRoutes
 
         lists.MapPost("/", (
             [FromBody] System.Text.Json.JsonElement request,
-            ListRepository repo) =>
+            ListRepository repo,
+            DynamicListEngine dynamicListEngine) =>
         {
             var list = new ListDefinition
             {
                 Name = request.GetProperty("name").GetString(),
                 ObjectTypeId = request.TryGetProperty("objectTypeId", out var oti) ? oti.GetString() : "0-1",
                 ProcessingType = request.TryGetProperty("processingType", out var pt) ? pt.GetString() : "MANUAL",
-                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? System.Text.Json.JsonSerializer.Deserialize<object>(fb.GetRawText()) : null
+                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? fb.Clone() : null
             };
 
+            if (string.Equals(list.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    dynamicListEngine.ValidateFilterBranch(list);
+                }
+                catch (FilterValidationException ex)
+                {
+                    return CrmRouteHelpers.ToErrorResult(WriteValidationResult.InvalidRequest(ex.Message));
+                }
+            }
+
             var created = repo.CreateList(list);
+            if (created.Id is not null && string.Equals(created.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+            {
+                dynamicListEngine.EvaluateList(created.Id);
+            }
+
             return Results.Ok(new
             {
                 listId = created.Id,
@@ -80,18 +102,48 @@ internal static partial class ApiRoutes
         lists.MapPatch("/{listId}", (
             string listId,
             [FromBody] System.Text.Json.JsonElement request,
-            ListRepository repo) =>
+            ListRepository repo,
+            DynamicListEngine dynamicListEngine) =>
         {
             var updates = new ListDefinition
             {
                 Name = request.TryGetProperty("name", out var name) ? name.GetString() : null,
-                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? System.Text.Json.JsonSerializer.Deserialize<object>(fb.GetRawText()) : null
+                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? fb.Clone() : null
             };
+
+            var existing = repo.GetList(listId);
+            if (existing == null)
+            {
+                return Results.NotFound();
+            }
+
+            if (updates.FilterBranch is not null &&
+                string.Equals(existing.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    dynamicListEngine.ValidateFilterBranch(new ListDefinition
+                    {
+                        ObjectTypeId = existing.ObjectTypeId,
+                        ProcessingType = existing.ProcessingType,
+                        FilterBranch = updates.FilterBranch
+                    });
+                }
+                catch (FilterValidationException ex)
+                {
+                    return CrmRouteHelpers.ToErrorResult(WriteValidationResult.InvalidRequest(ex.Message));
+                }
+            }
 
             var updated = repo.UpdateList(listId, updates);
             if (updated == null)
             {
                 return Results.NotFound();
+            }
+
+            if (updated.Id is not null && string.Equals(updated.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+            {
+                dynamicListEngine.EvaluateList(updated.Id);
             }
 
             return Results.Ok(new

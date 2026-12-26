@@ -1,0 +1,92 @@
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+@inject NavigationManager Nav
+
+<div class="hs-backdrop" @onclick="() => State.ClosePreview()">
+    <div class="hs-drawer" @onclick:stopPropagation="true">
+        <div class="hs-drawer-header">
+            <span>@(_meta?.SingularLabel ?? "Record") Preview</span>
+            <div class="hs-flex">
+                <a class="hs-btn hs-btn-sm" href="/objects/@ObjectTypeId/@RecordId" @onclick="() => State.ClosePreview()">Open Record ↗</a>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => State.ClosePreview()">✕</button>
+            </div>
+        </div>
+
+        <div class="hs-drawer-body">
+            @if (_loading)
+            {
+                <div class="hs-muted">Loading preview...</div>
+            }
+            else if (_record is null)
+            {
+                <div class="hs-empty-state">Record not found.</div>
+            }
+            else
+            {
+                <div class="hs-flex" style="margin-bottom: 14px;">
+                    <div class="hs-avatar">@GetInitials(State.GetRecordDisplayName(_meta, _record))</div>
+                    <div>
+                        <div style="font-size: 16px; font-weight: 700;">@State.GetRecordDisplayName(_meta, _record)</div>
+                        <div class="hs-muted hs-mono" style="font-size: 11px;">@ObjectTypeId / @_record.Id</div>
+                    </div>
+                </div>
+
+                <div class="hs-card">
+                    <div class="hs-card-header">Key Properties</div>
+                    @foreach (var kv in _record.Properties.Where(p => !string.IsNullOrWhiteSpace(p.Value) && !p.Key.StartsWith("hs_object_")).Take(12))
+                    {
+                        <div class="hs-prop-row">
+                            <div class="hs-label">@kv.Key</div>
+                            <div>@kv.Value</div>
+                        </div>
+                    }
+                </div>
+
+                <UiExtensionSlot Location="crm.preview"
+                                 ObjectTypeId="@ObjectTypeId"
+                                 RecordId="@RecordId"
+                                 Properties="@_record.Properties" />
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ObjectTypeId { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string RecordId { get; set; } = string.Empty;
+
+    private ObjectTypeMeta? _meta;
+    private CrmRecordDto? _record;
+    private bool _loading;
+    private int _loadGeneration;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var generation = ++_loadGeneration;
+        var objectTypeId = ObjectTypeId;
+        var recordId = RecordId;
+        var meta = State.GetObjectType(objectTypeId);
+
+        _loading = true;
+        _meta = meta;
+        _record = null;
+        StateHasChanged();
+
+        var props = meta?.Properties.Select(p => p.Name).ToList();
+        var record = await Api.GetObjectAsync(objectTypeId, recordId, props);
+        if (generation == _loadGeneration)
+        {
+            _meta = meta;
+            _record = record;
+            _loading = false;
+        }
+    }
+
+    private static string GetInitials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[1][0])}"
+            : name.Length > 0 ? char.ToUpperInvariant(name[0]).ToString() : "?";
+    }
+}
