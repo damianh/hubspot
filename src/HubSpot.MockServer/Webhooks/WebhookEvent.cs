@@ -7,7 +7,8 @@ internal abstract record WebhookEvent(
     string ObjectId,
     DateTimeOffset OccurredAt,
     string? CorrelationId = null,
-    ChangeAttribution? Attribution = null);
+    ChangeAttribution? Attribution = null,
+    long Generation = 0);
 
 internal sealed record ObjectCreatedEvent(
     string ObjectType,
@@ -15,8 +16,9 @@ internal sealed record ObjectCreatedEvent(
     DateTimeOffset OccurredAt,
     IReadOnlyDictionary<string, string?> Properties,
     string? CorrelationId = null,
-    ChangeAttribution? Attribution = null)
-    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution);
+    ChangeAttribution? Attribution = null,
+    long Generation = 0)
+    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution, Generation);
 
 internal sealed record ObjectPropertyChangedEvent(
     string ObjectType,
@@ -26,13 +28,15 @@ internal sealed record ObjectPropertyChangedEvent(
     string? OldValue,
     string? NewValue,
     string? CorrelationId = null,
-    ChangeAttribution? Attribution = null)
-    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution);
+    ChangeAttribution? Attribution = null,
+    long Generation = 0)
+    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution, Generation);
 
 internal sealed record ObjectDeletedEvent(
     string ObjectType,
     string ObjectId,
     DateTimeOffset OccurredAt,
     string? CorrelationId = null,
-    ChangeAttribution? Attribution = null)
-    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution);
+    ChangeAttribution? Attribution = null,
+    long Generation = 0)
+    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution, Generation);

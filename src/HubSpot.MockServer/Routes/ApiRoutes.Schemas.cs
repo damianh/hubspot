@@ -1,5 +1,7 @@
+using System.Globalization;
 using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.Schema;
+using DamianH.HubSpot.MockServer.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +16,18 @@ internal static partial class ApiRoutes
         RegisterSchemas(app, "/crm/v3/schemas");
     }
 
-    private static object FormatSchema(ObjectTypeRegistry registry, ObjectTypeDefinition def) => new
+    private static object FormatAssociationDefinition(AssociationTypeSpec spec) => new
+    {
+        id = spec.TypeId.ToString(CultureInfo.InvariantCulture),
+        fromObjectTypeId = spec.FromObjectTypeId,
+        toObjectTypeId = spec.ToObjectTypeId,
+        name = spec.Name,
+        label = spec.Label,
+        createdAt = spec.CreatedAt,
+        updatedAt = spec.UpdatedAt
+    };
+
+    private static object FormatSchema(ObjectTypeRegistry registry, AssociationGraph graph, ObjectTypeDefinition def) => new
     {
         id = def.ObjectTypeId,
         objectTypeId = def.ObjectTypeId,
@@ -43,16 +56,7 @@ internal static partial class ApiRoutes
             createdAt = p.CreatedAt,
             updatedAt = p.UpdatedAt
         }).ToArray(),
-        associations = registry.GetSchemaAssociationDefinitions(def.ObjectTypeId).Select(a => new
-        {
-            id = a.Id,
-            fromObjectTypeId = a.FromObjectTypeId,
-            toObjectTypeId = a.ToObjectTypeId,
-            name = a.Name,
-            label = a.Label,
-            createdAt = a.CreatedAt,
-            updatedAt = a.CreatedAt
-        }).ToArray(),
+        associations = graph.GetAssociationTypesForObject(def.ObjectTypeId).Select(FormatAssociationDefinition).ToArray(),
         createdAt = def.CreatedAt,
         updatedAt = def.UpdatedAt,
         archived = def.Archived
@@ -62,15 +66,15 @@ internal static partial class ApiRoutes
     {
         var v3 = app.MapGroup(basePath);
 
-        v3.MapGet("", ([FromServices] ObjectTypeRegistry registry, bool? archived) =>
+        v3.MapGet("", ([FromServices] ObjectTypeRegistry registry, AssociationGraph graph, bool? archived) =>
         {
             var schemas = registry.ListObjectTypes(includeArchived: archived ?? false, customOnly: true)
-                .Select(d => FormatSchema(registry, d))
+                .Select(d => FormatSchema(registry, graph, d))
                 .ToArray();
             return Results.Ok(new { results = schemas });
         });
 
-        v3.MapGet("{objectType}", (ObjectTypeRegistry registry, string objectType) =>
+        v3.MapGet("{objectType}", (ObjectTypeRegistry registry, AssociationGraph graph, string objectType) =>
         {
             var def = registry.GetObjectType(objectType);
             if (def is null || def.Archived)
@@ -78,10 +82,10 @@ internal static partial class ApiRoutes
                 return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
             }
 
-            return Results.Ok(FormatSchema(registry, def));
+            return Results.Ok(FormatSchema(registry, graph, def));
         });
 
-        v3.MapPost("", (ObjectTypeRegistry registry, [FromBody] SchemaCreateRequest request) =>
+        v3.MapPost("", (ObjectTypeRegistry registry, AssociationGraph graph, [FromBody] SchemaCreateRequest request) =>
         {
             var singular = request.Labels.TryGetValue("singular", out var s) ? s : request.Name;
             var plural = request.Labels.TryGetValue("plural", out var p) ? p : $"{singular}s";
@@ -105,10 +109,56 @@ internal static partial class ApiRoutes
                 DisplayOrder = pr.DisplayOrder ?? 0
             }).ToList();
 
+            var normalizedName = request.Name?.Trim() ?? string.Empty;
+            var associatedTargets = new List<ObjectTypeDefinition>();
+            var seenTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var includeSelfAssociation = request.ShouldCreateSameObjectAssociation == true;
+
+            if (request.AssociatedObjects is { Count: > 0 })
+            {
+                foreach (var target in request.AssociatedObjects)
+                {
+                    if (string.IsNullOrWhiteSpace(target))
+                    {
+                        return Results.BadRequest(new
+                        {
+                            status = "error",
+                            category = "VALIDATION_ERROR",
+                            message = "Associated object type cannot be empty."
+                        });
+                    }
+
+                    var trimmedTarget = target.Trim();
+                    if (!string.IsNullOrEmpty(normalizedName) &&
+                        (string.Equals(trimmedTarget, normalizedName, StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(trimmedTarget, $"p_{normalizedName}", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        includeSelfAssociation = true;
+                        continue;
+                    }
+
+                    var targetDef = registry.GetObjectType(trimmedTarget);
+                    if (targetDef is null)
+                    {
+                        return Results.BadRequest(new
+                        {
+                            status = "error",
+                            category = "VALIDATION_ERROR",
+                            message = $"Associated object type '{trimmedTarget}' does not exist."
+                        });
+                    }
+
+                    if (seenTargets.Add(targetDef.ObjectTypeId))
+                    {
+                        associatedTargets.Add(targetDef);
+                    }
+                }
+            }
+
             try
             {
                 var def = registry.CreateCustomSchema(
-                    request.Name,
+                    normalizedName,
                     singular,
                     plural,
                     request.PrimaryDisplayProperty,
@@ -117,7 +167,23 @@ internal static partial class ApiRoutes
                     request.SecondaryDisplayProperties,
                     props);
 
-                return Results.Created($"{basePath}/{def.Name}", FormatSchema(registry, def));
+                foreach (var targetDef in associatedTargets)
+                {
+                    graph.CreateCustomAssociationType(
+                        def.ObjectTypeId,
+                        targetDef.ObjectTypeId,
+                        $"{def.Name}_to_{targetDef.Name}");
+                }
+
+                if (includeSelfAssociation)
+                {
+                    graph.CreateCustomAssociationType(
+                        def.ObjectTypeId,
+                        def.ObjectTypeId,
+                        $"{def.Name}_to_{def.Name}");
+                }
+
+                return Results.Created($"{basePath}/{def.Name}", FormatSchema(registry, graph, def));
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
             {
@@ -130,7 +196,7 @@ internal static partial class ApiRoutes
             }
         });
 
-        v3.MapPatch("{objectType}", (ObjectTypeRegistry registry, string objectType, [FromBody] SchemaUpdateRequest request) =>
+        v3.MapPatch("{objectType}", (ObjectTypeRegistry registry, AssociationGraph graph, string objectType, [FromBody] SchemaUpdateRequest request) =>
         {
             string? singular = null;
             string? plural = null;
@@ -156,7 +222,7 @@ internal static partial class ApiRoutes
                     return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
                 }
 
-                return Results.Ok(FormatSchema(registry, def));
+                return Results.Ok(FormatSchema(registry, graph, def));
             }
             catch (InvalidOperationException ex)
             {
@@ -182,28 +248,81 @@ internal static partial class ApiRoutes
 
         var associations = v3.MapGroup("/{objectType}/associations");
 
-        associations.MapPost("", (ObjectTypeRegistry registry, string objectType, [FromBody] AssociationDefinitionRequest request) =>
+        associations.MapPost("", (ObjectTypeRegistry registry, AssociationGraph graph, string objectType, [FromBody] AssociationDefinitionRequest request) =>
+        {
+            var fromDef = registry.GetObjectType(objectType);
+            if (fromDef is null)
+            {
+                return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.FromObjectTypeId))
+            {
+                var bodyFromDef = registry.GetObjectType(request.FromObjectTypeId.Trim());
+                if (bodyFromDef is null || !string.Equals(bodyFromDef.ObjectTypeId, fromDef.ObjectTypeId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return Results.BadRequest(new
+                    {
+                        status = "error",
+                        category = "VALIDATION_ERROR",
+                        message = $"fromObjectTypeId '{request.FromObjectTypeId}' does not match route object type '{objectType}'."
+                    });
+                }
+            }
+
+            var targetObjectType = !string.IsNullOrWhiteSpace(request.ToObjectType)
+                ? request.ToObjectType.Trim()
+                : request.ToObjectTypeId?.Trim();
+            if (string.IsNullOrWhiteSpace(targetObjectType))
+            {
+                return Results.BadRequest(new
+                {
+                    status = "error",
+                    category = "VALIDATION_ERROR",
+                    message = "toObjectType or toObjectTypeId is required."
+                });
+            }
+
+            var toDef = registry.GetObjectType(targetObjectType);
+            if (toDef is null)
+            {
+                return Results.BadRequest(new
+                {
+                    status = "error",
+                    category = "VALIDATION_ERROR",
+                    message = $"Target object type '{targetObjectType}' does not exist."
+                });
+            }
+
+            var name = !string.IsNullOrWhiteSpace(request.Name)
+                ? request.Name.Trim()
+                : $"{fromDef.Name}_to_{toDef.Name}";
+
+            var spec = graph.CreateCustomAssociationType(
+                fromDef.ObjectTypeId,
+                toDef.ObjectTypeId,
+                name,
+                request.Label);
+
+            return Results.Created(
+                $"{basePath}/{objectType}/associations/{spec.TypeId}",
+                FormatAssociationDefinition(spec));
+        });
+
+        associations.MapDelete("{associationId}", (ObjectTypeRegistry registry, AssociationGraph graph, string objectType, string associationId) =>
         {
             if (registry.GetObjectType(objectType) is null)
             {
                 return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
             }
 
-            var definition = registry.CreateSchemaAssociationDefinition(
-                objectType,
-                request.ToObjectType,
-                request.Name,
-                request.Label);
+            if (!int.TryParse(associationId, NumberStyles.Integer, CultureInfo.InvariantCulture, out var typeId) ||
+                !graph.DeleteCustomAssociationTypeForObject(objectType, typeId))
+            {
+                return Results.NotFound(new { message = $"Association definition not found: {associationId}" });
+            }
 
-            return Results.Created($"{basePath}/{objectType}/associations/{definition.Id}", definition);
-        });
-
-        associations.MapDelete("{associationId}", (ObjectTypeRegistry registry, string objectType, string associationId) =>
-        {
-            var deleted = registry.DeleteSchemaAssociationDefinition(objectType, associationId);
-            return !deleted
-                ? Results.NotFound(new { message = $"Association definition not found: {associationId}" })
-                : Results.NoContent();
+            return Results.NoContent();
         });
     }
 }
@@ -215,7 +334,9 @@ internal record SchemaCreateRequest(
     List<string>? RequiredProperties = null,
     List<string>? SearchableProperties = null,
     List<string>? SecondaryDisplayProperties = null,
-    List<PropertyCreateRequest>? Properties = null
+    List<PropertyCreateRequest>? Properties = null,
+    List<string>? AssociatedObjects = null,
+    bool? ShouldCreateSameObjectAssociation = null
 );
 
 internal record SchemaUpdateRequest(
@@ -239,7 +360,9 @@ internal record PropertyCreateRequest(
 );
 
 internal record AssociationDefinitionRequest(
-    string ToObjectType,
-    string Name,
+    string? ToObjectType = null,
+    string? ToObjectTypeId = null,
+    string? FromObjectTypeId = null,
+    string? Name = null,
     string? Label = null
 );

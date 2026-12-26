@@ -96,6 +96,7 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
         }
 
         var objectName = MapObjectType(domainEvent.ObjectTypeId);
+        var generation = _gate.Generation;
 
         WebhookEvent? mapped = domainEvent.EventType switch
         {
@@ -105,7 +106,8 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                 domainEvent.OccurredAt,
                 domainEvent.Data ?? new Dictionary<string, string?>(),
                 domainEvent.CorrelationId,
-                domainEvent.Attribution),
+                domainEvent.Attribution,
+                generation),
             "record.propertyChanged" when domainEvent.Data is not null &&
                                           domainEvent.Data.TryGetValue("propertyName", out var propName) &&
                                           !string.IsNullOrEmpty(propName) =>
@@ -117,13 +119,15 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                     domainEvent.Data.GetValueOrDefault("oldValue"),
                     domainEvent.Data.GetValueOrDefault("newValue"),
                     domainEvent.CorrelationId,
-                    domainEvent.Attribution),
+                    domainEvent.Attribution,
+                    generation),
             "record.deleted" => new ObjectDeletedEvent(
                 objectName,
                 domainEvent.RecordId,
                 domainEvent.OccurredAt,
                 domainEvent.CorrelationId,
-                domainEvent.Attribution),
+                domainEvent.Attribution,
+                generation),
             _ => null
         };
 
@@ -144,8 +148,11 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
     public async Task<WebhookDeliveryLogEntry?> ReplayAsync(string deliveryId, CancellationToken cancellationToken = default)
     {
         WebhookDeliveryLogEntry? original;
+        long generation;
+        CancellationToken generationToken;
         using (await _gate.EnterReadAsync(cancellationToken))
         {
+            (generation, generationToken) = _gate.CaptureGeneration();
             original = _outbox.GetWebhookDelivery(deliveryId);
         }
 
@@ -157,12 +164,15 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
         var nextAttempt = original.AttemptNumber + 1;
         var bodyJson = UpdatePayloadAttemptNumber(original.RequestBody, nextAttempt);
 
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, generationToken);
         return await SendSignedPayloadAsync(
             original.AppId,
             original.TargetUrl,
             bodyJson,
             nextAttempt,
             original.CorrelationId,
+            generation,
+            linkedCts.Token,
             cancellationToken);
     }
 
@@ -206,12 +216,25 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
 
     private async Task DeliverAsync(WebhookEvent webhookEvent, CancellationToken cancellationToken)
     {
+        if (webhookEvent.Generation != _gate.Generation)
+        {
+            return;
+        }
+
         var occurredAtMs = webhookEvent.OccurredAt.ToUnixTimeMilliseconds();
         var changeSource = MapChangeSource(webhookEvent.Attribution);
         var pendingDeliveries = new List<(string AppId, string TargetUrl, List<WebhookEventPayload> Payloads)>();
+        CancellationToken generationToken;
 
         using (await _gate.EnterReadAsync(cancellationToken))
         {
+            var (currentGeneration, capturedToken) = _gate.CaptureGeneration();
+            if (webhookEvent.Generation != currentGeneration)
+            {
+                return;
+            }
+
+            generationToken = capturedToken;
             var hubSpotObjectType = MapObjectType(webhookEvent.ObjectType);
 
             foreach (var appId in _webhookRepository.GetAppIds())
@@ -310,16 +333,46 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
             }
         }
 
+        if (pendingDeliveries.Count == 0)
+        {
+            return;
+        }
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, generationToken);
+
         foreach (var (appId, targetUrl, payloads) in pendingDeliveries)
         {
+            if (linkedCts.IsCancellationRequested || _gate.Generation != webhookEvent.Generation)
+            {
+                return;
+            }
+
             var maxAttempts = Math.Max(1, _options.WebhookMaxRetryAttempts);
             for (var attempt = 0; attempt < maxAttempts; attempt++)
             {
+                if (linkedCts.IsCancellationRequested || _gate.Generation != webhookEvent.Generation)
+                {
+                    return;
+                }
+
                 var attemptPayloads = attempt == 0
                     ? payloads
                     : payloads.Select(p => p with { AttemptNumber = attempt }).ToList();
                 var bodyJson = JsonSerializer.Serialize(attemptPayloads, SerializerOptions);
-                var result = await SendSignedPayloadAsync(appId, targetUrl, bodyJson, attempt, webhookEvent.CorrelationId, cancellationToken);
+                var result = await SendSignedPayloadAsync(
+                    appId,
+                    targetUrl,
+                    bodyJson,
+                    attempt,
+                    webhookEvent.CorrelationId,
+                    webhookEvent.Generation,
+                    linkedCts.Token,
+                    cancellationToken);
+                if (result is null)
+                {
+                    return;
+                }
+
                 if (result.Succeeded)
                 {
                     break;
@@ -329,25 +382,33 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                 {
                     try
                     {
-                        await Task.Delay(_options.WebhookRetryBaseDelay * (attempt + 1), _timeProvider, cancellationToken);
+                        await Task.Delay(_options.WebhookRetryBaseDelay * (attempt + 1), _timeProvider, linkedCts.Token);
                     }
-                    catch (OperationCanceledException)
+                    catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                     {
-                        break;
+                        return;
                     }
                 }
             }
         }
     }
 
-    private async Task<WebhookDeliveryLogEntry> SendSignedPayloadAsync(
+    private async Task<WebhookDeliveryLogEntry?> SendSignedPayloadAsync(
         string appId,
         string targetUrl,
         string bodyJson,
         int attemptNumber,
         string? correlationId,
-        CancellationToken cancellationToken)
+        long expectedGeneration,
+        CancellationToken deliveryToken,
+        CancellationToken callerCancellationToken)
     {
+        callerCancellationToken.ThrowIfCancellationRequested();
+        if (_gate.Generation != expectedGeneration)
+        {
+            return null;
+        }
+
         var timestampMs = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
         var signature = WebhookSignatureV3.Compute(_options.WebhookClientSecret, "POST", targetUrl, bodyJson, timestampMs);
 
@@ -375,40 +436,49 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                 request.Headers.TryAddWithoutValidation(k, v);
             }
 
-            using var response = await client.SendAsync(request, cancellationToken);
+            using var response = await client.SendAsync(request, deliveryToken);
             statusCode = (int)response.StatusCode;
-            responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            responseBody = await response.Content.ReadAsStringAsync(deliveryToken);
             succeeded = response.IsSuccessStatusCode;
         }
         catch (HttpRequestException ex)
         {
             error = ex.Message;
         }
-        catch (TaskCanceledException ex)
+        catch (OperationCanceledException ex) when (!callerCancellationToken.IsCancellationRequested)
         {
+            if (_gate.Generation != expectedGeneration)
+            {
+                return null;
+            }
+
             error = ex.Message;
         }
 
-        var entry = new WebhookDeliveryLogEntry(
-            Guid.NewGuid().ToString("N"),
-            appId,
-            targetUrl,
-            bodyJson,
-            headers,
-            statusCode,
-            responseBody,
-            attemptNumber,
-            succeeded,
-            error,
-            _timeProvider.GetUtcNow(),
-            correlationId);
-
         using (await _gate.EnterReadAsync(CancellationToken.None))
         {
-            _outbox.RecordWebhookDelivery(entry);
-        }
+            if (_gate.Generation != expectedGeneration)
+            {
+                return null;
+            }
 
-        return entry;
+            var entry = new WebhookDeliveryLogEntry(
+                Guid.NewGuid().ToString("N"),
+                appId,
+                targetUrl,
+                bodyJson,
+                headers,
+                statusCode,
+                responseBody,
+                attemptNumber,
+                succeeded,
+                error,
+                _timeProvider.GetUtcNow(),
+                correlationId);
+
+            _outbox.RecordWebhookDelivery(entry);
+            return entry;
+        }
     }
 
     private string MapObjectType(string routeOrCanonical)

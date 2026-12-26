@@ -14,6 +14,51 @@ public sealed class PortalConcurrencyGate
     private readonly AsyncLocal<LeaseSlot?> _currentSlot = new();
     private int _activeReaders;
     private bool _writerActive;
+    private long _generation;
+    private CancellationTokenSource _generationCts = new();
+
+    public long Generation
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return _generation;
+            }
+        }
+    }
+
+    public (long Generation, CancellationToken Token) CaptureGeneration()
+    {
+        lock (_sync)
+        {
+            return (_generation, _generationCts.Token);
+        }
+    }
+
+    public long AdvanceGeneration()
+    {
+        CancellationTokenSource previous;
+        long next;
+        lock (_sync)
+        {
+            next = ++_generation;
+            previous = _generationCts;
+            _generationCts = new CancellationTokenSource();
+        }
+
+        // Cancel without disposing so concurrent readers linking against the captured token never hit ObjectDisposedException.
+        try
+        {
+            previous.Cancel();
+        }
+        catch (AggregateException)
+        {
+            // Best-effort cancellation of stale-generation work must not abort portal reset/restore.
+        }
+
+        return next;
+    }
 
     public IDisposable EnterRead()
     {

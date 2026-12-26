@@ -23,12 +23,15 @@ public sealed record AssociationTypeSpec(
     string Category,
     int? InverseTypeId = null,
     bool IsPrimary = false,
-    string? Label = null);
+    string? Label = null,
+    DateTimeOffset CreatedAt = default,
+    DateTimeOffset UpdatedAt = default);
 
 public sealed class AssociationGraph : ISnapshotParticipant
 {
     private readonly Lock _lock = new();
     private readonly ObjectTypeRegistry _registry;
+    private readonly TimeProvider _timeProvider;
 
     // Forward adjacency: (fromTypeId, fromId) -> toTypeId -> list of edges
     private readonly Dictionary<(string TypeId, string RecordId), Dictionary<string, List<AssociationEdge>>> _outgoing = new();
@@ -39,9 +42,10 @@ public sealed class AssociationGraph : ISnapshotParticipant
     private readonly Dictionary<int, AssociationTypeSpec> _customTypes = new();
     private int _nextCustomTypeId = 1000;
 
-    public AssociationGraph(ObjectTypeRegistry registry)
+    public AssociationGraph(ObjectTypeRegistry registry, TimeProvider? timeProvider = null)
     {
         _registry = registry;
+        _timeProvider = timeProvider ?? TimeProvider.System;
         SeedStandardAssociationTypes();
     }
 
@@ -103,8 +107,9 @@ public sealed class AssociationGraph : ISnapshotParticipant
         string? labelFrom = null,
         string? labelTo = null)
     {
-        _standardTypes[fromTypeId] = new AssociationTypeSpec(fromTypeId, fromObjType, toObjType, fromName, "HUBSPOT_DEFINED", toTypeId, isPrimaryFrom, labelFrom);
-        _standardTypes[toTypeId] = new AssociationTypeSpec(toTypeId, toObjType, fromObjType, toName, "HUBSPOT_DEFINED", fromTypeId, isPrimaryTo, labelTo);
+        var now = _timeProvider.GetUtcNow();
+        _standardTypes[fromTypeId] = new AssociationTypeSpec(fromTypeId, fromObjType, toObjType, fromName, "HUBSPOT_DEFINED", toTypeId, isPrimaryFrom, labelFrom, now, now);
+        _standardTypes[toTypeId] = new AssociationTypeSpec(toTypeId, toObjType, fromObjType, toName, "HUBSPOT_DEFINED", fromTypeId, isPrimaryTo, labelTo, now, now);
     }
 
     public AssociationEdge Create(
@@ -221,6 +226,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
 
             // Register a pair-specific unlabeled non-primary association type instead of
             // falling back to contact_to_company (type 1, which enforces single-primary cardinality).
+            var now = _timeProvider.GetUtcNow();
             var forwardId = _nextCustomTypeId++;
             if (string.Equals(fromTypeId, toTypeId, StringComparison.OrdinalIgnoreCase))
             {
@@ -232,7 +238,9 @@ public sealed class AssociationGraph : ISnapshotParticipant
                     "USER_DEFINED",
                     forwardId,
                     IsPrimary: false,
-                    Label: null);
+                    Label: null,
+                    CreatedAt: now,
+                    UpdatedAt: now);
             }
             else
             {
@@ -245,7 +253,9 @@ public sealed class AssociationGraph : ISnapshotParticipant
                     "USER_DEFINED",
                     inverseId,
                     IsPrimary: false,
-                    Label: null);
+                    Label: null,
+                    CreatedAt: now,
+                    UpdatedAt: now);
                 _customTypes[inverseId] = new AssociationTypeSpec(
                     inverseId,
                     toTypeId,
@@ -254,7 +264,9 @@ public sealed class AssociationGraph : ISnapshotParticipant
                     "USER_DEFINED",
                     forwardId,
                     IsPrimary: false,
-                    Label: null);
+                    Label: null,
+                    CreatedAt: now,
+                    UpdatedAt: now);
             }
 
             return forwardId;
@@ -511,6 +523,23 @@ public sealed class AssociationGraph : ISnapshotParticipant
         }
     }
 
+    public IReadOnlyList<AssociationTypeSpec> GetAssociationTypesForObject(string objectType, bool includeStandard = true)
+    {
+        lock (_lock)
+        {
+            var canonicalId = _registry.ResolveOrFallback(objectType);
+            var source = includeStandard
+                ? _standardTypes.Values.Concat(_customTypes.Values)
+                : _customTypes.Values.AsEnumerable();
+
+            return source
+                .Where(t => string.Equals(t.FromObjectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(t.ToObjectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(t => t.TypeId)
+                .ToList();
+        }
+    }
+
     public AssociationTypeSpec CreateCustomAssociationType(
         string fromObjectType,
         string toObjectType,
@@ -522,12 +551,13 @@ public sealed class AssociationGraph : ISnapshotParticipant
         {
             var fromId = _registry.ResolveOrFallback(fromObjectType);
             var toId = _registry.ResolveOrFallback(toObjectType);
+            var now = _timeProvider.GetUtcNow();
 
             var forwardId = _nextCustomTypeId++;
             var inverseId = _nextCustomTypeId++;
 
-            var forward = new AssociationTypeSpec(forwardId, fromId, toId, name, category, inverseId, false, label ?? name);
-            var inverse = new AssociationTypeSpec(inverseId, toId, fromId, $"{name}_inverse", category, forwardId, false, label ?? name);
+            var forward = new AssociationTypeSpec(forwardId, fromId, toId, name, category, inverseId, false, label ?? name, now, now);
+            var inverse = new AssociationTypeSpec(inverseId, toId, fromId, $"{name}_inverse", category, forwardId, false, label ?? name, now, now);
 
             _customTypes[forwardId] = forward;
             _customTypes[inverseId] = inverse;
@@ -541,14 +571,15 @@ public sealed class AssociationGraph : ISnapshotParticipant
         {
             if (_customTypes.TryGetValue(typeId, out var existing))
             {
+                var now = _timeProvider.GetUtcNow();
                 var effectiveLabel = label ?? existing.Label;
-                var updated = existing with { Label = effectiveLabel, Name = label ?? existing.Name };
+                var updated = existing with { Label = effectiveLabel, Name = label ?? existing.Name, UpdatedAt = now };
                 _customTypes[typeId] = updated;
 
                 var affectedTypeIds = new HashSet<int> { typeId };
                 if (existing.InverseTypeId is int invId && _customTypes.TryGetValue(invId, out var invExisting))
                 {
-                    _customTypes[invId] = invExisting with { Label = effectiveLabel };
+                    _customTypes[invId] = invExisting with { Label = effectiveLabel, UpdatedAt = now };
                     affectedTypeIds.Add(invId);
                 }
 
@@ -601,6 +632,37 @@ public sealed class AssociationGraph : ISnapshotParticipant
             }
 
             return false;
+        }
+    }
+
+    public bool DeleteCustomAssociationTypeForObject(string objectType, int typeId)
+    {
+        lock (_lock)
+        {
+            if (_standardTypes.ContainsKey(typeId))
+            {
+                return false;
+            }
+
+            var canonicalId = _registry.ResolveOrFallback(objectType);
+            if (!_customTypes.TryGetValue(typeId, out var existing))
+            {
+                return false;
+            }
+
+            if (!string.Equals(existing.FromObjectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(existing.ToObjectTypeId, canonicalId, StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            _customTypes.Remove(typeId);
+            if (existing.InverseTypeId is int invId)
+            {
+                _customTypes.Remove(invId);
+            }
+
+            return true;
         }
     }
 
@@ -742,6 +804,10 @@ public sealed class AssociationGraph : ISnapshotParticipant
             foreach (var ct in data.CustomTypes)
             {
                 _customTypes[ct.TypeId] = ct;
+                if (ct.TypeId >= _nextCustomTypeId)
+                {
+                    _nextCustomTypeId = ct.TypeId + 1;
+                }
             }
 
             foreach (var edge in data.Edges)

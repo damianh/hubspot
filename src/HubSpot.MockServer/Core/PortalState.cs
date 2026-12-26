@@ -85,6 +85,8 @@ public sealed class PortalState
 
     private void ApplySnapshotCore(PortalSnapshot snapshot, bool alwaysRestorePortalId)
     {
+        _gate.AdvanceGeneration();
+
         if (alwaysRestorePortalId || snapshot.PortalId != 0)
         {
             _options.PortalId = snapshot.PortalId;
@@ -119,6 +121,7 @@ public sealed class PortalState
     public void Reset()
     {
         using var _ = _gate.EnterWrite();
+        _gate.AdvanceGeneration();
         foreach (var participant in _participants)
         {
             participant.Reset();

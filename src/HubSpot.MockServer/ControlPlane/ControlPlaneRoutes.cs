@@ -189,9 +189,9 @@ internal static class ControlPlaneRoutes
         sim.MapGet("/webhooks/deliveries", ([FromQuery] int? limit, SimulatorOutbox outbox) =>
             Results.Ok(new { results = outbox.GetWebhookDeliveries(limit ?? 100) }));
 
-        sim.MapPost("/webhooks/deliveries/{deliveryId}/replay", async (string deliveryId, WebhookDeliveryService deliverySvc) =>
+        sim.MapPost("/webhooks/deliveries/{deliveryId}/replay", async (string deliveryId, WebhookDeliveryService deliverySvc, CancellationToken ct) =>
         {
-            var entry = await deliverySvc.ReplayAsync(deliveryId);
+            var entry = await deliverySvc.ReplayAsync(deliveryId, ct);
             return entry is null ? Results.NotFound() : Results.Ok(entry);
         });
 

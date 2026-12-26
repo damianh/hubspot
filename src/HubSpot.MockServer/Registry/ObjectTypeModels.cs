@@ -107,16 +107,6 @@ public sealed class PipelineStageMetadata
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
-public sealed class SchemaAssociationDefMetadata
-{
-    public required string Id { get; set; }
-    public required string FromObjectTypeId { get; set; }
-    public required string ToObjectTypeId { get; set; }
-    public required string Name { get; set; }
-    public string? Label { get; set; }
-    public DateTimeOffset CreatedAt { get; set; }
-}
-
 public sealed record PropertyValidationError(
     string Name,
     string Error,

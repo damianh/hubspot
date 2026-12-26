@@ -706,48 +706,71 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                                     properties = record.Properties
                                 });
                                 var targetUrl = action.WebhookUrl;
-                                _ = Task.Run(async () =>
+                                var workflowId = wf.Id;
+                                var (generation, generationToken) = _gate.CaptureGeneration();
+                                using (ExecutionContext.SuppressFlow())
                                 {
-                                    try
+                                    _ = Task.Run(async () =>
                                     {
-                                        var client = _httpClientFactory.CreateClient();
-                                        using var req = new HttpRequestMessage(HttpMethod.Post, targetUrl)
+                                        int? statusCode = null;
+                                        string? respBody = null;
+                                        string? error = null;
+                                        var succeeded = false;
+
+                                        try
                                         {
-                                            Content = new StringContent(payload, Encoding.UTF8, "application/json")
-                                        };
-                                        using var resp = await client.SendAsync(req);
-                                        var respBody = await resp.Content.ReadAsStringAsync();
-                                        _outbox.RecordWebhookDelivery(new WebhookDeliveryLogEntry(
-                                            Guid.NewGuid().ToString("N"),
-                                            $"wf:{wf.Id}",
-                                            targetUrl,
-                                            payload,
-                                            new Dictionary<string, string>(),
-                                            (int)resp.StatusCode,
-                                            respBody,
-                                            1,
-                                            resp.IsSuccessStatusCode,
-                                            null,
-                                            _clock.GetUtcNow(),
-                                            correlationId));
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        _outbox.RecordWebhookDelivery(new WebhookDeliveryLogEntry(
-                                            Guid.NewGuid().ToString("N"),
-                                            $"wf:{wf.Id}",
-                                            targetUrl,
-                                            payload,
-                                            new Dictionary<string, string>(),
-                                            null,
-                                            null,
-                                            1,
-                                            false,
-                                            ex.Message,
-                                            _clock.GetUtcNow(),
-                                            correlationId));
-                                    }
-                                });
+                                            if (generationToken.IsCancellationRequested || _gate.Generation != generation)
+                                            {
+                                                return;
+                                            }
+
+                                            var client = _httpClientFactory.CreateClient();
+                                            using var req = new HttpRequestMessage(HttpMethod.Post, targetUrl)
+                                            {
+                                                Content = new StringContent(payload, Encoding.UTF8, "application/json")
+                                            };
+                                            using var resp = await client.SendAsync(req, generationToken);
+                                            statusCode = (int)resp.StatusCode;
+                                            respBody = await resp.Content.ReadAsStringAsync(generationToken);
+                                            succeeded = resp.IsSuccessStatusCode;
+                                        }
+                                        catch (OperationCanceledException) when (generationToken.IsCancellationRequested || _gate.Generation != generation)
+                                        {
+                                            return;
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            if (_gate.Generation != generation)
+                                            {
+                                                return;
+                                            }
+
+                                            error = ex.Message;
+                                        }
+
+                                        using (await _gate.EnterReadAsync(CancellationToken.None))
+                                        {
+                                            if (_gate.Generation != generation)
+                                            {
+                                                return;
+                                            }
+
+                                            _outbox.RecordWebhookDelivery(new WebhookDeliveryLogEntry(
+                                                Guid.NewGuid().ToString("N"),
+                                                $"wf:{workflowId}",
+                                                targetUrl,
+                                                payload,
+                                                new Dictionary<string, string>(),
+                                                statusCode,
+                                                respBody,
+                                                1,
+                                                succeeded,
+                                                error,
+                                                _clock.GetUtcNow(),
+                                                correlationId));
+                                        }
+                                    });
+                                }
                                 execution.StepsExecuted.Add($"SEND_WEBHOOK({targetUrl})");
                             }
                             break;

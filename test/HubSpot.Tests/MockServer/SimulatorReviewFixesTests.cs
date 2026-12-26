@@ -1767,4 +1767,275 @@ public class SimulatorReviewFixesTests
         resp.Error.ShouldContain("Simulated outage");
         resp.Results.ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task SchemaAssociation_registers_in_AssociationGraph_with_matching_id_for_inline_create_and_cleans_up_on_delete()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        // Allocate an unrelated custom association type first so ID sequences would collide if unshared
+        var unrelatedLabelResp = await http.PostAsJsonAsync("/crm/v4/associations/contacts/companies/labels", new
+        {
+            name = "unrelated_custom",
+            label = "Unrelated Custom"
+        }, TestContext.Current.CancellationToken);
+        unrelatedLabelResp.EnsureSuccessStatusCode();
+        var unrelatedLabelBody = await unrelatedLabelResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var unrelatedTypeId = unrelatedLabelBody.GetProperty("typeId").GetInt32();
+
+        // Create custom schema "cars" with an inline associatedObjects entry for companies
+        var schemaResp = await http.PostAsJsonAsync("/crm/v3/schemas", new
+        {
+            name = "cars",
+            labels = new Dictionary<string, string> { ["singular"] = "Car", ["plural"] = "Cars" },
+            primaryDisplayProperty = "model",
+            associatedObjects = new[] { "companies" },
+            properties = new[]
+            {
+                new { name = "model", label = "Model", type = "string", fieldType = "text" }
+            }
+        }, TestContext.Current.CancellationToken);
+        schemaResp.EnsureSuccessStatusCode();
+        var schemaBody = await schemaResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var carTypeId = schemaBody.GetProperty("objectTypeId").GetString()!;
+
+        // Inline associatedObjects must register both forward and reciprocal specs in AssociationGraph
+        var initialAssocs = schemaBody.GetProperty("associations").EnumerateArray().ToList();
+        initialAssocs.Count.ShouldBe(2);
+        var carToCompanyDef = initialAssocs.Single(a => a.GetProperty("fromObjectTypeId").GetString() == carTypeId);
+        var companyToCarDef = initialAssocs.Single(a => a.GetProperty("fromObjectTypeId").GetString() == "0-2");
+        var carToCompanyId = int.Parse(carToCompanyDef.GetProperty("id").GetString()!, System.Globalization.CultureInfo.InvariantCulture);
+        var companyToCarId = int.Parse(companyToCarDef.GetProperty("id").GetString()!, System.Globalization.CultureInfo.InvariantCulture);
+
+        var carToCompanySpec = server.Associations.GetAssociationType(carToCompanyId);
+        carToCompanySpec.ShouldNotBeNull();
+        carToCompanySpec.ToObjectTypeId.ShouldBe("0-2");
+        carToCompanySpec.InverseTypeId.ShouldBe(companyToCarId);
+
+        // Create schema association definition cars -> contacts using Kiota-style toObjectTypeId
+        var assocDefResp = await http.PostAsJsonAsync($"/crm/v3/schemas/{carTypeId}/associations", new
+        {
+            toObjectTypeId = "contacts",
+            name = "car_to_owner",
+            label = "Car Owner"
+        }, TestContext.Current.CancellationToken);
+        assocDefResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var assocDefBody = await assocDefResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var assocTypeIdStr = assocDefBody.GetProperty("id").GetString()!;
+        var assocTypeId = int.Parse(assocTypeIdStr, System.Globalization.CultureInfo.InvariantCulture);
+
+        // Must be registered in AssociationGraph with the exact same ID, target object type, and reciprocal spec
+        var spec = server.Associations.GetAssociationType(assocTypeId);
+        spec.ShouldNotBeNull();
+        spec.FromObjectTypeId.ShouldBe(carTypeId);
+        spec.ToObjectTypeId.ShouldBe("0-1");
+        spec.InverseTypeId.ShouldNotBeNull();
+        var inverseTypeId = spec.InverseTypeId ?? throw new InvalidOperationException("Expected reciprocal association type ID.");
+
+        var inverseSpec = server.Associations.GetAssociationType(inverseTypeId);
+        inverseSpec.ShouldNotBeNull();
+        inverseSpec.FromObjectTypeId.ShouldBe("0-1");
+        inverseSpec.ToObjectTypeId.ShouldBe(carTypeId);
+        inverseSpec.InverseTypeId.ShouldBe(assocTypeId);
+
+        // Create a contact and company, then create a car with inline associations using both schema-returned IDs
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "car-owner@example.com"
+        }).Value!.Id;
+        var companyId = server.Commands.CreateRecord("0-2", new Dictionary<string, string?>
+        {
+            ["name"] = "Garage Corp"
+        }).Value!.Id;
+
+        var createCarResp = await http.PostAsJsonAsync($"/crm/v3/objects/{carTypeId}", new
+        {
+            properties = new Dictionary<string, string> { ["model"] = "GT" },
+            associations = new[]
+            {
+                new
+                {
+                    to = new { id = contactId },
+                    types = new[]
+                    {
+                        new { associationCategory = "USER_DEFINED", associationTypeId = assocTypeId }
+                    }
+                },
+                new
+                {
+                    to = new { id = companyId },
+                    types = new[]
+                    {
+                        new { associationCategory = "USER_DEFINED", associationTypeId = carToCompanyId }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        createCarResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var carBody = await createCarResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var carId = carBody.GetProperty("id").GetString()!;
+
+        // Forward and reciprocal edges must target 0-1 and 0-2 (not fall back to self-type carTypeId)
+        var forwardEdges = server.Associations.GetAssociations(carTypeId, carId, "0-1");
+        forwardEdges.Count.ShouldBe(1);
+        forwardEdges[0].ToObjectId.ShouldBe(contactId);
+        forwardEdges[0].TypeId.ShouldBe(assocTypeId);
+
+        server.Associations.GetAssociations(carTypeId, carId, "0-2").Count.ShouldBe(1);
+        server.Associations.GetAssociations(carTypeId, carId, carTypeId).ShouldBeEmpty();
+
+        var reverseEdges = server.Associations.GetAssociations("0-1", contactId, carTypeId);
+        reverseEdges.Count.ShouldBe(1);
+        reverseEdges[0].ToObjectId.ShouldBe(carId);
+        reverseEdges[0].TypeId.ShouldBe(inverseTypeId);
+
+        // Creating a company with an inline association using the reciprocal type ID must target the custom car schema
+        var createCompanyResp = await http.PostAsJsonAsync("/crm/v3/objects/companies", new
+        {
+            properties = new Dictionary<string, string> { ["name"] = "Showroom LLC" },
+            associations = new[]
+            {
+                new
+                {
+                    to = new { id = carId },
+                    types = new[]
+                    {
+                        new { associationCategory = "USER_DEFINED", associationTypeId = companyToCarId }
+                    }
+                }
+            }
+        }, TestContext.Current.CancellationToken);
+        createCompanyResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var secondCompanyId = (await createCompanyResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("id").GetString()!;
+        server.Associations.GetAssociations("0-2", secondCompanyId, carTypeId).Count.ShouldBe(1);
+
+        // Snapshot export -> reset -> import must preserve schema association definitions in both schema API and AssociationGraph
+        var snapshotJson = server.Portal.ExportJson();
+        server.Portal.Reset();
+        server.Associations.GetAssociationType(assocTypeId).ShouldBeNull();
+        server.Portal.ImportJson(snapshotJson);
+        server.Associations.GetAssociationType(assocTypeId).ShouldNotBeNull();
+        server.Associations.GetAssociationType(inverseTypeId).ShouldNotBeNull();
+
+        // Deleting an unrelated or standard or non-numeric association ID under cars must return 404 without removing it
+        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/{unrelatedTypeId}", TestContext.Current.CancellationToken))
+            .StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        server.Associations.GetAssociationType(unrelatedTypeId).ShouldNotBeNull();
+        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/1", TestContext.Current.CancellationToken))
+            .StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        server.Associations.GetAssociationType(1).ShouldNotBeNull();
+        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/not-an-int", TestContext.Current.CancellationToken))
+            .StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        // Deleting the schema association must remove both forward and reciprocal specs from AssociationGraph and GET schema
+        var deleteResp = await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/{assocTypeIdStr}", TestContext.Current.CancellationToken);
+        deleteResp.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        server.Associations.GetAssociationType(assocTypeId).ShouldBeNull();
+        server.Associations.GetAssociationType(inverseTypeId).ShouldBeNull();
+
+        var schemaAfterDelete = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/schemas/{carTypeId}", TestContext.Current.CancellationToken);
+        schemaAfterDelete.GetProperty("associations").EnumerateArray()
+            .Select(a => a.GetProperty("id").GetString())
+            .ShouldNotContain(assocTypeIdStr);
+    }
+
+    [Fact]
+    public async Task WebhookDeliveryService_discards_in_flight_and_queued_deliveries_across_portal_reset_and_snapshot_import()
+    {
+        var firstRequestArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseFirstRequest = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var secondPhaseArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseSecondPhase = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var requestCount = 0;
+
+        var receiverBuilder = WebApplication.CreateBuilder();
+        receiverBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var receiver = receiverBuilder.Build();
+        receiver.MapPost("/slow-hook", async () =>
+        {
+            var seq = Interlocked.Increment(ref requestCount);
+            if (seq == 1)
+            {
+                firstRequestArrived.TrySetResult();
+                await releaseFirstRequest.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                return Results.Ok(new { seq });
+            }
+
+            if (seq == 2)
+            {
+                secondPhaseArrived.TrySetResult();
+                await releaseSecondPhase.Task.WaitAsync(TimeSpan.FromSeconds(5));
+                return Results.Ok(new { seq });
+            }
+
+            return Results.Ok(new { seq });
+        });
+        await receiver.StartAsync(TestContext.Current.CancellationToken);
+        var hookUrl = $"{receiver.Urls.First()}/slow-hook";
+
+        await using var server = await HubSpotMockServer.StartNew(opts =>
+        {
+            opts.WebhookMaxRetryAttempts = 3;
+            opts.WebhookRetryBaseDelay = TimeSpan.FromMilliseconds(50);
+        });
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var emptySnapshot = server.Portal.ExportJson();
+
+        // Phase 1: in-flight delivery + queued event across POST /_sim/reset
+        (await http.PutAsJsonAsync("/webhooks/v3/991/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+        (await http.PostAsJsonAsync("/webhooks/v3/991/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "inflight-reset@example.com" });
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "queued-reset@example.com" });
+
+        await firstRequestArrived.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        var resetResp = await http.PostAsync("/_sim/reset", content: null, TestContext.Current.CancellationToken);
+        resetResp.EnsureSuccessStatusCode();
+
+        releaseFirstRequest.TrySetResult();
+        await Task.Delay(250, TestContext.Current.CancellationToken);
+
+        server.Outbox.GetWebhookDeliveries().ShouldBeEmpty();
+        Volatile.Read(ref requestCount).ShouldBe(1);
+
+        // Phase 2: in-flight delivery across snapshot import
+        (await http.PutAsJsonAsync("/webhooks/v3/992/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+        (await http.PostAsJsonAsync("/webhooks/v3/992/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "inflight-import@example.com" });
+        await secondPhaseArrived.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        server.Portal.ImportJson(emptySnapshot);
+        releaseSecondPhase.TrySetResult();
+        await Task.Delay(250, TestContext.Current.CancellationToken);
+
+        server.Outbox.GetWebhookDeliveries().ShouldBeEmpty();
+
+        // Phase 3: verify WebhookDeliveryService continues delivering for the new generation
+        (await http.PutAsJsonAsync("/webhooks/v3/993/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+        (await http.PostAsJsonAsync("/webhooks/v3/993/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "after-reset@example.com" });
+
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+        while (server.Outbox.GetWebhookDeliveries().Count == 0 && DateTimeOffset.UtcNow < deadline)
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+
+        var deliveries = server.Outbox.GetWebhookDeliveries();
+        deliveries.Count.ShouldBe(1);
+        deliveries[0].Succeeded.ShouldBeTrue();
+        deliveries[0].AppId.ShouldBe("993");
+    }
 }

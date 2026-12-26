@@ -17,10 +17,8 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
     private readonly Dictionary<string, Dictionary<string, PropertyGroupMetadata>> _groups = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Dictionary<string, List<PropertyValidationRuleMetadata>>> _validations = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Dictionary<string, PipelineMetadata>> _pipelines = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, List<SchemaAssociationDefMetadata>> _schemaAssociations = new(StringComparer.OrdinalIgnoreCase);
 
     private int _nextCustomSchemaId = 100001;
-    private int _nextAssociationDefId = 1000;
     private int _nextPipelineId = 1;
     private int _nextStageId = 1;
 
@@ -43,7 +41,6 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         _groups.TryAdd(definition.ObjectTypeId, new Dictionary<string, PropertyGroupMetadata>(StringComparer.OrdinalIgnoreCase));
         _validations.TryAdd(definition.ObjectTypeId, new Dictionary<string, List<PropertyValidationRuleMetadata>>(StringComparer.OrdinalIgnoreCase));
         _pipelines.TryAdd(definition.ObjectTypeId, new Dictionary<string, PipelineMetadata>(StringComparer.OrdinalIgnoreCase));
-        _schemaAssociations.TryAdd(definition.ObjectTypeId, []);
     }
 
     internal void SeedProperty(PropertyMetadata property)
@@ -934,56 +931,6 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
             : null;
     }
 
-    // --- Schema Association Definitions ---
-
-    public SchemaAssociationDefMetadata CreateSchemaAssociationDefinition(
-        string fromObjectTypeOrAlias,
-        string toObjectTypeOrAlias,
-        string name,
-        string? label = null)
-    {
-        lock (_lock)
-        {
-            var fromId = ResolveOrFallback(fromObjectTypeOrAlias);
-            var toId = ResolveOrFallback(toObjectTypeOrAlias);
-            if (!_schemaAssociations.TryGetValue(fromId, out var list))
-            {
-                list = [];
-                _schemaAssociations[fromId] = list;
-            }
-
-            var def = new SchemaAssociationDefMetadata
-            {
-                Id = (_nextAssociationDefId++).ToString(CultureInfo.InvariantCulture),
-                FromObjectTypeId = fromId,
-                ToObjectTypeId = toId,
-                Name = name,
-                Label = label ?? name,
-                CreatedAt = _timeProvider.GetUtcNow()
-            };
-            list.Add(def);
-            return def;
-        }
-    }
-
-    public IReadOnlyList<SchemaAssociationDefMetadata> GetSchemaAssociationDefinitions(string objectTypeOrAlias)
-    {
-        lock (_lock)
-        {
-            var id = ResolveOrFallback(objectTypeOrAlias);
-            return _schemaAssociations.TryGetValue(id, out var list) ? list.ToList() : [];
-        }
-    }
-
-    public bool DeleteSchemaAssociationDefinition(string objectTypeOrAlias, string associationId)
-    {
-        lock (_lock)
-        {
-            var id = ResolveOrFallback(objectTypeOrAlias);
-            return _schemaAssociations.TryGetValue(id, out var list) && list.RemoveAll(a => a.Id == associationId) > 0;
-        }
-    }
-
     // --- Strict Write Validation ---
 
     public WriteValidationResult ValidateWrite(
@@ -1292,15 +1239,13 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
             var data = new RegistrySnapshotData
             {
                 NextCustomSchemaId = _nextCustomSchemaId,
-                NextAssociationDefId = _nextAssociationDefId,
                 NextPipelineId = _nextPipelineId,
                 NextStageId = _nextStageId,
                 ObjectTypes = _objectTypes.Values.ToList(),
                 Properties = _properties.Values.SelectMany(m => m.Values).ToList(),
                 Groups = _groups.Values.SelectMany(m => m.Values).ToList(),
                 Validations = _validations.Values.SelectMany(m => m.Values).SelectMany(l => l).ToList(),
-                Pipelines = _pipelines.Values.SelectMany(m => m.Values).ToList(),
-                SchemaAssociations = _schemaAssociations.Values.SelectMany(l => l).ToList()
+                Pipelines = _pipelines.Values.SelectMany(m => m.Values).ToList()
             };
             return JsonSerializer.SerializeToElement(data);
         }
@@ -1318,7 +1263,6 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         {
             ClearCollections();
             _nextCustomSchemaId = data.NextCustomSchemaId;
-            _nextAssociationDefId = data.NextAssociationDefId;
             _nextPipelineId = data.NextPipelineId;
             _nextStageId = data.NextStageId;
 
@@ -1358,17 +1302,6 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
             {
                 SeedPipeline(pipeline);
             }
-
-            foreach (var assoc in data.SchemaAssociations)
-            {
-                if (!_schemaAssociations.TryGetValue(assoc.FromObjectTypeId, out var list))
-                {
-                    list = [];
-                    _schemaAssociations[assoc.FromObjectTypeId] = list;
-                }
-
-                list.Add(assoc);
-            }
         }
     }
 
@@ -1378,7 +1311,6 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         {
             ClearCollections();
             _nextCustomSchemaId = 100001;
-            _nextAssociationDefId = 1000;
             _nextPipelineId = 1;
             _nextStageId = 1;
             SeedDefaults();
@@ -1393,13 +1325,11 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         _groups.Clear();
         _validations.Clear();
         _pipelines.Clear();
-        _schemaAssociations.Clear();
     }
 
     private sealed class RegistrySnapshotData
     {
         public int NextCustomSchemaId { get; set; } = 100001;
-        public int NextAssociationDefId { get; set; } = 1000;
         public int NextPipelineId { get; set; } = 1;
         public int NextStageId { get; set; } = 1;
         public List<ObjectTypeDefinition> ObjectTypes { get; set; } = [];
@@ -1407,6 +1337,5 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         public List<PropertyGroupMetadata> Groups { get; set; } = [];
         public List<PropertyValidationRuleMetadata> Validations { get; set; } = [];
         public List<PipelineMetadata> Pipelines { get; set; } = [];
-        public List<SchemaAssociationDefMetadata> SchemaAssociations { get; set; } = [];
     }
 }
