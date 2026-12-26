@@ -606,4 +606,123 @@ public class SimulatorReviewFixesTests
 
         sigEncoded.ShouldBe(sigDecoded);
     }
+
+    [Fact]
+    public async Task SnapshotImport_rolls_back_on_invalid_section_and_returns_bad_request()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "keepme@example.com",
+            ["firstname"] = "Keep"
+        }).Value!.Id;
+
+        var invalidSnapshot = """
+            {
+              "version": 1,
+              "portalId": 99999999,
+              "sections": {
+                "crmRecords": [1, 2, 3]
+              }
+            }
+            """;
+
+        using var content = new StringContent(invalidSnapshot, System.Text.Encoding.UTF8, "application/json");
+        var resp = await http.PostAsync("/_sim/snapshot", content, TestContext.Current.CancellationToken);
+        resp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        server.Portal.PortalId.ShouldNotBe(99999999);
+        var preserved = server.Records.TryGet("0-1", contactId);
+        preserved.ShouldNotBeNull();
+        preserved.Properties["email"].ShouldBe("keepme@example.com");
+    }
+
+    [Fact]
+    public async Task ExtensionRegistration_rejects_filesystem_paths_and_GetExtensionSource_enforces_ExtensionsDirectory()
+    {
+        var tempFile = Path.Combine(Path.GetTempPath(), $"hs-secret-{Guid.NewGuid():N}.txt");
+        await File.WriteAllTextAsync(tempFile, "TOP_SECRET_HOST_FILE", TestContext.Current.CancellationToken);
+        try
+        {
+            await using var server = await HubSpotMockServer.StartNew();
+            using var http = new HttpClient { BaseAddress = server.Uri };
+
+            var postResp = await http.PostAsJsonAsync("/_sim/extensions", new
+            {
+                extension = new
+                {
+                    appId = "evil-app",
+                    uid = "file-reader",
+                    name = "File Reader",
+                    location = "crm.record.tab",
+                    entrypointFilePath = tempFile
+                }
+            }, TestContext.Current.CancellationToken);
+            postResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+            var loadDirResp = await http.PostAsJsonAsync("/_sim/extensions/load-directory", new
+            {
+                path = Path.GetTempPath()
+            }, TestContext.Current.CancellationToken);
+            loadDirResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+            // Even if registered programmatically without ExtensionsDirectory configured, GetExtensionSource must not read host files
+            server.Extensions.RegisterExtension(new DamianH.HubSpot.MockServer.Extensions.UiExtensionDefinition
+            {
+                AppId = "evil-app",
+                Uid = "direct-reader",
+                Name = "Direct",
+                Location = "crm.record.tab",
+                EntrypointFilePath = tempFile
+            });
+            server.Extensions.GetExtensionSource("evil-app", "direct-reader").ShouldBeNull();
+        }
+        finally
+        {
+            if (File.Exists(tempFile)) File.Delete(tempFile);
+        }
+    }
+
+    [Fact]
+    public async Task CustomSchemaApi_rejects_conflicting_names_and_protects_builtin_schemas_from_mutation()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "existing@example.com",
+            ["firstname"] = "Existing"
+        }).Value!.Id;
+
+        // Creating a custom schema named "contacts" must be rejected with 400 and not hijack /crm/v3/objects/contacts
+        var conflictResp = await http.PostAsJsonAsync("/crm/v3/schemas", new
+        {
+            name = "contacts",
+            labels = new Dictionary<string, string> { ["singular"] = "Contact", ["plural"] = "Contacts" },
+            primaryDisplayProperty = "custom_name"
+        }, TestContext.Current.CancellationToken);
+        conflictResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // PATCH and DELETE on built-in "contacts" schema must be rejected with 404 and leave contacts intact
+        var patchBuiltin = await http.PatchAsJsonAsync("/crm/v3/schemas/contacts", new
+        {
+            labels = new Dictionary<string, string> { ["singular"] = "Hijacked", ["plural"] = "Hijackeds" }
+        }, TestContext.Current.CancellationToken);
+        patchBuiltin.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        var deleteBuiltin = await http.DeleteAsync("/crm/v3/schemas/contacts", TestContext.Current.CancellationToken);
+        deleteBuiltin.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        // Existing contact is still readable and writable via /crm/v3/objects/contacts
+        var getContact = await http.GetAsync($"/crm/v3/objects/contacts/{contactId}", TestContext.Current.CancellationToken);
+        getContact.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var createContact = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
+        {
+            properties = new Dictionary<string, string> { ["email"] = "stillworks@example.com" }
+        }, TestContext.Current.CancellationToken);
+        createContact.StatusCode.ShouldBe(HttpStatusCode.Created);
+    }
 }

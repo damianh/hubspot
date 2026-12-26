@@ -370,8 +370,7 @@ public sealed class LegacyCardResultDto
 public sealed class IframeModalState
 {
     public string Title { get; set; } = "External Modal";
-    public string Uri { get; set; } = "about:blank";
-    public string? HtmlPreview { get; set; }
+    public string Uri { get; set; } = string.Empty;
     public int Width { get; set; } = 720;
     public int Height { get; set; } = 480;
 }

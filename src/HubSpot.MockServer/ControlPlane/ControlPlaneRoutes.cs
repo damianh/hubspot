@@ -64,8 +64,15 @@ internal static class ControlPlaneRoutes
                 return Results.BadRequest(new { status = "error", message = "Snapshot JSON body is required." });
             }
 
-            portal.ImportJson(json);
-            return Results.Ok(new { status = "restored" });
+            try
+            {
+                portal.ImportJson(json);
+                return Results.Ok(new { status = "restored" });
+            }
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException or ArgumentException or FormatException)
+            {
+                return Results.BadRequest(new { status = "error", message = $"Invalid snapshot payload: {ex.Message}" });
+            }
         });
 
         sim.MapPost("/reset", ([FromQuery] string? seed, PortalState portal, SeedCatalog seeds) =>

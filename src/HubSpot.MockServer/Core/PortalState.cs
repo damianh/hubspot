@@ -37,21 +37,7 @@ public sealed class PortalState
     {
         lock (_lock)
         {
-            var sections = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-            foreach (var participant in _participants)
-            {
-                sections[participant.SnapshotKey] = participant.ExportSnapshot();
-            }
-
-            return new PortalSnapshot
-            {
-                Version = 1,
-                PortalId = _options.PortalId,
-                ExportedAt = _clock.GetUtcNow(),
-                ClockFrozen = _clock.IsFrozen,
-                ClockUtcNow = _clock.GetUtcNow(),
-                Sections = sections
-            };
+            return ExportSnapshotCore();
         }
     }
 
@@ -60,30 +46,67 @@ public sealed class PortalState
     public void ImportSnapshot(PortalSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
+        if (snapshot.Sections is null)
+        {
+            throw new InvalidOperationException("Snapshot sections object is required.");
+        }
 
         lock (_lock)
         {
-            if (snapshot.PortalId != 0)
+            var previous = ExportSnapshotCore();
+            try
             {
-                _options.PortalId = snapshot.PortalId;
+                ApplySnapshotCore(snapshot, alwaysRestorePortalId: false);
             }
-
-            foreach (var participant in _participants)
+            catch
             {
-                participant.Reset();
+                ApplySnapshotCore(previous, alwaysRestorePortalId: true);
+                throw;
             }
+        }
+    }
 
-            if (snapshot.ClockUtcNow.HasValue)
-            {
-                _clock.Restore(snapshot.ClockUtcNow.Value, snapshot.ClockFrozen);
-            }
+    private PortalSnapshot ExportSnapshotCore()
+    {
+        var sections = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var participant in _participants)
+        {
+            sections[participant.SnapshotKey] = participant.ExportSnapshot();
+        }
 
-            foreach (var participant in _participants)
+        return new PortalSnapshot
+        {
+            Version = 1,
+            PortalId = _options.PortalId,
+            ExportedAt = _clock.GetUtcNow(),
+            ClockFrozen = _clock.IsFrozen,
+            ClockUtcNow = _clock.GetUtcNow(),
+            Sections = sections
+        };
+    }
+
+    private void ApplySnapshotCore(PortalSnapshot snapshot, bool alwaysRestorePortalId)
+    {
+        if (alwaysRestorePortalId || snapshot.PortalId != 0)
+        {
+            _options.PortalId = snapshot.PortalId;
+        }
+
+        foreach (var participant in _participants)
+        {
+            participant.Reset();
+        }
+
+        if (snapshot.ClockUtcNow.HasValue)
+        {
+            _clock.Restore(snapshot.ClockUtcNow.Value, snapshot.ClockFrozen);
+        }
+
+        foreach (var participant in _participants)
+        {
+            if (snapshot.Sections.TryGetValue(participant.SnapshotKey, out var section))
             {
-                if (snapshot.Sections.TryGetValue(participant.SnapshotKey, out var section))
-                {
-                    participant.ImportSnapshot(section);
-                }
+                participant.ImportSnapshot(section);
             }
         }
     }

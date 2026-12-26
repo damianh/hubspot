@@ -96,12 +96,60 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
         var ext = GetExtension(appId, uid);
         if (ext is null) return null;
 
-        if (!string.IsNullOrWhiteSpace(ext.EntrypointFilePath) && File.Exists(ext.EntrypointFilePath))
+        if (!string.IsNullOrWhiteSpace(ext.EntrypointFilePath) &&
+            IsFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath) &&
+            File.Exists(ext.EntrypointFilePath))
         {
             return File.ReadAllText(ext.EntrypointFilePath);
         }
 
         return ext.InlineScript;
+    }
+
+    public bool IsFileWithinConfiguredExtensionsDirectory(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(_options.ExtensionsDirectory) || string.IsNullOrWhiteSpace(filePath))
+        {
+            return false;
+        }
+
+        return IsPathWithinDirectory(filePath, _options.ExtensionsDirectory, allowExactDirectoryMatch: false);
+    }
+
+    public bool IsDirectoryWithinConfiguredExtensionsDirectory(string? directoryPath)
+    {
+        if (string.IsNullOrWhiteSpace(_options.ExtensionsDirectory) || string.IsNullOrWhiteSpace(directoryPath))
+        {
+            return false;
+        }
+
+        return IsPathWithinDirectory(directoryPath, _options.ExtensionsDirectory, allowExactDirectoryMatch: true);
+    }
+
+    private static bool IsPathWithinDirectory(string candidatePath, string rootDirectory, bool allowExactDirectoryMatch)
+    {
+        try
+        {
+            var comparison = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            var rootFull = Path.GetFullPath(rootDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var candidateFull = Path.GetFullPath(candidatePath)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+
+            if (allowExactDirectoryMatch && string.Equals(candidateFull, rootFull, comparison))
+            {
+                return true;
+            }
+
+            var rootPrefix = rootFull + Path.DirectorySeparatorChar;
+            return candidateFull.StartsWith(rootPrefix, comparison);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public int LoadFromDirectory(string directoryPath)
@@ -194,7 +242,7 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
                 if (!string.IsNullOrWhiteSpace(entrypointRel))
                 {
                     var candidate = Path.GetFullPath(Path.Combine(fileDir, entrypointRel));
-                    if (File.Exists(candidate))
+                    if (IsPathWithinDirectory(candidate, directoryPath, allowExactDirectoryMatch: false) && File.Exists(candidate))
                     {
                         resolvedEntrypoint = candidate;
                     }
@@ -202,7 +250,10 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
                     {
                         // Also check parent app directory
                         var alt = Path.GetFullPath(Path.Combine(directoryPath, entrypointRel.TrimStart('/', '\\')));
-                        if (File.Exists(alt)) resolvedEntrypoint = alt;
+                        if (IsPathWithinDirectory(alt, directoryPath, allowExactDirectoryMatch: false) && File.Exists(alt))
+                        {
+                            resolvedEntrypoint = alt;
+                        }
                     }
                 }
 
@@ -277,7 +328,14 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
         if (state.TryGetProperty("extensions", out var extEl) && extEl.ValueKind == JsonValueKind.Array)
         {
             var exts = JsonSerializer.Deserialize<List<UiExtensionDefinition>>(extEl.GetRawText()) ?? [];
-            foreach (var ext in exts) RegisterExtension(ext);
+            foreach (var ext in exts)
+            {
+                if (!IsFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath))
+                {
+                    ext.EntrypointFilePath = null;
+                }
+                RegisterExtension(ext);
+            }
         }
     }
 
@@ -388,11 +446,10 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
                                     variant: 'secondary',
                                     onClick: () => {
                                         actions.openIframeModal({
-                                            uri: 'about:blank',
+                                            uri: 'https://example.com',
                                             title: 'External Modal Preview (openIframeModal)',
                                             width: 640,
-                                            height: 360,
-                                            htmlPreview: `<div style="font-family:sans-serif;padding:24px;"><h3>Real Sandboxed &lt;iframe&gt; Modal</h3><p>Opened by <code>actions.openIframeModal()</code> for record <strong>${objTypeId}/${objId}</strong>.</p><button onclick="window.parent.postMessage({action:'DONE',payload:{verified:true}},'*')" style="padding:8px 14px;background:#ff5c35;color:#fff;border:none;border-radius:4px;cursor:pointer;">Complete (postMessage DONE)</button></div>`
+                                            height: 360
                                         });
                                     }
                                 }, ['Test Iframe Modal'])

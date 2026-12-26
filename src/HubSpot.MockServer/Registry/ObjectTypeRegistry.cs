@@ -79,29 +79,41 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         map[pipeline.Id] = pipeline;
     }
 
+    private bool HasConflictingAliasLocked(string? alias, string? excludeObjectTypeId = null)
+    {
+        if (string.IsNullOrWhiteSpace(alias))
+        {
+            return false;
+        }
+
+        return _aliasToId.TryGetValue(alias, out var existingId) &&
+               !string.Equals(existingId, excludeObjectTypeId, StringComparison.OrdinalIgnoreCase) &&
+               _objectTypes.TryGetValue(existingId, out var existingDef) &&
+               !existingDef.Archived;
+    }
+
+    private void TryRegisterAliasLocked(string? alias, string objectTypeId)
+    {
+        if (string.IsNullOrWhiteSpace(alias) || HasConflictingAliasLocked(alias, objectTypeId))
+        {
+            return;
+        }
+
+        _aliasToId[alias] = objectTypeId;
+    }
+
     private void RegisterAliases(ObjectTypeDefinition def)
     {
         _aliasToId[def.ObjectTypeId] = def.ObjectTypeId;
-        _aliasToId[def.Name] = def.ObjectTypeId;
-        _aliasToId[$"p_{def.Name}"] = def.ObjectTypeId;
-        if (!string.IsNullOrWhiteSpace(def.RouteSegment))
-        {
-            _aliasToId[def.RouteSegment] = def.ObjectTypeId;
-        }
-
-        if (!string.IsNullOrWhiteSpace(def.SingularLabel))
-        {
-            _aliasToId[def.SingularLabel] = def.ObjectTypeId;
-        }
-
-        if (!string.IsNullOrWhiteSpace(def.PluralLabel))
-        {
-            _aliasToId[def.PluralLabel] = def.ObjectTypeId;
-        }
+        TryRegisterAliasLocked(def.Name, def.ObjectTypeId);
+        TryRegisterAliasLocked($"p_{def.Name}", def.ObjectTypeId);
+        TryRegisterAliasLocked(def.RouteSegment, def.ObjectTypeId);
+        TryRegisterAliasLocked(def.SingularLabel, def.ObjectTypeId);
+        TryRegisterAliasLocked(def.PluralLabel, def.ObjectTypeId);
 
         foreach (var alias in def.Aliases)
         {
-            _aliasToId[alias] = def.ObjectTypeId;
+            TryRegisterAliasLocked(alias, def.ObjectTypeId);
         }
     }
 
@@ -166,23 +178,38 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         List<string>? secondaryDisplayProperties = null,
         IEnumerable<PropertyMetadata>? initialProperties = null)
     {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Schema name is required.", nameof(name));
+        }
+
         lock (_lock)
         {
+            var normalizedName = name.Trim();
+            foreach (var candidateAlias in new[] { normalizedName, $"p_{normalizedName}", singularLabel, pluralLabel })
+            {
+                if (HasConflictingAliasLocked(candidateAlias))
+                {
+                    throw new InvalidOperationException(
+                        $"An active object type or schema already uses the name or alias '{candidateAlias}'.");
+                }
+            }
+
             var now = _timeProvider.GetUtcNow();
             var id = $"2-{_nextCustomSchemaId++}";
             var def = new ObjectTypeDefinition
             {
                 ObjectTypeId = id,
-                Name = name,
+                Name = normalizedName,
                 SingularLabel = singularLabel,
                 PluralLabel = pluralLabel,
-                RouteSegment = name,
+                RouteSegment = normalizedName,
                 IsCustom = true,
                 PrimaryDisplayProperty = primaryDisplayProperty,
                 RequiredProperties = requiredProperties?.ToList() ?? [],
                 SearchableProperties = searchableProperties?.ToList() ?? [primaryDisplayProperty],
                 SecondaryDisplayProperties = secondaryDisplayProperties?.ToList() ?? [],
-                Aliases = [name, $"p_{name}", id],
+                Aliases = [normalizedName, $"p_{normalizedName}", id],
                 CreatedAt = now,
                 UpdatedAt = now
             };
@@ -263,9 +290,22 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
     {
         lock (_lock)
         {
-            if (!_aliasToId.TryGetValue(objectTypeOrAlias, out var id) || !_objectTypes.TryGetValue(id, out var def))
+            if (!_aliasToId.TryGetValue(objectTypeOrAlias, out var id) ||
+                !_objectTypes.TryGetValue(id, out var def) ||
+                !def.IsCustom ||
+                def.Archived)
             {
                 return null;
+            }
+
+            if (singularLabel != null && HasConflictingAliasLocked(singularLabel, id))
+            {
+                throw new InvalidOperationException($"An active object type or schema already uses the alias '{singularLabel}'.");
+            }
+
+            if (pluralLabel != null && HasConflictingAliasLocked(pluralLabel, id))
+            {
+                throw new InvalidOperationException($"An active object type or schema already uses the alias '{pluralLabel}'.");
             }
 
             if (singularLabel != null) def.SingularLabel = singularLabel;
@@ -284,7 +324,10 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
     {
         lock (_lock)
         {
-            if (!_aliasToId.TryGetValue(objectTypeOrAlias, out var id) || !_objectTypes.TryGetValue(id, out var def))
+            if (!_aliasToId.TryGetValue(objectTypeOrAlias, out var id) ||
+                !_objectTypes.TryGetValue(id, out var def) ||
+                !def.IsCustom ||
+                def.Archived)
             {
                 return false;
             }

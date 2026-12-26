@@ -103,17 +103,29 @@ internal static partial class ApiRoutes
                 DisplayOrder = pr.DisplayOrder ?? 0
             }).ToList();
 
-            var def = registry.CreateCustomSchema(
-                request.Name,
-                singular,
-                plural,
-                request.PrimaryDisplayProperty,
-                request.RequiredProperties,
-                request.SearchableProperties,
-                request.SecondaryDisplayProperties,
-                props);
+            try
+            {
+                var def = registry.CreateCustomSchema(
+                    request.Name,
+                    singular,
+                    plural,
+                    request.PrimaryDisplayProperty,
+                    request.RequiredProperties,
+                    request.SearchableProperties,
+                    request.SecondaryDisplayProperties,
+                    props);
 
-            return Results.Created($"{basePath}/{def.Name}", FormatSchema(registry, def));
+                return Results.Created($"{basePath}/{def.Name}", FormatSchema(registry, def));
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new
+                {
+                    status = "error",
+                    category = "VALIDATION_ERROR",
+                    message = ex.Message
+                });
+            }
         });
 
         v3.MapPatch("{objectType}", (ObjectTypeRegistry registry, string objectType, [FromBody] SchemaUpdateRequest request) =>
@@ -126,21 +138,33 @@ internal static partial class ApiRoutes
                 request.Labels.TryGetValue("plural", out plural);
             }
 
-            var def = registry.UpdateCustomSchema(
-                objectType,
-                singular,
-                plural,
-                request.PrimaryDisplayProperty,
-                request.RequiredProperties,
-                request.SearchableProperties,
-                request.SecondaryDisplayProperties);
-
-            if (def is null)
+            try
             {
-                return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
-            }
+                var def = registry.UpdateCustomSchema(
+                    objectType,
+                    singular,
+                    plural,
+                    request.PrimaryDisplayProperty,
+                    request.RequiredProperties,
+                    request.SearchableProperties,
+                    request.SecondaryDisplayProperties);
 
-            return Results.Ok(FormatSchema(registry, def));
+                if (def is null)
+                {
+                    return Results.NotFound(new { message = $"Schema not found for object type: {objectType}" });
+                }
+
+                return Results.Ok(FormatSchema(registry, def));
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new
+                {
+                    status = "error",
+                    category = "VALIDATION_ERROR",
+                    message = ex.Message
+                });
+            }
         });
 
         v3.MapDelete("{objectType}", (ObjectTypeRegistry registry, string objectType) =>

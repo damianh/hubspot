@@ -166,17 +166,26 @@
 
             case "navigateTo":
                 var url = doc.TryGetProperty("url", out var u) ? u.GetString() : null;
-                if (!string.IsNullOrWhiteSpace(url)) Nav.NavigateTo(url);
+                if (!string.IsNullOrWhiteSpace(url))
+                {
+                    if (TryResolveSafeNavigationUri(url, Nav.BaseUri, out var safeUri))
+                    {
+                        Nav.NavigateTo(safeUri);
+                    }
+                    else
+                    {
+                        State.ShowToast($"Blocked navigation to unsupported URL '{url}'.", "danger", "UI Extension Blocked");
+                    }
+                }
                 break;
 
             case "openIframeModal":
-                var requestedUri = doc.TryGetProperty("uri", out var mu) ? mu.GetString() ?? "about:blank" : "about:blank";
-                var htmlPreview = doc.TryGetProperty("htmlPreview", out var hp) ? hp.GetString() : null;
+                var requestedUri = doc.TryGetProperty("uri", out var mu) ? mu.GetString() ?? string.Empty : string.Empty;
                 var permittedUrls = _extensionsByKey.TryGetValue(key, out var extMeta)
                     ? extMeta.PermittedIframeUrls
                     : [];
 
-                if (!IsIframeUriPermitted(requestedUri, htmlPreview, permittedUrls))
+                if (!IsIframeUriPermitted(requestedUri, permittedUrls))
                 {
                     State.ShowToast($"Blocked iframe modal URL '{requestedUri}': not in app's permittedIframeUrls.", "danger", "UI Extension Blocked");
                     break;
@@ -186,7 +195,6 @@
                 {
                     Title = doc.TryGetProperty("title", out var mt) ? mt.GetString() ?? "External Modal" : "External Modal",
                     Uri = requestedUri,
-                    HtmlPreview = htmlPreview,
                     Width = doc.TryGetProperty("width", out var mw) && mw.TryGetInt32(out var w) ? w : 720,
                     Height = doc.TryGetProperty("height", out var mh) && mh.TryGetInt32(out var h) ? h : 480
                 });
@@ -194,14 +202,41 @@
         }
     }
 
-    private static bool IsIframeUriPermitted(string requestedUri, string? htmlPreview, IReadOnlyList<string> permittedUrls)
+    private static bool TryResolveSafeNavigationUri(string rawUrl, string baseUri, out string safeUri)
     {
-        if (!string.IsNullOrWhiteSpace(htmlPreview) &&
-            (string.IsNullOrWhiteSpace(requestedUri) || string.Equals(requestedUri, "about:blank", StringComparison.OrdinalIgnoreCase)))
+        safeUri = string.Empty;
+        var trimmed = rawUrl.Trim();
+        if (string.IsNullOrEmpty(trimmed) || trimmed.Any(char.IsControl))
         {
-            return true;
+            return false;
         }
 
+        Uri? resolved;
+        if (Uri.TryCreate(trimmed, UriKind.Absolute, out var absoluteUri))
+        {
+            resolved = absoluteUri;
+        }
+        else if (Uri.TryCreate(baseUri, UriKind.Absolute, out var parsedBase) &&
+                 Uri.TryCreate(parsedBase, trimmed, out var relativeUri))
+        {
+            resolved = relativeUri;
+        }
+        else
+        {
+            return false;
+        }
+
+        if (resolved.Scheme != Uri.UriSchemeHttp && resolved.Scheme != Uri.UriSchemeHttps)
+        {
+            return false;
+        }
+
+        safeUri = resolved.AbsoluteUri;
+        return true;
+    }
+
+    private static bool IsIframeUriPermitted(string requestedUri, IReadOnlyList<string> permittedUrls)
+    {
         if (!Uri.TryCreate(requestedUri, UriKind.Absolute, out var targetUri) ||
             (targetUri.Scheme != Uri.UriSchemeHttp && targetUri.Scheme != Uri.UriSchemeHttps))
         {

@@ -38,6 +38,24 @@ internal static class ExtensionRoutes
 
         group.MapPost("", ([FromBody] RegisterExtensionRequest req, UiExtensionRegistry registry) =>
         {
+            if (req.Extension is not null && !string.IsNullOrWhiteSpace(req.Extension.EntrypointFilePath))
+            {
+                return Results.BadRequest(new
+                {
+                    status = "error",
+                    message = "entrypointFilePath cannot be supplied via HTTP registration; use inlineScript or configure ExtensionsDirectory."
+                });
+            }
+
+            if (req.Extensions is not null && req.Extensions.Any(e => !string.IsNullOrWhiteSpace(e.EntrypointFilePath)))
+            {
+                return Results.BadRequest(new
+                {
+                    status = "error",
+                    message = "entrypointFilePath cannot be supplied via HTTP registration; use inlineScript or configure ExtensionsDirectory."
+                });
+            }
+
             if (req.App is not null)
             {
                 registry.RegisterApp(req.App);
@@ -65,7 +83,16 @@ internal static class ExtensionRoutes
 
         group.MapPost("/load-directory", ([FromBody] LoadDirectoryRequest req, UiExtensionRegistry registry) =>
         {
-            if (string.IsNullOrWhiteSpace(req.Path) || !Directory.Exists(req.Path))
+            if (string.IsNullOrWhiteSpace(req.Path) || !registry.IsDirectoryWithinConfiguredExtensionsDirectory(req.Path))
+            {
+                return Results.BadRequest(new
+                {
+                    status = "error",
+                    message = "Directory path must be within the configured ExtensionsDirectory."
+                });
+            }
+
+            if (!Directory.Exists(req.Path))
             {
                 return Results.BadRequest(new { status = "error", message = "Directory path does not exist." });
             }
