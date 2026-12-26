@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Eventing;
 using DamianH.HubSpot.KiotaClient.CRM.Contacts.V3;
 using DamianH.HubSpot.KiotaClient.CRM.Contacts.V3.Models;
 using Microsoft.Extensions.Configuration;
@@ -134,11 +135,26 @@ public class HubSpotAspireHostingTests
             .WithSeed("saas-crm")
             .WithPortalId(777888);
 
+        var readyFired = false;
+        builder.Eventing.Subscribe<ResourceReadyEvent>(hubspot.Resource, (_, _) =>
+        {
+            readyFired = true;
+            return Task.CompletedTask;
+        });
+
         await using var app = builder.Build();
-        await app.StartAsync(ct);
+        var eventing = app.Services.GetRequiredService<IDistributedApplicationEventing>();
+        var loggerService = app.Services.GetRequiredService<ResourceLoggerService>();
+        var notifications = app.Services.GetRequiredService<ResourceNotificationService>();
 
         try
         {
+            // Publish Aspire's InitializeResourceEvent directly (avoids needing DCP binaries in unit tests).
+            await eventing.PublishAsync(
+                new InitializeResourceEvent(hubspot.Resource, eventing, loggerService, notifications, app.Services),
+                ct);
+
+            readyFired.ShouldBeTrue();
             hubspot.Resource.BoundUri.ShouldNotBeNull();
 
             var connectionString = await hubspot.Resource.ConnectionStringExpression.GetValueAsync(ct);
@@ -192,7 +208,7 @@ public class HubSpotAspireHostingTests
         }
         finally
         {
-            await app.StopAsync(ct);
+            await hubspot.Resource.StopServerAsync();
         }
     }
 }

@@ -94,6 +94,8 @@ public static class HubSpotSimulatorResourceBuilderExtensions
             .WithHttpHealthCheck("/_sim/health", endpointName: HubSpotSimulatorResource.PrimaryEndpointName)
             .WithSimulatorCommands();
 
+        builder.Services.AddSingleton<IHostedService>(new HubSpotInProcessSimulatorCleanupService(resource));
+
         // Start Kestrel during BeforeStart so AllocatedEndpoint is populated before
         // dependent resources evaluate WithReference / ConnectionStringExpression.
         builder.Eventing.Subscribe<BeforeStartEvent>(async (evt, ct) =>
@@ -111,12 +113,6 @@ public static class HubSpotSimulatorResourceBuilderExtensions
                 endpointAnnotation,
                 "localhost",
                 uri.Port);
-
-            var lifetime = evt.Services.GetService<IHostApplicationLifetime>();
-            lifetime?.ApplicationStopping.Register(() =>
-            {
-                _ = resource.StopServerAsync();
-            });
         });
 
         resourceBuilder.OnInitializeResource(async (res, evt, ct) =>
@@ -358,4 +354,11 @@ public static class HubSpotSimulatorResourceBuilderExtensions
                         return Task.CompletedTask;
                     }
                 });
+
+    private sealed class HubSpotInProcessSimulatorCleanupService(HubSpotInProcessSimulatorResource resource) : IHostedService
+    {
+        public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task StopAsync(CancellationToken cancellationToken) => resource.StopServerAsync();
+    }
 }

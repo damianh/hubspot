@@ -20,4 +20,8 @@
     <ProjectReference Include="..\HubSpot.MockServer\HubSpot.MockServer.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="HubSpot.Tests" />
+  </ItemGroup>
+
 </Project>
