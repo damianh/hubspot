@@ -1571,21 +1571,12 @@ public class SimulatorReviewFixesTests
         await using var server = await HubSpotMockServer.StartNew(opts => opts.StrictValidation = true);
         using var http = new HttpClient { BaseAddress = server.Uri };
 
-        server.Registry.UpsertPipeline("0-3", new PipelineMetadata
-        {
-            Id = "enterprise",
-            Label = "Enterprise Sales",
-            DisplayOrder = 1,
-            Stages =
-            [
-                new PipelineStageMetadata
-                {
-                    Id = "ent_discovery",
-                    Label = "Enterprise Discovery",
-                    DisplayOrder = 0
-                }
-            ]
-        });
+        var enterprisePipeline = server.Registry.CreatePipeline(
+            "0-3",
+            "Enterprise Sales",
+            displayOrder: 1,
+            stages: [("Enterprise Discovery", 0, null)]);
+        var enterpriseStageId = enterprisePipeline.Stages[0].Id;
 
         var createResp = await http.PostAsJsonAsync("/crm/v3/objects/deals", new
         {
@@ -1600,12 +1591,12 @@ public class SimulatorReviewFixesTests
         var dealId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
             .GetProperty("id").GetString()!;
 
-        // Pipeline-only PATCH must fail because existing stage 'appointmentscheduled' does not exist in 'enterprise'
+        // Pipeline-only PATCH must fail because existing stage 'appointmentscheduled' does not exist in the enterprise pipeline
         var invalidPatch = await http.PatchAsJsonAsync($"/crm/v3/objects/deals/{dealId}", new
         {
             properties = new Dictionary<string, string>
             {
-                ["pipeline"] = "enterprise"
+                ["pipeline"] = enterprisePipeline.Id
             }
         }, TestContext.Current.CancellationToken);
         invalidPatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -1615,8 +1606,8 @@ public class SimulatorReviewFixesTests
         {
             properties = new Dictionary<string, string>
             {
-                ["pipeline"] = "enterprise",
-                ["dealstage"] = "ent_discovery"
+                ["pipeline"] = enterprisePipeline.Id,
+                ["dealstage"] = enterpriseStageId
             }
         }, TestContext.Current.CancellationToken);
         validPatch.StatusCode.ShouldBe(HttpStatusCode.OK);
