@@ -489,6 +489,53 @@ internal static partial class ApiRoutes
             });
         }
 
+        internal static void RegisterAssociationLabelWritesV202609(WebApplication app)
+        {
+            var group = app.MapGroup("/crm/associations/2026-09/{fromObjectType}/{toObjectType}/labels")
+                .WithTags("Association Schemas V202609");
+
+            group.MapPost("", (
+                [FromRoute] string fromObjectType,
+                [FromRoute] string toObjectType,
+                [FromBody] CreateAssociationTypeRequest request,
+                AssociationRepository repo) =>
+            {
+                var label = request.Label ?? request.Name;
+                if (string.IsNullOrWhiteSpace(label))
+                {
+                    return Results.BadRequest("An association label is required.");
+                }
+
+                var definition = repo.CreateAssociationType(label, "USER_DEFINED");
+                return Results.Created(
+                    $"/crm/associations/2026-09/{fromObjectType}/{toObjectType}/labels/{definition.Id}",
+                    new
+                    {
+                        results = new[]
+                        {
+                            new
+                            {
+                                definition.Category,
+                                typeId = int.Parse(definition.Id),
+                                label = definition.Name
+                            }
+                        }
+                    });
+            });
+
+            group.MapPut("", ([FromBody] UpdateAssociationLabelRequest request, AssociationRepository repo) =>
+            {
+                if (request.AssociationTypeId is null || string.IsNullOrWhiteSpace(request.Label))
+                {
+                    return Results.BadRequest("An association type ID and label are required.");
+                }
+
+                return repo.UpdateCustomAssociationType(request.AssociationTypeId.Value.ToString(), request.Label)
+                    ? Results.NoContent()
+                    : Results.NotFound();
+            });
+        }
+
         internal static IResult ListObjectAssociations(
             [FromRoute] string objectType,
             [FromRoute] string objectId,
@@ -812,6 +859,7 @@ internal static partial class ApiRoutes
 
         private record CreateAssociationTypeRequest(string? Name, string? Label);
         private record UpdateAssociationTypeRequest(string Label);
+        private record UpdateAssociationLabelRequest(int? AssociationTypeId, string? Label);
     }
 }
 

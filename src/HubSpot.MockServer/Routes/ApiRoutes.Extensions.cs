@@ -218,11 +218,7 @@ internal static partial class ApiRoutes
         var video = app.MapGroup("/crm/v3/extensions/videoconferencing")
             .WithTags("CRM Extensions - Video Conferencing");
 
-        video.MapGet("/{appId}/settings", async (string appId, VideoConferencingRepository repo) =>
-        {
-            var settings = await repo.GetSettingsAsync(appId);
-            return settings != null ? Results.Ok(settings) : Results.NotFound();
-        });
+        video.MapGet("/{appId}/settings", GetVideoConferencingSettings);
 
         video.MapPost("/{appId}/settings", async (string appId, JsonElement body, VideoConferencingRepository repo) =>
         {
@@ -236,11 +232,34 @@ internal static partial class ApiRoutes
             return Results.Ok(settings);
         });
 
-        video.MapDelete("/{appId}/settings", async (string appId, VideoConferencingRepository repo) =>
-        {
-            await repo.DeleteSettingsAsync(appId);
-            return Results.NoContent();
-        });
+        video.MapDelete("/{appId}/settings", DeleteVideoConferencingSettings);
+
+        RegisterVideoConferencingSettings(app, "/crm/v3/extensions/videoconferencing");
+        RegisterVideoConferencingSettings(app, "/crm/extensions/videoconferencing/2026-03");
+        RegisterVideoConferencingSettings(app, "/crm/extensions/videoconferencing/2026-09");
+    }
+
+    private static void RegisterVideoConferencingSettings(WebApplication app, string prefix)
+    {
+        var settings = app.MapGroup($"{prefix}/settings/{{appId}}")
+            .WithTags("CRM Extensions - Video Conferencing");
+
+        settings.MapGet("", GetVideoConferencingSettings);
+        settings.MapPut("", async (string appId, JsonElement body, VideoConferencingRepository repo) =>
+            Results.Ok(await repo.UpdateSettingsAsync(appId, body)));
+        settings.MapDelete("", DeleteVideoConferencingSettings);
+    }
+
+    private static async Task<IResult> GetVideoConferencingSettings(string appId, VideoConferencingRepository repo)
+    {
+        var settings = await repo.GetSettingsAsync(appId);
+        return settings.HasValue ? Results.Ok(settings.Value) : Results.NotFound();
+    }
+
+    private static async Task<IResult> DeleteVideoConferencingSettings(string appId, VideoConferencingRepository repo)
+    {
+        await repo.DeleteSettingsAsync(appId);
+        return Results.NoContent();
     }
 
     private static void RegisterTranscriptions(WebApplication app)

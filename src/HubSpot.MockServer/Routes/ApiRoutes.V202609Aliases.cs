@@ -30,7 +30,6 @@ internal static partial class ApiRoutes
             ("/crm/exports/2026-09", "/crm/v3/exports"),
             ("/crm/extensions/calling/2026-09", "/crm/v3/extensions/calling"),
             ("/crm/extensions/cards-dev/2026-09", "/crm/v3/extensions/cards"),
-            ("/crm/extensions/videoconferencing/2026-09", "/crm/v3/extensions/videoconferencing"),
             ("/crm/imports/2026-09", "/crm/v3/imports"),
             ("/crm/lists/2026-09", "/crm/v3/lists"),
             ("/crm/object-library/2026-09", "/crm/v4/object-library"),
@@ -38,7 +37,6 @@ internal static partial class ApiRoutes
             ("/crm/pipelines/2026-09", "/crm/v3/pipelines"),
             ("/crm/properties/2026-09", "/crm/v3/properties"),
             ("/crm-object-schemas/2026-09/schemas", "/crm-object-schemas/v3/schemas"),
-            ("/deal-splits/2026-09", "/crm/v3/objects/deal_splits"),
             ("/events/2026-09", "/events/v3"),
             ("/feature-flags/2026-09", "/crm/v3/apps/features"),
             ("/files/2026-09", "/files/v3"),
@@ -46,7 +44,7 @@ internal static partial class ApiRoutes
             ("/marketing/campaigns/2026-09", "/marketing/v3/campaigns"),
             ("/marketing/email-campaigns/2026-09", "/marketing/email-campaigns/2026-03"),
             ("/marketing/emails/2026-09", "/marketing/v3/emails"),
-            ("/marketing/marketing-events/2026-09", "/marketing/v3/marketing-events"),
+            ("/marketing/marketing-events/2026-09/events", "/marketing/v3/marketing-events/events"),
             ("/marketing/transactional/2026-09", "/marketing/v3/transactional"),
             ("/media-bridge/2026-09", "/cms/v3/media-bridge"),
             ("/meta/network-origins/2026-09", "/meta/network-origins/2025-09"),
@@ -64,14 +62,19 @@ internal static partial class ApiRoutes
             var associationPath = new PathString("/crm/associations/2026-09");
             if (context.Request.Path.StartsWithSegments(associationPath, out var associationSuffix))
             {
-                var suffix = associationSuffix.Value ?? string.Empty;
+                var suffix = (associationSuffix.Value ?? string.Empty).TrimEnd('/');
                 var isBatchOperation = suffix.EndsWith("/batch/read", StringComparison.OrdinalIgnoreCase) ||
                                        suffix.EndsWith("/batch/create", StringComparison.OrdinalIgnoreCase) ||
                                        suffix.EndsWith("/batch/archive", StringComparison.OrdinalIgnoreCase);
-                var target = isBatchOperation
-                    ? new PathString("/crm/associations/2025-09")
-                    : new PathString("/crm/v4/associations");
-                context.Request.Path = target.Add(associationSuffix);
+                var isLabelWrite = (HttpMethods.IsPost(context.Request.Method) || HttpMethods.IsPut(context.Request.Method)) &&
+                                   suffix.EndsWith("/labels", StringComparison.OrdinalIgnoreCase);
+                if (!isLabelWrite)
+                {
+                    var target = isBatchOperation
+                        ? new PathString("/crm/associations/2025-09")
+                        : new PathString("/crm/v4/associations");
+                    context.Request.Path = target.Add(associationSuffix);
+                }
             }
             else
             {

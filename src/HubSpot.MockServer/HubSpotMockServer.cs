@@ -11,6 +11,7 @@ using DamianH.HubSpot.MockServer.Repositories.Conversation;
 using DamianH.HubSpot.MockServer.Repositories.CrmCard;
 using DamianH.HubSpot.MockServer.Repositories.Currency;
 using DamianH.HubSpot.MockServer.Repositories.CustomChannel;
+using DamianH.HubSpot.MockServer.Repositories.DealSplit;
 using DamianH.HubSpot.MockServer.Repositories.Domain;
 using DamianH.HubSpot.MockServer.Repositories.Event;
 using DamianH.HubSpot.MockServer.Repositories.Export;
@@ -88,6 +89,7 @@ public class HubSpotMockServer : IAsyncDisposable
             .AddSingleton<TransactionalEmailRepository>()
             .AddSingleton<WebhookRepository>()
             .AddSingleton<AssociationRepository>()
+            .AddSingleton<DealSplitRepository>()
             .AddSingleton<PropertyDefinitionRepository>()
             .AddSingleton<PipelineRepository>()
             .AddSingleton<OwnerRepository>()
@@ -189,6 +191,7 @@ public class HubSpotMockServer : IAsyncDisposable
         ApiRoutes.RegisterCrmCourses(app);
         ApiRoutes.RegisterCrmServices(app);
         ApiRoutes.RegisterCrmDealSplits(app);
+        ApiRoutes.RegisterDealSplitBatches(app);
         ApiRoutes.RegisterCrmGoalTargets(app);
         ApiRoutes.RegisterCrmPartnerClients(app);
         ApiRoutes.RegisterCrmPartnerServices(app);
@@ -199,6 +202,7 @@ public class HubSpotMockServer : IAsyncDisposable
         ApiRoutes.Associations.RegisterAssociationsV4(app);
         ApiRoutes.Associations.RegisterAssociationsV202509(app);
         ApiRoutes.Associations.RegisterAssociationsV202509AtKiotaPath(app);
+        ApiRoutes.Associations.RegisterAssociationLabelWritesV202609(app);
 
         // Register V202509 CRM Objects API (before generic to ensure proper route matching)
         ApiRoutes.RegisterCrmObjectsV202509(app);

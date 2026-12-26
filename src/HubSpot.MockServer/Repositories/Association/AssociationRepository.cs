@@ -217,6 +217,19 @@ internal class AssociationRepository
         return definition;
     }
 
+    public bool UpdateCustomAssociationType(string associationTypeId, string label)
+    {
+        while (_customTypes.TryGetValue(associationTypeId, out var definition))
+        {
+            if (_customTypes.TryUpdate(associationTypeId, definition with { Name = label }, definition))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
     /// Delete a custom association type
     /// </summary>
