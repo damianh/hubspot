@@ -14,6 +14,7 @@ namespace DamianH.HubSpot.MockServer.Webhooks;
 
 public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubscriber
 {
+    private readonly PortalConcurrencyGate _gate;
     private readonly WebhookEventChannel _channel;
     private readonly WebhookRepository _webhookRepository;
     private readonly IHttpClientFactory _httpClientFactory;
@@ -66,6 +67,7 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
     private long _eventIdCounter;
 
     internal WebhookDeliveryService(
+        PortalConcurrencyGate gate,
         WebhookEventChannel channel,
         WebhookRepository webhookRepository,
         IHttpClientFactory httpClientFactory,
@@ -74,6 +76,7 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
         TimeProvider timeProvider,
         HubSpotSimulatorOptions options)
     {
+        _gate = gate;
         _channel = channel;
         _webhookRepository = webhookRepository;
         _httpClientFactory = httpClientFactory;
@@ -137,7 +140,12 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
 
     public async Task<WebhookDeliveryLogEntry?> ReplayAsync(string deliveryId, CancellationToken cancellationToken = default)
     {
-        var original = _outbox.GetWebhookDelivery(deliveryId);
+        WebhookDeliveryLogEntry? original;
+        using (await _gate.EnterReadAsync(cancellationToken))
+        {
+            original = _outbox.GetWebhookDelivery(deliveryId);
+        }
+
         if (original is null)
         {
             return null;
@@ -186,100 +194,111 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
 
     private async Task DeliverAsync(WebhookEvent webhookEvent, CancellationToken cancellationToken)
     {
-        var hubSpotObjectType = MapObjectType(webhookEvent.ObjectType);
         var occurredAtMs = webhookEvent.OccurredAt.ToUnixTimeMilliseconds();
+        var pendingDeliveries = new List<(string AppId, string TargetUrl, List<WebhookEventPayload> Payloads)>();
 
-        foreach (var appId in _webhookRepository.GetAppIds())
+        using (await _gate.EnterReadAsync(cancellationToken))
         {
-            var settings = _webhookRepository.GetSettings(appId);
-            if (settings?.TargetUrl is not { Length: > 0 } targetUrl)
+            var hubSpotObjectType = MapObjectType(webhookEvent.ObjectType);
+
+            foreach (var appId in _webhookRepository.GetAppIds())
             {
-                continue;
-            }
-
-            var subscriptions = _webhookRepository.ListSubscriptions(appId).Results ?? [];
-            var payloads = new List<WebhookEventPayload>();
-
-            foreach (var subscription in subscriptions)
-            {
-                if (subscription.Active != true) continue;
-
-                var eventTypeName = subscription.EventType?.ToString();
-                if (eventTypeName is null) continue;
-
-                var expectedEventTypeName = webhookEvent switch
+                var settings = _webhookRepository.GetSettings(appId);
+                if (settings?.TargetUrl is not { Length: > 0 } targetUrl)
                 {
-                    ObjectCreatedEvent => $"{hubSpotObjectType}Creation",
-                    ObjectPropertyChangedEvent => $"{hubSpotObjectType}PropertyChange",
-                    ObjectDeletedEvent => $"{hubSpotObjectType}Deletion",
-                    _ => null
-                };
+                    continue;
+                }
 
-                if (expectedEventTypeName is null) continue;
+                var subscriptions = _webhookRepository.ListSubscriptions(appId).Results ?? [];
+                var payloads = new List<WebhookEventPayload>();
 
-                if (!string.Equals(eventTypeName, expectedEventTypeName, StringComparison.OrdinalIgnoreCase))
+                foreach (var subscription in subscriptions)
                 {
-                    var genericExpected = webhookEvent switch
+                    if (subscription.Active != true) continue;
+
+                    var eventTypeName = subscription.EventType?.ToString();
+                    if (eventTypeName is null) continue;
+
+                    var expectedEventTypeName = webhookEvent switch
                     {
-                        ObjectCreatedEvent => "ObjectCreation",
-                        ObjectPropertyChangedEvent => "ObjectPropertyChange",
-                        ObjectDeletedEvent => "ObjectDeletion",
+                        ObjectCreatedEvent => $"{hubSpotObjectType}Creation",
+                        ObjectPropertyChangedEvent => $"{hubSpotObjectType}PropertyChange",
+                        ObjectDeletedEvent => $"{hubSpotObjectType}Deletion",
                         _ => null
                     };
-                    if (genericExpected is null ||
-                        !string.Equals(eventTypeName, genericExpected, StringComparison.OrdinalIgnoreCase))
+
+                    if (expectedEventTypeName is null) continue;
+
+                    if (!string.Equals(eventTypeName, expectedEventTypeName, StringComparison.OrdinalIgnoreCase))
                     {
-                        continue;
+                        var genericExpected = webhookEvent switch
+                        {
+                            ObjectCreatedEvent => "ObjectCreation",
+                            ObjectPropertyChangedEvent => "ObjectPropertyChange",
+                            ObjectDeletedEvent => "ObjectDeletion",
+                            _ => null
+                        };
+                        if (genericExpected is null ||
+                            !string.Equals(eventTypeName, genericExpected, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+                    }
+
+                    if (webhookEvent is ObjectPropertyChangedEvent propEvent)
+                    {
+                        if (!string.IsNullOrEmpty(subscription.PropertyName) &&
+                            !string.Equals(subscription.PropertyName, propEvent.PropertyName, StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        payloads.Add(new WebhookEventPayload
+                        {
+                            EventId = Interlocked.Increment(ref _eventIdCounter),
+                            SubscriptionId = subscription.Id,
+                            AppId = int.TryParse(appId, out var aid) ? aid : 0,
+                            OccurredAt = occurredAtMs,
+                            SubscriptionType = $"{hubSpotObjectType}.propertyChange",
+                            AttemptNumber = 0,
+                            ObjectId = webhookEvent.ObjectId,
+                            PropertyName = propEvent.PropertyName,
+                            PropertyValue = propEvent.NewValue,
+                            ChangeSource = "API"
+                        });
+                    }
+                    else
+                    {
+                        var subscriptionTypeSuffix = webhookEvent switch
+                        {
+                            ObjectCreatedEvent => "creation",
+                            ObjectDeletedEvent => "deletion",
+                            _ => "unknown"
+                        };
+
+                        payloads.Add(new WebhookEventPayload
+                        {
+                            EventId = Interlocked.Increment(ref _eventIdCounter),
+                            SubscriptionId = subscription.Id,
+                            AppId = int.TryParse(appId, out var aid) ? aid : 0,
+                            OccurredAt = occurredAtMs,
+                            SubscriptionType = $"{hubSpotObjectType}.{subscriptionTypeSuffix}",
+                            AttemptNumber = 0,
+                            ObjectId = webhookEvent.ObjectId,
+                            ChangeSource = "API"
+                        });
                     }
                 }
 
-                if (webhookEvent is ObjectPropertyChangedEvent propEvent)
+                if (payloads.Count > 0)
                 {
-                    if (!string.IsNullOrEmpty(subscription.PropertyName) &&
-                        !string.Equals(subscription.PropertyName, propEvent.PropertyName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    payloads.Add(new WebhookEventPayload
-                    {
-                        EventId = Interlocked.Increment(ref _eventIdCounter),
-                        SubscriptionId = subscription.Id,
-                        AppId = int.TryParse(appId, out var aid) ? aid : 0,
-                        OccurredAt = occurredAtMs,
-                        SubscriptionType = $"{hubSpotObjectType}.propertyChange",
-                        AttemptNumber = 0,
-                        ObjectId = webhookEvent.ObjectId,
-                        PropertyName = propEvent.PropertyName,
-                        PropertyValue = propEvent.NewValue,
-                        ChangeSource = "API"
-                    });
-                }
-                else
-                {
-                    var subscriptionTypeSuffix = webhookEvent switch
-                    {
-                        ObjectCreatedEvent => "creation",
-                        ObjectDeletedEvent => "deletion",
-                        _ => "unknown"
-                    };
-
-                    payloads.Add(new WebhookEventPayload
-                    {
-                        EventId = Interlocked.Increment(ref _eventIdCounter),
-                        SubscriptionId = subscription.Id,
-                        AppId = int.TryParse(appId, out var aid) ? aid : 0,
-                        OccurredAt = occurredAtMs,
-                        SubscriptionType = $"{hubSpotObjectType}.{subscriptionTypeSuffix}",
-                        AttemptNumber = 0,
-                        ObjectId = webhookEvent.ObjectId,
-                        ChangeSource = "API"
-                    });
+                    pendingDeliveries.Add((appId, targetUrl, payloads));
                 }
             }
+        }
 
-            if (payloads.Count == 0) continue;
-
+        foreach (var (appId, targetUrl, payloads) in pendingDeliveries)
+        {
             var maxAttempts = Math.Max(1, _options.WebhookMaxRetryAttempts);
             for (var attempt = 0; attempt < maxAttempts; attempt++)
             {
@@ -371,7 +390,11 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
             _timeProvider.GetUtcNow(),
             correlationId);
 
-        _outbox.RecordWebhookDelivery(entry);
+        using (await _gate.EnterReadAsync(CancellationToken.None))
+        {
+            _outbox.RecordWebhookDelivery(entry);
+        }
+
         return entry;
     }
 

@@ -235,7 +235,8 @@ public class ThreadSafetyStressTests
             {
                 var resp = await http.PostAsJsonAsync("/webhooks/v3/100/subscriptions", new
                 {
-                    eventType = $"contact.propertyChange.{idx}",
+                    eventType = "contact.propertyChange",
+                    propertyName = $"prop_{idx}",
                     active = true
                 }, ct);
                 resp.IsSuccessStatusCode.ShouldBeTrue();

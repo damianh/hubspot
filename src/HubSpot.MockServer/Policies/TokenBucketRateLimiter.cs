@@ -30,7 +30,7 @@ public sealed class TokenBucketRateLimiter
 
     private double _burstTokens;
     private DateTimeOffset _lastBurstRefill;
-    private int _dailyRemaining;
+    private int _dailyUsed;
     private DateOnly _currentDay;
 
     public TokenBucketRateLimiter(TimeProvider timeProvider, HubSpotSimulatorOptions options)
@@ -44,7 +44,7 @@ public sealed class TokenBucketRateLimiter
         var now = _timeProvider.GetUtcNow();
         _burstTokens = _burstLimit;
         _lastBurstRefill = now;
-        _dailyRemaining = _dailyLimit;
+        _dailyUsed = 0;
         _currentDay = DateOnly.FromDateTime(now.UtcDateTime);
     }
 
@@ -66,7 +66,6 @@ public sealed class TokenBucketRateLimiter
             if (dailyLimit.HasValue) _dailyLimit = Math.Max(1, dailyLimit.Value);
 
             _burstTokens = Math.Min(_burstTokens, _burstLimit);
-            _dailyRemaining = Math.Min(_dailyRemaining, _dailyLimit);
             return new RateLimitConfig(_enabled, _burstLimit, _burstWindowMs, _dailyLimit);
         }
     }
@@ -78,7 +77,7 @@ public sealed class TokenBucketRateLimiter
             var now = _timeProvider.GetUtcNow();
             _burstTokens = _burstLimit;
             _lastBurstRefill = now;
-            _dailyRemaining = _dailyLimit;
+            _dailyUsed = 0;
             _currentDay = DateOnly.FromDateTime(now.UtcDateTime);
         }
     }
@@ -89,6 +88,7 @@ public sealed class TokenBucketRateLimiter
         {
             var now = _timeProvider.GetUtcNow();
             RefillLocked(now);
+            var dailyRemaining = Math.Max(0, _dailyLimit - _dailyUsed);
 
             if (!_enabled)
             {
@@ -99,11 +99,11 @@ public sealed class TokenBucketRateLimiter
                     (int)Math.Floor(_burstTokens),
                     _burstWindowMs,
                     _dailyLimit,
-                    _dailyRemaining,
+                    dailyRemaining,
                     0);
             }
 
-            if (_dailyRemaining <= 0)
+            if (dailyRemaining <= 0)
             {
                 var nextMidnight = new DateTimeOffset(now.UtcDateTime.Date.AddDays(1), TimeSpan.Zero);
                 var retrySecs = Math.Max(1, (int)Math.Ceiling((nextMidnight - now).TotalSeconds));
@@ -130,12 +130,12 @@ public sealed class TokenBucketRateLimiter
                     0,
                     _burstWindowMs,
                     _dailyLimit,
-                    _dailyRemaining,
+                    dailyRemaining,
                     retrySecs);
             }
 
             _burstTokens -= 1.0;
-            _dailyRemaining -= 1;
+            _dailyUsed += 1;
 
             return new RateLimitDecision(
                 true,
@@ -144,7 +144,7 @@ public sealed class TokenBucketRateLimiter
                 (int)Math.Floor(_burstTokens),
                 _burstWindowMs,
                 _dailyLimit,
-                _dailyRemaining,
+                Math.Max(0, _dailyLimit - _dailyUsed),
                 0);
         }
     }
@@ -155,7 +155,7 @@ public sealed class TokenBucketRateLimiter
         if (day != _currentDay)
         {
             _currentDay = day;
-            _dailyRemaining = _dailyLimit;
+            _dailyUsed = 0;
         }
 
         if (now > _lastBurstRefill)

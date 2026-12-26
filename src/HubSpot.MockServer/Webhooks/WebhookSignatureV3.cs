@@ -7,12 +7,23 @@ public static class WebhookSignatureV3
 {
     public static string Compute(string clientSecret, string httpMethod, string requestUri, string requestBody, string timestampMs)
     {
-        var normalizedUri = DecodeHubSpotUriEscapes(requestUri);
+        var normalizedUri = DecodeHubSpotUriEscapes(StripFragment(requestUri));
         var source = $"{httpMethod.ToUpperInvariant()}{normalizedUri}{requestBody}{timestampMs}";
         var keyBytes = Encoding.UTF8.GetBytes(clientSecret);
         var sourceBytes = Encoding.UTF8.GetBytes(source);
         var hash = HMACSHA256.HashData(keyBytes, sourceBytes);
         return Convert.ToBase64String(hash);
+    }
+
+    private static string StripFragment(string uri)
+    {
+        if (string.IsNullOrEmpty(uri))
+        {
+            return uri;
+        }
+
+        var hashIndex = uri.IndexOf('#', StringComparison.Ordinal);
+        return hashIndex >= 0 ? uri[..hashIndex] : uri;
     }
 
     private static string DecodeHubSpotUriEscapes(string uri)

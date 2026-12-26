@@ -214,7 +214,50 @@ public sealed class AssociationGraph : ISnapshotParticipant
                 ?? matching.FirstOrDefault(t => !t.IsPrimary)
                 ?? matching.FirstOrDefault();
 
-            return unlabeledDefault?.TypeId ?? 1;
+            if (unlabeledDefault is not null)
+            {
+                return unlabeledDefault.TypeId;
+            }
+
+            // Register a pair-specific unlabeled non-primary association type instead of
+            // falling back to contact_to_company (type 1, which enforces single-primary cardinality).
+            var forwardId = _nextCustomTypeId++;
+            if (string.Equals(fromTypeId, toTypeId, StringComparison.OrdinalIgnoreCase))
+            {
+                _customTypes[forwardId] = new AssociationTypeSpec(
+                    forwardId,
+                    fromTypeId,
+                    toTypeId,
+                    $"{fromTypeId}_to_{toTypeId}",
+                    "USER_DEFINED",
+                    forwardId,
+                    IsPrimary: false,
+                    Label: null);
+            }
+            else
+            {
+                var inverseId = _nextCustomTypeId++;
+                _customTypes[forwardId] = new AssociationTypeSpec(
+                    forwardId,
+                    fromTypeId,
+                    toTypeId,
+                    $"{fromTypeId}_to_{toTypeId}",
+                    "USER_DEFINED",
+                    inverseId,
+                    IsPrimary: false,
+                    Label: null);
+                _customTypes[inverseId] = new AssociationTypeSpec(
+                    inverseId,
+                    toTypeId,
+                    fromTypeId,
+                    $"{toTypeId}_to_{fromTypeId}",
+                    "USER_DEFINED",
+                    forwardId,
+                    IsPrimary: false,
+                    Label: null);
+            }
+
+            return forwardId;
         }
     }
 

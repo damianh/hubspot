@@ -25,9 +25,12 @@ internal sealed class SimulatorConcurrencyMiddleware(
         path.StartsWith("/_sim/snapshot", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("/_sim/reset", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("/_sim/seed/", StringComparison.OrdinalIgnoreCase) ||
-        // Long-lived SSE stream and outbound HTTP proxy must not block portal snapshots/resets
+        // Long-lived SSE stream and outbound HTTP operations must not hold the read gate across network I/O
         path.StartsWith("/_sim/events/stream", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("/_sim/extensions/proxy", StringComparison.OrdinalIgnoreCase) ||
+        path.StartsWith("/_sim/extensions/legacy-cards", StringComparison.OrdinalIgnoreCase) ||
+        (path.StartsWith("/_sim/webhooks/deliveries/", StringComparison.OrdinalIgnoreCase) &&
+         path.EndsWith("/replay", StringComparison.OrdinalIgnoreCase)) ||
         // Static / Blazor framework assets
         path.StartsWith("/_framework", StringComparison.OrdinalIgnoreCase) ||
         path.StartsWith("/_content", StringComparison.OrdinalIgnoreCase) ||

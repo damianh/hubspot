@@ -116,6 +116,7 @@ public static class HubSpotSimulatorExtensions
             .AddSingleton<FaultInjectionStore>()
             .AddSingleton<UiExtensionRegistry>()
             .AddSingleton(sp => new ExtensionFetchProxy(
+                sp.GetRequiredService<PortalConcurrencyGate>(),
                 sp.GetRequiredService<UiExtensionRegistry>(),
                 sp.GetRequiredService<IHttpClientFactory>(),
                 sp.GetRequiredService<HubSpotSimulatorOptions>(),
@@ -135,6 +136,7 @@ public static class HubSpotSimulatorExtensions
             .AddSingleton<PortalState>()
             .AddSingleton<WebhookEventChannel>()
             .AddSingleton(sp => new WebhookDeliveryService(
+                sp.GetRequiredService<PortalConcurrencyGate>(),
                 sp.GetRequiredService<WebhookEventChannel>(),
                 sp.GetRequiredService<WebhookRepository>(),
                 sp.GetRequiredService<IHttpClientFactory>(),

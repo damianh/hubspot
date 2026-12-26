@@ -17,6 +17,7 @@ public sealed class ExtensionFetchProxy
     public const int MaxTimeoutMs = 120_000;
     public const int MaxBodyBytes = 1024 * 1024; // 1 MB
 
+    private readonly PortalConcurrencyGate _gate;
     private readonly UiExtensionRegistry _registry;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly HubSpotSimulatorOptions _options;
@@ -26,6 +27,7 @@ public sealed class ExtensionFetchProxy
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _appConcurrency = new(StringComparer.OrdinalIgnoreCase);
 
     internal ExtensionFetchProxy(
+        PortalConcurrencyGate gate,
         UiExtensionRegistry registry,
         IHttpClientFactory httpClientFactory,
         HubSpotSimulatorOptions options,
@@ -33,6 +35,7 @@ public sealed class ExtensionFetchProxy
         CrmRecordStore records,
         CrmCardRepository crmCards)
     {
+        _gate = gate;
         _registry = registry;
         _httpClientFactory = httpClientFactory;
         _options = options;
@@ -44,7 +47,12 @@ public sealed class ExtensionFetchProxy
     public async Task<ExtensionProxyResponse> ExecuteFetchAsync(ExtensionProxyRequest req, CancellationToken ct = default)
     {
         var sw = Stopwatch.StartNew();
-        var app = _registry.GetApp(req.AppId);
+        UiExtensionApp? app;
+        using (await _gate.EnterReadAsync(ct))
+        {
+            app = _registry.GetApp(req.AppId);
+        }
+
         if (app is null)
         {
             return LogAndReturn(req, sw, new ExtensionProxyResponse
@@ -227,90 +235,118 @@ public sealed class ExtensionFetchProxy
         CancellationToken ct = default)
     {
         var results = new List<object>();
-        var record = _records.TryGet(objectTypeId, objectId);
-        var allCardsByApp = _crmCards.GetAllCardsByApp();
+        var pendingFetches = new List<(string AppId, string CardId, string Title, string TargetUrl, string FullUri, string Secret)>();
 
-        foreach (var (appId, cards) in allCardsByApp)
+        using (await _gate.EnterReadAsync(ct))
         {
-            foreach (var card in cards)
+            var record = _records.TryGet(objectTypeId, objectId);
+            var allCardsByApp = _crmCards.GetAllCardsByApp();
+
+            foreach (var (appId, cards) in allCardsByApp)
             {
-                var cardId = card.TryGetProperty("id", out var idEl) ? idEl.GetString() ?? "" : "";
-                var title = card.TryGetProperty("title", out var tEl) ? tEl.GetString() ?? "CRM Card" : "CRM Card";
-
-                if (!card.TryGetProperty("fetch", out var fetchEl) ||
-                    !fetchEl.TryGetProperty("targetUrl", out var urlEl) ||
-                    string.IsNullOrWhiteSpace(urlEl.GetString()))
+                var secret = _registry.GetApp(appId)?.ClientSecret ?? "sim-extension-secret";
+                foreach (var card in cards)
                 {
-                    continue;
-                }
+                    var cardId = card.TryGetProperty("id", out var idEl) ? idEl.GetString() ?? "" : "";
+                    var title = card.TryGetProperty("title", out var tEl) ? tEl.GetString() ?? "CRM Card" : "CRM Card";
 
-                // Check objectTypes filter on the legacy card
-                var matchedProps = new List<string>();
-                if (fetchEl.TryGetProperty("objectTypes", out var otArr) && otArr.ValueKind == JsonValueKind.Array)
-                {
-                    var matched = false;
-                    foreach (var ot in otArr.EnumerateArray())
+                    if (!card.TryGetProperty("fetch", out var fetchEl) ||
+                        !fetchEl.TryGetProperty("targetUrl", out var urlEl) ||
+                        string.IsNullOrWhiteSpace(urlEl.GetString()))
                     {
-                        var name = ot.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? "" : "";
-                        if (string.Equals(_registry.NormalizeObjectType(name), objectTypeId, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    }
+
+                    // Check objectTypes filter on the legacy card
+                    var matchedProps = new List<string>();
+                    if (fetchEl.TryGetProperty("objectTypes", out var otArr) && otArr.ValueKind == JsonValueKind.Array)
+                    {
+                        var matched = false;
+                        foreach (var ot in otArr.EnumerateArray())
                         {
-                            matched = true;
-                            if (ot.TryGetProperty("propertiesToSend", out var pArr) && pArr.ValueKind == JsonValueKind.Array)
+                            var name = ot.TryGetProperty("name", out var nEl) ? nEl.GetString() ?? "" : "";
+                            if (string.Equals(_registry.NormalizeObjectType(name), objectTypeId, StringComparison.OrdinalIgnoreCase))
                             {
-                                matchedProps.AddRange(pArr.EnumerateArray().Select(p => p.GetString()!).Where(p => !string.IsNullOrWhiteSpace(p)));
+                                matched = true;
+                                if (ot.TryGetProperty("propertiesToSend", out var pArr) && pArr.ValueKind == JsonValueKind.Array)
+                                {
+                                    matchedProps.AddRange(pArr.EnumerateArray().Select(p => p.GetString()!).Where(p => !string.IsNullOrWhiteSpace(p)));
+                                }
                             }
                         }
+
+                        if (!matched) continue;
                     }
 
-                    if (!matched) continue;
+                    var targetUrl = urlEl.GetString()!;
+                    try
+                    {
+                        var uriBuilder = new UriBuilder(targetUrl);
+                        var qs = new List<string>();
+                        if (!string.IsNullOrWhiteSpace(uriBuilder.Query))
+                            qs.Add(uriBuilder.Query.TrimStart('?'));
+
+                        qs.Add($"userId=1");
+                        qs.Add($"userEmail=sim@local.hubspot.test");
+                        qs.Add($"associatedObjectId={Uri.EscapeDataString(objectId)}");
+                        qs.Add($"associatedObjectType={Uri.EscapeDataString(objectTypeId)}");
+                        qs.Add($"portalId={_options.PortalId}");
+
+                        if (record is not null)
+                        {
+                            foreach (var prop in matchedProps)
+                            {
+                                var val = record.GetEffectivePropertyValue(prop);
+                                if (val is not null)
+                                    qs.Add($"{Uri.EscapeDataString(prop)}={Uri.EscapeDataString(val)}");
+                            }
+                        }
+
+                        uriBuilder.Query = string.Join("&", qs);
+                        pendingFetches.Add((appId, cardId, title, targetUrl, uriBuilder.Uri.ToString(), secret));
+                    }
+                    catch (Exception ex)
+                    {
+                        results.Add(new
+                        {
+                            appId,
+                            cardId,
+                            title,
+                            status = 502,
+                            ok = false,
+                            data = (object?)null,
+                            error = ex.Message
+                        });
+                    }
+                }
+            }
+        }
+
+        foreach (var (appId, cardId, title, targetUrl, fullUri, secret) in pendingFetches)
+        {
+            var sw = Stopwatch.StartNew();
+            try
+            {
+                var timestamp = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString();
+                var sig = WebhookSignatureV3.Compute(secret, "GET", fullUri, string.Empty, timestamp);
+
+                using var httpReq = new HttpRequestMessage(HttpMethod.Get, fullUri);
+                httpReq.Headers.TryAddWithoutValidation("X-HubSpot-Signature-v3", sig);
+                httpReq.Headers.TryAddWithoutValidation("X-HubSpot-Request-Timestamp", timestamp);
+                httpReq.Headers.TryAddWithoutValidation("X-HubSpot-Signature-Version", "v3");
+
+                var client = _httpClientFactory.CreateClient("HubSpotExtensionProxy");
+                using var resp = await client.SendAsync(httpReq, ct);
+                var body = await resp.Content.ReadAsStringAsync(ct);
+
+                JsonElement? parsed = null;
+                if (resp.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(body))
+                {
+                    parsed = JsonSerializer.Deserialize<JsonElement>(body);
                 }
 
-                var targetUrl = urlEl.GetString()!;
-                var sw = Stopwatch.StartNew();
-                try
+                using (await _gate.EnterReadAsync(CancellationToken.None))
                 {
-                    var uriBuilder = new UriBuilder(targetUrl);
-                    var qs = new List<string>();
-                    if (!string.IsNullOrWhiteSpace(uriBuilder.Query))
-                        qs.Add(uriBuilder.Query.TrimStart('?'));
-
-                    qs.Add($"userId=1");
-                    qs.Add($"userEmail=sim@local.hubspot.test");
-                    qs.Add($"associatedObjectId={Uri.EscapeDataString(objectId)}");
-                    qs.Add($"associatedObjectType={Uri.EscapeDataString(objectTypeId)}");
-                    qs.Add($"portalId={_options.PortalId}");
-
-                    if (record is not null)
-                    {
-                        foreach (var prop in matchedProps)
-                        {
-                            var val = record.GetEffectivePropertyValue(prop);
-                            if (val is not null)
-                                qs.Add($"{Uri.EscapeDataString(prop)}={Uri.EscapeDataString(val)}");
-                        }
-                    }
-
-                    uriBuilder.Query = string.Join("&", qs);
-                    var fullUri = uriBuilder.Uri.ToString();
-                    var timestamp = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString();
-                    var secret = _registry.GetApp(appId)?.ClientSecret ?? "sim-extension-secret";
-                    var sig = WebhookSignatureV3.Compute(secret, "GET", fullUri, string.Empty, timestamp);
-
-                    using var httpReq = new HttpRequestMessage(HttpMethod.Get, fullUri);
-                    httpReq.Headers.TryAddWithoutValidation("X-HubSpot-Signature-v3", sig);
-                    httpReq.Headers.TryAddWithoutValidation("X-HubSpot-Request-Timestamp", timestamp);
-                    httpReq.Headers.TryAddWithoutValidation("X-HubSpot-Signature-Version", "v3");
-
-                    var client = _httpClientFactory.CreateClient("HubSpotExtensionProxy");
-                    using var resp = await client.SendAsync(httpReq, ct);
-                    var body = await resp.Content.ReadAsStringAsync(ct);
-
-                    JsonElement? parsed = null;
-                    if (resp.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(body))
-                    {
-                        parsed = JsonSerializer.Deserialize<JsonElement>(body);
-                    }
-
                     _registry.AddLog(new ExtensionLogEntry
                     {
                         Id = Guid.NewGuid().ToString("N")[..12],
@@ -325,31 +361,31 @@ public sealed class ExtensionFetchProxy
                         StatusCode = (int)resp.StatusCode,
                         DurationMs = sw.ElapsedMilliseconds
                     });
+                }
 
-                    results.Add(new
-                    {
-                        appId,
-                        cardId,
-                        title,
-                        status = (int)resp.StatusCode,
-                        ok = resp.IsSuccessStatusCode,
-                        data = parsed,
-                        error = resp.IsSuccessStatusCode ? null : body
-                    });
-                }
-                catch (Exception ex)
+                results.Add(new
                 {
-                    results.Add(new
-                    {
-                        appId,
-                        cardId,
-                        title,
-                        status = 502,
-                        ok = false,
-                        data = (object?)null,
-                        error = ex.Message
-                    });
-                }
+                    appId,
+                    cardId,
+                    title,
+                    status = (int)resp.StatusCode,
+                    ok = resp.IsSuccessStatusCode,
+                    data = parsed,
+                    error = resp.IsSuccessStatusCode ? null : body
+                });
+            }
+            catch (Exception ex)
+            {
+                results.Add(new
+                {
+                    appId,
+                    cardId,
+                    title,
+                    status = 502,
+                    ok = false,
+                    data = (object?)null,
+                    error = ex.Message
+                });
             }
         }
 
@@ -439,14 +475,15 @@ public sealed class ExtensionFetchProxy
             }
         }
 
-        var rawBody = body ?? string.Empty;
-        if (!string.IsNullOrEmpty(rawBody) && method != HttpMethod.Get && method != HttpMethod.Head)
+        var sendBody = !string.IsNullOrEmpty(body) && method != HttpMethod.Get && method != HttpMethod.Head;
+        var signedBody = sendBody ? body! : string.Empty;
+        if (sendBody)
         {
-            msg.Content = new StringContent(rawBody, Encoding.UTF8, "application/json");
+            msg.Content = new StringContent(signedBody, Encoding.UTF8, "application/json");
         }
 
         var timestamp = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString();
-        var signature = WebhookSignatureV3.Compute(clientSecret, method.Method, fullUri, rawBody, timestamp);
+        var signature = WebhookSignatureV3.Compute(clientSecret, method.Method, fullUri, signedBody, timestamp);
 
         msg.Headers.TryAddWithoutValidation("X-HubSpot-Signature-v3", signature);
         msg.Headers.TryAddWithoutValidation("X-HubSpot-Request-Timestamp", timestamp);
@@ -480,21 +517,25 @@ public sealed class ExtensionFetchProxy
 
     private ExtensionProxyResponse LogAndReturn(ExtensionProxyRequest req, Stopwatch sw, ExtensionProxyResponse resp)
     {
-        _registry.AddLog(new ExtensionLogEntry
+        using (_gate.EnterRead())
         {
-            Id = Guid.NewGuid().ToString("N")[..12],
-            Timestamp = _timeProvider.GetUtcNow(),
-            AppId = req.AppId,
-            ExtensionUid = req.ExtensionUid,
-            Kind = "fetch",
-            Level = resp.Ok ? "info" : "warn",
-            Message = resp.Ok ? $"{req.Method} {req.Url} -> {resp.Status}" : (resp.Error ?? $"{req.Method} {req.Url} -> {resp.Status}"),
-            Method = req.Method,
-            TargetUrl = req.Url,
-            StatusCode = resp.Status,
-            DurationMs = sw.ElapsedMilliseconds,
-            ErrorSource = resp.ErrorSource
-        });
+            _registry.AddLog(new ExtensionLogEntry
+            {
+                Id = Guid.NewGuid().ToString("N")[..12],
+                Timestamp = _timeProvider.GetUtcNow(),
+                AppId = req.AppId,
+                ExtensionUid = req.ExtensionUid,
+                Kind = "fetch",
+                Level = resp.Ok ? "info" : "warn",
+                Message = resp.Ok ? $"{req.Method} {req.Url} -> {resp.Status}" : (resp.Error ?? $"{req.Method} {req.Url} -> {resp.Status}"),
+                Method = req.Method,
+                TargetUrl = req.Url,
+                StatusCode = resp.Status,
+                DurationMs = sw.ElapsedMilliseconds,
+                ErrorSource = resp.ErrorSource
+            });
+        }
+
         return resp;
     }
 }

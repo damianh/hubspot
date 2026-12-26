@@ -829,6 +829,136 @@ public class SimulatorReviewFixesTests
     }
 
     [Fact]
+    public void WebhookSignatureV3_strips_fragment_before_hashing()
+    {
+        var withFragment = WebhookSignatureV3.Compute("secret", "GET", "https://example.test/card?foo=1#details", string.Empty, "1700000000000");
+        var withoutFragment = WebhookSignatureV3.Compute("secret", "GET", "https://example.test/card?foo=1", string.Empty, "1700000000000");
+
+        withFragment.ShouldBe(withoutFragment);
+    }
+
+    [Fact]
+    public async Task TokenBucketRateLimiter_raising_daily_limit_restores_available_quota()
+    {
+        await using var server = await HubSpotMockServer.StartNew(opts =>
+        {
+            opts.EnableRateLimiting = true;
+            opts.RateLimitBurstMax = 100;
+            opts.RateLimitDailyMax = 1;
+        });
+
+        server.RateLimiter.TryAcquire().Allowed.ShouldBeTrue();
+        var blocked = server.RateLimiter.TryAcquire();
+        blocked.Allowed.ShouldBeFalse();
+        blocked.PolicyName.ShouldBe("DAILY");
+
+        server.RateLimiter.Configure(dailyLimit: 10);
+
+        var afterIncrease = server.RateLimiter.TryAcquire();
+        afterIncrease.Allowed.ShouldBeTrue();
+        afterIncrease.DailyMax.ShouldBe(10);
+        afterIncrease.DailyRemaining.ShouldBe(8);
+    }
+
+    [Fact]
+    public async Task FilterCompiler_respects_explicit_SearchableProperties()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var contact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "searchable@example.com",
+            ["firstname"] = "Alice",
+            ["city"] = "UniqueNonSearchableCityToken"
+        }).Value!;
+
+        var byEmailResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
+        {
+            query = "searchable@example.com"
+        }, TestContext.Current.CancellationToken);
+        byEmailResp.EnsureSuccessStatusCode();
+        var byEmail = await byEmailResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        byEmail.GetProperty("total").GetInt32().ShouldBe(1);
+        byEmail.GetProperty("results")[0].GetProperty("id").GetString().ShouldBe(contact.Id);
+
+        var byCityResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
+        {
+            query = "UniqueNonSearchableCityToken"
+        }, TestContext.Current.CancellationToken);
+        byCityResp.EnsureSuccessStatusCode();
+        var byCity = await byCityResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        byCity.GetProperty("total").GetInt32().ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task AssociationGraph_unconfigured_pair_default_does_not_apply_primary_cardinality()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        var custom = server.Registry.CreateCustomSchema("cars", "Car", "Cars", "model");
+        var car = server.Commands.CreateRecord(custom.ObjectTypeId, new Dictionary<string, string?> { ["model"] = "Roadster" }).Value!;
+        var c1 = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "driver1@example.com" }).Value!;
+        var c2 = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "driver2@example.com" }).Value!;
+
+        var defaultType = server.Associations.ResolveDefaultTypeId(custom.ObjectTypeId, "0-1");
+        defaultType.ShouldNotBe(1);
+
+        server.Commands.CreateAssociation(custom.ObjectTypeId, car.Id, "0-1", c1.Id, defaultType);
+        server.Commands.CreateAssociation(custom.ObjectTypeId, car.Id, "0-1", c2.Id, defaultType);
+
+        var edges = server.Associations.GetAssociations(custom.ObjectTypeId, car.Id, "0-1");
+        edges.Count.ShouldBe(2);
+        edges.ShouldContain(e => e.ToObjectId == c1.Id);
+        edges.ShouldContain(e => e.ToObjectId == c2.Id);
+    }
+
+    [Fact]
+    public async Task ExtensionFetchProxy_GET_with_body_signs_empty_body()
+    {
+        var receivedSig = string.Empty;
+        var receivedTs = string.Empty;
+        var receivedUri = string.Empty;
+
+        var upstreamBuilder = WebApplication.CreateBuilder();
+        upstreamBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var upstream = upstreamBuilder.Build();
+        upstream.MapGet("/check-sig", (HttpContext ctx) =>
+        {
+            receivedSig = ctx.Request.Headers["X-HubSpot-Signature-v3"].ToString();
+            receivedTs = ctx.Request.Headers["X-HubSpot-Request-Timestamp"].ToString();
+            receivedUri = $"{ctx.Request.Scheme}://{ctx.Request.Host}{ctx.Request.Path}{ctx.Request.QueryString}";
+            return Results.Ok(new { ok = true });
+        });
+        await upstream.StartAsync(TestContext.Current.CancellationToken);
+        var upstreamBase = upstream.Urls.First();
+
+        await using var server = await HubSpotMockServer.StartNew();
+        const string clientSecret = "get-body-secret";
+        server.Extensions.RegisterApp(new UiExtensionApp
+        {
+            AppId = "sig-app",
+            Uid = "sig-app",
+            Name = "Sig App",
+            ClientSecret = clientSecret,
+            PermittedFetchUrls = [upstreamBase],
+            AllowLocalhostFetch = false
+        });
+
+        using var http = new HttpClient { BaseAddress = server.Uri };
+        var resp = await http.PostAsJsonAsync("/_sim/extensions/proxy", new
+        {
+            appId = "sig-app",
+            url = $"{upstreamBase}/check-sig",
+            method = "GET",
+            body = "{\"ignored\":true}"
+        }, TestContext.Current.CancellationToken);
+        resp.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        WebhookSignatureV3.Verify(clientSecret, "GET", receivedUri, string.Empty, receivedTs, receivedSig).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Workflow_chained_enrollment_succeeds_after_earlier_workflow_mutates_record()
     {
         await using var server = await HubSpotMockServer.StartNew();

@@ -118,8 +118,7 @@ public sealed class FilterCompiler(ObjectTypeRegistry registry)
                             }
                         }
                     }
-
-                    if (!matched)
+                    else
                     {
                         foreach (var val in record.Properties.Values)
                         {
@@ -129,11 +128,11 @@ public sealed class FilterCompiler(ObjectTypeRegistry registry)
                                 break;
                             }
                         }
-                    }
 
-                    if (!matched && record.Id.Contains(token, StringComparison.OrdinalIgnoreCase))
-                    {
-                        matched = true;
+                        if (!matched && record.Id.Contains(token, StringComparison.OrdinalIgnoreCase))
+                        {
+                            matched = true;
+                        }
                     }
 
                     if (!matched)
