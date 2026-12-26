@@ -59,6 +59,39 @@ public class HubSpotDependencyInjectionTests
     }
 
     [Fact]
+    public void AddHubSpotClient_BareUriConnectionString_ClearsPreboundAccessToken_UnlessCallbackOverrides()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["HubSpot:BaseUrl"] = "https://api.hubapi.com",
+                ["HubSpot:AccessToken"] = "pat-prod-secret",
+                ["ConnectionStrings:hubspot"] = "http://localhost:5055"
+            })
+            .Build();
+
+        var anonymousServices = new ServiceCollection();
+        anonymousServices.AddHubSpotClient(config);
+
+        using (var sp = anonymousServices.BuildServiceProvider())
+        {
+            var options = sp.GetRequiredService<IOptionsMonitor<HubSpotClientOptions>>().Get("__default");
+            options.BaseUrl.ShouldBe(new Uri("http://localhost:5055"));
+            options.AccessToken.ShouldBeNull();
+        }
+
+        var overrideServices = new ServiceCollection();
+        overrideServices.AddHubSpotClient(config, configure: o => o.AccessToken = "sim-explicit-token");
+
+        using (var sp = overrideServices.BuildServiceProvider())
+        {
+            var options = sp.GetRequiredService<IOptionsMonitor<HubSpotClientOptions>>().Get("__default");
+            options.BaseUrl.ShouldBe(new Uri("http://localhost:5055"));
+            options.AccessToken.ShouldBe("sim-explicit-token");
+        }
+    }
+
+    [Fact]
     public async Task AddHubSpotClient_AndTypedApiClient_PerformsCrudAgainstMockServer()
     {
         var ct = TestContext.Current.CancellationToken;

@@ -1134,4 +1134,87 @@ public class SimulatorReviewFixesTests
             await app.StopAsync(TestContext.Current.CancellationToken);
         }
     }
+
+    [Fact]
+    public async Task PortalReset_does_not_execute_pending_delayed_workflow_from_frozen_historical_clock()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        server.Clock.Freeze(new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero));
+
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Id = "wf-reset-delay",
+            Name = "Historical delayed email",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["record.created"] },
+            Actions =
+            [
+                new WorkflowAction { Type = "DELAY", DelaySeconds = 60 },
+                new WorkflowAction { Type = "SEND_EMAIL", Subject = "should-not-fire-on-reset" }
+            ]
+        });
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "frozen@example.com" });
+        server.Workflows.GetExecutions().Count.ShouldBe(1);
+        server.Workflows.GetExecutions()[0].Status.ShouldBe("WaitingDelay");
+        server.Outbox.GetEmails().ShouldBeEmpty();
+
+        server.Portal.Reset();
+
+        server.Clock.IsFrozen.ShouldBeFalse();
+        server.Workflows.GetExecutions().ShouldBeEmpty();
+        server.Outbox.GetEmails().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Workflow_without_re_enrollment_executes_once_under_concurrent_property_updates()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "concurrent@example.com",
+            ["lifecyclestage"] = "subscriber"
+        }).Value!.Id;
+
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Id = "wf-single-enroll-race",
+            Name = "Single enrollment under concurrency",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            AllowReEnrollment = false,
+            Trigger = new WorkflowTrigger
+            {
+                EventTypes = ["record.propertyChanged"],
+                FilterGroups =
+                [
+                    new QueryFilterGroup([new QueryFilter("lifecyclestage", "EQ", "lead")])
+                ]
+            },
+            Actions =
+            [
+                new WorkflowAction { Type = "SEND_EMAIL", Subject = "welcome-once" }
+            ]
+        });
+
+        var barrier = new ManualResetEventSlim(false);
+        var tasks = Enumerable.Range(0, 16)
+            .Select(i => Task.Run(() =>
+            {
+                barrier.Wait();
+                server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?>
+                {
+                    ["lifecyclestage"] = "lead",
+                    ["jobtitle"] = $"role-{i}"
+                });
+            }, TestContext.Current.CancellationToken))
+            .ToArray();
+
+        barrier.Set();
+        await Task.WhenAll(tasks);
+
+        server.Workflows.GetExecutions().Count(e => e.WorkflowId == "wf-single-enroll-race").ShouldBe(1);
+        server.Outbox.GetEmails().Count(e => e.Subject == "welcome-once").ShouldBe(1);
+    }
 }

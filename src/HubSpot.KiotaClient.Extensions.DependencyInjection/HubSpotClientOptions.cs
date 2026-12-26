@@ -47,6 +47,7 @@ public sealed class HubSpotClientOptions
             (directUri.Scheme == Uri.UriSchemeHttp || directUri.Scheme == Uri.UriSchemeHttps))
         {
             BaseUrl = directUri;
+            AccessToken = null;
             return;
         }
 

@@ -239,7 +239,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                 continue;
             }
 
-            ExecuteWorkflow(wf, domainEvent.RecordId, context.CorrelationId, domainEvent.EventId, domainEvent.Depth + 1);
+            ExecuteWorkflow(wf, domainEvent.RecordId, context.CorrelationId, domainEvent.EventId, domainEvent.Depth + 1, enforceSingleEnrollment: true);
         }
     }
 
@@ -373,12 +373,13 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         _clock.ClockUnfrozen -= OnClockUnfrozen;
     }
 
-    private WorkflowExecutionLogEntry ExecuteWorkflow(
+    private WorkflowExecutionLogEntry? ExecuteWorkflow(
         WorkflowDefinition wf,
         string recordId,
         string correlationId,
         string? causationId,
-        int depth)
+        int depth,
+        bool enforceSingleEnrollment = false)
     {
         var execution = new WorkflowExecutionLogEntry
         {
@@ -400,6 +401,12 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                 enrolled = new HashSet<string>(StringComparer.Ordinal);
                 _enrolledRecords[wf.Id] = enrolled;
             }
+
+            if (enforceSingleEnrollment && !wf.AllowReEnrollment && !enrolled.Add(recordId))
+            {
+                return null;
+            }
+
             enrolled.Add(recordId);
             _executions.Add(execution);
             TrimExecutionHistoryLocked();

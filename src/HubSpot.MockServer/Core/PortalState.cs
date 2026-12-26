@@ -122,11 +122,12 @@ public sealed class PortalState
     {
         lock (_lock)
         {
-            _clock.Reset();
             foreach (var participant in _participants)
             {
                 participant.Reset();
             }
+
+            _clock.Reset();
         }
     }
 
