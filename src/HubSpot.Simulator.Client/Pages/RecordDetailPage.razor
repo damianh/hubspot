@@ -73,6 +73,41 @@ else
                             @(string.IsNullOrWhiteSpace(currentVal) ? "—" : currentVal)
                         </div>
                     }
+                    else if (IsPipelineProperty(prop))
+                    {
+                        var pipelines = _meta.Pipelines.OrderBy(p => p.DisplayOrder).ToList();
+                        var hasCurrent = !string.IsNullOrEmpty(currentVal) &&
+                            pipelines.Any(p => string.Equals(p.Id, currentVal, StringComparison.OrdinalIgnoreCase));
+                        <select class="hs-select" value="@currentVal" @onchange="e => OnPipelineChanged(prop.Name, e.Value?.ToString())">
+                            <option value="">—</option>
+                            @if (!string.IsNullOrEmpty(currentVal) && !hasCurrent)
+                            {
+                                <option value="@currentVal">@currentVal</option>
+                            }
+                            @foreach (var p in pipelines)
+                            {
+                                <option value="@p.Id">@p.Label</option>
+                            }
+                        </select>
+                    }
+                    else if (IsStageProperty(prop))
+                    {
+                        var selectedPipe = GetEffectivePipeline();
+                        var stages = selectedPipe?.Stages.OrderBy(s => s.DisplayOrder).ToList() ?? [];
+                        var hasCurrent = !string.IsNullOrEmpty(currentVal) &&
+                            stages.Any(s => string.Equals(s.Id, currentVal, StringComparison.OrdinalIgnoreCase));
+                        <select class="hs-select" value="@currentVal" @onchange="e => OnStageChanged(prop.Name, e.Value?.ToString())">
+                            <option value="">—</option>
+                            @if (!string.IsNullOrEmpty(currentVal) && !hasCurrent)
+                            {
+                                <option value="@currentVal">@currentVal</option>
+                            }
+                            @foreach (var s in stages)
+                            {
+                                <option value="@s.Id">@s.Label</option>
+                            }
+                        </select>
+                    }
                     else if (prop.Options.Count > 0 && prop.FieldType != "checkbox")
                     {
                         <select class="hs-select" value="@currentVal" @onchange="e => SetEditValue(prop.Name, e.Value?.ToString())">
@@ -521,6 +556,91 @@ else
             : _record?.Properties.GetValueOrDefault(propName) ?? string.Empty;
 
     private void SetEditValue(string propName, string? val) => _dirtyValues[propName] = val;
+
+    private bool IsPipelineProperty(PropertyMeta prop) =>
+        _meta is { SupportsPipelines: true, Pipelines.Count: > 0 } &&
+        !string.IsNullOrEmpty(_meta.PipelinePropertyName) &&
+        string.Equals(prop.Name, _meta.PipelinePropertyName, StringComparison.OrdinalIgnoreCase);
+
+    private bool IsStageProperty(PropertyMeta prop) =>
+        _meta is { SupportsPipelines: true, Pipelines.Count: > 0 } &&
+        !string.IsNullOrEmpty(_meta.StagePropertyName) &&
+        string.Equals(prop.Name, _meta.StagePropertyName, StringComparison.OrdinalIgnoreCase);
+
+    private PipelineMeta? GetEffectivePipeline()
+    {
+        if (_meta is not { SupportsPipelines: true, Pipelines.Count: > 0 }) return null;
+
+        if (!string.IsNullOrEmpty(_meta.PipelinePropertyName))
+        {
+            var pipeId = GetEditValue(_meta.PipelinePropertyName);
+            if (!string.IsNullOrEmpty(pipeId))
+            {
+                var matched = _meta.Pipelines.FirstOrDefault(p =>
+                    string.Equals(p.Id, pipeId, StringComparison.OrdinalIgnoreCase));
+                if (matched is not null) return matched;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(_meta.StagePropertyName))
+        {
+            var stageId = GetEditValue(_meta.StagePropertyName);
+            if (!string.IsNullOrEmpty(stageId))
+            {
+                var byStage = _meta.Pipelines.FirstOrDefault(p =>
+                    p.Stages.Any(s => string.Equals(s.Id, stageId, StringComparison.OrdinalIgnoreCase)));
+                if (byStage is not null) return byStage;
+            }
+        }
+
+        return _meta.Pipelines.OrderBy(p => p.DisplayOrder).FirstOrDefault();
+    }
+
+    private void OnPipelineChanged(string pipeProp, string? newPipelineId)
+    {
+        _dirtyValues[pipeProp] = newPipelineId;
+
+        if (_meta is null || string.IsNullOrEmpty(_meta.StagePropertyName)) return;
+
+        if (string.IsNullOrEmpty(newPipelineId))
+        {
+            _dirtyValues[_meta.StagePropertyName] = string.Empty;
+            return;
+        }
+
+        var targetPipeline = _meta.Pipelines.FirstOrDefault(p =>
+            string.Equals(p.Id, newPipelineId, StringComparison.OrdinalIgnoreCase));
+        if (targetPipeline is null) return;
+
+        var currentStage = GetEditValue(_meta.StagePropertyName);
+        var stageBelongsToTarget = !string.IsNullOrEmpty(currentStage) &&
+            targetPipeline.Stages.Any(s => string.Equals(s.Id, currentStage, StringComparison.OrdinalIgnoreCase));
+        if (!stageBelongsToTarget)
+        {
+            _dirtyValues[_meta.StagePropertyName] = targetPipeline.Stages
+                .OrderBy(s => s.DisplayOrder)
+                .FirstOrDefault()?.Id ?? string.Empty;
+        }
+    }
+
+    private void OnStageChanged(string stageProp, string? newStageId)
+    {
+        var activePipe = GetEffectivePipeline();
+        _dirtyValues[stageProp] = newStageId;
+
+        if (_meta is null || string.IsNullOrEmpty(_meta.PipelinePropertyName) || string.IsNullOrEmpty(newStageId))
+        {
+            return;
+        }
+
+        if (activePipe is null) return;
+
+        var currentPipe = GetEditValue(_meta.PipelinePropertyName);
+        if (!string.Equals(currentPipe, activePipe.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            _dirtyValues[_meta.PipelinePropertyName] = activePipe.Id;
+        }
+    }
 
     private void ToggleMultiSelect(string propName, string optionVal, bool isChecked)
     {
