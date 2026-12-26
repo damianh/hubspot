@@ -38,6 +38,7 @@ internal static partial class ApiRoutes
             groupName = p.GroupName,
             description = p.Description,
             options = p.Options?.Select(o => new { label = o.Label, value = o.Value, displayOrder = o.DisplayOrder, hidden = o.Hidden }).ToArray(),
+            hasUniqueValue = p.HasUniqueValue,
             displayOrder = p.DisplayOrder,
             createdAt = p.CreatedAt,
             updatedAt = p.UpdatedAt
@@ -93,6 +94,7 @@ internal static partial class ApiRoutes
                 FieldType = pr.FieldType,
                 GroupName = pr.GroupName ?? $"{request.Name}_information",
                 Description = pr.Description,
+                HasUniqueValue = pr.HasUniqueValue,
                 Options = pr.Options?.Select(o => new PropertyOptionMetadata
                 {
                     Label = o.Label,
@@ -232,7 +234,8 @@ internal record PropertyCreateRequest(
     string? GroupName = null,
     string? Description = null,
     List<PropertyOption>? Options = null,
-    int? DisplayOrder = null
+    int? DisplayOrder = null,
+    bool HasUniqueValue = false
 );
 
 internal record AssociationDefinitionRequest(

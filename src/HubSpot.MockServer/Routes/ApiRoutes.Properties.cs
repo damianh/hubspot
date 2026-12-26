@@ -22,6 +22,7 @@ internal static partial class ApiRoutes
             description = p.Description,
             options = p.Options?.Select(o => new { label = o.Label, value = o.Value, displayOrder = o.DisplayOrder, hidden = o.Hidden }).ToArray(),
             hidden = p.Hidden,
+            hasUniqueValue = p.HasUniqueValue,
             displayOrder = p.DisplayOrder,
             calculated = p.Calculated,
             calculationFormula = p.CalculationFormula,
@@ -216,7 +217,8 @@ internal static partial class ApiRoutes
                         ParseOptions(request.Options),
                         calculated: isCalc,
                         calculationFormula: request.CalculationFormula,
-                        rollup: request.Rollup);
+                        rollup: request.Rollup,
+                        hasUniqueValue: request.HasUniqueValue ?? false);
 
                     if (isCalc)
                     {
@@ -258,7 +260,8 @@ internal static partial class ApiRoutes
                     request.Description,
                     request.GroupName,
                     ParseOptions(request.Options),
-                    request.CalculationFormula);
+                    request.CalculationFormula,
+                    hasUniqueValue: request.HasUniqueValue);
 
                 if (property is null)
                 {
@@ -379,7 +382,8 @@ internal static partial class ApiRoutes
                         ParseOptions(request.Options),
                         calculated: request.Calculated ?? false,
                         calculationFormula: request.CalculationFormula,
-                        rollup: request.Rollup);
+                        rollup: request.Rollup,
+                        hasUniqueValue: request.HasUniqueValue ?? false);
 
                     if (property.Calculated)
                     {
@@ -410,14 +414,16 @@ internal static partial class ApiRoutes
             JsonElement? Options = null,
             bool? Calculated = null,
             string? CalculationFormula = null,
-            RollupConfig? Rollup = null);
+            RollupConfig? Rollup = null,
+            bool? HasUniqueValue = null);
 
         private record UpdatePropertyRequest(
             string? Label = null,
             string? Description = null,
             string? GroupName = null,
             JsonElement? Options = null,
-            string? CalculationFormula = null);
+            string? CalculationFormula = null,
+            bool? HasUniqueValue = null);
 
         private record CreatePropertyGroupRequest(
             string Name,

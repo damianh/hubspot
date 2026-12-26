@@ -50,6 +50,7 @@ public sealed class PropertyMetadata
     public string? Description { get; set; }
     public List<PropertyOptionMetadata> Options { get; set; } = [];
     public bool Hidden { get; set; }
+    public bool HasUniqueValue { get; set; }
     public bool ReadOnlyValue { get; set; }
     public bool ReadOnlyDefinition { get; set; }
     public bool Calculated { get; set; }
@@ -162,6 +163,25 @@ public sealed class WriteValidationResult
             "VALIDATION_ERROR",
             $"Property values were not valid: {string.Join("; ", errors.Select(e => e.Message))}",
             errors);
+
+    public static WriteValidationResult Conflict(
+        string propertyName,
+        string value,
+        string existingRecordId,
+        string? objectTypeId = null)
+    {
+        var message = string.Equals(objectTypeId, "0-1", StringComparison.OrdinalIgnoreCase) &&
+                      string.Equals(propertyName, "email", StringComparison.OrdinalIgnoreCase)
+            ? $"Contact already exists. Existing ID: {existingRecordId}"
+            : $"Property values were not valid: A record with unique property '{propertyName}' = '{value}' already exists. Existing ID: {existingRecordId}";
+
+        return new(
+            false,
+            409,
+            "CONFLICT",
+            message,
+            [new PropertyValidationError(propertyName, "DUPLICATE_VALUE", message)]);
+    }
 
     public object ToHubSpotErrorBody() => new
     {

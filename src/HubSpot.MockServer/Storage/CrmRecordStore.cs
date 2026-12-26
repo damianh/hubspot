@@ -4,6 +4,8 @@ using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Storage;
 
+public sealed record UniquePropertyConflict(string PropertyName, string Value, string ExistingRecordId);
+
 public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotParticipant
 {
     private readonly Lock _lock = new();
@@ -18,10 +20,30 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
         ChangeAttribution? attribution = null,
         string? explicitId = null)
     {
+        TryCreate(objectTypeId, properties, null, out var created, out _, attribution, explicitId);
+        return created!;
+    }
+
+    public bool TryCreate(
+        string objectTypeId,
+        IReadOnlyDictionary<string, string?> properties,
+        IReadOnlyCollection<string>? uniquePropertyNames,
+        out CrmRecord? created,
+        out UniquePropertyConflict? conflict,
+        ChangeAttribution? attribution = null,
+        string? explicitId = null)
+    {
         var source = attribution ?? ChangeAttribution.Api;
         lock (_lock)
         {
             var partition = GetOrCreatePartition(objectTypeId);
+            conflict = FindUniqueConflictLocked(partition, properties, uniquePropertyNames, excludeRecordId: null);
+            if (conflict is not null)
+            {
+                created = null;
+                return false;
+            }
+
             var now = timeProvider.GetUtcNow();
             var id = string.IsNullOrWhiteSpace(explicitId)
                 ? (_nextRecordId++).ToString(CultureInfo.InvariantCulture)
@@ -56,7 +78,8 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
             }
 
             partition[id] = record;
-            return record.Clone();
+            created = record.Clone();
+            return true;
         }
     }
 
@@ -66,13 +89,35 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
         IReadOnlyDictionary<string, string?> properties,
         ChangeAttribution? attribution = null)
     {
+        TryUpdate(objectTypeId, recordId, properties, null, out var result, out _, attribution);
+        return result;
+    }
+
+    public bool TryUpdate(
+        string objectTypeId,
+        string recordId,
+        IReadOnlyDictionary<string, string?> properties,
+        IReadOnlyCollection<string>? uniquePropertyNames,
+        out RecordUpdateResult? result,
+        out UniquePropertyConflict? conflict,
+        ChangeAttribution? attribution = null)
+    {
         var source = attribution ?? ChangeAttribution.Api;
         lock (_lock)
         {
             if (!_partitions.TryGetValue(objectTypeId, out var partition) ||
                 !partition.TryGetValue(recordId, out var record))
             {
-                return null;
+                result = null;
+                conflict = null;
+                return false;
+            }
+
+            conflict = FindUniqueConflictLocked(partition, properties, uniquePropertyNames, excludeRecordId: recordId);
+            if (conflict is not null)
+            {
+                result = null;
+                return false;
             }
 
             var changes = new List<PropertyChange>();
@@ -113,8 +158,77 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
                 record.UpdatedAt = now;
             }
 
-            return new RecordUpdateResult(record.Clone(), changes);
+            result = new RecordUpdateResult(record.Clone(), changes);
+            return true;
         }
+    }
+
+    private static UniquePropertyConflict? FindUniqueConflictLocked(
+        Dictionary<string, CrmRecord> partition,
+        IReadOnlyDictionary<string, string?> properties,
+        IReadOnlyCollection<string>? uniquePropertyNames,
+        string? excludeRecordId)
+    {
+        if (uniquePropertyNames is null || uniquePropertyNames.Count == 0 || properties.Count == 0)
+        {
+            return null;
+        }
+
+        foreach (var uniqueProp in uniquePropertyNames)
+        {
+            if (!TryGetPropertyCaseInsensitive(properties, uniqueProp, out var incoming) ||
+                string.IsNullOrWhiteSpace(incoming))
+            {
+                continue;
+            }
+
+            var normalizedIncoming = incoming.Trim();
+            foreach (var existing in partition.Values)
+            {
+                if (existing.Archived)
+                {
+                    continue;
+                }
+
+                if (excludeRecordId is not null &&
+                    string.Equals(existing.Id, excludeRecordId, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                var current = existing.GetEffectivePropertyValue(uniqueProp);
+                if (!string.IsNullOrWhiteSpace(current) &&
+                    string.Equals(current.Trim(), normalizedIncoming, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new UniquePropertyConflict(uniqueProp, incoming, existing.Id);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static bool TryGetPropertyCaseInsensitive(
+        IReadOnlyDictionary<string, string?> properties,
+        string key,
+        out string? value)
+    {
+        if (properties.TryGetValue(key, out value))
+        {
+            return true;
+        }
+
+        foreach (var kv in properties)
+        {
+            if (string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase))
+            {
+                value = kv.Value;
+                return true;
+            }
+        }
+
+        value = null;
+        return false;
     }
 
     public CrmRecord? TryGet(string objectTypeId, string recordId, bool includeArchived = false)

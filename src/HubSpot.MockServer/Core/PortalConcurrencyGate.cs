@@ -175,6 +175,11 @@ public sealed class PortalConcurrencyGate
         {
             await waiter.Task.ConfigureAwait(false);
         }
+        catch
+        {
+            _currentSlot.Value = previousSlot;
+            throw;
+        }
         finally
         {
             await registration.DisposeAsync().ConfigureAwait(false);

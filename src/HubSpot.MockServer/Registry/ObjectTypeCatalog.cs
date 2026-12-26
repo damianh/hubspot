@@ -12,7 +12,7 @@ internal static class ObjectTypeCatalog
             groups: [("contactinformation", "Contact information")],
             props:
             [
-                P("email", "Email", "string", "text", "contactinformation", "Contact's email address"),
+                P("email", "Email", "string", "text", "contactinformation", "Contact's email address", hasUniqueValue: true),
                 P("firstname", "First Name", "string", "text", "contactinformation"),
                 P("lastname", "Last Name", "string", "text", "contactinformation"),
                 P("phone", "Phone Number", "string", "text", "contactinformation"),
@@ -495,6 +495,7 @@ internal static class ObjectTypeCatalog
                     FieldType = p.FieldType,
                     GroupName = p.GroupName ?? (groups is { Length: > 0 } ? groups[0].Name : "default"),
                     Description = p.Description,
+                    HasUniqueValue = p.HasUniqueValue,
                     Options = p.Options?.Select((opt, idx) => new PropertyOptionMetadata
                     {
                         Value = opt,
@@ -629,8 +630,9 @@ internal static class ObjectTypeCatalog
         string fieldType,
         string? groupName = null,
         string? description = null,
-        string[]? options = null) =>
-        new(name, label, type, fieldType, groupName, description, options);
+        string[]? options = null,
+        bool hasUniqueValue = false) =>
+        new(name, label, type, fieldType, groupName, description, options, hasUniqueValue);
 
     private sealed record PropertySpec(
         string Name,
@@ -639,5 +641,6 @@ internal static class ObjectTypeCatalog
         string FieldType,
         string? GroupName,
         string? Description,
-        string[]? Options);
+        string[]? Options,
+        bool HasUniqueValue = false);
 }

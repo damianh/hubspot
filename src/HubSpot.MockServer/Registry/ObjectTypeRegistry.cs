@@ -431,6 +431,23 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         }
     }
 
+    public IReadOnlyList<string> GetUniquePropertyNames(string objectTypeOrAlias)
+    {
+        lock (_lock)
+        {
+            var id = ResolveOrFallback(objectTypeOrAlias);
+            if (!_properties.TryGetValue(id, out var map))
+            {
+                return [];
+            }
+
+            return map.Values
+                .Where(p => !p.Archived && p.HasUniqueValue)
+                .Select(p => p.Name)
+                .ToList();
+        }
+    }
+
     public PropertyMetadata CreateProperty(
         string objectTypeOrAlias,
         string name,
@@ -443,7 +460,8 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         int? displayOrder = null,
         bool calculated = false,
         string? calculationFormula = null,
-        RollupConfig? rollup = null)
+        RollupConfig? rollup = null,
+        bool hasUniqueValue = false)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -477,6 +495,7 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
                 GroupName = groupName ?? "default",
                 Description = description,
                 Options = options ?? [],
+                HasUniqueValue = hasUniqueValue,
                 Calculated = calculated || rollup is not null || !string.IsNullOrWhiteSpace(calculationFormula),
                 CalculationFormula = calculationFormula,
                 Rollup = rollup,
@@ -498,7 +517,8 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         string? groupName = null,
         List<PropertyOptionMetadata>? options = null,
         string? calculationFormula = null,
-        RollupConfig? rollup = null)
+        RollupConfig? rollup = null,
+        bool? hasUniqueValue = null)
     {
         lock (_lock)
         {
@@ -512,6 +532,7 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
             if (description != null) prop.Description = description;
             if (groupName != null) prop.GroupName = groupName;
             if (options != null) prop.Options = options;
+            if (hasUniqueValue.HasValue) prop.HasUniqueValue = hasUniqueValue.Value;
             if (calculationFormula != null)
             {
                 prop.CalculationFormula = calculationFormula;

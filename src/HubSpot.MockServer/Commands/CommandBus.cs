@@ -48,13 +48,18 @@ public sealed class CommandBus(
 
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
         var source = attribution ?? ChangeAttribution.Api;
-        var record = recordStore.Create(canonicalTypeId, properties, source, explicitId);
+        var uniqueProperties = registry.GetUniquePropertyNames(canonicalTypeId);
+        if (!recordStore.TryCreate(canonicalTypeId, properties, uniqueProperties, out var record, out var conflict, source, explicitId))
+        {
+            return CommandResult<CrmRecord>.Invalid(
+                WriteValidationResult.Conflict(conflict!.PropertyName, conflict.Value, conflict.ExistingRecordId, canonicalTypeId));
+        }
 
         var createdEvent = eventBus.Publish(
             "record.created",
             source,
             canonicalTypeId,
-            record.Id,
+            record!.Id,
             new Dictionary<string, string?>(record.Properties, StringComparer.OrdinalIgnoreCase),
             correlationId,
             causationId,
@@ -117,14 +122,17 @@ public sealed class CommandBus(
         }
 
         var source = attribution ?? ChangeAttribution.Api;
-        var updateResult = recordStore.Update(canonicalTypeId, recordId, properties, source);
-        if (updateResult is null)
+        var uniqueProperties = registry.GetUniquePropertyNames(canonicalTypeId);
+        if (!recordStore.TryUpdate(canonicalTypeId, recordId, properties, uniqueProperties, out var updateResult, out var conflict, source))
         {
-            return CommandResult<CrmRecord>.Missing();
+            return conflict is not null
+                ? CommandResult<CrmRecord>.Invalid(
+                    WriteValidationResult.Conflict(conflict.PropertyName, conflict.Value, conflict.ExistingRecordId, canonicalTypeId))
+                : CommandResult<CrmRecord>.Missing();
         }
 
         var effectiveCorrelation = correlationId ?? Guid.NewGuid().ToString("N");
-        foreach (var change in updateResult.Changes)
+        foreach (var change in updateResult!.Changes)
         {
             eventBus.Publish(
                 "record.propertyChanged",
@@ -180,7 +188,21 @@ public sealed class CommandBus(
                 createProps[idProperty] = idOrPropertyValue;
             }
 
-            return CreateRecord(canonicalTypeId, createProps, attribution: attribution);
+            var createResult = CreateRecord(canonicalTypeId, createProps, attribution: attribution);
+            if (!createResult.IsSuccess &&
+                createResult.ValidationError?.StatusCode == 409 &&
+                !string.IsNullOrWhiteSpace(idProperty) &&
+                !string.Equals(idProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase) &&
+                !string.IsNullOrWhiteSpace(idOrPropertyValue))
+            {
+                var racedExisting = recordStore.FindByProperty(canonicalTypeId, idProperty, idOrPropertyValue);
+                if (racedExisting is not null)
+                {
+                    return UpdateRecord(canonicalTypeId, racedExisting.Id, properties, attribution);
+                }
+            }
+
+            return createResult;
         }
     }
 
