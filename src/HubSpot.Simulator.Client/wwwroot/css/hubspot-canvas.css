@@ -298,13 +298,21 @@ a:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
     padding: 8px 12px;
     cursor: pointer;
+    background: transparent;
+    border: none;
     border-bottom: 1px solid var(--hs-surface-subtle);
+    text-align: left;
+    font: inherit;
+    color: inherit;
 }
 
-.hs-search-hit:hover {
+.hs-search-hit:hover,
+.hs-search-hit:focus-visible {
     background: var(--hs-surface-subtle);
+    outline: none;
 }
 
 .hs-topbar-right {
@@ -1050,9 +1058,11 @@ a:hover {
     flex-direction: column;
     gap: 8px;
     width: 340px;
+    pointer-events: none;
 }
 
 .hs-toast {
+    pointer-events: auto;
     background: var(--hs-surface);
     border: 1px solid var(--hs-border);
     border-radius: var(--hs-radius-sm);

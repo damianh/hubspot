@@ -80,7 +80,7 @@
                         <option value="HIGH">High</option>
                     </select>
                 </div>
-                @if (_ticketMeta?.Pipelines.FirstOrDefault() is { } pipe)
+                @if (SelectedTicketPipeline is { } pipe)
                 {
                     <div class="hs-field">
                         <label class="hs-label">Status / Stage</label>
@@ -128,6 +128,31 @@
         string.IsNullOrWhiteSpace(_filter)
             ? _tickets
             : _tickets.Where(t => (t.Properties.GetValueOrDefault("subject") ?? string.Empty).Contains(_filter, StringComparison.OrdinalIgnoreCase));
+
+    private PipelineMeta? SelectedTicketPipeline
+    {
+        get
+        {
+            var pipelines = _ticketMeta?.Pipelines;
+            if (pipelines is null || pipelines.Count == 0) return null;
+
+            var pipelineId = _selected?.Properties.GetValueOrDefault("hs_pipeline");
+            if (!string.IsNullOrWhiteSpace(pipelineId))
+            {
+                var byId = pipelines.FirstOrDefault(p => string.Equals(p.Id, pipelineId, StringComparison.OrdinalIgnoreCase));
+                if (byId is not null) return byId;
+            }
+
+            var stageId = _selected?.Properties.GetValueOrDefault("hs_pipeline_stage");
+            if (!string.IsNullOrWhiteSpace(stageId))
+            {
+                var byStage = pipelines.FirstOrDefault(p => p.Stages.Any(s => string.Equals(s.Id, stageId, StringComparison.OrdinalIgnoreCase)));
+                if (byStage is not null) return byStage;
+            }
+
+            return pipelines[0];
+        }
+    }
 
     protected override async Task OnParametersSetAsync()
     {

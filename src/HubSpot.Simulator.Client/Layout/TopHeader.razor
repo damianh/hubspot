@@ -4,18 +4,16 @@
 @implements IDisposable
 
 <header class="hs-topbar">
-    <div class="hs-global-search">
+    <div class="hs-global-search" @onfocusin="HandleSearchFocusIn" @onfocusout="HandleSearchFocusOut" @onkeydown="HandleSearchKeyDown">
         <span class="hs-global-search-icon">⌕</span>
         <input type="text"
                placeholder="Search HubSpot contacts, companies, deals, tickets..."
                value="@_query"
-               @oninput="HandleSearchInput"
-               @onfocus="() => _searchFocused = true"
-               @onblur="HandleBlur" />
+               @oninput="HandleSearchInput" />
 
         @if (_searchFocused && !string.IsNullOrWhiteSpace(_query))
         {
-            <div class="hs-search-dropdown">
+            <div class="hs-search-dropdown" role="listbox">
                 @if (_searching)
                 {
                     <div style="padding: 10px 12px;" class="hs-muted">Searching...</div>
@@ -28,13 +26,13 @@
                 {
                     @foreach (var hit in _hits)
                     {
-                        <div class="hs-search-hit" @onmousedown="() => JumpTo(hit)">
+                        <button type="button" class="hs-search-hit" role="option" @onclick="() => JumpTo(hit)">
                             <div>
                                 <div style="font-weight: 600;">@hit.Title</div>
                                 <div class="hs-muted" style="font-size: 11px;">@hit.Subtitle</div>
                             </div>
                             <span class="hs-tag hs-tag-calypso">@hit.ObjectLabel</span>
-                        </div>
+                        </button>
                     }
                 }
             </div>
@@ -166,10 +164,31 @@
         await OnQuickCreate.InvokeAsync(objectTypeId);
     }
 
-    private async Task HandleBlur()
+    private int _focusGeneration;
+
+    private void HandleSearchFocusIn()
     {
+        _focusGeneration++;
+        _searchFocused = true;
+    }
+
+    private async Task HandleSearchFocusOut()
+    {
+        var generation = _focusGeneration;
         await Task.Delay(160);
-        _searchFocused = false;
+        if (generation == _focusGeneration)
+        {
+            _searchFocused = false;
+        }
+    }
+
+    private void HandleSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+        {
+            _focusGeneration++;
+            _searchFocused = false;
+        }
     }
 
     private sealed record SearchHit(string ObjectTypeId, string RecordId, string Title, string Subtitle, string ObjectLabel);

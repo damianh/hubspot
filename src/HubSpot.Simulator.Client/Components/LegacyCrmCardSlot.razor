@@ -62,12 +62,31 @@
 
     private List<LegacyCardResultDto> _cards = [];
     private string _loadedKey = string.Empty;
+    private int _loadGeneration;
 
     protected override async Task OnParametersSetAsync()
     {
-        var key = $"{ObjectTypeId}:{RecordId}";
-        if (key == _loadedKey || string.IsNullOrEmpty(ObjectTypeId) || string.IsNullOrEmpty(RecordId)) return;
+        var objectTypeId = ObjectTypeId;
+        var recordId = RecordId;
+        if (string.IsNullOrEmpty(objectTypeId) || string.IsNullOrEmpty(recordId))
+        {
+            _loadGeneration++;
+            _loadedKey = string.Empty;
+            _cards = [];
+            return;
+        }
+
+        var key = $"{objectTypeId}:{recordId}";
+        if (key == _loadedKey) return;
         _loadedKey = key;
-        _cards = await Api.GetLegacyCardsAsync(ObjectTypeId, RecordId);
+        var generation = ++_loadGeneration;
+        _cards = [];
+        StateHasChanged();
+
+        var cards = await Api.GetLegacyCardsAsync(objectTypeId, recordId);
+        if (generation == _loadGeneration)
+        {
+            _cards = cards;
+        }
     }
 }

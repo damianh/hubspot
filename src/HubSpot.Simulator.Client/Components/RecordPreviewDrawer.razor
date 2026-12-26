@@ -58,14 +58,28 @@
     private ObjectTypeMeta? _meta;
     private CrmRecordDto? _record;
     private bool _loading;
+    private int _loadGeneration;
 
     protected override async Task OnParametersSetAsync()
     {
+        var generation = ++_loadGeneration;
+        var objectTypeId = ObjectTypeId;
+        var recordId = RecordId;
+        var meta = State.GetObjectType(objectTypeId);
+
         _loading = true;
-        _meta = State.GetObjectType(ObjectTypeId);
-        var props = _meta?.Properties.Select(p => p.Name).Take(30).ToList();
-        _record = await Api.GetObjectAsync(ObjectTypeId, RecordId, props);
-        _loading = false;
+        _meta = meta;
+        _record = null;
+        StateHasChanged();
+
+        var props = meta?.Properties.Select(p => p.Name).ToList();
+        var record = await Api.GetObjectAsync(objectTypeId, recordId, props);
+        if (generation == _loadGeneration)
+        {
+            _meta = meta;
+            _record = record;
+            _loading = false;
+        }
     }
 
     private static string GetInitials(string name)

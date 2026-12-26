@@ -266,30 +266,43 @@ else
         _nextAfter = null;
     }
 
+    private int _loadGeneration;
+
     private async Task LoadRecordsAsync()
     {
-        if (_meta is null) return;
+        var meta = _meta;
+        if (meta is null) return;
+
+        var generation = ++_loadGeneration;
+        var objectTypeId = meta.ObjectTypeId;
+        var activeView = ActiveView;
+        var isBoardMode = IsBoardMode;
+        var searchQuery = _searchQuery;
+        var sortProperty = _sortProperty;
+        var sortDesc = _sortDesc;
+        var currentAfter = _currentAfter;
+
         _loading = true;
         StateHasChanged();
         try
         {
             var effectiveFilters = new List<SimFilterCondition>(_filters);
-            if (_meta.ObjectTypeId == "0-3" && ActiveView == "won")
+            if (objectTypeId == "0-3" && activeView == "won")
             {
                 effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "EQ", Value = "closedwon" });
             }
-            else if (_meta.ObjectTypeId == "0-3" && ActiveView == "open")
+            else if (objectTypeId == "0-3" && activeView == "open")
             {
                 effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "NEQ", Value = "closedwon" });
                 effectiveFilters.Add(new SimFilterCondition { PropertyName = "dealstage", Operator = "NEQ", Value = "closedlost" });
             }
-            else if (_meta.ObjectTypeId == "0-1" && ActiveView == "customers")
+            else if (objectTypeId == "0-1" && activeView == "customers")
             {
                 effectiveFilters.Add(new SimFilterCondition { PropertyName = "lifecyclestage", Operator = "EQ", Value = "customer" });
             }
 
-            var props = _meta.Properties.Select(p => p.Name).Take(25).ToList();
-            if (IsBoardMode)
+            var props = meta.Properties.Select(p => p.Name).ToList();
+            if (isBoardMode)
             {
                 var allRecords = new List<CrmRecordDto>();
                 string? cursor = null;
@@ -298,20 +311,22 @@ else
                 for (var page = 0; page < maxPages; page++)
                 {
                     var resp = await Api.SearchObjectsAsync(
-                        _meta.ObjectTypeId,
-                        query: _searchQuery,
+                        objectTypeId,
+                        query: searchQuery,
                         filters: effectiveFilters,
                         properties: props,
-                        sortProperty: _sortProperty,
-                        sortDesc: _sortDesc,
+                        sortProperty: sortProperty,
+                        sortDesc: sortDesc,
                         limit: 100,
                         after: cursor);
+                    if (generation != _loadGeneration) return;
                     allRecords.AddRange(resp.Results);
                     total = resp.Total > 0 ? resp.Total : allRecords.Count;
                     cursor = resp.Paging?.Next?.After;
                     if (string.IsNullOrEmpty(cursor)) break;
                 }
 
+                if (generation != _loadGeneration) return;
                 _records = allRecords;
                 _total = total;
                 _nextAfter = null;
@@ -319,14 +334,15 @@ else
             else
             {
                 var resp = await Api.SearchObjectsAsync(
-                    _meta.ObjectTypeId,
-                    query: _searchQuery,
+                    objectTypeId,
+                    query: searchQuery,
                     filters: effectiveFilters,
                     properties: props,
-                    sortProperty: _sortProperty,
-                    sortDesc: _sortDesc,
+                    sortProperty: sortProperty,
+                    sortDesc: sortDesc,
                     limit: 100,
-                    after: _currentAfter);
+                    after: currentAfter);
+                if (generation != _loadGeneration) return;
                 _records = resp.Results;
                 _total = resp.Total > 0 ? resp.Total : resp.Results.Count;
                 _nextAfter = resp.Paging?.Next?.After;
@@ -334,8 +350,11 @@ else
         }
         finally
         {
-            _loading = false;
-            StateHasChanged();
+            if (generation == _loadGeneration)
+            {
+                _loading = false;
+                StateHasChanged();
+            }
         }
     }
 

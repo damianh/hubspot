@@ -411,6 +411,8 @@ else
             .ThenBy(p => p.Label)
             .Take(24);
 
+    private int _loadGeneration;
+
     protected override async Task OnParametersSetAsync()
     {
         await State.EnsureInitializedAsync();
@@ -419,42 +421,60 @@ else
 
     private async Task LoadRecordAsync()
     {
+        var generation = ++_loadGeneration;
+        var objectTypeId = ObjectTypeId;
+        var recordId = RecordId;
+
         _loading = true;
         _dirtyValues.Clear();
+        _meta = State.GetObjectType(objectTypeId);
+        _record = null;
+        _associationsByType.Clear();
+        _activities.Clear();
         StateHasChanged();
         try
         {
-            _meta = State.GetObjectType(ObjectTypeId);
-            var propNames = _meta?.Properties.Select(p => p.Name).Take(40).ToList();
-            _record = await Api.GetObjectAsync(ObjectTypeId, RecordId, propNames, withHistory: true);
+            var meta = _meta;
+            var propNames = meta?.Properties.Select(p => p.Name).ToList();
+            var record = await Api.GetObjectAsync(objectTypeId, recordId, propNames, withHistory: true);
+            if (generation != _loadGeneration) return;
 
-            _associationsByType.Clear();
-            _activities.Clear();
+            var associationsByType = new Dictionary<string, List<LinkedAssocVm>>();
+            var activities = new List<ActivityVm>();
 
-            if (_record is not null && _meta is not null)
+            if (record is not null && meta is not null)
             {
-                foreach (var target in AssociationTargetTypes)
+                var targetTypes = State.Metadata.ObjectTypes
+                    .Where(o => (o.ObjectTypeId is "0-1" or "0-2" or "0-3" or "0-5" || o.IsCustom) &&
+                                !string.Equals(o.ObjectTypeId, meta.ObjectTypeId, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (var target in targetTypes)
                 {
-                    var assocs = await Api.GetAssociationsAsync(_meta.ObjectTypeId, _record.Id, target.ObjectTypeId);
+                    var assocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, target.ObjectTypeId);
+                    if (generation != _loadGeneration) return;
                     var items = new List<LinkedAssocVm>();
                     foreach (var a in assocs)
                     {
                         var targetId = a.ToObjectId.ToString();
                         var targetRec = await Api.GetObjectAsync(target.ObjectTypeId, targetId);
+                        if (generation != _loadGeneration) return;
                         var name = targetRec is not null ? State.GetRecordDisplayName(target, targetRec) : $"{target.SingularLabel} #{targetId}";
                         var labels = a.AssociationTypes.Where(t => !string.IsNullOrWhiteSpace(t.Label)).Select(t => t.Label!).Distinct().ToList();
                         items.Add(new LinkedAssocVm(targetId, name, labels));
                     }
-                    _associationsByType[target.ObjectTypeId] = items;
+                    associationsByType[target.ObjectTypeId] = items;
                 }
 
                 // Load engagements (notes, emails, calls, tasks, meetings)
                 foreach (var (engType, kindLabel) in new[] { ("notes", "Note"), ("emails", "Email"), ("calls", "Call"), ("tasks", "Task"), ("meetings", "Meeting") })
                 {
-                    var engAssocs = await Api.GetAssociationsAsync(_meta.ObjectTypeId, _record.Id, engType);
+                    var engAssocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, engType);
+                    if (generation != _loadGeneration) return;
                     foreach (var ea in engAssocs)
                     {
                         var engRec = await Api.GetObjectAsync(engType, ea.ToObjectId.ToString());
+                        if (generation != _loadGeneration) return;
                         if (engRec is null) continue;
                         var title = engRec.Properties.GetValueOrDefault("hs_task_subject")
                             ?? engRec.Properties.GetValueOrDefault("hs_email_subject")
@@ -467,16 +487,31 @@ else
                             ?? engRec.Properties.GetValueOrDefault("hs_task_body")
                             ?? engRec.Properties.GetValueOrDefault("hs_meeting_body")
                             ?? string.Empty;
-                        _activities.Add(new ActivityVm(kindLabel, title, body, engRec.CreatedAt ?? DateTimeOffset.UtcNow));
+                        activities.Add(new ActivityVm(kindLabel, title, body, engRec.CreatedAt ?? DateTimeOffset.UtcNow));
                     }
                 }
-                _activities.Sort((a, b) => b.Timestamp.CompareTo(a.Timestamp));
+                activities.Sort((a, b) => b.Timestamp.CompareTo(a.Timestamp));
             }
+
+            if (generation != _loadGeneration) return;
+
+            _meta = meta;
+            _record = record;
+            _associationsByType.Clear();
+            foreach (var kv in associationsByType)
+            {
+                _associationsByType[kv.Key] = kv.Value;
+            }
+            _activities.Clear();
+            _activities.AddRange(activities);
         }
         finally
         {
-            _loading = false;
-            StateHasChanged();
+            if (generation == _loadGeneration)
+            {
+                _loading = false;
+                StateHasChanged();
+            }
         }
     }
 

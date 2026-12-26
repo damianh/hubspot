@@ -156,6 +156,7 @@
     private List<ListSummaryDto> _lists = [];
     private ListSummaryDto? _selected;
     private List<string> _memberIds = [];
+    private int _membershipLoadGeneration;
     private string _addMemberId = string.Empty;
 
     private bool _showCreate;
@@ -188,8 +189,16 @@
 
     private async Task SelectListAsync(ListSummaryDto list)
     {
+        var generation = ++_membershipLoadGeneration;
         _selected = list;
-        _memberIds = await Api.GetListMembershipsAsync(list.ListId);
+        _memberIds = [];
+        StateHasChanged();
+
+        var members = await Api.GetListMembershipsAsync(list.ListId);
+        if (generation == _membershipLoadGeneration && _selected?.ListId == list.ListId)
+        {
+            _memberIds = members;
+        }
     }
 
     private async Task CreateListAsync()
