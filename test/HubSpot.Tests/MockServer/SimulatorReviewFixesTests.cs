@@ -1217,4 +1217,38 @@ public class SimulatorReviewFixesTests
         server.Workflows.GetExecutions().Count(e => e.WorkflowId == "wf-single-enroll-race").ShouldBe(1);
         server.Outbox.GetEmails().Count(e => e.Subject == "welcome-once").ShouldBe(1);
     }
+
+    [Fact]
+    public async Task DeleteWorkflow_cancels_waiting_delay_executions_and_prevents_overdue_rescheduling()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Id = "wf-delete-while-waiting",
+            Name = "Delayed workflow to delete",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["record.created"] },
+            Actions =
+            [
+                new WorkflowAction { Type = "DELAY", DelaySeconds = 1 },
+                new WorkflowAction { Type = "SEND_EMAIL", Subject = "deleted-workflow-email" }
+            ]
+        });
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "cancel@example.com" });
+        var exec = server.Workflows.GetExecutions("wf-delete-while-waiting").Single();
+        exec.Status.ShouldBe("WaitingDelay");
+        exec.ResumeAt.ShouldNotBeNull();
+
+        server.Workflows.DeleteWorkflow("wf-delete-while-waiting").ShouldBeTrue();
+
+        var afterDelete = server.Workflows.GetExecutions("wf-delete-while-waiting").Single();
+        afterDelete.Status.ShouldBe("Cancelled");
+        afterDelete.ResumeAt.ShouldBeNull();
+
+        server.Clock.Advance(TimeSpan.FromSeconds(10));
+        server.Workflows.ProcessDueDelays().ShouldBe(0);
+        server.Outbox.GetEmails().ShouldBeEmpty();
+    }
 }

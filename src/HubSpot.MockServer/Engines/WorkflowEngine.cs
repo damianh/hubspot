@@ -166,7 +166,26 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         lock (_lock)
         {
             _enrolledRecords.Remove(id);
-            return _workflows.Remove(id);
+            var removed = _workflows.Remove(id);
+            if (removed)
+            {
+                var now = _clock.GetUtcNow();
+                foreach (var exec in _executions)
+                {
+                    if (string.Equals(exec.WorkflowId, id, StringComparison.Ordinal) &&
+                        string.Equals(exec.Status, "WaitingDelay", StringComparison.Ordinal))
+                    {
+                        exec.Status = "Cancelled";
+                        exec.ResumeAt = null;
+                        exec.PendingFrames.Clear();
+                        exec.CompletedAt = now;
+                    }
+                }
+
+                ScheduleNextDelayLocked();
+            }
+
+            return removed;
         }
     }
 
@@ -271,6 +290,10 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
                 if (!_workflows.TryGetValue(exec.WorkflowId, out var wf))
                 {
+                    exec.Status = "Cancelled";
+                    exec.ResumeAt = null;
+                    exec.PendingFrames.Clear();
+                    exec.CompletedAt = now;
                     continue;
                 }
 
