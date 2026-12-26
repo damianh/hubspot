@@ -94,12 +94,18 @@
 
     public void Dispose() => State.OnChanged -= HandleStateChanged;
 
+    private int _searchGeneration;
+
     private async Task HandleSearchInput(ChangeEventArgs e)
     {
-        _query = e.Value?.ToString() ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(_query) || _query.Length < 2)
+        var query = e.Value?.ToString() ?? string.Empty;
+        _query = query;
+        var generation = ++_searchGeneration;
+
+        if (string.IsNullOrWhiteSpace(query) || query.Length < 2)
         {
             _hits.Clear();
+            _searching = false;
             return;
         }
 
@@ -111,9 +117,11 @@
             var results = new List<SearchHit>();
             foreach (var otId in targets)
             {
+                if (generation != _searchGeneration) return;
                 var meta = State.GetObjectType(otId);
                 if (meta is null) continue;
-                var resp = await Api.SearchObjectsAsync(otId, query: _query, limit: 4);
+                var resp = await Api.SearchObjectsAsync(otId, query: query, limit: 4);
+                if (generation != _searchGeneration) return;
                 foreach (var rec in resp.Results)
                 {
                     results.Add(new SearchHit(
@@ -127,19 +135,28 @@
                         meta.SingularLabel));
                 }
             }
-            _hits = results;
+
+            if (generation == _searchGeneration)
+            {
+                _hits = results;
+            }
         }
         finally
         {
-            _searching = false;
+            if (generation == _searchGeneration)
+            {
+                _searching = false;
+            }
         }
     }
 
     private void JumpTo(SearchHit hit)
     {
+        _searchGeneration++;
         _searchFocused = false;
         _query = string.Empty;
         _hits.Clear();
+        _searching = false;
         Nav.NavigateTo($"/objects/{hit.ObjectTypeId}/{hit.RecordId}");
     }
 

@@ -50,8 +50,10 @@ window.hubSpotExtHost = {
                         })
                     }).catch(() => {});
                 } else if (msg.kind === 'action') {
-                    if (msg.action === 'openIframeModal' && msg.payload?.onCloseCallbackId) {
-                        this._activeIframeCallback = { instanceId, handlerId: msg.payload.onCloseCallbackId };
+                    if (msg.action === 'openIframeModal') {
+                        this._activeIframeCallback = msg.payload?.onCloseCallbackId
+                            ? { instanceId, handlerId: msg.payload.onCloseCallbackId }
+                            : null;
                     }
                     await dotNetRef.invokeMethodAsync('OnExtensionAction', msg.action, JSON.stringify(msg.payload || {}));
                 } else if (msg.kind === 'rpc') {
@@ -130,7 +132,9 @@ window.hubSpotExtHost = {
             const activeIframe = document.getElementById('hs-sim-iframe-modal');
             if (!activeIframe || ev.source !== activeIframe.contentWindow) return;
 
-            if (activeIframe.hasAttribute('srcdoc')) {
+            const sandbox = activeIframe.getAttribute('sandbox') || '';
+            const hasOpaqueOrigin = activeIframe.hasAttribute('srcdoc') || !sandbox.split(/\s+/).includes('allow-same-origin');
+            if (hasOpaqueOrigin) {
                 if (ev.origin !== 'null') return;
             } else {
                 const srcAttr = activeIframe.getAttribute('src');
@@ -155,6 +159,14 @@ window.hubSpotExtHost = {
                 window.dispatchEvent(new CustomEvent('hs-iframe-modal-close', { detail: data }));
             }
         });
+    },
+
+    notifyIframeManualClose: function () {
+        if (this._activeIframeCallback) {
+            const { instanceId, handlerId } = this._activeIframeCallback;
+            this._activeIframeCallback = null;
+            this.invokeHandler(instanceId, handlerId, JSON.stringify({ action: 'CANCEL' }));
+        }
     },
 
     registerIframeCloseBridge: function (dotNetRef) {

@@ -245,7 +245,7 @@ public static class HubSpotSimulatorExtensions
 
         // Apply optional startup seed preset or JSON snapshot file
         var options = app.Services.GetRequiredService<HubSpotSimulatorOptions>();
-        if (!string.IsNullOrWhiteSpace(options.SeedFilePath) && File.Exists(options.SeedFilePath))
+        if (!string.IsNullOrWhiteSpace(options.SeedFilePath))
         {
             var portal = app.Services.GetRequiredService<PortalState>();
             portal.ImportJson(File.ReadAllText(options.SeedFilePath));

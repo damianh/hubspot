@@ -76,13 +76,15 @@ public sealed class WorkflowExecutionLogEntry
     public DateTimeOffset? CompletedAt { get; set; }
 }
 
-public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotParticipant
+public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotParticipant, IDisposable
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<string, WorkflowDefinition> _workflows = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<string>> _enrolledRecords = new(StringComparer.Ordinal);
     private readonly List<WorkflowExecutionLogEntry> _executions = [];
     private long _nextWorkflowId = 1;
+    private Timer? _delayTimer;
+    private bool _disposed;
 
     private readonly ObjectTypeRegistry _registry;
     private readonly CrmRecordStore _records;
@@ -119,6 +121,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         _httpClientFactory = httpClientFactory;
 
         _clock.ClockAdvanced += OnClockAdvanced;
+        _clock.ClockUnfrozen += OnClockUnfrozen;
     }
 
     public int Order => 30;
@@ -214,11 +217,6 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
         foreach (var wf in candidates)
         {
-            if (!context.TryMarkRuleExecution(domainEvent.ObjectTypeId, domainEvent.RecordId, $"wf:{wf.Id}"))
-            {
-                continue;
-            }
-
             if (!wf.AllowReEnrollment)
             {
                 lock (_lock)
@@ -232,6 +230,11 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
             var predicate = _filterCompiler.CompilePredicate(wf.ObjectTypeId, wf.Trigger.FilterGroups);
             if (!predicate(record))
+            {
+                continue;
+            }
+
+            if (!context.TryMarkRuleExecution(domainEvent.ObjectTypeId, domainEvent.RecordId, $"wf:{wf.Id}"))
             {
                 continue;
             }
@@ -286,10 +289,89 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
             RunFrames(wf, exec, frames, exec.CorrelationId ?? Guid.NewGuid().ToString("N"), causationId: null, exec.Depth);
         }
 
+        lock (_lock)
+        {
+            ScheduleNextDelayLocked();
+        }
+
         return due.Count;
     }
 
     private void OnClockAdvanced(DateTimeOffset newNow) => ProcessDueDelays();
+
+    private void OnClockUnfrozen() => ProcessDueDelays();
+
+    private void ScheduleNextDelayLocked()
+    {
+        if (_disposed || _clock.IsFrozen)
+        {
+            _delayTimer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            return;
+        }
+
+        DateTimeOffset? earliest = null;
+        foreach (var exec in _executions)
+        {
+            if (exec.Status == "WaitingDelay" && exec.ResumeAt.HasValue)
+            {
+                if (!earliest.HasValue || exec.ResumeAt.Value < earliest.Value)
+                {
+                    earliest = exec.ResumeAt.Value;
+                }
+            }
+        }
+
+        if (!earliest.HasValue)
+        {
+            _delayTimer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            return;
+        }
+
+        var remaining = earliest.Value - _clock.GetUtcNow();
+        if (remaining < TimeSpan.Zero)
+        {
+            remaining = TimeSpan.Zero;
+        }
+        else if (remaining > TimeSpan.FromMilliseconds(int.MaxValue - 1))
+        {
+            remaining = TimeSpan.FromMilliseconds(int.MaxValue - 1);
+        }
+
+        if (_delayTimer is null)
+        {
+            _delayTimer = new Timer(_ =>
+            {
+                try
+                {
+                    if (!_disposed && !_clock.IsFrozen)
+                    {
+                        ProcessDueDelays();
+                    }
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+            }, null, remaining, Timeout.InfiniteTimeSpan);
+        }
+        else
+        {
+            _delayTimer.Change(remaining, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _delayTimer?.Dispose();
+            _delayTimer = null;
+        }
+
+        _clock.ClockAdvanced -= OnClockAdvanced;
+        _clock.ClockUnfrozen -= OnClockUnfrozen;
+    }
 
     private WorkflowExecutionLogEntry ExecuteWorkflow(
         WorkflowDefinition wf,
@@ -389,6 +471,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                                 execution.Status = "WaitingDelay";
                                 execution.ResumeAt = _clock.GetUtcNow().AddSeconds(Math.Max(1, action.DelaySeconds));
                                 execution.StepsExecuted.Add($"DELAY({action.DelaySeconds}s -> resume {execution.ResumeAt:O})");
+                                ScheduleNextDelayLocked();
                             }
                             return;
 
@@ -491,12 +574,20 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
 
                                 if (action.AssociateWithEnrolled)
                                 {
-                                    _associations.CreateByStringType(
+                                    var assocTypeId = _associations.ResolveTypeId(
+                                        wf.ObjectTypeId,
+                                        targetType,
+                                        $"{wf.ObjectTypeId}_to_{targetType}");
+                                    _commandBus.CreateAssociation(
                                         wf.ObjectTypeId,
                                         execution.RecordId,
                                         targetType,
                                         createdResult.Value.Id,
-                                        $"{wf.ObjectTypeId}_to_{targetType}");
+                                        assocTypeId,
+                                        attribution: attribution,
+                                        correlationId: correlationId,
+                                        causationId: causationId,
+                                        depth: depth);
                                 }
                                 execution.StepsExecuted.Add($"{actionType}({targetType}:{createdResult.Value.Id})");
                                 break;
@@ -725,6 +816,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
             }
 
             _executions.AddRange(data.Executions);
+            ScheduleNextDelayLocked();
         }
     }
 
@@ -736,6 +828,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
             _enrolledRecords.Clear();
             _executions.Clear();
             _nextWorkflowId = 1;
+            ScheduleNextDelayLocked();
         }
     }
 }

@@ -145,8 +145,9 @@ else
                 _ => ""
             };
             var btnSize = GetString(props, "size") is "xs" or "sm" ? "hs-btn-sm" : "";
+            var btnDisabled = GetBool(props, "disabled");
             var clickId = GetString(events, "onClick");
-            <button type="button" class="hs-btn @btnVariant @btnSize" @onclick="() => InvokeAsync(clickId, null)">
+            <button type="button" class="hs-btn @btnVariant @btnSize" disabled="@btnDisabled" @onclick="() => InvokeAsync(clickId, null)">
                 @foreach (var child in children)
                 {
                     <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
@@ -262,6 +263,11 @@ else
         el.ValueKind == JsonValueKind.Object && el.TryGetProperty(prop, out var v) && v.ValueKind == JsonValueKind.String
             ? v.GetString()
             : null;
+
+    private static bool GetBool(JsonElement el, string prop) =>
+        el.ValueKind == JsonValueKind.Object &&
+        el.TryGetProperty(prop, out var v) &&
+        v.ValueKind == JsonValueKind.True;
 
     private static string MapGap(string? gap) => gap switch
     {

@@ -827,4 +827,311 @@ public class SimulatorReviewFixesTests
         var receivedCookie = JsonDocument.Parse(body.GetProperty("body").GetString()!).RootElement.GetProperty("cookie").GetString();
         receivedCookie.ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task Workflow_chained_enrollment_succeeds_after_earlier_workflow_mutates_record()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        // Register workflow B FIRST (requires tier == "gold")
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "Gold Welcome",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger
+            {
+                EventTypes = ["record.created", "record.propertyChanged"],
+                FilterGroups = [new QueryFilterGroup([new QueryFilter("jobtitle", "EQ", "Gold")])]
+            },
+            Actions = [new WorkflowAction { Type = "SET_PROPERTY", PropertyName = "city", Value = "VipCity" }]
+        });
+
+        // Register workflow A SECOND (upgrades jobtitle to "Gold" on record.created)
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "Promote To Gold",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["record.created"] },
+            Actions = [new WorkflowAction { Type = "SET_PROPERTY", PropertyName = "jobtitle", Value = "Gold" }]
+        });
+
+        var contact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "chain@example.com",
+            ["jobtitle"] = "Silver"
+        }).Value!;
+
+        var updated = server.Records.TryGet("0-1", contact.Id)!;
+        updated.Properties["jobtitle"].ShouldBe("Gold");
+        updated.Properties["city"].ShouldBe("VipCity");
+    }
+
+    [Fact]
+    public async Task Workflow_delay_resumes_automatically_when_clock_is_unfrozen()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "RealTime Delay",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["record.created"] },
+            Actions =
+            [
+                new WorkflowAction { Type = "DELAY", DelaySeconds = 1 },
+                new WorkflowAction { Type = "SET_PROPERTY", PropertyName = "city", Value = "Resumed" }
+            ]
+        });
+
+        var contact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "realtime@example.com"
+        }).Value!;
+
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+        while (DateTimeOffset.UtcNow < deadline &&
+               server.Records.TryGet("0-1", contact.Id)?.Properties.GetValueOrDefault("city") != "Resumed")
+        {
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
+
+        server.Records.TryGet("0-1", contact.Id)!.Properties.GetValueOrDefault("city").ShouldBe("Resumed");
+    }
+
+    [Fact]
+    public async Task Workflow_create_task_association_runs_through_CommandBus_and_updates_rollups()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        server.Registry.CreateProperty(
+            "0-1",
+            "task_count",
+            "Task Count",
+            "number",
+            "calculation_rollup",
+            calculated: true,
+            rollup: new RollupConfig
+            {
+                TargetObjectType = "0-27",
+                TargetProperty = "hs_object_id",
+                Aggregation = "COUNT"
+            });
+
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "Auto Create Task",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["record.created"] },
+            Actions =
+            [
+                new WorkflowAction
+                {
+                    Type = "CREATE_TASK",
+                    AssociateWithEnrolled = true,
+                    Properties = new Dictionary<string, string?> { ["hs_task_subject"] = "Follow up" }
+                }
+            ]
+        });
+
+        var contact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "task-rollup@example.com"
+        }).Value!;
+
+        server.Records.TryGet("0-1", contact.Id)!.Properties.GetValueOrDefault("task_count").ShouldBe("1");
+    }
+
+    [Fact]
+    public async Task Missing_SeedFilePath_throws_FileNotFoundException_instead_of_silently_falling_back()
+    {
+        var missingPath = Path.Combine(Path.GetTempPath(), $"missing-seed-{Guid.NewGuid():N}.json");
+        await Should.ThrowAsync<FileNotFoundException>(async () =>
+        {
+            await using var _ = await HubSpotMockServer.StartNew(opts =>
+            {
+                opts.SeedFilePath = missingPath;
+                opts.SeedPreset = "saas-crm";
+            });
+        });
+    }
+
+    [Fact]
+    public async Task FilterCompiler_comparison_operators_do_not_match_missing_properties()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var withAmount = server.Commands.CreateRecord("0-3", new Dictionary<string, string?>
+        {
+            ["dealname"] = "With Amount",
+            ["amount"] = "50"
+        }).Value!.Id;
+        var withoutAmount = server.Commands.CreateRecord("0-3", new Dictionary<string, string?>
+        {
+            ["dealname"] = "No Amount"
+        }).Value!.Id;
+
+        foreach (var op in new[] { "LT", "LTE" })
+        {
+            var resp = await http.PostAsJsonAsync("/crm/v3/objects/deals/search", new
+            {
+                filterGroups = new[]
+                {
+                    new
+                    {
+                        filters = new[]
+                        {
+                            new { propertyName = "amount", @operator = op, value = "100" }
+                        }
+                    }
+                }
+            }, TestContext.Current.CancellationToken);
+            resp.EnsureSuccessStatusCode();
+            var ids = (await resp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+                .GetProperty("results").EnumerateArray().Select(r => r.GetProperty("id").GetString()!).ToList();
+
+            ids.ShouldContain(withAmount);
+            ids.ShouldNotContain(withoutAmount);
+        }
+    }
+
+    [Fact]
+    public async Task ObjectTypeRegistry_avoids_stage_id_collision_cross_type_pipeline_lookup_and_enforces_min_max_value()
+    {
+        await using var server = await HubSpotMockServer.StartNew(opts => opts.StrictValidation = true);
+
+        // Creating a new stage on seeded ticket pipeline ("0" has stages "1".."4") must not collide
+        var newStage = server.Registry.CreateStage("0-5", "0", "Escalated", 5);
+        newStage.ShouldNotBeNull();
+        new[] { "1", "2", "3", "4" }.ShouldNotContain(newStage.Id);
+
+        // Looking up deals' "default" pipeline under "tickets" must return null, not mutate deals
+        server.Registry.GetPipeline("tickets", "default").ShouldBeNull();
+
+        // MIN_VALUE and MAX_VALUE custom validation rules must be enforced
+        server.Registry.CreateProperty("0-3", "discount_pct", "Discount %", "number", "number");
+        server.Registry.CreateValidationRule("0-3", "discount_pct", "MIN_VALUE", "0", "Must be >= 0");
+        server.Registry.CreateValidationRule("0-3", "discount_pct", "MAX_VALUE", "100", "Must be <= 100");
+
+        server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Low", ["discount_pct"] = "-5" }).IsSuccess.ShouldBeFalse();
+        server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "High", ["discount_pct"] = "150" }).IsSuccess.ShouldBeFalse();
+        server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Valid", ["discount_pct"] = "25" }).IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task PropertyValidationRepository_snapshot_preserves_validation_rules()
+    {
+        await using var source = await HubSpotMockServer.StartNew();
+        using var srcHttp = new HttpClient { BaseAddress = source.Uri };
+
+        var putResp = await srcHttp.PutAsJsonAsync("/crm/v3/property-validations/contacts/email/rule-type/REGEX", new
+        {
+            ruleArguments = new[] { ".*@example\\.com$" }
+        }, TestContext.Current.CancellationToken);
+        putResp.EnsureSuccessStatusCode();
+
+        var snapshot = source.Portal.ExportJson();
+
+        await using var target = await HubSpotMockServer.StartNew();
+        target.Portal.ImportJson(snapshot);
+        using var tgtHttp = new HttpClient { BaseAddress = target.Uri };
+
+        var getResp = await tgtHttp.GetAsync("/crm/v3/property-validations/contacts/email/rule-type/REGEX", TestContext.Current.CancellationToken);
+        getResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task AssociationGraph_ResolveTypeId_scopes_label_lookup_to_object_pair()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        // Deal -> Company "Primary" must resolve to type 5, not Contact -> Company type 1
+        server.Associations.ResolveTypeId("0-3", "0-2", "Primary").ShouldBe(5);
+        server.Associations.ResolveTypeId("0-1", "0-2", "Primary").ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task WebhookDeliveryService_updates_attemptNumber_in_payload_on_retry_and_replay()
+    {
+        var receivedAttemptNumbers = new List<int>();
+        var receiverBuilder = WebApplication.CreateBuilder();
+        receiverBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var receiver = receiverBuilder.Build();
+        receiver.MapPost("/hook", async (HttpContext ctx) =>
+        {
+            using var reader = new StreamReader(ctx.Request.Body);
+            var body = await reader.ReadToEndAsync();
+            var doc = JsonDocument.Parse(body);
+            var attempt = doc.RootElement[0].GetProperty("attemptNumber").GetInt32();
+            lock (receivedAttemptNumbers)
+            {
+                receivedAttemptNumbers.Add(attempt);
+                if (receivedAttemptNumbers.Count == 1)
+                {
+                    return Results.StatusCode(500);
+                }
+            }
+
+            return Results.Ok();
+        });
+        await receiver.StartAsync(TestContext.Current.CancellationToken);
+        var hookUrl = $"{receiver.Urls.First()}/hook";
+
+        await using var server = await HubSpotMockServer.StartNew(opts =>
+        {
+            opts.WebhookMaxRetryAttempts = 2;
+            opts.WebhookRetryBaseDelay = TimeSpan.FromMilliseconds(10);
+        });
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        (await http.PutAsJsonAsync("/webhooks/v3/777/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+        (await http.PostAsJsonAsync("/webhooks/v3/777/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+            .EnsureSuccessStatusCode();
+
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "retry@example.com" });
+
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            lock (receivedAttemptNumbers)
+            {
+                if (receivedAttemptNumbers.Count >= 2) break;
+            }
+            await Task.Delay(25, TestContext.Current.CancellationToken);
+        }
+
+        List<int> retryAttempts;
+        lock (receivedAttemptNumbers) retryAttempts = [.. receivedAttemptNumbers];
+        retryAttempts.ShouldBe([0, 1]);
+
+        var deliveries = server.Outbox.GetWebhookDeliveries();
+        var secondDelivery = deliveries.First(d => d.AttemptNumber == 1);
+        var replayResp = await http.PostAsync($"/_sim/webhooks/deliveries/{secondDelivery.DeliveryId}/replay", content: null, TestContext.Current.CancellationToken);
+        replayResp.EnsureSuccessStatusCode();
+
+        List<int> allAttempts;
+        lock (receivedAttemptNumbers) allAttempts = [.. receivedAttemptNumbers];
+        allAttempts.ShouldBe([0, 1, 2]);
+    }
+
+    [Fact]
+    public async Task SimulatorHostBuilder_respects_urls_argument_without_overwriting_with_default_port()
+    {
+        await using var app = SimulatorHostBuilder.BuildSimulatorApp(["--urls", "http://127.0.0.1:0"]);
+        await app.StartAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            app.Urls.ShouldContain(u => u.StartsWith("http://127.0.0.1:", StringComparison.OrdinalIgnoreCase));
+            app.Urls.ShouldNotContain("http://0.0.0.0:8080");
+        }
+        finally
+        {
+            await app.StopAsync(TestContext.Current.CancellationToken);
+        }
+    }
 }

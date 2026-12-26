@@ -105,18 +105,24 @@
             else if (_meta.ObjectTypeId == "0-3") priority.AddRange(["dealname", "amount", "closedate", "dealtype"]);
             else if (_meta.ObjectTypeId == "0-5") priority.AddRange(["subject", "content", "hs_ticket_priority"]);
 
-            return _meta.Properties
+            var requiredNames = new HashSet<string>(_meta.RequiredProperties, StringComparer.OrdinalIgnoreCase);
+            var candidates = _meta.Properties
                 .Where(p => !p.ReadOnlyValue && !p.Calculated &&
                             !string.Equals(p.Name, _meta.PipelinePropertyName, StringComparison.OrdinalIgnoreCase) &&
                             !string.Equals(p.Name, _meta.StagePropertyName, StringComparison.OrdinalIgnoreCase) &&
                             !p.Name.StartsWith("hs_object_", StringComparison.OrdinalIgnoreCase) &&
-                            (!p.Name.EndsWith("date", StringComparison.OrdinalIgnoreCase) || priority.Contains(p.Name, StringComparer.OrdinalIgnoreCase)))
-                .OrderBy(p =>
+                            (requiredNames.Contains(p.Name) || !p.Name.EndsWith("date", StringComparison.OrdinalIgnoreCase) || priority.Contains(p.Name, StringComparer.OrdinalIgnoreCase)))
+                .OrderBy(p => requiredNames.Contains(p.Name) ? 0 : 1)
+                .ThenBy(p =>
                 {
                     var idx = priority.FindIndex(x => string.Equals(x, p.Name, StringComparison.OrdinalIgnoreCase));
                     return idx >= 0 ? idx : 100;
                 })
-                .Take(10);
+                .ToList();
+
+            var required = candidates.Where(p => requiredNames.Contains(p.Name)).ToList();
+            var optionalLimit = Math.Max(0, 10 - required.Count);
+            return required.Concat(candidates.Where(p => !requiredNames.Contains(p.Name)).Take(optionalLimit));
         }
     }
 

@@ -77,6 +77,19 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
         }
 
         map[pipeline.Id] = pipeline;
+        AdvanceNextStageIdLocked(pipeline.Stages);
+    }
+
+    private void AdvanceNextStageIdLocked(IEnumerable<PipelineStageMetadata> stages)
+    {
+        foreach (var stage in stages)
+        {
+            if (int.TryParse(stage.Id, NumberStyles.Integer, CultureInfo.InvariantCulture, out var numericId) &&
+                numericId >= _nextStageId)
+            {
+                _nextStageId = numericId + 1;
+            }
+        }
     }
 
     private bool HasConflictingAliasLocked(string? alias, string? excludeObjectTypeId = null)
@@ -867,20 +880,9 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
     private PipelineMetadata? GetPipelineInternal(string objectTypeOrAlias, string pipelineId)
     {
         var id = ResolveOrFallback(objectTypeOrAlias);
-        if (_pipelines.TryGetValue(id, out var map) && map.TryGetValue(pipelineId, out var pipeline))
-        {
-            return pipeline;
-        }
-
-        foreach (var candidateMap in _pipelines.Values)
-        {
-            if (candidateMap.TryGetValue(pipelineId, out var found))
-            {
-                return found;
-            }
-        }
-
-        return null;
+        return _pipelines.TryGetValue(id, out var map) && map.TryGetValue(pipelineId, out var pipeline)
+            ? pipeline
+            : null;
     }
 
     // --- Schema Association Definitions ---
@@ -1166,6 +1168,26 @@ public sealed class ObjectTypeRegistry : ISnapshotParticipant
 
             case "MAX_LENGTH":
                 if (int.TryParse(rule.Pattern, out var maxLen) && value.Length > maxLen)
+                {
+                    errors.Add(new PropertyValidationError(propName, "INVALID_FORMAT", rule.Message));
+                }
+
+                break;
+
+            case "MIN_VALUE":
+                if (decimal.TryParse(rule.Pattern, NumberStyles.Any, CultureInfo.InvariantCulture, out var minValue) &&
+                    decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var actualMin) &&
+                    actualMin < minValue)
+                {
+                    errors.Add(new PropertyValidationError(propName, "INVALID_FORMAT", rule.Message));
+                }
+
+                break;
+
+            case "MAX_VALUE":
+                if (decimal.TryParse(rule.Pattern, NumberStyles.Any, CultureInfo.InvariantCulture, out var maxValue) &&
+                    decimal.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out var actualMax) &&
+                    actualMax > maxValue)
                 {
                     errors.Add(new PropertyValidationError(propName, "INVALID_FORMAT", rule.Message));
                 }

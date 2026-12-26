@@ -12,6 +12,7 @@ public sealed class SimulatorClock : TimeProvider
         _baseProvider = baseProvider ?? System;
 
     public event Action<DateTimeOffset>? ClockAdvanced;
+    public event Action? ClockUnfrozen;
 
     public bool IsFrozen
     {
@@ -64,8 +65,10 @@ public sealed class SimulatorClock : TimeProvider
     public DateTimeOffset Unfreeze()
     {
         DateTimeOffset now;
+        bool wasFrozen;
         lock (_lock)
         {
+            wasFrozen = _frozen;
             if (_frozen)
             {
                 _offset = _frozenAt - _baseProvider.GetUtcNow();
@@ -73,6 +76,11 @@ public sealed class SimulatorClock : TimeProvider
             }
 
             now = _baseProvider.GetUtcNow() + _offset;
+        }
+
+        if (wasFrozen)
+        {
+            ClockUnfrozen?.Invoke();
         }
 
         return now;
@@ -134,6 +142,11 @@ public sealed class SimulatorClock : TimeProvider
                 _offset = utcNow - _baseProvider.GetUtcNow();
             }
         }
+
+        if (!frozen)
+        {
+            ClockUnfrozen?.Invoke();
+        }
     }
 
     public void Reset()
@@ -144,5 +157,7 @@ public sealed class SimulatorClock : TimeProvider
             _frozenAt = default;
             _offset = TimeSpan.Zero;
         }
+
+        ClockUnfrozen?.Invoke();
     }
 }

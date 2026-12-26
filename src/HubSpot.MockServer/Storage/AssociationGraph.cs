@@ -236,8 +236,11 @@ public sealed class AssociationGraph : ISnapshotParticipant
             var toTypeId = _registry.ResolveOrFallback(toObjectType);
 
             var byName = _standardTypes.Values.Concat(_customTypes.Values)
-                .FirstOrDefault(t => string.Equals(t.Name, associationTypeIdOrName, StringComparison.OrdinalIgnoreCase) ||
-                                     string.Equals(t.Label, associationTypeIdOrName, StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefault(t =>
+                    string.Equals(t.FromObjectTypeId, fromTypeId, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(t.ToObjectTypeId, toTypeId, StringComparison.OrdinalIgnoreCase) &&
+                    (string.Equals(t.Name, associationTypeIdOrName, StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(t.Label, associationTypeIdOrName, StringComparison.OrdinalIgnoreCase)));
             if (byName is not null)
             {
                 return byName.TypeId;

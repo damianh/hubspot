@@ -4,16 +4,16 @@
 
 @if (State.ActiveIframeModal is { } modal)
 {
-    <div class="hs-backdrop center" @onclick="Close">
+    <div class="hs-backdrop center" @onclick="CloseAsync">
         <div class="hs-modal" style="width: @(Math.Min(modal.Width + 32, 960))px; max-width: 94vw;" @onclick:stopPropagation="true">
             <div class="hs-modal-header">
                 <span>@modal.Title</span>
-                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color: #fff;" @onclick="Close">✕</button>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color: #fff;" @onclick="CloseAsync">✕</button>
             </div>
             <div style="padding: 0; background: #fff;">
                 <iframe id="hs-sim-iframe-modal"
                         title="@modal.Title"
-                        sandbox="allow-scripts allow-forms allow-same-origin"
+                        sandbox="allow-scripts allow-forms"
                         src="@modal.Uri"
                         style="width: 100%; height: @(modal.Height)px; border: 0; display: block;"></iframe>
             </div>
@@ -21,7 +21,7 @@
                 <span class="hs-muted" style="font-size: 11px; margin-right: auto;">
                     Sandboxed &lt;iframe&gt; opened via <code>actions.openIframeModal()</code> — listens for <code>postMessage(&#123; action: "DONE" | "CANCEL" &#125;)</code>
                 </span>
-                <button type="button" class="hs-btn" @onclick="Close">Close</button>
+                <button type="button" class="hs-btn" @onclick="CloseAsync">Close</button>
             </div>
         </div>
     </div>
@@ -45,7 +45,11 @@
         return Task.CompletedTask;
     }
 
-    private void Close() => State.CloseIframeModal();
+    private async Task CloseAsync()
+    {
+        await JS.InvokeVoidAsync("hubSpotExtHost.notifyIframeManualClose");
+        State.CloseIframeModal();
+    }
 
     private void HandleChanged() => InvokeAsync(StateHasChanged);
 

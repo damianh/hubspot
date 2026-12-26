@@ -135,19 +135,59 @@ internal class PropertyValidationRepository(TimeProvider timeProvider) : ISnapsh
 
     private static readonly JsonSerializerOptions SnapshotOptions = new(JsonSerializerDefaults.Web);
 
+    private sealed record RuleEntrySnapshot(string ObjectType, string PropertyName, string RuleType, ValidationRule Rule);
+
+    private sealed record PropertyValidationSnapshot(
+        Dictionary<string, List<JsonElement>> Validations,
+        List<RuleEntrySnapshot> Rules);
+
     public JsonElement ExportSnapshot()
     {
-        var snapshot = _validations.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToList());
-        return JsonSerializer.SerializeToElement(snapshot, SnapshotOptions);
+        var validations = _validations.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.ToList());
+        var rules = _rules.Select(kvp => new RuleEntrySnapshot(
+            kvp.Key.ObjectType,
+            kvp.Key.PropertyName,
+            kvp.Key.RuleType,
+            kvp.Value)).ToList();
+        return JsonSerializer.SerializeToElement(new PropertyValidationSnapshot(validations, rules), SnapshotOptions);
     }
 
     public void ImportSnapshot(JsonElement state)
     {
         Reset();
-        var snapshot = state.Deserialize<Dictionary<string, List<JsonElement>>>(SnapshotOptions);
-        if (snapshot is null) return;
+        if (state.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
 
-        foreach (var (key, list) in snapshot)
+        if (state.TryGetProperty("validations", out var validationsEl) || state.TryGetProperty("rules", out _))
+        {
+            var snapshot = state.Deserialize<PropertyValidationSnapshot>(SnapshotOptions);
+            if (snapshot is null) return;
+
+            if (snapshot.Validations is not null)
+            {
+                foreach (var (key, list) in snapshot.Validations)
+                {
+                    _validations[key] = list.Select(v => v.Clone()).ToList();
+                }
+            }
+
+            if (snapshot.Rules is not null)
+            {
+                foreach (var entry in snapshot.Rules)
+                {
+                    _rules[(entry.ObjectType, entry.PropertyName, entry.RuleType)] = entry.Rule;
+                }
+            }
+
+            return;
+        }
+
+        var legacySnapshot = state.Deserialize<Dictionary<string, List<JsonElement>>>(SnapshotOptions);
+        if (legacySnapshot is null) return;
+
+        foreach (var (key, list) in legacySnapshot)
         {
             _validations[key] = list.Select(v => v.Clone()).ToList();
         }

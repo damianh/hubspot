@@ -18,7 +18,8 @@ public static class SimulatorHostBuilder
             var host = parsed.Port.Value == 0 ? "127.0.0.1" : "0.0.0.0";
             builder.WebHost.UseUrls($"http://{host}:{parsed.Port.Value}");
         }
-        else if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")) &&
+        else if (string.IsNullOrWhiteSpace(builder.Configuration[WebHostDefaults.ServerUrlsKey]) &&
+                 string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")) &&
                  string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("URLS")))
         {
             builder.WebHost.UseUrls("http://0.0.0.0:8080");

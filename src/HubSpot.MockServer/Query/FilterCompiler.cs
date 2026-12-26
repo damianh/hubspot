@@ -182,13 +182,17 @@ public sealed class FilterCompiler(ObjectTypeRegistry registry)
             "NOT_HAS_PROPERTY" => r => string.IsNullOrEmpty(r.GetEffectivePropertyValue(filter.PropertyName)),
             "EQ" => r => EqualsTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType),
             "NEQ" => r => !EqualsTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType),
-            "LT" => r => CompareTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType) < 0,
-            "LTE" => r => CompareTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType) <= 0,
-            "GT" => r => CompareTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType) > 0,
-            "GTE" => r => CompareTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType) >= 0,
-            "BETWEEN" => r =>
-                CompareTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType) >= 0 &&
-                CompareTyped(r.GetEffectivePropertyValue(filter.PropertyName), filter.HighValue, propType) <= 0,
+            "LT" => r => r.GetEffectivePropertyValue(filter.PropertyName) is { Length: > 0 } val &&
+                         CompareTyped(val, filter.Value, propType) < 0,
+            "LTE" => r => r.GetEffectivePropertyValue(filter.PropertyName) is { Length: > 0 } val &&
+                          CompareTyped(val, filter.Value, propType) <= 0,
+            "GT" => r => r.GetEffectivePropertyValue(filter.PropertyName) is { Length: > 0 } val &&
+                         CompareTyped(val, filter.Value, propType) > 0,
+            "GTE" => r => r.GetEffectivePropertyValue(filter.PropertyName) is { Length: > 0 } val &&
+                          CompareTyped(val, filter.Value, propType) >= 0,
+            "BETWEEN" => r => r.GetEffectivePropertyValue(filter.PropertyName) is { Length: > 0 } val &&
+                              CompareTyped(val, filter.Value, propType) >= 0 &&
+                              CompareTyped(val, filter.HighValue, propType) <= 0,
             "IN" => r => MatchesAny(r.GetEffectivePropertyValue(filter.PropertyName), filter.Values, propType),
             "NOT_IN" => r => !MatchesAny(r.GetEffectivePropertyValue(filter.PropertyName), filter.Values, propType),
             "CONTAINS_TOKEN" => r => ContainsToken(r.GetEffectivePropertyValue(filter.PropertyName), filter.Value, propType),

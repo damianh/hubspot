@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using DamianH.HubSpot.MockServer.Apis.Models;
 using DamianH.HubSpot.MockServer.Core;
@@ -142,13 +143,45 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
             return null;
         }
 
+        var nextAttempt = original.AttemptNumber + 1;
+        var bodyJson = UpdatePayloadAttemptNumber(original.RequestBody, nextAttempt);
+
         return await SendSignedPayloadAsync(
             original.AppId,
             original.TargetUrl,
-            original.RequestBody,
-            original.AttemptNumber + 1,
+            bodyJson,
+            nextAttempt,
             original.CorrelationId,
             cancellationToken);
+    }
+
+    private static string UpdatePayloadAttemptNumber(string requestBody, int attemptNumber)
+    {
+        try
+        {
+            if (JsonNode.Parse(requestBody) is JsonArray array)
+            {
+                var updated = false;
+                foreach (var item in array)
+                {
+                    if (item is JsonObject obj && obj.ContainsKey("attemptNumber"))
+                    {
+                        obj["attemptNumber"] = attemptNumber;
+                        updated = true;
+                    }
+                }
+
+                if (updated)
+                {
+                    return array.ToJsonString();
+                }
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return requestBody;
     }
 
     private async Task DeliverAsync(WebhookEvent webhookEvent, CancellationToken cancellationToken)
@@ -247,10 +280,13 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
 
             if (payloads.Count == 0) continue;
 
-            var bodyJson = JsonSerializer.Serialize(payloads, SerializerOptions);
             var maxAttempts = Math.Max(1, _options.WebhookMaxRetryAttempts);
             for (var attempt = 0; attempt < maxAttempts; attempt++)
             {
+                var attemptPayloads = attempt == 0
+                    ? payloads
+                    : payloads.Select(p => p with { AttemptNumber = attempt }).ToList();
+                var bodyJson = JsonSerializer.Serialize(attemptPayloads, SerializerOptions);
                 var result = await SendSignedPayloadAsync(appId, targetUrl, bodyJson, attempt, webhookEvent.CorrelationId, cancellationToken);
                 if (result.Succeeded)
                 {
