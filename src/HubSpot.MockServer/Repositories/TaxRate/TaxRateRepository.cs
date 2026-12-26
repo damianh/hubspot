@@ -4,6 +4,7 @@ namespace DamianH.HubSpot.MockServer.Repositories.TaxRate;
 
 internal class TaxRateRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
     private readonly Dictionary<string, TaxRateGroup> _taxRateGroups = new();
     private int _taxRateGroupIdCounter = 1;
@@ -18,7 +19,7 @@ internal class TaxRateRepository
     {
         CreateTaxRateGroup(new TaxRateGroup
         {
-            Id = _taxRateGroupIdCounter++.ToString(),
+            Id = (_taxRateGroupIdCounter++).ToString(),
             Name = "US Sales Tax",
             Country = "US",
             TaxRates =
@@ -32,7 +33,7 @@ internal class TaxRateRepository
 
         CreateTaxRateGroup(new TaxRateGroup
         {
-            Id = _taxRateGroupIdCounter++.ToString(),
+            Id = (_taxRateGroupIdCounter++).ToString(),
             Name = "EU VAT",
             Country = "EU",
             TaxRates =
@@ -47,34 +48,47 @@ internal class TaxRateRepository
 
     public List<TaxRateGroup> GetTaxRateGroups(int? limit = null, string? after = null)
     {
-        var query = _taxRateGroups.Values.AsEnumerable();
-
-        if (!string.IsNullOrEmpty(after))
+        lock (_lock)
         {
-            query = query.Where(g => string.Compare(g.Id, after) > 0);
+            var query = _taxRateGroups.Values.AsEnumerable();
+
+            if (!string.IsNullOrEmpty(after))
+            {
+                query = query.Where(g => string.Compare(g.Id, after) > 0);
+            }
+
+            query = query.OrderBy(g => g.Id);
+
+            if (limit.HasValue)
+            {
+                query = query.Take(limit.Value);
+            }
+
+            return query.ToList();
         }
-
-        query = query.OrderBy(g => g.Id);
-
-        if (limit.HasValue)
-        {
-            query = query.Take(limit.Value);
-        }
-
-        return query.ToList();
     }
 
-    public TaxRateGroup? GetTaxRateGroup(string id) => _taxRateGroups.GetValueOrDefault(id);
+    public TaxRateGroup? GetTaxRateGroup(string id)
+    {
+        lock (_lock)
+        {
+            return _taxRateGroups.GetValueOrDefault(id);
+        }
+    }
 
     public TaxRateGroup CreateTaxRateGroup(TaxRateGroup group)
     {
-        if (string.IsNullOrEmpty(group.Id))
+        lock (_lock)
         {
-            group.Id = _taxRateGroupIdCounter++.ToString();
+            if (string.IsNullOrEmpty(group.Id))
+            {
+                group.Id = (_taxRateGroupIdCounter++).ToString();
+            }
+            var now = _timeProvider.GetUtcNow();
+            group.CreatedAt = now;
+            group.UpdatedAt = now;
+            _taxRateGroups[group.Id] = group;
+            return group;
         }
-        group.CreatedAt = _timeProvider.GetUtcNow();
-        group.UpdatedAt = _timeProvider.GetUtcNow();
-        _taxRateGroups[group.Id] = group;
-        return group;
     }
 }

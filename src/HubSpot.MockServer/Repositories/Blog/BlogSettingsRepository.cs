@@ -1,64 +1,91 @@
-using System.Collections.Concurrent;
-
 namespace DamianH.HubSpot.MockServer.Repositories.Blog;
 
 internal class BlogSettingsRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, BlogSettingsData> _settings = new();
-    private readonly ConcurrentDictionary<string, List<BlogSettingsRevision>> _revisions = new();
-    private readonly ConcurrentDictionary<string, List<string>> _languageGroups = new();
+    private readonly Dictionary<string, BlogSettingsData> _settings = new();
+    private readonly Dictionary<string, List<BlogSettingsRevision>> _revisions = new();
+    private readonly Dictionary<string, List<string>> _languageGroups = new();
 
     public BlogSettingsRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
     public BlogSettingsData Create(string blogId, string name, string? language = null)
     {
-        var settings = new BlogSettingsData
+        lock (_lock)
         {
-            BlogId = blogId,
-            Name = name,
-            Language = language ?? "en",
-            Created = _timeProvider.GetUtcNow(),
-            Updated = _timeProvider.GetUtcNow(),
-            PublicAccessRules = [],
-            HtmlTitle = name,
-            Domain = "example.com"
-        };
-        _settings[blogId] = settings;
-        AddRevision(blogId, settings);
-        return settings;
+            var now = _timeProvider.GetUtcNow();
+            var settings = new BlogSettingsData
+            {
+                BlogId = blogId,
+                Name = name,
+                Language = language ?? "en",
+                Created = now,
+                Updated = now,
+                PublicAccessRules = [],
+                HtmlTitle = name,
+                Domain = "example.com"
+            };
+            _settings[blogId] = settings;
+            AddRevisionLocked(blogId, settings);
+            return settings;
+        }
     }
 
-    public BlogSettingsData? Get(string blogId) => _settings.GetValueOrDefault(blogId);
+    public BlogSettingsData? Get(string blogId)
+    {
+        lock (_lock)
+        {
+            return _settings.GetValueOrDefault(blogId);
+        }
+    }
 
-    public IEnumerable<BlogSettingsData> List() => _settings.Values.OrderBy(s => s.BlogId).ToList();
+    public IEnumerable<BlogSettingsData> List()
+    {
+        lock (_lock)
+        {
+            return _settings.Values.OrderBy(s => s.BlogId).ToList();
+        }
+    }
 
     public BlogSettingsData? Update(string blogId, Action<BlogSettingsData> updateAction)
     {
-        if (!_settings.TryGetValue(blogId, out var settings))
+        lock (_lock)
         {
-            return null;
-        }
+            if (!_settings.TryGetValue(blogId, out var settings))
+            {
+                return null;
+            }
 
-        updateAction(settings);
-        settings.Updated = _timeProvider.GetUtcNow();
-        AddRevision(blogId, settings);
-        return settings;
+            updateAction(settings);
+            settings.Updated = _timeProvider.GetUtcNow();
+            AddRevisionLocked(blogId, settings);
+            return settings;
+        }
     }
 
-    public IEnumerable<BlogSettingsRevision> GetRevisions(string blogId) => _revisions.TryGetValue(blogId, out var revs) ? revs : Enumerable.Empty<BlogSettingsRevision>();
+    public IEnumerable<BlogSettingsRevision> GetRevisions(string blogId)
+    {
+        lock (_lock)
+        {
+            return _revisions.TryGetValue(blogId, out var revs) ? revs.ToList() : [];
+        }
+    }
 
     public BlogSettingsRevision? GetRevision(string blogId, string revisionId)
     {
-        if (!_revisions.TryGetValue(blogId, out var revs))
+        lock (_lock)
         {
-            return null;
-        }
+            if (!_revisions.TryGetValue(blogId, out var revs))
+            {
+                return null;
+            }
 
-        return revs.FirstOrDefault(r => r.Id == revisionId);
+            return revs.FirstOrDefault(r => r.Id == revisionId);
+        }
     }
 
-    private void AddRevision(string blogId, BlogSettingsData settings)
+    private void AddRevisionLocked(string blogId, BlogSettingsData settings)
     {
         if (!_revisions.TryGetValue(blogId, out var blogRevisions))
         {
@@ -79,22 +106,28 @@ internal class BlogSettingsRepository
 
     public void AttachToLanguageGroup(string primaryId, string variantId)
     {
-        if (!_languageGroups.TryGetValue(primaryId, out var group))
+        lock (_lock)
         {
-            group = [];
-            _languageGroups[primaryId] = group;
-        }
-        if (!group.Contains(variantId))
-        {
-            group.Add(variantId);
+            if (!_languageGroups.TryGetValue(primaryId, out var group))
+            {
+                group = [];
+                _languageGroups[primaryId] = group;
+            }
+            if (!group.Contains(variantId))
+            {
+                group.Add(variantId);
+            }
         }
     }
 
     public void DetachFromLanguageGroup(string id)
     {
-        foreach (var group in _languageGroups.Values)
+        lock (_lock)
         {
-            group.Remove(id);
+            foreach (var group in _languageGroups.Values)
+            {
+                group.Remove(id);
+            }
         }
     }
 }
