@@ -283,34 +283,7 @@ internal static partial class ApiRoutes
                 .WithTags("Associations V4");
 
             // Get associations for a single object
-            app.MapGet("/crm/v4/objects/{fromObjectType}/{fromObjectId}/associations/{toObjectType}", (
-                [FromRoute] string fromObjectType,
-                [FromRoute] string fromObjectId,
-                [FromRoute] string toObjectType,
-                AssociationRepository repo) =>
-            {
-                var associations = repo.GetAssociations(fromObjectType, fromObjectId, toObjectType);
-
-                var response = new
-                {
-                    results = associations.Select(a => new
-                    {
-                        toObjectId = a.ToObjectId,
-                        associationTypes = new[]
-                        {
-                            new
-                            {
-                                category = "HUBSPOT_DEFINED",
-                                typeId = int.TryParse(a.AssociationTypeId, out var typeIdInt) ? typeIdInt : 0,
-                                label = a.AssociationLabel ?? a.AssociationTypeId
-                            }
-                        }
-                    }).ToArray(),
-                    paging = (object?)null
-                };
-
-                return Results.Ok(response);
-            });
+            app.MapGet("/crm/v4/objects/{objectType}/{objectId}/associations/{toObjectType}", ListObjectAssociations);
 
             // V4 batch read - similar to V3 but with enhanced label support
             group.MapPost("/{fromObjectType}/{toObjectType}/batch/read", (
@@ -513,6 +486,32 @@ internal static partial class ApiRoutes
             {
                 var deleted = repo.DeleteAssociationType(associationTypeId);
                 return deleted ? Results.NoContent() : Results.NotFound();
+            });
+        }
+
+        internal static IResult ListObjectAssociations(
+            [FromRoute] string objectType,
+            [FromRoute] string objectId,
+            [FromRoute] string toObjectType,
+            AssociationRepository repo)
+        {
+            var associations = repo.GetAssociations(objectType, objectId, toObjectType);
+            return Results.Ok(new
+            {
+                results = associations.Select(a => new
+                {
+                    toObjectId = a.ToObjectId,
+                    associationTypes = new[]
+                    {
+                        new
+                        {
+                            category = "HUBSPOT_DEFINED",
+                            typeId = int.TryParse(a.AssociationTypeId, out var typeId) ? typeId : 0,
+                            label = a.AssociationLabel ?? a.AssociationTypeId
+                        }
+                    }
+                }).ToArray(),
+                paging = (object?)null
             });
         }
 

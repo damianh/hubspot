@@ -1,16 +1,26 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 
 namespace DamianH.HubSpot.MockServer.Routes;
 
 internal static partial class ApiRoutes
 {
-    internal static void RegisterCrmObjectsV202603(WebApplication app)
+    internal static void RegisterCrmObjectsV202603AndV202609(WebApplication app)
     {
-        var group = app.MapGroup("/crm/objects/2026-03/{objectType}")
-            .WithTags("CRM Objects V202603");
+        RegisterCrmObjects(app, "/crm/objects/2026-03", "CRM Objects V202603");
 
-        // V202603 is structurally identical to V202509 but without gdpr-delete
+        var group = RegisterCrmObjects(app, "/crm/objects/2026-09", "CRM Objects V202609");
+        group.MapPost("gdpr-delete", GdprDeleteV202509);
+        group.MapGet("{objectId}/associations/{toObjectType}", Associations.ListObjectAssociations);
+    }
+
+    private static RouteGroupBuilder RegisterCrmObjects(
+        WebApplication app,
+        string prefix,
+        string tag)
+    {
+        var group = app.MapGroup($"{prefix}/{{objectType}}").WithTags(tag);
         group.MapGet("", GetObjectsV202509);
         group.MapPost("", CreateObjectV202509);
         group.MapGet("{objectId}", GetObjectByIdV202509);
@@ -25,5 +35,6 @@ internal static partial class ApiRoutes
 
         group.MapPost("search", SearchObjectsV202509);
         group.MapPost("merge", MergeV202509);
+        return group;
     }
 }

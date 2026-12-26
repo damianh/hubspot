@@ -203,8 +203,7 @@ public class HubSpotMockServer : IAsyncDisposable
         // Register V202509 CRM Objects API (before generic to ensure proper route matching)
         ApiRoutes.RegisterCrmObjectsV202509(app);
 
-        // Register V202603 CRM Objects API (same as V202509 but without gdpr-delete)
-        ApiRoutes.RegisterCrmObjectsV202603(app);
+        ApiRoutes.RegisterCrmObjectsV202603AndV202609(app);
 
         // Register generic CRM Objects API for dynamic/custom object types
         // Note: This must be registered AFTER specific object routes and associations
@@ -216,6 +215,7 @@ public class HubSpotMockServer : IAsyncDisposable
         ApiRoutes.Properties.RegisterPropertiesV202509(app);
         ApiRoutes.Properties.RegisterPropertiesV202509AtKiotaPath(app);
         ApiRoutes.Properties.RegisterPropertyValidationsV3(app);
+        ApiRoutes.Properties.RegisterPropertyValidationRules(app);
 
         // Register Pipelines APIs
         ApiRoutes.Pipelines.RegisterPipelinesV3(app);

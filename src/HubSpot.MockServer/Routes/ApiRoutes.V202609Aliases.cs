@@ -1,4 +1,3 @@
-using System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
@@ -35,10 +34,8 @@ internal static partial class ApiRoutes
             ("/crm/imports/2026-09", "/crm/v3/imports"),
             ("/crm/lists/2026-09", "/crm/v3/lists"),
             ("/crm/object-library/2026-09", "/crm/v4/object-library"),
-            ("/crm/objects/2026-09", "/crm/objects/2026-03"),
             ("/crm/owners/2026-09", "/crm/v3/owners"),
             ("/crm/pipelines/2026-09", "/crm/v3/pipelines"),
-            ("/crm/property-validations/2026-09", "/crm/v3/properties"),
             ("/crm/properties/2026-09", "/crm/v3/properties"),
             ("/crm-object-schemas/2026-09/schemas", "/crm-object-schemas/v3/schemas"),
             ("/deal-splits/2026-09", "/crm/v3/objects/deal_splits"),

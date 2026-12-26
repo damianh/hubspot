@@ -42,6 +42,48 @@ internal static partial class ApiRoutes
             });
         }
 
+        internal static void RegisterPropertyValidationRules(WebApplication app)
+        {
+            RegisterPropertyValidationRules(app, "/crm/v3/property-validations", "Property Validations V3");
+            RegisterPropertyValidationRules(app, "/crm/property-validations/2026-03", "Property Validations V202603");
+            RegisterPropertyValidationRules(app, "/crm/property-validations/2026-09", "Property Validations V202609");
+        }
+
+        private static void RegisterPropertyValidationRules(WebApplication app, string prefix, string tag)
+        {
+            var group = app.MapGroup($"{prefix}/{{objectType}}").WithTags(tag);
+
+            group.MapGet("", (string objectType, PropertyValidationRepository repo) => Results.Ok(new
+            {
+                results = repo.GetRulesByProperty(objectType).Select(entry => new
+                {
+                    propertyName = entry.Key,
+                    propertyValidationRules = entry.Value
+                })
+            }));
+
+            group.MapGet("/{propertyName}", (string objectType, string propertyName, PropertyValidationRepository repo) =>
+                Results.Ok(new { results = repo.GetRules(objectType, propertyName) }));
+
+            var ruleGroup = group.MapGroup("/{propertyName}/rule-type/{ruleType}");
+            ruleGroup.MapGet("", (string objectType, string propertyName, string ruleType, PropertyValidationRepository repo) =>
+            {
+                var rule = repo.GetRule(objectType, propertyName, ruleType);
+                return rule is null ? Results.NotFound() : Results.Ok(rule);
+            });
+
+            ruleGroup.MapPut("", (
+                string objectType,
+                string propertyName,
+                string ruleType,
+                ValidationRuleUpdate update,
+                PropertyValidationRepository repo) =>
+            {
+                repo.PutRule(objectType, propertyName, ruleType, update.RuleArguments, update.ShouldApplyNormalization);
+                return Results.NoContent();
+            });
+        }
+
         /// <summary>
         /// Register CRM Properties V3 API routes
         /// </summary>
@@ -429,5 +471,7 @@ internal static partial class ApiRoutes
             string Name,
             string Label,
             int DisplayOrder = 0);
+
+        private record ValidationRuleUpdate(string[]? RuleArguments, bool? ShouldApplyNormalization);
     }
 }
