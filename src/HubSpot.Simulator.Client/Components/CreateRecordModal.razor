@@ -110,7 +110,7 @@
                             !string.Equals(p.Name, _meta.PipelinePropertyName, StringComparison.OrdinalIgnoreCase) &&
                             !string.Equals(p.Name, _meta.StagePropertyName, StringComparison.OrdinalIgnoreCase) &&
                             !p.Name.StartsWith("hs_object_", StringComparison.OrdinalIgnoreCase) &&
-                            !p.Name.EndsWith("date", StringComparison.OrdinalIgnoreCase) || priority.Contains(p.Name, StringComparer.OrdinalIgnoreCase))
+                            (!p.Name.EndsWith("date", StringComparison.OrdinalIgnoreCase) || priority.Contains(p.Name, StringComparer.OrdinalIgnoreCase)))
                 .OrderBy(p =>
                 {
                     var idx = priority.FindIndex(x => string.Equals(x, p.Name, StringComparison.OrdinalIgnoreCase));

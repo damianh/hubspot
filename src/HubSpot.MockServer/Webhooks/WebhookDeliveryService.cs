@@ -99,7 +99,8 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                 objectName,
                 domainEvent.RecordId,
                 domainEvent.OccurredAt,
-                domainEvent.Data ?? new Dictionary<string, string?>()),
+                domainEvent.Data ?? new Dictionary<string, string?>(),
+                domainEvent.CorrelationId),
             "record.propertyChanged" when domainEvent.Data is not null &&
                                           domainEvent.Data.TryGetValue("propertyName", out var propName) &&
                                           !string.IsNullOrEmpty(propName) =>
@@ -109,8 +110,13 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
                     domainEvent.OccurredAt,
                     propName,
                     domainEvent.Data.GetValueOrDefault("oldValue"),
-                    domainEvent.Data.GetValueOrDefault("newValue")),
-            "record.deleted" => new ObjectDeletedEvent(objectName, domainEvent.RecordId, domainEvent.OccurredAt),
+                    domainEvent.Data.GetValueOrDefault("newValue"),
+                    domainEvent.CorrelationId),
+            "record.deleted" => new ObjectDeletedEvent(
+                objectName,
+                domainEvent.RecordId,
+                domainEvent.OccurredAt,
+                domainEvent.CorrelationId),
             _ => null
         };
 
@@ -245,7 +251,7 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
             var maxAttempts = Math.Max(1, _options.WebhookMaxRetryAttempts);
             for (var attempt = 0; attempt < maxAttempts; attempt++)
             {
-                var result = await SendSignedPayloadAsync(appId, targetUrl, bodyJson, attempt, null, cancellationToken);
+                var result = await SendSignedPayloadAsync(appId, targetUrl, bodyJson, attempt, webhookEvent.CorrelationId, cancellationToken);
                 if (result.Succeeded)
                 {
                     break;

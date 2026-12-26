@@ -237,7 +237,8 @@ internal static partial class ApiRoutes
                 [FromRoute] string objectType,
                 [FromRoute] string propertyName,
                 [FromBody] UpdatePropertyRequest request,
-                ObjectTypeRegistry registry) =>
+                ObjectTypeRegistry registry,
+                CalculatedPropertyEngine calculatedProperties) =>
             {
                 var property = registry.UpdateProperty(
                     objectType,
@@ -248,7 +249,17 @@ internal static partial class ApiRoutes
                     ParseOptions(request.Options),
                     request.CalculationFormula);
 
-                return property is null ? Results.NotFound() : Results.Ok(FormatProperty(property));
+                if (property is null)
+                {
+                    return Results.NotFound();
+                }
+
+                if (request.CalculationFormula is not null && property.Calculated)
+                {
+                    calculatedProperties.RecalculateAllForProperty(objectType, property.Name);
+                }
+
+                return Results.Ok(FormatProperty(property));
             });
 
             group.MapDelete("/{propertyName}", (
@@ -341,7 +352,8 @@ internal static partial class ApiRoutes
             group.MapPost("", (
                 [FromRoute] string objectType,
                 [FromBody] CreatePropertyRequest request,
-                ObjectTypeRegistry registry) =>
+                ObjectTypeRegistry registry,
+                CalculatedPropertyEngine calculatedProperties) =>
             {
                 var property = registry.CreateProperty(
                     objectType,
@@ -353,7 +365,13 @@ internal static partial class ApiRoutes
                     request.Description,
                     ParseOptions(request.Options),
                     calculated: request.Calculated ?? false,
-                    calculationFormula: request.CalculationFormula);
+                    calculationFormula: request.CalculationFormula,
+                    rollup: request.Rollup);
+
+                if (property.Calculated)
+                {
+                    calculatedProperties.RecalculateAllForProperty(objectType, property.Name);
+                }
 
                 var pathPrefix = basePath.Replace("{objectType}", objectType, StringComparison.Ordinal);
                 return Results.Created($"{pathPrefix}/{property.Name}", FormatProperty(property));

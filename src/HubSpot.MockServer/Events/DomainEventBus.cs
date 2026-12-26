@@ -26,6 +26,8 @@ public interface IDomainEventSubscriber
 public sealed class EventDispatchContext
 {
     private readonly HashSet<string> _visitedKeys = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _activeRules = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _ruleExecutionCounts = new(StringComparer.OrdinalIgnoreCase);
 
     public EventDispatchContext(string correlationId, int maxDepth)
     {
@@ -38,6 +40,28 @@ public sealed class EventDispatchContext
 
     public bool TryMarkRuleExecution(string objectTypeId, string recordId, string propertyOrRuleKey) =>
         _visitedKeys.Add($"{objectTypeId}:{recordId}:{propertyOrRuleKey}");
+
+    public bool TryEnterRuleExecution(string objectTypeId, string recordId, string propertyOrRuleKey, int maxExecutions = 8)
+    {
+        var key = $"{objectTypeId}:{recordId}:{propertyOrRuleKey}";
+        if (_activeRules.Contains(key))
+        {
+            return false;
+        }
+
+        _ruleExecutionCounts.TryGetValue(key, out var count);
+        if (count >= maxExecutions)
+        {
+            return false;
+        }
+
+        _activeRules.Add(key);
+        _ruleExecutionCounts[key] = count + 1;
+        return true;
+    }
+
+    public void ExitRuleExecution(string objectTypeId, string recordId, string propertyOrRuleKey) =>
+        _activeRules.Remove($"{objectTypeId}:{recordId}:{propertyOrRuleKey}");
 }
 
 public sealed class DomainEventBus : ISnapshotParticipant

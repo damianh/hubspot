@@ -114,8 +114,20 @@ public sealed class AssociationGraph : ISnapshotParticipant
         string toObjectId,
         int typeId,
         string? category = null,
+        string? label = null) =>
+        Create(fromObjectType, fromObjectId, toObjectType, toObjectId, typeId, out _, category, label);
+
+    public AssociationEdge Create(
+        string fromObjectType,
+        string fromObjectId,
+        string toObjectType,
+        string toObjectId,
+        int typeId,
+        out List<AssociationEdge> displacedEdges,
+        string? category = null,
         string? label = null)
     {
+        displacedEdges = [];
         lock (_lock)
         {
             var fromTypeId = _registry.ResolveOrFallback(fromObjectType);
@@ -131,7 +143,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
             // Enforce single-primary cardinality: replacing an existing primary edge to another target
             if (isPrimary)
             {
-                RemoveExistingPrimaryInternal(fromTypeId, fromObjectId, toTypeId, toObjectId, typeId);
+                RemoveExistingPrimaryInternal(fromTypeId, fromObjectId, toTypeId, toObjectId, typeId, displacedEdges);
             }
 
             var edge = new AssociationEdge(
@@ -154,7 +166,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
 
             if (inverseIsPrimary)
             {
-                RemoveExistingPrimaryInternal(toTypeId, toObjectId, fromTypeId, fromObjectId, inverseTypeId);
+                RemoveExistingPrimaryInternal(toTypeId, toObjectId, fromTypeId, fromObjectId, inverseTypeId, displacedEdges);
             }
 
             var reciprocal = new AssociationEdge(
@@ -186,8 +198,33 @@ public sealed class AssociationGraph : ISnapshotParticipant
         return Create(fromObjectType, fromObjectId, toObjectType, toObjectId, resolvedTypeId, category, label);
     }
 
+    public int ResolveDefaultTypeId(string fromObjectType, string toObjectType)
+    {
+        lock (_lock)
+        {
+            var fromTypeId = _registry.ResolveOrFallback(fromObjectType);
+            var toTypeId = _registry.ResolveOrFallback(toObjectType);
+
+            var matching = _standardTypes.Values.Concat(_customTypes.Values)
+                .Where(t => string.Equals(t.FromObjectTypeId, fromTypeId, StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(t.ToObjectTypeId, toTypeId, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            var unlabeledDefault = matching.FirstOrDefault(t => !t.IsPrimary && string.IsNullOrEmpty(t.Label))
+                ?? matching.FirstOrDefault(t => !t.IsPrimary)
+                ?? matching.FirstOrDefault();
+
+            return unlabeledDefault?.TypeId ?? 1;
+        }
+    }
+
     public int ResolveTypeId(string fromObjectType, string toObjectType, string associationTypeIdOrName)
     {
+        if (string.IsNullOrWhiteSpace(associationTypeIdOrName))
+        {
+            return ResolveDefaultTypeId(fromObjectType, toObjectType);
+        }
+
         if (int.TryParse(associationTypeIdOrName, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
         {
             return parsed;
@@ -206,10 +243,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
                 return byName.TypeId;
             }
 
-            var defaultPair = _standardTypes.Values.Concat(_customTypes.Values)
-                .FirstOrDefault(t => string.Equals(t.FromObjectTypeId, fromTypeId, StringComparison.OrdinalIgnoreCase) &&
-                                     string.Equals(t.ToObjectTypeId, toTypeId, StringComparison.OrdinalIgnoreCase));
-            return defaultPair?.TypeId ?? 1;
+            return ResolveDefaultTypeId(fromTypeId, toTypeId);
         }
     }
 
@@ -504,7 +538,8 @@ public sealed class AssociationGraph : ISnapshotParticipant
         string fromObjectId,
         string toTypeId,
         string newPrimaryToId,
-        int primaryTypeId)
+        int primaryTypeId,
+        List<AssociationEdge> displaced)
     {
         if (!_outgoing.TryGetValue((fromTypeId, fromObjectId), out var byTarget) ||
             !byTarget.TryGetValue(toTypeId, out var edges))
@@ -521,6 +556,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
             RemoveEdgeInternal(fromTypeId, fromObjectId, toTypeId, old.ToObjectId, old.TypeId);
             var invId = FindTypeSpecInternal(old.TypeId)?.InverseTypeId ?? primaryTypeId;
             RemoveEdgeInternal(toTypeId, old.ToObjectId, fromTypeId, fromObjectId, invId);
+            displaced.Add(old);
         }
     }
 

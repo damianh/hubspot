@@ -204,7 +204,7 @@ public static class HubSpotServiceCollectionExtensions
 
         IAuthenticationProvider authProvider = string.IsNullOrWhiteSpace(options.AccessToken)
             ? new AnonymousAuthenticationProvider()
-            : new BaseBearerTokenAuthenticationProvider(new StaticBearerAccessTokenProvider(options.AccessToken));
+            : new BaseBearerTokenAuthenticationProvider(new StaticBearerAccessTokenProvider(options.AccessToken, options.BaseUrl.Host));
 
         var adapter = new HttpClientRequestAdapter(authProvider, httpClient: httpClient)
         {

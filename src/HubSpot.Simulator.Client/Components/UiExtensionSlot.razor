@@ -49,6 +49,7 @@
     private readonly Dictionary<string, JsonElement> _trees = new();
     private readonly Dictionary<string, string> _errors = new();
     private readonly Dictionary<string, DotNetObjectReference<SlotBridge>> _bridges = new();
+    private readonly Dictionary<string, UiExtensionMeta> _extensionsByKey = new();
     private string _mountedSignature = string.Empty;
 
     private List<UiExtensionMeta> MatchingExtensions =>
@@ -97,6 +98,7 @@
             var bridge = new SlotBridge(this, key);
             var dotNetRef = DotNetObjectReference.Create(bridge);
             _bridges[key] = dotNetRef;
+            _extensionsByKey[key] = ext;
             await JS.InvokeVoidAsync("hubSpotExtHost.mountExtension", key, ext.BundleUrl, BuildContextJson(ext), dotNetRef);
         }
     }
@@ -121,6 +123,7 @@
             dotNetRef.Dispose();
         }
         _bridges.Clear();
+        _extensionsByKey.Clear();
         _trees.Clear();
         _errors.Clear();
     }
@@ -144,7 +147,7 @@
         InvokeAsync(StateHasChanged);
     }
 
-    internal async Task HandleActionAsync(string action, string payloadJson)
+    internal async Task HandleActionAsync(string key, string action, string payloadJson)
     {
         var doc = JsonSerializer.Deserialize<JsonElement>(payloadJson);
         switch (action)
@@ -167,16 +170,79 @@
                 break;
 
             case "openIframeModal":
+                var requestedUri = doc.TryGetProperty("uri", out var mu) ? mu.GetString() ?? "about:blank" : "about:blank";
+                var htmlPreview = doc.TryGetProperty("htmlPreview", out var hp) ? hp.GetString() : null;
+                var permittedUrls = _extensionsByKey.TryGetValue(key, out var extMeta)
+                    ? extMeta.PermittedIframeUrls
+                    : [];
+
+                if (!IsIframeUriPermitted(requestedUri, htmlPreview, permittedUrls))
+                {
+                    State.ShowToast($"Blocked iframe modal URL '{requestedUri}': not in app's permittedIframeUrls.", "danger", "UI Extension Blocked");
+                    break;
+                }
+
                 State.OpenIframeModal(new IframeModalState
                 {
                     Title = doc.TryGetProperty("title", out var mt) ? mt.GetString() ?? "External Modal" : "External Modal",
-                    Uri = doc.TryGetProperty("uri", out var mu) ? mu.GetString() ?? "about:blank" : "about:blank",
-                    HtmlPreview = doc.TryGetProperty("htmlPreview", out var hp) ? hp.GetString() : null,
+                    Uri = requestedUri,
+                    HtmlPreview = htmlPreview,
                     Width = doc.TryGetProperty("width", out var mw) && mw.TryGetInt32(out var w) ? w : 720,
                     Height = doc.TryGetProperty("height", out var mh) && mh.TryGetInt32(out var h) ? h : 480
                 });
                 break;
         }
+    }
+
+    private static bool IsIframeUriPermitted(string requestedUri, string? htmlPreview, IReadOnlyList<string> permittedUrls)
+    {
+        if (!string.IsNullOrWhiteSpace(htmlPreview) &&
+            (string.IsNullOrWhiteSpace(requestedUri) || string.Equals(requestedUri, "about:blank", StringComparison.OrdinalIgnoreCase)))
+        {
+            return true;
+        }
+
+        if (!Uri.TryCreate(requestedUri, UriKind.Absolute, out var targetUri) ||
+            (targetUri.Scheme != Uri.UriSchemeHttp && targetUri.Scheme != Uri.UriSchemeHttps))
+        {
+            return false;
+        }
+
+        foreach (var rawAllowed in permittedUrls)
+        {
+            if (string.IsNullOrWhiteSpace(rawAllowed))
+            {
+                continue;
+            }
+
+            if (rawAllowed == "*")
+            {
+                return true;
+            }
+
+            if (!Uri.TryCreate(rawAllowed, UriKind.Absolute, out var allowedUri))
+            {
+                continue;
+            }
+
+            if (!string.Equals(targetUri.Scheme, allowedUri.Scheme, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(targetUri.Host, allowedUri.Host, StringComparison.OrdinalIgnoreCase) ||
+                targetUri.Port != allowedUri.Port)
+            {
+                continue;
+            }
+
+            var allowedPath = allowedUri.AbsolutePath.TrimEnd('/');
+            var targetPath = targetUri.AbsolutePath.TrimEnd('/');
+            if (string.IsNullOrEmpty(allowedPath) ||
+                string.Equals(targetPath, allowedPath, StringComparison.OrdinalIgnoreCase) ||
+                targetPath.StartsWith(allowedPath + "/", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     internal async Task<string> HandleRpcAsync(string type, string payloadJson)
@@ -205,7 +271,7 @@
     {
         [JSInvokable] public Task OnTreeUpdated(string treeJson) { owner.HandleTreeUpdated(key, treeJson); return Task.CompletedTask; }
         [JSInvokable] public Task OnExtensionError(string message) { owner.HandleError(key, message); return Task.CompletedTask; }
-        [JSInvokable] public Task OnExtensionAction(string action, string payloadJson) => owner.HandleActionAsync(action, payloadJson);
+        [JSInvokable] public Task OnExtensionAction(string action, string payloadJson) => owner.HandleActionAsync(key, action, payloadJson);
         [JSInvokable] public Task<string> OnExtensionRpc(string type, string payloadJson) => owner.HandleRpcAsync(type, payloadJson);
     }
 }

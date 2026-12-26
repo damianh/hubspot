@@ -340,6 +340,7 @@ internal static class ControlPlaneRoutes
                     location = e.Location,
                     objectTypes = e.ObjectTypes,
                     isBuiltIn = e.IsBuiltIn,
+                    permittedIframeUrls = extensions.GetApp(e.AppId)?.PermittedIframeUrls ?? [],
                     bundleUrl = $"/_sim/extensions/bundle/{Uri.EscapeDataString(e.AppId)}/{Uri.EscapeDataString(e.Uid)}"
                 })
             });

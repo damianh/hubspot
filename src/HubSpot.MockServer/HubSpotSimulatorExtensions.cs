@@ -79,6 +79,13 @@ public static class HubSpotSimulatorExtensions
 
         services
             .AddHttpClient()
+            .AddHttpClient("HubSpotExtensionProxy")
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false
+            });
+
+        services
             .AddSingleton(options)
             .AddSingleton(_ => new SimulatorClock(options.TimeProvider))
             .AddSingleton<TimeProvider>(sp => sp.GetRequiredService<SimulatorClock>())

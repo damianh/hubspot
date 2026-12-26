@@ -6,6 +6,8 @@ using DamianH.HubSpot.MockServer.Core;
 using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Extensions;
 using DamianH.HubSpot.MockServer.Query;
+using DamianH.HubSpot.MockServer.Registry;
+using DamianH.HubSpot.MockServer.Webhooks;
 using DamianH.HubSpot.Simulator;
 
 namespace DamianH.HubSpot.MockServer;
@@ -400,5 +402,208 @@ public class SimulatorReviewFixesTests
         parsed.EnableRateLimiting.ShouldBe(true);
         parsed.PortalId.ShouldBe(777);
         parsed.RemainingArgs.ShouldBe(["--urls", "http://127.0.0.1:0"]);
+    }
+
+    [Fact]
+    public async Task V4_default_association_uses_unlabeled_type_and_preserves_existing_primary()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "multi@co.test" }).Value!.Id;
+        var primaryCoId = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Primary Co" }).Value!.Id;
+        var secondaryCoId = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Secondary Co" }).Value!.Id;
+
+        server.Commands.CreateAssociation("0-1", contactId, "0-2", primaryCoId, 1);
+
+        var resp = await http.PutAsync(
+            $"/crm/v4/objects/contacts/{contactId}/associations/default/companies/{secondaryCoId}",
+            content: null,
+            TestContext.Current.CancellationToken);
+        resp.EnsureSuccessStatusCode();
+
+        var edges = server.Associations.GetAssociations("0-1", contactId, "0-2");
+        edges.Count.ShouldBe(2);
+        edges.ShouldContain(e => e.ToObjectId == primaryCoId && e.TypeId == 1 && e.IsPrimary);
+        edges.ShouldContain(e => e.ToObjectId == secondaryCoId && e.TypeId == 279 && !e.IsPrimary);
+    }
+
+    [Fact]
+    public async Task Primary_association_replacement_emits_association_deleted_and_updates_rollups()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        server.Registry.CreateProperty(
+            "0-2",
+            "total_deal_value",
+            "Total Deal Value",
+            "number",
+            "calculation_rollup",
+            calculated: true,
+            rollup: new RollupConfig
+            {
+                TargetObjectType = "0-3",
+                TargetProperty = "amount",
+                Aggregation = "SUM"
+            });
+
+        var companyA = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Co A" }).Value!.Id;
+        var companyB = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Co B" }).Value!.Id;
+        var deal = server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Big Deal", ["amount"] = "500" }).Value!.Id;
+
+        // Primary deal -> company association (type 5)
+        server.Commands.CreateAssociation("0-3", deal, "0-2", companyA, 5);
+        server.Records.TryGet("0-2", companyA)!.Properties["total_deal_value"].ShouldBe("500");
+
+        // Replace primary company with companyB -> companyA must drop to 0, companyB becomes 500
+        server.Commands.CreateAssociation("0-3", deal, "0-2", companyB, 5);
+        server.Records.TryGet("0-2", companyB)!.Properties["total_deal_value"].ShouldBe("500");
+        server.Records.TryGet("0-2", companyA)!.Properties["total_deal_value"].ShouldBe("0");
+    }
+
+    [Fact]
+    public async Task Calculated_property_recalculates_after_workflow_mutates_input_in_same_dispatch()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        server.Registry.CreateProperty(
+            "0-3",
+            "weighted_value",
+            "Weighted Value",
+            "number",
+            "calculation_equation",
+            calculated: true,
+            calculationFormula: "amount * 0.5");
+
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "Boost Deal Amount",
+            ObjectTypeId = "0-3",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["record.created"] },
+            Actions = [new WorkflowAction { Type = "SET_PROPERTY", PropertyName = "amount", Value = "2000" }]
+        });
+
+        var deal = server.Commands.CreateRecord("0-3", new Dictionary<string, string?>
+        {
+            ["dealname"] = "Auto Boost",
+            ["amount"] = "1000"
+        }).Value!;
+
+        var stored = server.Records.TryGet("0-3", deal.Id)!;
+        stored.Properties["amount"].ShouldBe("2000");
+        stored.Properties["weighted_value"].ShouldBe("1000");
+    }
+
+    [Fact]
+    public async Task Property_patch_and_v202509_create_recalculate_existing_records()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var dealId = server.Commands.CreateRecord("0-3", new Dictionary<string, string?>
+        {
+            ["dealname"] = "Formula Deal",
+            ["amount"] = "100"
+        }).Value!.Id;
+
+        var createV202509 = await http.PostAsJsonAsync("/crm/v202509/properties/deals", new
+        {
+            name = "double_amount",
+            label = "Double Amount",
+            type = "number",
+            fieldType = "calculation_equation",
+            calculated = true,
+            calculationFormula = "amount * 2"
+        }, TestContext.Current.CancellationToken);
+        createV202509.EnsureSuccessStatusCode();
+
+        server.Records.TryGet("0-3", dealId)!.Properties["double_amount"].ShouldBe("200");
+
+        var patchV3 = await http.PatchAsJsonAsync("/crm/v3/properties/deals/double_amount", new
+        {
+            calculationFormula = "amount * 3"
+        }, TestContext.Current.CancellationToken);
+        patchV3.EnsureSuccessStatusCode();
+
+        server.Records.TryGet("0-3", dealId)!.Properties["double_amount"].ShouldBe("300");
+    }
+
+    [Fact]
+    public async Task Workflow_delay_at_end_of_branch_completes_once_and_rejected_command_fails_execution()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        server.Clock.Freeze(new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero));
+        server.Registry.CreateProperty("0-1", "branch_hits", "Branch Hits", "number", "number");
+
+        var delayBranchWf = server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "Terminal Branch Delay",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = [] },
+            Actions =
+            [
+                new WorkflowAction
+                {
+                    Type = "BRANCH",
+                    BranchFilterGroups =
+                    [
+                        new QueryFilterGroup(
+                        [
+                            new QueryFilter("firstname", "EQ", "Ada")
+                        ])
+                    ],
+                    ThenActions =
+                    [
+                        new WorkflowAction { Type = "INCREMENT_PROPERTY", PropertyName = "branch_hits", Amount = 1 },
+                        new WorkflowAction { Type = "DELAY", DelaySeconds = 60 }
+                    ]
+                }
+            ]
+        });
+
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "ada@branch.test",
+            ["firstname"] = "Ada"
+        }).Value!.Id;
+
+        var exec = server.Workflows.EnrollManually(delayBranchWf.Id, contactId)!;
+        exec.Status.ShouldBe("WaitingDelay");
+
+        server.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        exec.Status.ShouldBe("Completed");
+        server.Records.TryGet("0-1", contactId)!.Properties["branch_hits"].ShouldBe("1");
+
+        // Rejected command (invalid enum value) must mark workflow Failed
+        var badWf = server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "Invalid Enum Update",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = [] },
+            Actions =
+            [
+                new WorkflowAction { Type = "SET_PROPERTY", PropertyName = "lifecyclestage", Value = "definitely_not_a_valid_stage" }
+            ]
+        });
+
+        var failedExec = server.Workflows.EnrollManually(badWf.Id, contactId)!;
+        failedExec.Status.ShouldBe("Failed");
+        failedExec.Error.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public void WebhookSignatureV3_decodes_documented_hubspot_uri_escapes()
+    {
+        var encodedUri = "https://example.com/hook?a=1%2C2&url=https%3A%2F%2Ffoo.bar%3Fx%3D1";
+        var decodedUri = "https://example.com/hook?a=1,2&url=https://foo.bar?x%3D1";
+
+        var sigEncoded = WebhookSignatureV3.Compute("secret", "POST", encodedUri, "[]", "1700000000000");
+        var sigDecoded = WebhookSignatureV3.Compute("secret", "POST", decodedUri, "[]", "1700000000000");
+
+        sigEncoded.ShouldBe(sigDecoded);
     }
 }

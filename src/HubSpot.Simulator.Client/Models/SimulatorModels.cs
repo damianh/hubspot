@@ -336,6 +336,7 @@ public sealed class UiExtensionMeta
     public string Location { get; set; } = string.Empty;
     public List<string> ObjectTypes { get; set; } = [];
     public bool IsBuiltIn { get; set; }
+    public List<string> PermittedIframeUrls { get; set; } = [];
     public string BundleUrl { get; set; } = string.Empty;
 }
 

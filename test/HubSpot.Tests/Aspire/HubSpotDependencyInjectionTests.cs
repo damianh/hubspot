@@ -225,6 +225,40 @@ public class HubSpotDependencyInjectionTests
         report.Entries["hubspot-down"].Status.ShouldBe(HealthStatus.Unhealthy);
     }
 
+    [Fact]
+    public async Task AddHubSpotClient_RestrictsBearerTokenToConfiguredBaseUrlHost()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var seenAuthByHost = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+
+        var handler = new CapturingHttpMessageHandler(req =>
+        {
+            seenAuthByHost[req.RequestUri!.Host] = req.Headers.Authorization?.ToString();
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"results":[]}""", System.Text.Encoding.UTF8, "application/json")
+            };
+        });
+
+        var services = new ServiceCollection();
+        services.AddHubSpotClient(options =>
+        {
+            options.BaseUrl = new Uri("https://api.hubapi.com");
+            options.AccessToken = "pat-secret-token";
+        });
+        services.AddHubSpotApiClient<HubSpotCRMContactsV3Client>();
+        services.ConfigureHttpClientDefaults(b => b.ConfigurePrimaryHttpMessageHandler(() => handler));
+
+        await using var sp = services.BuildServiceProvider();
+        var contacts = sp.GetRequiredService<HubSpotCRMContactsV3Client>();
+
+        await contacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: ct);
+        await contacts.Crm.V3.Objects.Contacts.WithUrl("https://untrusted.example.test/crm/v3/objects/contacts").GetAsync(cancellationToken: ct);
+
+        seenAuthByHost["api.hubapi.com"].ShouldBe("Bearer pat-secret-token");
+        seenAuthByHost["untrusted.example.test"].ShouldBeNull();
+    }
+
     private sealed class CapturingHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> responder)
         : HttpMessageHandler
     {

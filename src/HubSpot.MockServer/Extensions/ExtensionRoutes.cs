@@ -29,6 +29,7 @@ internal static class ExtensionRoutes
                     e.Location,
                     e.ObjectTypes,
                     e.IsBuiltIn,
+                    permittedIframeUrls = registry.GetApp(e.AppId)?.PermittedIframeUrls ?? [],
                     bundleUrl = $"/_sim/extensions/bundle/{Uri.EscapeDataString(e.AppId)}/{Uri.EscapeDataString(e.Uid)}"
                 }),
                 legacyCardCount = crmCards.GetAllCardsByApp().Values.Sum(c => c.Count)

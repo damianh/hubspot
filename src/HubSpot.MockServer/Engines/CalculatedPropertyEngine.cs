@@ -128,53 +128,67 @@ public sealed class CalculatedPropertyEngine(
         if (record is null) return;
 
         var updates = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        var enteredRuleKeys = new List<string>();
 
-        foreach (var prop in calcProps)
+        try
         {
-            if (!context.TryMarkRuleExecution(objectTypeId, recordId, $"calc:{prop.Name}"))
+            foreach (var prop in calcProps)
             {
-                continue;
+                var ruleKey = $"calc:{prop.Name}";
+                if (!context.TryEnterRuleExecution(objectTypeId, recordId, ruleKey))
+                {
+                    continue;
+                }
+
+                enteredRuleKeys.Add(ruleKey);
+
+                string? computed = null;
+                if (prop.Rollup is not null)
+                {
+                    computed = EvaluateRollup(objectTypeId, recordId, prop.Rollup);
+                }
+                else if (!string.IsNullOrWhiteSpace(prop.CalculationFormula))
+                {
+                    computed = EvaluateFormula(prop.CalculationFormula, record);
+                }
+
+                record.Properties.TryGetValue(prop.Name, out var existing);
+                if (!string.Equals(existing, computed, StringComparison.Ordinal))
+                {
+                    updates[prop.Name] = computed;
+                    record.Properties[prop.Name] = computed;
+                }
             }
 
-            string? computed = null;
-            if (prop.Rollup is not null)
-            {
-                computed = EvaluateRollup(objectTypeId, recordId, prop.Rollup);
-            }
-            else if (!string.IsNullOrWhiteSpace(prop.CalculationFormula))
-            {
-                computed = EvaluateFormula(prop.CalculationFormula, record);
-            }
+            if (updates.Count == 0) return;
 
-            record.Properties.TryGetValue(prop.Name, out var existing);
-            if (!string.Equals(existing, computed, StringComparison.Ordinal))
+            var result = records.Update(objectTypeId, recordId, updates, ChangeAttribution.Calculated);
+            if (result is null || result.Changes.Count == 0) return;
+
+            foreach (var change in result.Changes)
             {
-                updates[prop.Name] = computed;
-                record.Properties[prop.Name] = computed;
+                eventBus.Publish(
+                    "record.propertyChanged",
+                    ChangeAttribution.Calculated,
+                    objectTypeId,
+                    recordId,
+                    new Dictionary<string, string?>
+                    {
+                        ["propertyName"] = change.PropertyName,
+                        ["oldValue"] = change.OldValue,
+                        ["newValue"] = change.NewValue
+                    },
+                    correlationId: context.CorrelationId,
+                    causationId: causationId,
+                    depth: depth + 1);
             }
         }
-
-        if (updates.Count == 0) return;
-
-        var result = records.Update(objectTypeId, recordId, updates, ChangeAttribution.Calculated);
-        if (result is null || result.Changes.Count == 0) return;
-
-        foreach (var change in result.Changes)
+        finally
         {
-            eventBus.Publish(
-                "record.propertyChanged",
-                ChangeAttribution.Calculated,
-                objectTypeId,
-                recordId,
-                new Dictionary<string, string?>
-                {
-                    ["propertyName"] = change.PropertyName,
-                    ["oldValue"] = change.OldValue,
-                    ["newValue"] = change.NewValue
-                },
-                correlationId: context.CorrelationId,
-                causationId: causationId,
-                depth: depth + 1);
+            foreach (var ruleKey in enteredRuleKeys)
+            {
+                context.ExitRuleExecution(objectTypeId, recordId, ruleKey);
+            }
         }
     }
 

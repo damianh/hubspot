@@ -235,7 +235,7 @@ internal static partial class ApiRoutes
                 CommandBus commandBus) =>
             {
                 var attribution = ChangeAttribution.FromHttpContext(context);
-                var defaultTypeId = graph.ResolveTypeId(fromObjectType, toObjectType, string.Empty);
+                var defaultTypeId = graph.ResolveDefaultTypeId(fromObjectType, toObjectType);
                 var edge = commandBus.CreateAssociation(
                     fromObjectType, fromObjectId, toObjectType, toObjectId, defaultTypeId, "HUBSPOT_DEFINED", null, attribution);
 

@@ -1,23 +1,36 @@
 window.hubSpotExtHost = {
     _workers: new Map(),
+    _mountGenerations: new Map(),
     _iframeListenerRegistered: false,
     _activeIframeCallback: null,
 
+    _nextGeneration: function (instanceId) {
+        const next = (this._mountGenerations.get(instanceId) || 0) + 1;
+        this._mountGenerations.set(instanceId, next);
+        return next;
+    },
+
     mountExtension: async function (instanceId, bundleUrl, contextJson, dotNetRef) {
         this.unmountExtension(instanceId);
+        const generation = this._nextGeneration(instanceId);
         this._ensureIframeListener();
 
         try {
             const resp = await fetch(bundleUrl, { cache: 'no-store' });
+            if (this._mountGenerations.get(instanceId) !== generation) return;
+
             if (!resp.ok) {
                 await dotNetRef.invokeMethodAsync('OnExtensionError', `Failed to load bundle (${resp.status})`);
                 return;
             }
             const source = await resp.text();
+            if (this._mountGenerations.get(instanceId) !== generation) return;
+
             const context = JSON.parse(contextJson);
             const worker = new Worker('/js/ui-extension-worker.js');
 
             worker.onmessage = async (ev) => {
+                if (this._mountGenerations.get(instanceId) !== generation) return;
                 const msg = ev.data;
                 if (!msg) return;
 
@@ -60,25 +73,30 @@ window.hubSpotExtHost = {
                                     userEmail: context.user?.email || 'sim@local.hubspot.test'
                                 })
                             });
+                            if (this._mountGenerations.get(instanceId) !== generation) return;
                             result = await proxyResp.json();
                         } else {
                             const jsonResult = await dotNetRef.invokeMethodAsync('OnExtensionRpc', msg.type, JSON.stringify(msg.payload || {}));
                             result = JSON.parse(jsonResult || '{}');
                         }
+                        if (this._mountGenerations.get(instanceId) !== generation) return;
                         worker.postMessage({ kind: 'rpcResult', id: msg.id, result });
                     } catch (err) {
+                        if (this._mountGenerations.get(instanceId) !== generation) return;
                         worker.postMessage({ kind: 'rpcResult', id: msg.id, error: err?.message || String(err) });
                     }
                 }
             };
 
             worker.onerror = (err) => {
+                if (this._mountGenerations.get(instanceId) !== generation) return;
                 dotNetRef.invokeMethodAsync('OnExtensionError', err.message || 'Worker runtime error').catch(() => {});
             };
 
             this._workers.set(instanceId, { worker, dotNetRef });
             worker.postMessage({ kind: 'init', source, context });
         } catch (err) {
+            if (this._mountGenerations.get(instanceId) !== generation) return;
             await dotNetRef.invokeMethodAsync('OnExtensionError', err?.message || String(err));
         }
     },
@@ -97,6 +115,7 @@ window.hubSpotExtHost = {
     },
 
     unmountExtension: function (instanceId) {
+        this._nextGeneration(instanceId);
         const entry = this._workers.get(instanceId);
         if (entry) {
             entry.worker.terminate();

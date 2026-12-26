@@ -299,10 +299,10 @@ public sealed class CommandBus(
         string? causationId = null,
         int depth = 0)
     {
-        var edge = associationGraph.Create(fromObjectType, fromObjectId, toObjectType, toObjectId, typeId, category, label);
+        var edge = associationGraph.Create(fromObjectType, fromObjectId, toObjectType, toObjectId, typeId, out var displacedEdges, category, label);
         var source = attribution ?? ChangeAttribution.Api;
 
-        eventBus.Publish(
+        var createdEvent = eventBus.Publish(
             "association.created",
             source,
             edge.FromObjectTypeId,
@@ -318,6 +318,24 @@ public sealed class CommandBus(
             correlationId,
             causationId,
             depth);
+
+        foreach (var displaced in displacedEdges)
+        {
+            eventBus.Publish(
+                "association.deleted",
+                source,
+                displaced.FromObjectTypeId,
+                displaced.FromObjectId,
+                new Dictionary<string, string?>
+                {
+                    ["toObjectTypeId"] = displaced.ToObjectTypeId,
+                    ["toObjectId"] = displaced.ToObjectId,
+                    ["typeId"] = displaced.TypeId.ToString(CultureInfo.InvariantCulture)
+                },
+                createdEvent.CorrelationId,
+                createdEvent.EventId,
+                depth + 1);
+        }
 
         return edge;
     }

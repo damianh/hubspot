@@ -44,7 +44,11 @@ internal class WebhookRepository : ISnapshotParticipant
             foreach (var appProp in settingsEl.EnumerateObject())
             {
                 var targetUrl = appProp.Value.TryGetProperty("targetUrl", out var u) ? u.GetString() : null;
-                var maxConc = appProp.Value.TryGetProperty("maxConcurrentRequests", out var mc) && mc.TryGetInt32(out var m) ? m : 100;
+                var maxConc = appProp.Value.TryGetProperty("maxConcurrentRequests", out var mc) &&
+                              mc.ValueKind == JsonValueKind.Number &&
+                              mc.TryGetInt32(out var m)
+                    ? m
+                    : 100;
                 if (!string.IsNullOrEmpty(targetUrl))
                 {
                     UpdateSettings(appProp.Name, new WebhookSettingsChangeRequest

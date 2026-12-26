@@ -255,32 +255,38 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
     public int ProcessDueDelays()
     {
         var now = _clock.GetUtcNow();
-        List<WorkflowExecutionLogEntry> due;
+        var due = new List<(WorkflowDefinition Workflow, WorkflowExecutionLogEntry Execution, List<WorkflowContinuationFrame> Frames)>();
+
         lock (_lock)
         {
-            due = _executions
-                .Where(e => e.Status == "WaitingDelay" && e.ResumeAt.HasValue && e.ResumeAt.Value <= now)
-                .ToList();
+            foreach (var exec in _executions)
+            {
+                if (exec.Status != "WaitingDelay" || !exec.ResumeAt.HasValue || exec.ResumeAt.Value > now)
+                {
+                    continue;
+                }
+
+                if (!_workflows.TryGetValue(exec.WorkflowId, out var wf))
+                {
+                    continue;
+                }
+
+                exec.Status = "Running";
+                exec.ResumeAt = null;
+                var frames = exec.PendingFrames.Count > 0
+                    ? new List<WorkflowContinuationFrame>(exec.PendingFrames)
+                    : [new WorkflowContinuationFrame { Actions = wf.Actions, NextIndex = exec.CurrentStepIndex }];
+                exec.PendingFrames.Clear();
+                due.Add((wf, exec, frames));
+            }
         }
 
-        var resumed = 0;
-        foreach (var exec in due)
+        foreach (var (wf, exec, frames) in due)
         {
-            WorkflowDefinition? wf;
-            lock (_lock) _workflows.TryGetValue(exec.WorkflowId, out wf);
-            if (wf is null) continue;
-
-            exec.Status = "Running";
-            exec.ResumeAt = null;
-            var frames = exec.PendingFrames.Count > 0
-                ? new List<WorkflowContinuationFrame>(exec.PendingFrames)
-                : [new WorkflowContinuationFrame { Actions = wf.Actions, NextIndex = exec.CurrentStepIndex }];
-            exec.PendingFrames.Clear();
             RunFrames(wf, exec, frames, exec.CorrelationId ?? Guid.NewGuid().ToString("N"), causationId: null, exec.Depth);
-            resumed++;
         }
 
-        return resumed;
+        return due.Count;
     }
 
     private void OnClockAdvanced(DateTimeOffset newNow) => ProcessDueDelays();
@@ -314,10 +320,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
             }
             enrolled.Add(recordId);
             _executions.Add(execution);
-            if (_executions.Count > 500)
-            {
-                _executions.RemoveRange(0, _executions.Count - 500);
-            }
+            TrimExecutionHistoryLocked();
         }
 
         _eventBus.Publish(
@@ -374,26 +377,26 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                     switch (actionType)
                     {
                         case "DELAY":
-                            execution.CurrentStepIndex = i + 1;
-                            execution.PendingFrames = [.. frames];
-                            if (i + 1 < frame.Actions.Count)
+                            lock (_lock)
                             {
+                                execution.CurrentStepIndex = i + 1;
+                                execution.PendingFrames = [.. frames];
                                 execution.PendingFrames.Add(new WorkflowContinuationFrame
                                 {
                                     Actions = frame.Actions,
                                     NextIndex = i + 1
                                 });
+                                execution.Status = "WaitingDelay";
+                                execution.ResumeAt = _clock.GetUtcNow().AddSeconds(Math.Max(1, action.DelaySeconds));
+                                execution.StepsExecuted.Add($"DELAY({action.DelaySeconds}s -> resume {execution.ResumeAt:O})");
                             }
-                            execution.Status = "WaitingDelay";
-                            execution.ResumeAt = _clock.GetUtcNow().AddSeconds(Math.Max(1, action.DelaySeconds));
-                            execution.StepsExecuted.Add($"DELAY({action.DelaySeconds}s -> resume {execution.ResumeAt:O})");
                             return;
 
                         case "SET_PROPERTY":
                             if (!string.IsNullOrWhiteSpace(action.PropertyName))
                             {
                                 var interpolated = Interpolate(action.Value ?? string.Empty, record);
-                                _commandBus.UpdateRecord(
+                                var updateResult = _commandBus.UpdateRecord(
                                     wf.ObjectTypeId,
                                     execution.RecordId,
                                     new Dictionary<string, string?> { [action.PropertyName] = interpolated },
@@ -401,6 +404,11 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                                     correlationId,
                                     causationId,
                                     depth);
+                                if (!updateResult.IsSuccess)
+                                {
+                                    FailExecution(execution, updateResult.ValidationError?.Message ?? $"SET_PROPERTY({action.PropertyName}) was rejected.");
+                                    return;
+                                }
                                 execution.StepsExecuted.Add($"SET_PROPERTY({action.PropertyName}={interpolated})");
                             }
                             break;
@@ -408,7 +416,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                         case "CLEAR_PROPERTY":
                             if (!string.IsNullOrWhiteSpace(action.PropertyName))
                             {
-                                _commandBus.UpdateRecord(
+                                var updateResult = _commandBus.UpdateRecord(
                                     wf.ObjectTypeId,
                                     execution.RecordId,
                                     new Dictionary<string, string?> { [action.PropertyName] = string.Empty },
@@ -416,6 +424,11 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                                     correlationId,
                                     causationId,
                                     depth);
+                                if (!updateResult.IsSuccess)
+                                {
+                                    FailExecution(execution, updateResult.ValidationError?.Message ?? $"CLEAR_PROPERTY({action.PropertyName}) was rejected.");
+                                    return;
+                                }
                                 execution.StepsExecuted.Add($"CLEAR_PROPERTY({action.PropertyName})");
                             }
                             break;
@@ -427,7 +440,7 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                                 var currentVal = decimal.TryParse(currentStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0m;
                                 var nextVal = currentVal + (action.Amount ?? 1m);
                                 var formatted = nextVal.ToString(CultureInfo.InvariantCulture);
-                                _commandBus.UpdateRecord(
+                                var updateResult = _commandBus.UpdateRecord(
                                     wf.ObjectTypeId,
                                     execution.RecordId,
                                     new Dictionary<string, string?> { [action.PropertyName] = formatted },
@@ -435,6 +448,11 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                                     correlationId,
                                     causationId,
                                     depth);
+                                if (!updateResult.IsSuccess)
+                                {
+                                    FailExecution(execution, updateResult.ValidationError?.Message ?? $"INCREMENT_PROPERTY({action.PropertyName}) was rejected.");
+                                    return;
+                                }
                                 execution.StepsExecuted.Add($"INCREMENT_PROPERTY({action.PropertyName}->{formatted})");
                             }
                             break;
@@ -465,19 +483,22 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                                     correlationId: correlationId,
                                     causationId: causationId,
                                     depth: depth);
-                                if (createdResult.IsSuccess && createdResult.Value is not null)
+                                if (!createdResult.IsSuccess || createdResult.Value is null)
                                 {
-                                    if (action.AssociateWithEnrolled)
-                                    {
-                                        _associations.CreateByStringType(
-                                            wf.ObjectTypeId,
-                                            execution.RecordId,
-                                            targetType,
-                                            createdResult.Value.Id,
-                                            $"{wf.ObjectTypeId}_to_{targetType}");
-                                    }
-                                    execution.StepsExecuted.Add($"{actionType}({targetType}:{createdResult.Value.Id})");
+                                    FailExecution(execution, createdResult.ValidationError?.Message ?? $"{actionType}({targetType}) was rejected.");
+                                    return;
                                 }
+
+                                if (action.AssociateWithEnrolled)
+                                {
+                                    _associations.CreateByStringType(
+                                        wf.ObjectTypeId,
+                                        execution.RecordId,
+                                        targetType,
+                                        createdResult.Value.Id,
+                                        $"{wf.ObjectTypeId}_to_{targetType}");
+                                }
+                                execution.StepsExecuted.Add($"{actionType}({targetType}:{createdResult.Value.Id})");
                                 break;
                             }
 
@@ -610,9 +631,40 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
         }
         catch (Exception ex)
         {
+            FailExecution(execution, ex.Message);
+        }
+    }
+
+    private void FailExecution(WorkflowExecutionLogEntry execution, string error)
+    {
+        lock (_lock)
+        {
+            execution.PendingFrames.Clear();
+            execution.ResumeAt = null;
             execution.Status = "Failed";
-            execution.Error = ex.Message;
+            execution.Error = error;
             execution.CompletedAt = _clock.GetUtcNow();
+        }
+    }
+
+    private void TrimExecutionHistoryLocked()
+    {
+        if (_executions.Count <= 500)
+        {
+            return;
+        }
+
+        var excess = _executions.Count - 500;
+        for (var idx = 0; idx < _executions.Count && excess > 0;)
+        {
+            if (_executions[idx].Status is "WaitingDelay" or "Running")
+            {
+                idx++;
+                continue;
+            }
+
+            _executions.RemoveAt(idx);
+            excess--;
         }
     }
 

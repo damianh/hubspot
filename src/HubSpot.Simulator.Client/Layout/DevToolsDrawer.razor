@@ -1,3 +1,4 @@
+@implements IDisposable
 @inject SimulatorApiClient Api
 @inject SimulatorState State
 @inject IJSRuntime Js
@@ -326,9 +327,14 @@
 
     protected override async Task OnInitializedAsync()
     {
+        State.OnChanged += HandleStateChanged;
         SyncRateLimitFields();
         await RefreshActiveTabAsync();
     }
+
+    private void HandleStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChanged -= HandleStateChanged;
 
     private void SyncRateLimitFields()
     {
