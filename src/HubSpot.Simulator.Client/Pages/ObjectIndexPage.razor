@@ -153,12 +153,14 @@ else
                             <th>Name</th>
                             @foreach (var col in VisibleColumns)
                             {
-                                <th @onclick="() => ToggleSort(col)">
-                                    @GetColumnLabel(col)
-                                    @if (_sortProperty == col)
-                                    {
-                                        <span>@(_sortDesc ? " ↓" : " ↑")</span>
-                                    }
+                                <th aria-sort="@GetAriaSort(col)">
+                                    <button type="button" class="hs-sort-btn" @onclick="() => ToggleSortAsync(col)">
+                                        <span>@GetColumnLabel(col)</span>
+                                        @if (_sortProperty == col)
+                                        {
+                                            <span aria-hidden="true">@(_sortDesc ? "↓" : "↑")</span>
+                                        }
+                                    </button>
                                 </th>
                             }
                             <th>Updated</th>
@@ -295,12 +297,19 @@ else
         _nextAfter = null;
     }
 
+    private const int EventReloadCoalesceDelayMs = 150;
     private int _loadGeneration;
+    private CancellationTokenSource? _eventReloadCts;
+    private bool _eventReloadRunning;
+    private bool _eventReloadPending;
+    private bool _disposed;
 
     private async Task LoadRecordsAsync()
     {
         var meta = _meta;
-        if (meta is null) return;
+        if (meta is null || _disposed) return;
+
+        CancelPendingEventReload();
 
         var generation = ++_loadGeneration;
         var objectTypeId = meta.ObjectTypeId;
@@ -373,7 +382,7 @@ else
                         sortDesc: sortDesc,
                         limit: 100,
                         after: cursor);
-                    if (generation != _loadGeneration) return;
+                    if (_disposed || generation != _loadGeneration) return;
                     if (resp.IsError)
                     {
                         _loadError = resp.Error;
@@ -385,7 +394,7 @@ else
                     if (string.IsNullOrEmpty(cursor)) break;
                 }
 
-                if (generation != _loadGeneration) return;
+                if (_disposed || generation != _loadGeneration) return;
                 _records = allRecords;
                 _total = total;
                 _nextAfter = null;
@@ -401,7 +410,7 @@ else
                     sortDesc: sortDesc,
                     limit: 100,
                     after: currentAfter);
-                if (generation != _loadGeneration) return;
+                if (_disposed || generation != _loadGeneration) return;
                 if (resp.IsError)
                 {
                     _loadError = resp.Error;
@@ -414,7 +423,7 @@ else
         }
         finally
         {
-            if (generation == _loadGeneration)
+            if (generation == _loadGeneration && !_disposed)
             {
                 _loading = false;
                 StateHasChanged();
@@ -472,10 +481,23 @@ else
         await LoadRecordsAsync();
     }
 
-    private async Task ToggleSort(string col)
+    private string GetAriaSort(string col) =>
+        _sortProperty == col
+            ? (_sortDesc ? "descending" : "ascending")
+            : "none";
+
+    private async Task ToggleSortAsync(string col)
     {
-        if (_sortProperty == col) _sortDesc = !_sortDesc;
-        else { _sortProperty = col; _sortDesc = false; }
+        if (_sortProperty == col)
+        {
+            _sortDesc = !_sortDesc;
+        }
+        else
+        {
+            _sortProperty = col;
+            _sortDesc = false;
+        }
+
         ResetPaging();
         await LoadRecordsAsync();
     }
@@ -665,6 +687,11 @@ else
 
     private void HandleDomainEvent(DomainEventDto evt)
     {
+        if (_disposed)
+        {
+            return;
+        }
+
         if (evt.EventType is not ("record.created" or "record.deleted" or "record.merged" or "record.propertyChanged"))
         {
             return;
@@ -677,15 +704,91 @@ else
             return;
         }
 
-        _ = InvokeAsync(async () =>
+        _ = InvokeAsync(ScheduleEventReload);
+    }
+
+    private void ScheduleEventReload()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (_eventReloadRunning)
+        {
+            _eventReloadPending = true;
+            return;
+        }
+
+        CancelPendingEventReload();
+
+        var cts = new CancellationTokenSource();
+        _eventReloadCts = cts;
+        _ = RunCoalescedEventReloadAsync(cts);
+    }
+
+    private async Task RunCoalescedEventReloadAsync(CancellationTokenSource cts)
+    {
+        var token = cts.Token;
+        try
+        {
+            await Task.Delay(EventReloadCoalesceDelayMs, token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (_disposed || token.IsCancellationRequested || !ReferenceEquals(_eventReloadCts, cts))
+        {
+            return;
+        }
+
+        _eventReloadCts = null;
+        cts.Dispose();
+
+        if (_eventReloadRunning)
+        {
+            _eventReloadPending = true;
+            return;
+        }
+
+        _eventReloadRunning = true;
+        try
         {
             _meta = State.GetObjectType(ObjectTypeId);
             await LoadRecordsAsync();
-        });
+        }
+        finally
+        {
+            _eventReloadRunning = false;
+            if (_eventReloadPending && !_disposed)
+            {
+                _eventReloadPending = false;
+                ScheduleEventReload();
+            }
+        }
+    }
+
+    private void CancelPendingEventReload()
+    {
+        _eventReloadPending = false;
+        var cts = _eventReloadCts;
+        _eventReloadCts = null;
+        if (cts is not null)
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
     }
 
     private void HandlePortalDataChanged(string? objectTypeId)
     {
+        if (_disposed)
+        {
+            return;
+        }
+
         var canonicalId = _meta?.ObjectTypeId ?? State.GetObjectType(ObjectTypeId)?.ObjectTypeId;
         if (objectTypeId is not null &&
             !string.IsNullOrEmpty(canonicalId) &&
@@ -696,6 +799,12 @@ else
 
         _ = InvokeAsync(async () =>
         {
+            if (_disposed)
+            {
+                return;
+            }
+
+            CancelPendingEventReload();
             _meta = State.GetObjectType(ObjectTypeId);
             if (objectTypeId is null)
             {
@@ -708,6 +817,11 @@ else
 
     public void Dispose()
     {
+        _disposed = true;
+        _eventReloadPending = false;
+        _eventReloadCts?.Cancel();
+        _eventReloadCts?.Dispose();
+        _eventReloadCts = null;
         State.OnChanged -= HandleStateChanged;
         State.OnDomainEvent -= HandleDomainEvent;
         State.OnPortalDataChanged -= HandlePortalDataChanged;

@@ -2,7 +2,7 @@
 @page "/help-desk/tickets/{TicketId}"
 @inject SimulatorApiClient Api
 @inject SimulatorState State
-@inject NavigationManager Nav
+@implements IDisposable
 
 <PageTitle>Help Desk — HubSpot Simulator</PageTitle>
 
@@ -29,7 +29,10 @@
         @foreach (var t in FilteredTickets)
         {
             var isSelected = _selected?.Id == t.Id;
-            <div class="hs-ticket-row @(isSelected ? "selected" : "")" @onclick="() => SelectTicket(t)">
+            <a class="hs-ticket-row @(isSelected ? "selected" : "")"
+               href="/help-desk/tickets/@t.Id"
+               aria-current="@(isSelected ? "page" : null)"
+               style="display: block; text-decoration: none; color: inherit;">
                 <div style="font-weight: 600;">@(t.Properties.GetValueOrDefault("subject") ?? $"Ticket #{t.Id}")</div>
                 <div class="hs-flex-between hs-muted" style="font-size: 11px; margin-top: 4px;">
                     <span>Stage: @(t.Properties.GetValueOrDefault("hs_pipeline_stage") ?? "—")</span>
@@ -38,7 +41,7 @@
                         <span class="hs-tag hs-tag-warning">@t.Properties.GetValueOrDefault("hs_ticket_priority")</span>
                     }
                 </div>
-            </div>
+            </a>
         }
     </section>
 
@@ -138,6 +141,7 @@
     private bool _ticketNotFound;
     private bool _ticketsLoaded;
     private bool _postingReply;
+    private bool _disposed;
     private string? _loadError;
     private int _ticketsLoadGeneration;
     private int _selectionGeneration;
@@ -180,11 +184,16 @@
         }
     }
 
+    protected override void OnInitialized()
+    {
+        State.OnPortalDataChanged += HandlePortalDataChanged;
+    }
+
     protected override async Task OnParametersSetAsync()
     {
         var requestedTicketId = TicketId;
         await State.EnsureInitializedAsync();
-        if (!string.Equals(TicketId, requestedTicketId, StringComparison.Ordinal))
+        if (_disposed || !string.Equals(TicketId, requestedTicketId, StringComparison.Ordinal))
         {
             return;
         }
@@ -200,6 +209,55 @@
         }
     }
 
+    private void HandlePortalDataChanged(string? objectTypeId)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (objectTypeId is not null &&
+            !string.Equals(objectTypeId, "0-5", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(objectTypeId, "tickets", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _ticketMeta = State.GetObjectType("0-5");
+            if (objectTypeId is null)
+            {
+                _ticketsLoadGeneration++;
+                _selectionGeneration++;
+                _pendingReplyLink = null;
+                _replyText = string.Empty;
+                _showCreate = false;
+                _selected = null;
+                _ticketNotFound = false;
+                _loadError = null;
+                _tickets = [];
+                _ticketsLoaded = false;
+                StateHasChanged();
+            }
+
+            await LoadTicketsAsync();
+        });
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _ticketsLoadGeneration++;
+        _selectionGeneration++;
+        State.OnPortalDataChanged -= HandlePortalDataChanged;
+    }
+
     private async Task LoadTicketsAsync()
     {
         var generation = ++_ticketsLoadGeneration;
@@ -213,7 +271,7 @@
         for (var page = 0; page < MaxTicketPages; page++)
         {
             var resp = await Api.SearchObjectsAsync("0-5", limit: TicketPageSize, after: after);
-            if (generation != _ticketsLoadGeneration)
+            if (_disposed || generation != _ticketsLoadGeneration)
             {
                 return;
             }
@@ -222,6 +280,7 @@
             {
                 _loadError = resp.Error;
                 State.ShowToast(resp.Error ?? "Failed to load tickets", "danger");
+                StateHasChanged();
                 return;
             }
 
@@ -242,7 +301,7 @@
             after = nextAfter;
         }
 
-        if (generation != _ticketsLoadGeneration)
+        if (_disposed || generation != _ticketsLoadGeneration)
         {
             return;
         }
@@ -271,6 +330,7 @@
             }
 
             _selected = nextSelected;
+            StateHasChanged();
             return;
         }
 
@@ -294,7 +354,7 @@
 
         var props = _ticketMeta?.Properties.Select(p => p.Name).ToList();
         var found = await Api.GetObjectAsync("0-5", requestedTicketId, props);
-        if (generation != _selectionGeneration || !IsSelectionStillCurrent(requestedTicketId, requireRouteMatch))
+        if (_disposed || generation != _selectionGeneration || !IsSelectionStillCurrent(requestedTicketId, requireRouteMatch))
         {
             return;
         }
@@ -368,21 +428,15 @@
         }
     }
 
-    private void SelectTicket(CrmRecordDto t)
-    {
-        if (!string.Equals(_selected?.Id, t.Id, StringComparison.Ordinal))
-        {
-            _pendingReplyLink = null;
-        }
-
-        _selected = t;
-        _ticketNotFound = false;
-        Nav.NavigateTo($"/help-desk/tickets/{t.Id}");
-    }
-
     private async Task UpdateTicketPropAsync(string id, string prop, string? val)
     {
+        var ticketsGeneration = _ticketsLoadGeneration;
         var (ok, updated, err) = await Api.UpdateObjectAsync("0-5", id, new Dictionary<string, string?> { [prop] = val });
+        if (_disposed || ticketsGeneration != _ticketsLoadGeneration)
+        {
+            return;
+        }
+
         if (ok)
         {
             State.ShowToast("Ticket updated", "success");
@@ -405,6 +459,7 @@
     {
         if (_postingReply) return;
 
+        var ticketsGeneration = _ticketsLoadGeneration;
         var ticketId = _selected?.Id;
         var replyText = _replyText;
         if (string.IsNullOrEmpty(ticketId) || string.IsNullOrWhiteSpace(replyText)) return;
@@ -423,6 +478,11 @@
             {
                 _pendingReplyLink = null;
                 var (ok, note, err) = await Api.CreateObjectAsync("notes", new Dictionary<string, string?> { ["hs_note_body"] = replyText });
+                if (_disposed || ticketsGeneration != _ticketsLoadGeneration)
+                {
+                    return;
+                }
+
                 if (!ok || note is null)
                 {
                     State.ShowToast(err ?? "Could not log ticket note", "danger");
@@ -433,6 +493,11 @@
             }
 
             var linked = await Api.CreateDefaultAssociationAsync("0-5", ticketId, "notes", noteId);
+            if (_disposed || ticketsGeneration != _ticketsLoadGeneration)
+            {
+                return;
+            }
+
             var isSameDraft = string.Equals(_selected?.Id, ticketId, StringComparison.Ordinal) &&
                               string.Equals(_replyText, replyText, StringComparison.Ordinal);
 
@@ -469,6 +534,7 @@
     {
         _showCreate = false;
         await State.RefreshMetadataAsync();
+        if (_disposed) return;
         await LoadTicketsAsync();
     }
 

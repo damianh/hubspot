@@ -16,7 +16,8 @@
     --hs-ink-muted: #7C98B6;
 
     --hs-lorax: #FF7A59;
-    --hs-lorax-hover: #E8613F;
+    --hs-lorax-bg: #C44322;
+    --hs-lorax-hover: #A63518;
     --hs-lorax-subtle: #FFF1ED;
     --hs-calypso: #0091AE;
     --hs-calypso-hover: #007A94;
@@ -26,7 +27,8 @@
     --hs-success-subtle: #E5F8F6;
     --hs-warning: #F5C26B;
     --hs-warning-subtle: #FEF8EC;
-    --hs-danger: #F2545B;
+    --hs-danger: #C92A33;
+    --hs-danger-hover: #A61E26;
     --hs-danger-subtle: #FDEEEF;
     --hs-info: #00A4BD;
 
@@ -410,8 +412,8 @@ a:hover {
 }
 
 .hs-btn-primary {
-    background: var(--hs-lorax);
-    border-color: var(--hs-lorax);
+    background: var(--hs-lorax-bg);
+    border-color: var(--hs-lorax-bg);
     color: #FFFFFF;
 }
 
@@ -439,7 +441,8 @@ a:hover {
 }
 
 .hs-btn-danger:hover {
-    background: #DC3D44;
+    background: var(--hs-danger-hover);
+    border-color: var(--hs-danger-hover);
     color: #FFFFFF;
 }
 
@@ -625,8 +628,32 @@ a:hover {
     letter-spacing: 0.04em;
     color: var(--hs-ink-secondary);
     white-space: nowrap;
-    cursor: pointer;
     user-select: none;
+}
+
+.hs-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+}
+
+.hs-sort-btn:hover {
+    color: var(--hs-ink-primary);
+}
+
+.hs-sort-btn:focus-visible {
+    outline: 2px solid var(--hs-calypso);
+    outline-offset: 2px;
+    border-radius: var(--hs-radius-sm);
 }
 
 .hs-table td {

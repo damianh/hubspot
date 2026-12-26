@@ -3,11 +3,83 @@ window.hubSpotExtHost = {
     _mountGenerations: new Map(),
     _iframeListenerRegistered: false,
     _activeIframeCallback: null,
+    _modalActionQueue: Promise.resolve(),
 
     _nextGeneration: function (instanceId) {
         const next = (this._mountGenerations.get(instanceId) || 0) + 1;
         this._mountGenerations.set(instanceId, next);
         return next;
+    },
+
+    _postToWorker: function (instanceId, generation, message) {
+        if (this._mountGenerations.get(instanceId) !== generation) return;
+        const entry = this._workers.get(instanceId);
+        if (!entry || entry.generation !== generation) return;
+        entry.worker.postMessage(message);
+    },
+
+    _invokeActiveIframeCallback: function (payload) {
+        const active = this._activeIframeCallback;
+        if (!active) return;
+        this._activeIframeCallback = null;
+        if (this._mountGenerations.get(active.instanceId) !== active.generation) return;
+        this.invokeHandler(active.instanceId, active.handlerId, JSON.stringify(payload));
+    },
+
+    _handleOpenIframeModalAction: function (instanceId, generation, worker, dotNetRef, payload) {
+        const callbackId = typeof payload?.onCloseCallbackId === 'string' ? payload.onCloseCallbackId : null;
+        const run = async () => {
+            if (this._mountGenerations.get(instanceId) !== generation || this._workers.get(instanceId)?.worker !== worker) {
+                return;
+            }
+
+            let accepted = false;
+            try {
+                accepted = Boolean(await dotNetRef.invokeMethodAsync('OnExtensionAction', 'openIframeModal', JSON.stringify(payload || {})));
+            } catch {
+                accepted = false;
+            }
+
+            const isCurrent = this._mountGenerations.get(instanceId) === generation && this._workers.get(instanceId)?.worker === worker;
+            if (accepted) {
+                const previous = this._activeIframeCallback;
+                this._activeIframeCallback = isCurrent && callbackId
+                    ? { instanceId, generation, handlerId: callbackId }
+                    : null;
+
+                if (previous?.handlerId && (previous.instanceId !== instanceId || previous.generation !== generation)) {
+                    this._postToWorker(previous.instanceId, previous.generation, {
+                        kind: 'modalOpenResult',
+                        accepted: true,
+                        callbackId: null,
+                        previousCallbackId: previous.handlerId
+                    });
+                }
+
+                if (isCurrent) {
+                    const previousCallbackId =
+                        previous && previous.instanceId === instanceId && previous.generation === generation && previous.handlerId !== callbackId
+                            ? previous.handlerId
+                            : null;
+                    this._postToWorker(instanceId, generation, {
+                        kind: 'modalOpenResult',
+                        accepted: true,
+                        callbackId,
+                        previousCallbackId
+                    });
+                }
+            } else if (isCurrent && callbackId) {
+                this._postToWorker(instanceId, generation, {
+                    kind: 'modalOpenResult',
+                    accepted: false,
+                    callbackId
+                });
+            }
+        };
+
+        const queued = (this._modalActionQueue || Promise.resolve()).then(run, run);
+        this._modalActionQueue = queued.catch(() => {});
+        return queued;
     },
 
     mountExtension: async function (instanceId, bundleUrl, contextJson, dotNetRef) {
@@ -51,11 +123,10 @@ window.hubSpotExtHost = {
                     }).catch(() => {});
                 } else if (msg.kind === 'action') {
                     if (msg.action === 'openIframeModal') {
-                        this._activeIframeCallback = msg.payload?.onCloseCallbackId
-                            ? { instanceId, handlerId: msg.payload.onCloseCallbackId }
-                            : null;
+                        await this._handleOpenIframeModalAction(instanceId, generation, worker, dotNetRef, msg.payload);
+                    } else {
+                        await dotNetRef.invokeMethodAsync('OnExtensionAction', msg.action, JSON.stringify(msg.payload || {}));
                     }
-                    await dotNetRef.invokeMethodAsync('OnExtensionAction', msg.action, JSON.stringify(msg.payload || {}));
                 } else if (msg.kind === 'rpc') {
                     try {
                         let result;
@@ -95,7 +166,7 @@ window.hubSpotExtHost = {
                 dotNetRef.invokeMethodAsync('OnExtensionError', err.message || 'Worker runtime error').catch(() => {});
             };
 
-            this._workers.set(instanceId, { worker, dotNetRef });
+            this._workers.set(instanceId, { worker, dotNetRef, generation });
             worker.postMessage({ kind: 'init', source, context });
         } catch (err) {
             if (this._mountGenerations.get(instanceId) !== generation) return;
@@ -118,6 +189,9 @@ window.hubSpotExtHost = {
 
     unmountExtension: function (instanceId) {
         this._nextGeneration(instanceId);
+        if (this._activeIframeCallback?.instanceId === instanceId) {
+            this._activeIframeCallback = null;
+        }
         const entry = this._workers.get(instanceId);
         if (entry) {
             entry.worker.terminate();
@@ -151,22 +225,14 @@ window.hubSpotExtHost = {
             const data = ev.data;
             if (!data || typeof data !== 'object') return;
             if (data.action === 'DONE' || data.action === 'CANCEL') {
-                if (this._activeIframeCallback) {
-                    const { instanceId, handlerId } = this._activeIframeCallback;
-                    this._activeIframeCallback = null;
-                    this.invokeHandler(instanceId, handlerId, JSON.stringify(data));
-                }
+                this._invokeActiveIframeCallback(data);
                 window.dispatchEvent(new CustomEvent('hs-iframe-modal-close', { detail: data }));
             }
         });
     },
 
     notifyIframeManualClose: function () {
-        if (this._activeIframeCallback) {
-            const { instanceId, handlerId } = this._activeIframeCallback;
-            this._activeIframeCallback = null;
-            this.invokeHandler(instanceId, handlerId, JSON.stringify({ action: 'CANCEL' }));
-        }
+        this._invokeActiveIframeCallback({ action: 'CANCEL' });
     },
 
     registerIframeCloseBridge: function (dotNetRef) {

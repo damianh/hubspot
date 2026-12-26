@@ -2,6 +2,7 @@
 @inject SimulatorApiClient Api
 @inject SimulatorState State
 @inject NavigationManager Nav
+@implements IDisposable
 
 <PageTitle>@(_record is not null ? State.GetRecordDisplayName(_meta, _record) : "Record") — HubSpot Simulator</PageTitle>
 
@@ -359,14 +360,18 @@ else
 <!-- Associate Record Modal -->
 @if (_assocTargetMeta is not null)
 {
-    <div class="hs-backdrop center" @onclick="() => _assocTargetMeta = null">
+    <div class="hs-backdrop center" @onclick="CloseAssociateModal">
         <div class="hs-modal" @onclick:stopPropagation="true">
             <div class="hs-modal-header">
                 <span>Associate @_assocTargetMeta.SingularLabel</span>
-                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _assocTargetMeta = null">✕</button>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="CloseAssociateModal">✕</button>
             </div>
             <div class="hs-modal-body">
-                @if (_assocCandidates.Count == 0)
+                @if (_loadingAssocCandidates)
+                {
+                    <div class="hs-muted">Loading @_assocTargetMeta.PluralLabel.ToLowerInvariant()...</div>
+                }
+                else if (_assocCandidates.Count == 0)
                 {
                     <div class="hs-muted">No @_assocTargetMeta.PluralLabel.ToLowerInvariant() available to associate.</div>
                 }
@@ -436,6 +441,7 @@ else
 
     private ObjectTypeMeta? _assocTargetMeta;
     private List<CrmRecordDto> _assocCandidates = [];
+    private bool _loadingAssocCandidates;
 
     private bool _showMergeModal;
     private string _mergeSecondaryId = string.Empty;
@@ -460,13 +466,62 @@ else
             .ThenBy(p => p.Label)
             .Take(24);
 
+    private bool _disposed;
     private int _loadGeneration;
     private int _propertiesRefreshGeneration;
+    private int _assocModalGeneration;
+
+    protected override void OnInitialized()
+    {
+        State.OnPortalDataChanged += HandlePortalDataChanged;
+    }
 
     protected override async Task OnParametersSetAsync()
     {
         await State.EnsureInitializedAsync();
+        if (_disposed) return;
         await LoadRecordAsync();
+    }
+
+    private void HandlePortalDataChanged(string? objectTypeId)
+    {
+        if (_disposed || objectTypeId is not null)
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            if (_disposed) return;
+
+            _loadGeneration++;
+            _propertiesRefreshGeneration++;
+            _assocModalGeneration++;
+            _loadingAssocCandidates = false;
+            _dirtyValues.Clear();
+            _historyProp = null;
+            _pendingEngagementLink = null;
+            _showComposer = false;
+            _composerSubject = string.Empty;
+            _composerBody = string.Empty;
+            _assocTargetMeta = null;
+            _assocCandidates = [];
+            _showMergeModal = false;
+            _mergeSecondaryId = string.Empty;
+            _record = null;
+            _meta = State.GetObjectType(ObjectTypeId);
+
+            await LoadRecordAsync();
+        });
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _loadGeneration++;
+        _propertiesRefreshGeneration++;
+        _assocModalGeneration++;
+        State.OnPortalDataChanged -= HandlePortalDataChanged;
     }
 
     private async Task LoadRecordAsync()
@@ -494,7 +549,7 @@ else
             var meta = _meta;
             var propNames = meta?.Properties.Select(p => p.Name).ToList();
             var record = await Api.GetObjectAsync(objectTypeId, recordId, propNames, withHistory: true);
-            if (generation != _loadGeneration) return;
+            if (_disposed || generation != _loadGeneration) return;
 
             var associationsByType = new Dictionary<string, List<LinkedAssocVm>>();
             var activities = new List<ActivityVm>();
@@ -509,7 +564,7 @@ else
                 foreach (var target in targetTypes)
                 {
                     var assocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, target.ObjectTypeId);
-                    if (generation != _loadGeneration) return;
+                    if (_disposed || generation != _loadGeneration) return;
                     var targetIds = assocs
                         .Select(a => a.ToObjectId)
                         .Where(id => !string.IsNullOrWhiteSpace(id))
@@ -518,7 +573,7 @@ else
                     var targetRecords = targetIds.Count > 0
                         ? await Api.BatchReadObjectsAsync(target.ObjectTypeId, targetIds)
                         : new Dictionary<string, CrmRecordDto>(StringComparer.Ordinal);
-                    if (generation != _loadGeneration) return;
+                    if (_disposed || generation != _loadGeneration) return;
 
                     var items = new List<LinkedAssocVm>();
                     foreach (var a in assocs)
@@ -536,7 +591,7 @@ else
                 foreach (var (engType, kindLabel) in new[] { ("notes", "Note"), ("emails", "Email"), ("calls", "Call"), ("tasks", "Task"), ("meetings", "Meeting") })
                 {
                     var engAssocs = await Api.GetAssociationsAsync(meta.ObjectTypeId, record.Id, engType);
-                    if (generation != _loadGeneration) return;
+                    if (_disposed || generation != _loadGeneration) return;
                     var engIds = engAssocs
                         .Select(ea => ea.ToObjectId)
                         .Where(id => !string.IsNullOrWhiteSpace(id))
@@ -545,7 +600,7 @@ else
                     if (engIds.Count == 0) continue;
 
                     var engRecords = await Api.BatchReadObjectsAsync(engType, engIds);
-                    if (generation != _loadGeneration) return;
+                    if (_disposed || generation != _loadGeneration) return;
 
                     foreach (var engId in engIds)
                     {
@@ -567,7 +622,7 @@ else
                 activities.Sort((a, b) => b.Timestamp.CompareTo(a.Timestamp));
             }
 
-            if (generation != _loadGeneration) return;
+            if (_disposed || generation != _loadGeneration) return;
 
             _meta = meta;
             _record = record;
@@ -581,7 +636,7 @@ else
         }
         finally
         {
-            if (generation == _loadGeneration)
+            if (!_disposed && generation == _loadGeneration)
             {
                 _loading = false;
                 StateHasChanged();
@@ -604,7 +659,8 @@ else
 
         var propNames = meta?.Properties.Select(p => p.Name).ToList();
         var refreshed = await Api.GetObjectAsync(objectTypeId, recordId, propNames, withHistory: true);
-        if (refreshed is null ||
+        if (_disposed ||
+            refreshed is null ||
             loadGeneration != _loadGeneration ||
             refreshGeneration != _propertiesRefreshGeneration ||
             _record is null ||
@@ -730,10 +786,15 @@ else
     private async Task SavePropertiesAsync()
     {
         if (_meta is null || _record is null || _dirtyValues.Count == 0) return;
+        var generation = _loadGeneration;
+        var objectTypeId = _meta.ObjectTypeId;
+        var recordId = _record.Id;
+        var updates = new Dictionary<string, string?>(_dirtyValues, StringComparer.OrdinalIgnoreCase);
         _saving = true;
         try
         {
-            var (ok, _, err) = await Api.UpdateObjectAsync(_meta.ObjectTypeId, _record.Id, _dirtyValues);
+            var (ok, _, err) = await Api.UpdateObjectAsync(objectTypeId, recordId, updates);
+            if (_disposed || generation != _loadGeneration) return;
             if (ok)
             {
                 State.ShowToast("Properties updated", "success");
@@ -769,6 +830,7 @@ else
     {
         if (_savingEngagement) return;
 
+        var generation = _loadGeneration;
         var objectTypeId = _meta?.ObjectTypeId;
         var recordId = _record?.Id;
         var composerType = _composerType;
@@ -802,6 +864,7 @@ else
                 };
 
                 var (ok, created, err) = await Api.CreateObjectAsync(composerType, props);
+                if (_disposed || generation != _loadGeneration) return;
                 if (!ok || created is null)
                 {
                     State.ShowToast(err ?? "Could not create activity", "danger");
@@ -812,6 +875,7 @@ else
             }
 
             var linked = await Api.CreateDefaultAssociationAsync(objectTypeId, recordId, composerType, engagementId);
+            if (_disposed || generation != _loadGeneration) return;
             var isSameRecord = string.Equals(_meta?.ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) &&
                                string.Equals(_record?.Id, recordId, StringComparison.Ordinal);
             var isSameDraft = isSameRecord &&
@@ -854,25 +918,62 @@ else
         }
     }
 
+    private void CloseAssociateModal()
+    {
+        _assocModalGeneration++;
+        _assocTargetMeta = null;
+        _assocCandidates = [];
+        _loadingAssocCandidates = false;
+    }
+
     private async Task OpenAssociateModalAsync(ObjectTypeMeta targetMeta)
     {
+        var generation = ++_assocModalGeneration;
+        var targetObjectTypeId = targetMeta.ObjectTypeId;
         _assocTargetMeta = targetMeta;
-        var resp = await Api.SearchObjectsAsync(targetMeta.ObjectTypeId, limit: 30);
-        if (resp.IsError)
+        _assocCandidates = [];
+        _loadingAssocCandidates = true;
+        StateHasChanged();
+
+        try
         {
-            _assocCandidates = [];
-            State.ShowToast(resp.Error ?? "Failed to search records", "danger");
-            return;
+            var resp = await Api.SearchObjectsAsync(targetObjectTypeId, limit: 30);
+            if (_disposed ||
+                generation != _assocModalGeneration ||
+                !string.Equals(_assocTargetMeta?.ObjectTypeId, targetObjectTypeId, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (resp.IsError)
+            {
+                _assocCandidates = [];
+                State.ShowToast(resp.Error ?? "Failed to search records", "danger");
+                return;
+            }
+
+            _assocCandidates = resp.Results;
         }
-        _assocCandidates = resp.Results;
+        finally
+        {
+            if (!_disposed &&
+                generation == _assocModalGeneration &&
+                string.Equals(_assocTargetMeta?.ObjectTypeId, targetObjectTypeId, StringComparison.OrdinalIgnoreCase))
+            {
+                _loadingAssocCandidates = false;
+                StateHasChanged();
+            }
+        }
     }
 
     private async Task AddAssociationAsync(string targetObjectTypeId, string targetRecordId)
     {
         if (_meta is null || _record is null) return;
+        var generation = _loadGeneration;
         if (await Api.CreateDefaultAssociationAsync(_meta.ObjectTypeId, _record.Id, targetObjectTypeId, targetRecordId))
         {
-            _assocTargetMeta = null;
+            if (_disposed || generation != _loadGeneration) return;
+            CloseAssociateModal();
             State.ShowToast("Association created", "success");
             await LoadRecordAsync();
         }
@@ -881,8 +982,10 @@ else
     private async Task RemoveAssociationAsync(string targetObjectTypeId, string targetRecordId)
     {
         if (_meta is null || _record is null) return;
+        var generation = _loadGeneration;
         if (await Api.DeleteAssociationAsync(_meta.ObjectTypeId, _record.Id, targetObjectTypeId, targetRecordId))
         {
+            if (_disposed || generation != _loadGeneration) return;
             State.ShowToast("Association removed", "info");
             await LoadRecordAsync();
         }
@@ -891,13 +994,16 @@ else
     private async Task MergeRecordAsync()
     {
         if (_meta is null || _record is null || string.IsNullOrWhiteSpace(_mergeSecondaryId)) return;
+        var generation = _loadGeneration;
         var (ok, err) = await Api.MergeObjectsAsync(_meta.ObjectTypeId, _record.Id, _mergeSecondaryId.Trim());
+        if (_disposed || generation != _loadGeneration) return;
         if (ok)
         {
             _showMergeModal = false;
             _mergeSecondaryId = string.Empty;
             State.ShowToast("Records merged", "success");
             await State.RefreshMetadataAsync();
+            if (_disposed || generation != _loadGeneration) return;
             await LoadRecordAsync();
         }
         else
@@ -909,11 +1015,16 @@ else
     private async Task DeleteRecordAsync()
     {
         if (_meta is null || _record is null) return;
-        if (await Api.DeleteObjectAsync(_meta.ObjectTypeId, _record.Id))
+        var generation = _loadGeneration;
+        var objectTypeId = _meta.ObjectTypeId;
+        var singularLabel = _meta.SingularLabel;
+        if (await Api.DeleteObjectAsync(objectTypeId, _record.Id))
         {
-            State.ShowToast($"{_meta.SingularLabel} deleted", "info");
+            if (_disposed || generation != _loadGeneration) return;
+            State.ShowToast($"{singularLabel} deleted", "info");
             await State.RefreshMetadataAsync();
-            Nav.NavigateTo($"/objects/{_meta.ObjectTypeId}/views/all/list");
+            if (_disposed || generation != _loadGeneration) return;
+            Nav.NavigateTo($"/objects/{objectTypeId}/views/all/list");
         }
     }
 

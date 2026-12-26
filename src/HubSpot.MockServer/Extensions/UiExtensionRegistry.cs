@@ -15,6 +15,13 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
     private readonly Dictionary<string, UiExtensionDefinition> _extensions = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentQueue<ExtensionLogEntry> _logs = new();
     private const int MaxLogs = 500;
+    private const int MaxSymlinkResolutionDepth = 40;
+    private static readonly StringComparison PathComparison = OperatingSystem.IsWindows()
+        ? StringComparison.OrdinalIgnoreCase
+        : StringComparison.Ordinal;
+    private static readonly StringComparer PathComparer = OperatingSystem.IsWindows()
+        ? StringComparer.OrdinalIgnoreCase
+        : StringComparer.Ordinal;
 
     public UiExtensionRegistry(
         ObjectTypeRegistry objectTypes,
@@ -130,54 +137,75 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
         if (ext is null) return null;
 
         if (!string.IsNullOrWhiteSpace(ext.EntrypointFilePath) &&
-            IsFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath) &&
-            File.Exists(ext.EntrypointFilePath))
+            TryResolveFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath, out var resolvedPath) &&
+            File.Exists(resolvedPath))
         {
-            return File.ReadAllText(ext.EntrypointFilePath);
+            return File.ReadAllText(resolvedPath);
         }
 
         return ext.InlineScript;
     }
 
-    public bool IsFileWithinConfiguredExtensionsDirectory(string? filePath)
+    public bool IsFileWithinConfiguredExtensionsDirectory(string? filePath) =>
+        TryResolveFileWithinConfiguredExtensionsDirectory(filePath, out _);
+
+    public bool TryResolveFileWithinConfiguredExtensionsDirectory(string? filePath, out string resolvedFilePath)
     {
+        resolvedFilePath = string.Empty;
         if (string.IsNullOrWhiteSpace(_options.ExtensionsDirectory) || string.IsNullOrWhiteSpace(filePath))
         {
             return false;
         }
 
-        return IsPathWithinDirectory(filePath, _options.ExtensionsDirectory, allowExactDirectoryMatch: false);
+        return TryResolvePathWithinDirectory(filePath, _options.ExtensionsDirectory, allowExactDirectoryMatch: false, out resolvedFilePath);
     }
 
-    public bool IsDirectoryWithinConfiguredExtensionsDirectory(string? directoryPath)
+    public bool IsDirectoryWithinConfiguredExtensionsDirectory(string? directoryPath) =>
+        TryResolveDirectoryWithinConfiguredExtensionsDirectory(directoryPath, out _);
+
+    public bool TryResolveDirectoryWithinConfiguredExtensionsDirectory(string? directoryPath, out string resolvedDirectoryPath)
     {
+        resolvedDirectoryPath = string.Empty;
         if (string.IsNullOrWhiteSpace(_options.ExtensionsDirectory) || string.IsNullOrWhiteSpace(directoryPath))
         {
             return false;
         }
 
-        return IsPathWithinDirectory(directoryPath, _options.ExtensionsDirectory, allowExactDirectoryMatch: true);
+        return TryResolvePathWithinDirectory(directoryPath, _options.ExtensionsDirectory, allowExactDirectoryMatch: true, out resolvedDirectoryPath);
     }
 
-    private static bool IsPathWithinDirectory(string candidatePath, string rootDirectory, bool allowExactDirectoryMatch)
+    private static bool TryResolvePathWithinDirectory(
+        string candidatePath,
+        string rootDirectory,
+        bool allowExactDirectoryMatch,
+        out string resolvedCandidatePath)
     {
+        resolvedCandidatePath = string.Empty;
         try
         {
-            var comparison = OperatingSystem.IsWindows()
-                ? StringComparison.OrdinalIgnoreCase
-                : StringComparison.Ordinal;
-            var rootFull = Path.GetFullPath(rootDirectory)
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            var candidateFull = Path.GetFullPath(candidatePath)
-                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-
-            if (allowExactDirectoryMatch && string.Equals(candidateFull, rootFull, comparison))
+            if (!TryResolvePhysicalPath(rootDirectory, out var rootPhysical) ||
+                !TryResolvePhysicalPath(candidatePath, out var candidatePhysical))
             {
+                return false;
+            }
+
+            if (allowExactDirectoryMatch && string.Equals(candidatePhysical, rootPhysical, PathComparison))
+            {
+                resolvedCandidatePath = candidatePhysical;
                 return true;
             }
 
-            var rootPrefix = rootFull + Path.DirectorySeparatorChar;
-            return candidateFull.StartsWith(rootPrefix, comparison);
+            var rootPrefix = rootPhysical.EndsWith(Path.DirectorySeparatorChar)
+                ? rootPhysical
+                : rootPhysical + Path.DirectorySeparatorChar;
+
+            if (candidatePhysical.StartsWith(rootPrefix, PathComparison))
+            {
+                resolvedCandidatePath = candidatePhysical;
+                return true;
+            }
+
+            return false;
         }
         catch
         {
@@ -185,22 +213,204 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
         }
     }
 
+    internal static bool TryResolvePhysicalPath(string path, out string physicalPath)
+    {
+        physicalPath = string.Empty;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            var currentPath = Path.GetFullPath(path);
+            var depth = 0;
+
+            while (true)
+            {
+                var root = Path.GetPathRoot(currentPath);
+                if (string.IsNullOrEmpty(root))
+                {
+                    return false;
+                }
+
+                var relative = currentPath[root.Length..];
+                var segments = relative.Split(
+                    [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar],
+                    StringSplitOptions.RemoveEmptyEntries);
+
+                var built = root;
+                var redirected = false;
+
+                for (var i = 0; i < segments.Length; i++)
+                {
+                    built = Path.Combine(built, segments[i]);
+
+                    var linkTarget = ResolveSingleLinkTarget(built);
+                    if (linkTarget is null)
+                    {
+                        continue;
+                    }
+
+                    if (++depth > MaxSymlinkResolutionDepth)
+                    {
+                        return false;
+                    }
+
+                    var targetPath = Path.IsPathFullyQualified(linkTarget)
+                        ? linkTarget
+                        : Path.Combine(Path.GetDirectoryName(built) ?? root, linkTarget);
+
+                    if (i + 1 < segments.Length)
+                    {
+                        var remaining = Path.Combine(segments[(i + 1)..]);
+                        targetPath = Path.Combine(targetPath, remaining);
+                    }
+
+                    currentPath = Path.GetFullPath(targetPath);
+                    redirected = true;
+                    break;
+                }
+
+                if (!redirected)
+                {
+                    physicalPath = TrimTrailingSeparators(currentPath);
+                    return true;
+                }
+            }
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string? ResolveSingleLinkTarget(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                return File.ResolveLinkTarget(path, returnFinalTarget: false)?.FullName;
+            }
+
+            if (Directory.Exists(path))
+            {
+                return Directory.ResolveLinkTarget(path, returnFinalTarget: false)?.FullName;
+            }
+
+            // Dangling symlink (target does not exist): Exists() returns false, so inspect LinkTarget directly.
+            var fileInfo = new FileInfo(path);
+            if (!string.IsNullOrEmpty(fileInfo.LinkTarget))
+            {
+                return fileInfo.LinkTarget;
+            }
+
+            var dirInfo = new DirectoryInfo(path);
+            if (!string.IsNullOrEmpty(dirInfo.LinkTarget))
+            {
+                return dirInfo.LinkTarget;
+            }
+
+            return null;
+        }
+        catch (FileNotFoundException)
+        {
+            return null;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    private static string TrimTrailingSeparators(string fullPath)
+    {
+        var root = Path.GetPathRoot(fullPath);
+        if (!string.IsNullOrEmpty(root) && string.Equals(fullPath, root, PathComparison))
+        {
+            return fullPath;
+        }
+
+        return fullPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+    }
+
+    private static List<string> EnumerateManifestFilesWithinRoot(string resolvedRoot)
+    {
+        var results = new List<string>();
+        var visitedDirs = new HashSet<string>(PathComparer) { resolvedRoot };
+        var queue = new Queue<string>();
+        queue.Enqueue(resolvedRoot);
+
+        while (queue.Count > 0)
+        {
+            var currentDir = queue.Dequeue();
+
+            IEnumerable<string> files;
+            try
+            {
+                files = Directory.EnumerateFiles(currentDir, "*-hsmeta.json", SearchOption.TopDirectoryOnly);
+            }
+            catch
+            {
+                continue;
+            }
+
+            foreach (var file in files)
+            {
+                if (TryResolvePathWithinDirectory(file, resolvedRoot, allowExactDirectoryMatch: false, out var resolvedFile))
+                {
+                    results.Add(resolvedFile);
+                }
+            }
+
+            IEnumerable<string> subDirs;
+            try
+            {
+                subDirs = Directory.EnumerateDirectories(currentDir, "*", SearchOption.TopDirectoryOnly);
+            }
+            catch
+            {
+                continue;
+            }
+
+            foreach (var subDir in subDirs)
+            {
+                if (TryResolvePathWithinDirectory(subDir, resolvedRoot, allowExactDirectoryMatch: false, out var resolvedSubDir) &&
+                    visitedDirs.Add(resolvedSubDir))
+                {
+                    queue.Enqueue(resolvedSubDir);
+                }
+            }
+        }
+
+        return results;
+    }
+
     public int LoadFromDirectory(string directoryPath)
     {
-        if (!Directory.Exists(directoryPath)) return 0;
+        if (!TryResolvePhysicalPath(directoryPath, out var resolvedRoot) || !Directory.Exists(resolvedRoot))
+        {
+            return 0;
+        }
 
         var loaded = 0;
-        var metaFiles = Directory.EnumerateFiles(directoryPath, "*-hsmeta.json", SearchOption.AllDirectories).ToList();
+        var metaFiles = EnumerateManifestFilesWithinRoot(resolvedRoot);
 
         // Pass 1: discover app-hsmeta.json files
-        var appsByDir = new Dictionary<string, UiExtensionApp>(StringComparer.OrdinalIgnoreCase);
+        var appsByDir = new Dictionary<string, UiExtensionApp>(PathComparer);
         foreach (var file in metaFiles.Where(f => Path.GetFileName(f).Equals("app-hsmeta.json", StringComparison.OrdinalIgnoreCase)))
         {
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                if (!TryResolvePathWithinDirectory(file, resolvedRoot, allowExactDirectoryMatch: false, out var resolvedManifest))
+                {
+                    continue;
+                }
+
+                using var doc = JsonDocument.Parse(File.ReadAllText(resolvedManifest));
                 var root = doc.RootElement;
-                var uid = root.TryGetProperty("uid", out var u) ? u.GetString() ?? Path.GetFileName(Path.GetDirectoryName(file)!) : "local-app";
+                var uid = root.TryGetProperty("uid", out var u) ? u.GetString() ?? Path.GetFileName(Path.GetDirectoryName(resolvedManifest)!) : "local-app";
                 var cfg = root.TryGetProperty("config", out var c) ? c : root;
                 var name = cfg.TryGetProperty("name", out var n) ? n.GetString() ?? uid : uid;
 
@@ -226,7 +436,7 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
                 };
 
                 RegisterApp(app);
-                appsByDir[Path.GetDirectoryName(file)!] = app;
+                appsByDir[Path.GetDirectoryName(resolvedManifest)!] = app;
             }
             catch
             {
@@ -239,10 +449,15 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
         {
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                if (!TryResolvePathWithinDirectory(file, resolvedRoot, allowExactDirectoryMatch: false, out var resolvedManifest))
+                {
+                    continue;
+                }
+
+                using var doc = JsonDocument.Parse(File.ReadAllText(resolvedManifest));
                 var root = doc.RootElement;
                 var type = root.TryGetProperty("type", out var t) ? t.GetString() ?? "card" : "card";
-                var uid = root.TryGetProperty("uid", out var u) ? u.GetString() ?? Path.GetFileNameWithoutExtension(file) : Path.GetFileNameWithoutExtension(file);
+                var uid = root.TryGetProperty("uid", out var u) ? u.GetString() ?? Path.GetFileNameWithoutExtension(resolvedManifest) : Path.GetFileNameWithoutExtension(resolvedManifest);
                 var cfg = root.TryGetProperty("config", out var c) ? c : root;
 
                 var name = cfg.TryGetProperty("name", out var n) ? n.GetString() ?? uid : uid;
@@ -262,7 +477,7 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
                     }
                 }
 
-                var fileDir = Path.GetDirectoryName(file)!;
+                var fileDir = Path.GetDirectoryName(resolvedManifest)!;
                 var app = FindParentApp(fileDir, appsByDir) ?? new UiExtensionApp
                 {
                     AppId = "local-extensions",
@@ -275,17 +490,19 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
                 if (!string.IsNullOrWhiteSpace(entrypointRel))
                 {
                     var candidate = Path.GetFullPath(Path.Combine(fileDir, entrypointRel));
-                    if (IsPathWithinDirectory(candidate, directoryPath, allowExactDirectoryMatch: false) && File.Exists(candidate))
+                    if (TryResolvePathWithinDirectory(candidate, resolvedRoot, allowExactDirectoryMatch: false, out var resolvedCandidate) &&
+                        File.Exists(resolvedCandidate))
                     {
-                        resolvedEntrypoint = candidate;
+                        resolvedEntrypoint = resolvedCandidate;
                     }
                     else
                     {
                         // Also check parent app directory
-                        var alt = Path.GetFullPath(Path.Combine(directoryPath, entrypointRel.TrimStart('/', '\\')));
-                        if (IsPathWithinDirectory(alt, directoryPath, allowExactDirectoryMatch: false) && File.Exists(alt))
+                        var alt = Path.GetFullPath(Path.Combine(resolvedRoot, entrypointRel.TrimStart('/', '\\')));
+                        if (TryResolvePathWithinDirectory(alt, resolvedRoot, allowExactDirectoryMatch: false, out var resolvedAlt) &&
+                            File.Exists(resolvedAlt))
                         {
-                            resolvedEntrypoint = alt;
+                            resolvedEntrypoint = resolvedAlt;
                         }
                     }
                 }
@@ -370,7 +587,11 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
                 var exts = JsonSerializer.Deserialize<List<UiExtensionDefinition>>(extEl.GetRawText()) ?? [];
                 foreach (var ext in exts)
                 {
-                    if (!IsFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath))
+                    if (TryResolveFileWithinConfiguredExtensionsDirectory(ext.EntrypointFilePath, out var resolvedPath))
+                    {
+                        ext.EntrypointFilePath = resolvedPath;
+                    }
+                    else
                     {
                         ext.EntrypointFilePath = null;
                     }

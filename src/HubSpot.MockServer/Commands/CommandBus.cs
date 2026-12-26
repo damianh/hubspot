@@ -47,6 +47,20 @@ public sealed class CommandBus(
         }
 
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
+        if (inlineAssociations is { Count: > 0 })
+        {
+            foreach (var assoc in inlineAssociations)
+            {
+                var targetTypeId = associationGraph.ResolveTargetObjectTypeId(canonicalTypeId, assoc.TypeId)
+                    ?? canonicalTypeId;
+                if (!associationGraph.TryValidateAssociationType(canonicalTypeId, targetTypeId, assoc.TypeId, assoc.Category, out var assocError))
+                {
+                    return CommandResult<CrmRecord>.Invalid(
+                        WriteValidationResult.InvalidRequest(assocError ?? "Invalid association type."));
+                }
+            }
+        }
+
         var source = attribution ?? ChangeAttribution.Api;
         var uniqueProperties = registry.GetUniquePropertyNames(canonicalTypeId);
         if (!recordStore.TryCreate(canonicalTypeId, properties, uniqueProperties, out var record, out var conflict, source, explicitId))

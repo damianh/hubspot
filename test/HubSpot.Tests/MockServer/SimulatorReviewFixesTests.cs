@@ -2296,4 +2296,354 @@ public class SimulatorReviewFixesTests
         }, TestContext.Current.CancellationToken);
         filterResp.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
+
+    [Fact]
+    public async Task UiExtensionRegistry_rejects_escaping_symlinks_in_bundle_and_load_directory()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"hs-ext-symlink-{Guid.NewGuid():N}");
+        var extensionsDir = Path.Combine(tempRoot, "extensions");
+        var outsideDir = Path.Combine(tempRoot, "outside");
+        var outsideSecretFile = Path.Combine(outsideDir, "secret.js");
+        var outsideExtDir = Path.Combine(outsideDir, "outside-ext");
+        var goodExtDir = Path.Combine(extensionsDir, "good-ext");
+        var escapeParentExtDir = Path.Combine(extensionsDir, "escape-parent-ext");
+
+        Directory.CreateDirectory(extensionsDir);
+        Directory.CreateDirectory(outsideDir);
+        Directory.CreateDirectory(outsideExtDir);
+        Directory.CreateDirectory(goodExtDir);
+        Directory.CreateDirectory(escapeParentExtDir);
+
+        var ct = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(outsideSecretFile, "console.log('TOP_SECRET_OUTSIDE');", ct);
+        await File.WriteAllTextAsync(
+            Path.Combine(outsideExtDir, "card-hsmeta.json"),
+            """{"uid":"outside-card","type":"card","config":{"name":"Outside","location":"crm.record.tab","entrypoint":"card.js"}}""",
+            ct);
+        await File.WriteAllTextAsync(
+            Path.Combine(outsideExtDir, "card.js"),
+            "console.log('OUTSIDE_EXT_SECRET');",
+            ct);
+
+        await File.WriteAllTextAsync(
+            Path.Combine(goodExtDir, "card-hsmeta.json"),
+            """{"uid":"good-card","type":"card","config":{"name":"Good","location":"crm.record.tab","entrypoint":"card.js"}}""",
+            ct);
+        await File.WriteAllTextAsync(
+            Path.Combine(goodExtDir, "card.js"),
+            "console.log('LEGITIMATE_EXTENSION');",
+            ct);
+
+        await File.WriteAllTextAsync(
+            Path.Combine(escapeParentExtDir, "card-hsmeta.json"),
+            """{"uid":"escape-parent-card","type":"card","config":{"name":"EscapeParent","location":"crm.record.tab","entrypoint":"linked-dir/secret.js"}}""",
+            ct);
+
+        var linkedSubDir = Path.Combine(extensionsDir, "linked-outside-ext");
+        var linkedParentDir = Path.Combine(escapeParentExtDir, "linked-dir");
+        var dirLinkCreated = TryCreateDirectoryLink(linkedSubDir, outsideExtDir) &&
+                             TryCreateDirectoryLink(linkedParentDir, outsideDir);
+        dirLinkCreated.ShouldBeTrue();
+
+        var fileLinkPath = Path.Combine(goodExtDir, "secret-link.js");
+        var fileLinkCreated = TryCreateFileSymbolicLink(fileLinkPath, outsideSecretFile);
+
+        try
+        {
+            await using var server = await HubSpotMockServer.StartNew(opts =>
+            {
+                opts.ExtensionsDirectory = extensionsDir;
+            });
+            using var http = new HttpClient { BaseAddress = server.Uri };
+
+            // Legitimate extension inside ExtensionsDirectory still loads and serves
+            var goodResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/good-card", ct);
+            goodResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+            (await goodResp.Content.ReadAsStringAsync(ct)).ShouldContain("LEGITIMATE_EXTENSION");
+
+            // Escaping directory link during startup directory scan must not load outside-card
+            server.Extensions.GetExtensionSource("local-extensions", "outside-card").ShouldBeNull();
+            var outsideBundleResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/outside-card", ct);
+            outsideBundleResp.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+            // Manifest inside ExtensionsDirectory whose entrypoint traverses a linked parent dir outside root must be rejected
+            server.Extensions.GetExtensionSource("local-extensions", "escape-parent-card").ShouldBeNull();
+            var escapeParentResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/escape-parent-card", ct);
+            escapeParentResp.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+            // Direct programmatic registration pointing through a linked parent directory must also be blocked
+            server.Extensions.RegisterExtension(new UiExtensionDefinition
+            {
+                AppId = "evil-app",
+                Uid = "linked-parent-reader",
+                Name = "Linked Parent Reader",
+                Location = "crm.record.tab",
+                EntrypointFilePath = Path.Combine(linkedParentDir, "secret.js")
+            });
+            server.Extensions.GetExtensionSource("evil-app", "linked-parent-reader").ShouldBeNull();
+            (await http.GetAsync("/_sim/extensions/bundle/evil-app/linked-parent-reader", ct))
+                .StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+            if (fileLinkCreated)
+            {
+                server.Extensions.RegisterExtension(new UiExtensionDefinition
+                {
+                    AppId = "evil-app",
+                    Uid = "file-symlink-reader",
+                    Name = "File Symlink Reader",
+                    Location = "crm.record.tab",
+                    EntrypointFilePath = fileLinkPath
+                });
+                server.Extensions.GetExtensionSource("evil-app", "file-symlink-reader").ShouldBeNull();
+                (await http.GetAsync("/_sim/extensions/bundle/evil-app/file-symlink-reader", ct))
+                    .StatusCode.ShouldBe(HttpStatusCode.NotFound);
+            }
+
+            // POST /_sim/extensions/load-directory must reject a directory link resolving outside ExtensionsDirectory
+            var escapeLoadDirResp = await http.PostAsJsonAsync(
+                "/_sim/extensions/load-directory",
+                new { path = linkedSubDir },
+                ct);
+            escapeLoadDirResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+            // POST /_sim/extensions/load-directory still accepts a legitimate subdirectory inside ExtensionsDirectory
+            var validLoadDirResp = await http.PostAsJsonAsync(
+                "/_sim/extensions/load-directory",
+                new { path = goodExtDir },
+                ct);
+            validLoadDirResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+        finally
+        {
+            if (Directory.Exists(linkedSubDir))
+            {
+                Directory.Delete(linkedSubDir, recursive: false);
+            }
+
+            if (Directory.Exists(linkedParentDir))
+            {
+                Directory.Delete(linkedParentDir, recursive: false);
+            }
+
+            if (File.Exists(fileLinkPath))
+            {
+                File.Delete(fileLinkPath);
+            }
+
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task TimelineEvent_explicit_historical_timestamp_is_preserved_in_outbox_OccurredAt()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        var frozenNow = new DateTimeOffset(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);
+        var historicalTimestamp = new DateTimeOffset(2024, 1, 10, 8, 30, 0, TimeSpan.Zero);
+        server.Clock.Freeze(frozenNow);
+
+        using var http = new HttpClient { BaseAddress = server.Uri };
+        var ct = TestContext.Current.CancellationToken;
+
+        var historicalResp = await http.PostAsJsonAsync("/crm/v3/timeline/events", new
+        {
+            eventTemplateId = "tpl-historical",
+            objectType = "contacts",
+            objectId = "101",
+            tokens = new Dictionary<string, string> { ["summary"] = "Backfilled event" },
+            timestamp = historicalTimestamp
+        }, ct);
+        historicalResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var currentResp = await http.PostAsJsonAsync("/crm/v3/timeline/events", new
+        {
+            eventTemplateId = "tpl-current",
+            objectType = "contacts",
+            objectId = "101",
+            tokens = new Dictionary<string, string> { ["summary"] = "Live event" }
+        }, ct);
+        currentResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var outboxEntries = server.Outbox.GetTimelineEvents();
+        var historicalEntry = outboxEntries.Single(e => e.EventTemplateId == "tpl-historical");
+        historicalEntry.OccurredAt.ShouldBe(historicalTimestamp);
+
+        var currentEntry = outboxEntries.Single(e => e.EventTemplateId == "tpl-current");
+        currentEntry.OccurredAt.ShouldBe(frozenNow);
+
+        var outboxHttpResp = await http.GetFromJsonAsync<JsonElement>("/_sim/outbox/timeline", ct);
+        var results = outboxHttpResp.GetProperty("results").EnumerateArray().ToList();
+        var historicalJson = results.Single(e => e.GetProperty("eventTemplateId").GetString() == "tpl-historical");
+        historicalJson.GetProperty("occurredAt").GetDateTimeOffset().ShouldBe(historicalTimestamp);
+    }
+
+    [Fact]
+    public async Task Associations_reject_mismatched_type_and_category_on_single_and_batch_routes()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+        var ct = TestContext.Current.CancellationToken;
+
+        var companyId = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Acme" }).Value!.Id;
+        var dealId1 = server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Deal 1" }).Value!.Id;
+        var dealId2 = server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Deal 2" }).Value!.Id;
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "a@example.com" }).Value!.Id;
+
+        // V4 single PUT: companies -> deals with typeId 1 (contact_to_company) must fail with 400 and leave graph untouched
+        var v4SingleMismatch = await http.PutAsJsonAsync(
+            $"/crm/v4/objects/companies/{companyId}/associations/deals/{dealId1}",
+            new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 1 } },
+            ct);
+        v4SingleMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        server.Associations.GetAssociations("companies", companyId).ShouldBeEmpty();
+        server.Associations.GetAssociations("deals", dealId1).ShouldBeEmpty();
+
+        // V4 batch create: one valid item + one mismatched item must fail atomically with 400 and mutate nothing
+        var v4BatchMismatch = await http.PostAsJsonAsync(
+            "/crm/v4/associations/companies/deals/batch/create",
+            new
+            {
+                inputs = new object[]
+                {
+                    new
+                    {
+                        from = new { id = companyId },
+                        to = new { id = dealId1 },
+                        types = new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 342 } }
+                    },
+                    new
+                    {
+                        from = new { id = companyId },
+                        to = new { id = dealId2 },
+                        types = new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 1 } }
+                    }
+                }
+            },
+            ct);
+        v4BatchMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        server.Associations.GetAssociations("companies", companyId).ShouldBeEmpty();
+        server.Associations.GetAssociations("deals", dealId1).ShouldBeEmpty();
+        server.Associations.GetAssociations("deals", dealId2).ShouldBeEmpty();
+
+        // V4 single PUT: matching object pair (contacts -> companies, typeId 1) with mismatched category must fail with 400
+        var v4CategoryMismatch = await http.PutAsJsonAsync(
+            $"/crm/v4/objects/contacts/{contactId}/associations/companies/{companyId}",
+            new[] { new { associationCategory = "USER_DEFINED", associationTypeId = 1 } },
+            ct);
+        v4CategoryMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        server.Associations.GetAssociations("contacts", contactId).ShouldBeEmpty();
+
+        // V3 single PUT (numeric and named) and V3 batch create must also reject mismatched types
+        var v3ObjectPutNumeric = await http.PutAsync(
+            $"/crm/v3/objects/companies/{companyId}/associations/deals/{dealId1}/1",
+            null,
+            ct);
+        v3ObjectPutNumeric.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var v3ObjectPutNamed = await http.PutAsync(
+            $"/crm/v3/objects/companies/{companyId}/associations/deals/{dealId1}/contact_to_company",
+            null,
+            ct);
+        v3ObjectPutNamed.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var v3BatchMismatch = await http.PostAsJsonAsync(
+            "/crm/v3/associations/companies/deals/batch/create",
+            new
+            {
+                inputs = new[]
+                {
+                    new { from = new { id = companyId }, to = new { id = dealId1 }, type = "1" }
+                }
+            },
+            ct);
+        v3BatchMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        // V202509 batch create must also reject mismatched types
+        var v202509BatchMismatch = await http.PostAsJsonAsync(
+            "/crm/v202509/associations/companies/deals/batch/create",
+            new
+            {
+                inputs = new[]
+                {
+                    new
+                    {
+                        from = new { id = companyId },
+                        to = new { id = dealId1 },
+                        types = new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 1 } }
+                    }
+                }
+            },
+            ct);
+        v202509BatchMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        server.Associations.GetAssociations("companies", companyId).ShouldBeEmpty();
+
+        // Matching type (company_to_deal_unlabeled = 342) still succeeds and creates the proper reciprocal (deal_to_company_unlabeled = 341)
+        var validPut = await http.PutAsJsonAsync(
+            $"/crm/v4/objects/companies/{companyId}/associations/deals/{dealId1}",
+            new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 342 } },
+            ct);
+        validPut.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var forwardEdges = server.Associations.GetAssociations("companies", companyId, "deals");
+        forwardEdges.Count.ShouldBe(1);
+        forwardEdges[0].TypeId.ShouldBe(342);
+        var reciprocalEdges = server.Associations.GetAssociations("deals", dealId1, "companies");
+        reciprocalEdges.Count.ShouldBe(1);
+        reciprocalEdges[0].TypeId.ShouldBe(341);
+    }
+
+    private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)
+    {
+        try
+        {
+            File.CreateSymbolicLink(linkPath, targetPath);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryCreateDirectoryLink(string linkPath, string targetPath)
+    {
+        try
+        {
+            Directory.CreateSymbolicLink(linkPath, targetPath);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+        }
+
+        try
+        {
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = $"/c mklink /J \"{linkPath}\" \"{targetPath}\"",
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            });
+            if (process is null)
+            {
+                return false;
+            }
+
+            process.WaitForExit(10_000);
+            return process.ExitCode == 0 && Directory.Exists(linkPath);
+        }
+        catch
+        {
+            return false;
+        }
+    }
 }

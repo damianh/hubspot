@@ -139,7 +139,8 @@ internal static partial class ApiRoutes
                 request.ObjectId,
                 null,
                 request.Tokens?.ToDictionary(kv => kv.Key, kv => kv.Value?.ToString() ?? string.Empty),
-                ev.CorrelationId);
+                ev.CorrelationId,
+                timelineEvent.Timestamp);
 
             return Results.Created($"/crm/v3/timeline/events/{timelineEvent.Id}", timelineEvent);
         });

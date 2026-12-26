@@ -80,10 +80,10 @@ const actions = {
         };
     },
     openIframeModal: (config, onClose) => {
-        _modalHandlers.clear();
         const cbId = typeof onClose === 'function' ? `modal_${++_handlerSeq}` : null;
         if (cbId) _modalHandlers.set(cbId, onClose);
-        self.postMessage({ kind: 'action', action: 'openIframeModal', payload: { ...config, onCloseCallbackId: cbId } });
+        const safeConfig = config && typeof config === 'object' ? config : {};
+        self.postMessage({ kind: 'action', action: 'openIframeModal', payload: { ...safeConfig, onCloseCallbackId: cbId } });
     },
     copyTextToClipboard: (text) => self.postMessage({ kind: 'action', action: 'copyTextToClipboard', payload: { text: String(text) } }),
     navigateTo: (url) => self.postMessage({ kind: 'action', action: 'navigateTo', payload: { url: String(url) } })
@@ -183,6 +183,14 @@ self.onmessage = async (event) => {
             try { listener.callback(properties); } catch { }
         }
         renderTree();
+    } else if (msg.kind === 'modalOpenResult') {
+        if (msg.accepted) {
+            if (msg.previousCallbackId && msg.previousCallbackId !== msg.callbackId) {
+                _modalHandlers.delete(msg.previousCallbackId);
+            }
+        } else if (msg.callbackId) {
+            _modalHandlers.delete(msg.callbackId);
+        }
     } else if (msg.kind === 'invoke') {
         const isModal = typeof msg.handlerId === 'string' && msg.handlerId.startsWith('modal_');
         const cb = isModal ? _modalHandlers.get(msg.handlerId) : _handlers.get(msg.handlerId);

@@ -232,40 +232,51 @@
         InvokeAsync(StateHasChanged);
     }
 
-    internal async Task HandleActionAsync(string key, string action, string payloadJson)
+    internal async Task<bool> HandleActionAsync(string key, string action, string payloadJson)
     {
+        if (_disposed || !_bridges.ContainsKey(key))
+        {
+            return false;
+        }
+
         var doc = JsonSerializer.Deserialize<JsonElement>(payloadJson);
+        if (doc.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
         switch (action)
         {
             case "addAlert":
-                var msg = doc.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "";
-                var title = doc.TryGetProperty("title", out var t) ? t.GetString() : null;
-                var type = doc.TryGetProperty("type", out var ty) ? ty.GetString() ?? "info" : "info";
+                var msg = doc.TryGetProperty("message", out var m) && m.ValueKind == JsonValueKind.String ? m.GetString() ?? "" : "";
+                var title = doc.TryGetProperty("title", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
+                var type = doc.TryGetProperty("type", out var ty) && ty.ValueKind == JsonValueKind.String ? ty.GetString() ?? "info" : "info";
                 State.ShowToast(msg, type, title);
-                break;
+                return true;
 
             case "copyTextToClipboard":
-                var text = doc.TryGetProperty("text", out var txt) ? txt.GetString() ?? "" : "";
+                var text = doc.TryGetProperty("text", out var txt) && txt.ValueKind == JsonValueKind.String ? txt.GetString() ?? "" : "";
                 await JS.InvokeVoidAsync("hubSpotSim.copyToClipboard", text);
-                break;
+                return true;
 
             case "navigateTo":
-                var url = doc.TryGetProperty("url", out var u) ? u.GetString() : null;
-                if (!string.IsNullOrWhiteSpace(url))
+                var url = doc.TryGetProperty("url", out var u) && u.ValueKind == JsonValueKind.String ? u.GetString() : null;
+                if (string.IsNullOrWhiteSpace(url))
                 {
-                    if (TryResolveSafeNavigationUri(url, Nav.BaseUri, out var safeUri))
-                    {
-                        Nav.NavigateTo(safeUri);
-                    }
-                    else
-                    {
-                        State.ShowToast($"Blocked navigation to unsupported URL '{url}'.", "danger", "UI Extension Blocked");
-                    }
+                    return false;
                 }
-                break;
+
+                if (TryResolveSafeNavigationUri(url, Nav.BaseUri, out var safeUri))
+                {
+                    Nav.NavigateTo(safeUri);
+                    return true;
+                }
+
+                State.ShowToast($"Blocked navigation to unsupported URL '{url}'.", "danger", "UI Extension Blocked");
+                return false;
 
             case "openIframeModal":
-                var requestedUri = doc.TryGetProperty("uri", out var mu) ? mu.GetString() ?? string.Empty : string.Empty;
+                var requestedUri = doc.TryGetProperty("uri", out var mu) && mu.ValueKind == JsonValueKind.String ? mu.GetString() ?? string.Empty : string.Empty;
                 var permittedUrls = _extensionsByKey.TryGetValue(key, out var extMeta)
                     ? extMeta.PermittedIframeUrls
                     : [];
@@ -273,17 +284,20 @@
                 if (!IsIframeUriPermitted(requestedUri, permittedUrls))
                 {
                     State.ShowToast($"Blocked iframe modal URL '{requestedUri}': not in app's permittedIframeUrls.", "danger", "UI Extension Blocked");
-                    break;
+                    return false;
                 }
 
                 State.OpenIframeModal(new IframeModalState
                 {
-                    Title = doc.TryGetProperty("title", out var mt) ? mt.GetString() ?? "External Modal" : "External Modal",
+                    Title = doc.TryGetProperty("title", out var mt) && mt.ValueKind == JsonValueKind.String ? mt.GetString() ?? "External Modal" : "External Modal",
                     Uri = requestedUri,
-                    Width = doc.TryGetProperty("width", out var mw) && mw.TryGetInt32(out var w) ? w : 720,
-                    Height = doc.TryGetProperty("height", out var mh) && mh.TryGetInt32(out var h) ? h : 480
+                    Width = doc.TryGetProperty("width", out var mw) && mw.ValueKind == JsonValueKind.Number && mw.TryGetInt32(out var w) ? w : 720,
+                    Height = doc.TryGetProperty("height", out var mh) && mh.ValueKind == JsonValueKind.Number && mh.TryGetInt32(out var h) ? h : 480
                 });
-                break;
+                return true;
+
+            default:
+                return false;
         }
     }
 
@@ -428,7 +442,7 @@
     {
         [JSInvokable] public Task OnTreeUpdated(string treeJson) { owner.HandleTreeUpdated(key, treeJson); return Task.CompletedTask; }
         [JSInvokable] public Task OnExtensionError(string message) { owner.HandleError(key, message); return Task.CompletedTask; }
-        [JSInvokable] public Task OnExtensionAction(string action, string payloadJson) => owner.HandleActionAsync(key, action, payloadJson);
+        [JSInvokable] public Task<bool> OnExtensionAction(string action, string payloadJson) => owner.HandleActionAsync(key, action, payloadJson);
         [JSInvokable] public Task<string> OnExtensionRpc(string type, string payloadJson) => owner.HandleRpcAsync(type, payloadJson);
     }
 }

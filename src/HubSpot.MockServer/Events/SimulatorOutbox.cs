@@ -84,7 +84,8 @@ public sealed class SimulatorOutbox(TimeProvider timeProvider) : ISnapshotPartic
         string? objectId,
         string? email,
         Dictionary<string, string>? tokens,
-        string? correlationId = null)
+        string? correlationId = null,
+        DateTimeOffset? occurredAt = null)
     {
         var entry = new OutboxTimelineEntry(
             Guid.NewGuid().ToString("N"),
@@ -92,7 +93,7 @@ public sealed class SimulatorOutbox(TimeProvider timeProvider) : ISnapshotPartic
             objectId,
             email,
             tokens is null ? null : new Dictionary<string, string>(tokens, StringComparer.OrdinalIgnoreCase),
-            timeProvider.GetUtcNow(),
+            occurredAt ?? timeProvider.GetUtcNow(),
             correlationId);
 
         lock (_lock)

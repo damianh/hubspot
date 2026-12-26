@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 using DamianH.HubSpot.MockServer.Commands;
 using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -72,11 +73,23 @@ internal static partial class ApiRoutes
                     return Results.BadRequest(new { error = "Request body is required and must contain inputs" });
                 }
 
-                var attribution = ChangeAttribution.FromHttpContext(context);
-                var created = new List<AssociationEdge>();
+                var resolvedItems = new List<(AssociationInputV3 Item, int TypeId)>(request.Inputs.Length);
                 foreach (var item in request.Inputs)
                 {
                     var typeId = graph.ResolveTypeId(fromObjectType, toObjectType, item.Type);
+                    if (!graph.TryValidateAssociationType(fromObjectType, toObjectType, typeId, null, out var error))
+                    {
+                        return CrmRouteHelpers.ToErrorResult(
+                            WriteValidationResult.InvalidRequest(error ?? "Invalid association type."));
+                    }
+
+                    resolvedItems.Add((item, typeId));
+                }
+
+                var attribution = ChangeAttribution.FromHttpContext(context);
+                var created = new List<AssociationEdge>(resolvedItems.Count);
+                foreach (var (item, typeId) in resolvedItems)
+                {
                     created.Add(commandBus.CreateAssociation(
                         fromObjectType, item.From.Id, toObjectType, item.To.Id, typeId, null, null, attribution));
                 }
@@ -133,6 +146,12 @@ internal static partial class ApiRoutes
                 CommandBus commandBus) =>
             {
                 var typeId = graph.ResolveTypeId(fromObjectType, toObjectType, request.AssociationTypeId);
+                if (!graph.TryValidateAssociationType(fromObjectType, toObjectType, typeId, request.AssociationCategory, out var error))
+                {
+                    return CrmRouteHelpers.ToErrorResult(
+                        WriteValidationResult.InvalidRequest(error ?? "Invalid association type."));
+                }
+
                 var edge = commandBus.CreateAssociation(
                     fromObjectType,
                     fromObjectId,
@@ -179,6 +198,12 @@ internal static partial class ApiRoutes
                 CommandBus commandBus) =>
             {
                 var typeId = graph.ResolveTypeId(objectType, toObjectType, associationTypeId);
+                if (!graph.TryValidateAssociationType(objectType, toObjectType, typeId, null, out var error))
+                {
+                    return CrmRouteHelpers.ToErrorResult(
+                        WriteValidationResult.InvalidRequest(error ?? "Invalid association type."));
+                }
+
                 var edge = commandBus.CreateAssociation(
                     objectType, objectId, toObjectType, toObjectId, typeId, null, null, ChangeAttribution.FromHttpContext(context));
 
@@ -237,7 +262,7 @@ internal static partial class ApiRoutes
                 var attribution = ChangeAttribution.FromHttpContext(context);
                 var defaultTypeId = graph.ResolveDefaultTypeId(fromObjectType, toObjectType);
                 var edge = commandBus.CreateAssociation(
-                    fromObjectType, fromObjectId, toObjectType, toObjectId, defaultTypeId, "HUBSPOT_DEFINED", null, attribution);
+                    fromObjectType, fromObjectId, toObjectType, toObjectId, defaultTypeId, null, null, attribution);
 
                 return Results.Ok(new
                 {
@@ -256,10 +281,20 @@ internal static partial class ApiRoutes
                 [FromRoute] string toObjectType,
                 [FromRoute] string toObjectId,
                 [FromBody] AssociationType[] types,
+                AssociationGraph graph,
                 CommandBus commandBus) =>
             {
+                foreach (var t in types)
+                {
+                    if (!graph.TryValidateAssociationType(fromObjectType, toObjectType, t.AssociationTypeId, t.AssociationCategory, out var error))
+                    {
+                        return CrmRouteHelpers.ToErrorResult(
+                            WriteValidationResult.InvalidRequest(error ?? "Invalid association type."));
+                    }
+                }
+
                 var attribution = ChangeAttribution.FromHttpContext(context);
-                var edges = new List<AssociationEdge>();
+                var edges = new List<AssociationEdge>(types.Length);
                 foreach (var t in types)
                 {
                     edges.Add(commandBus.CreateAssociation(
@@ -304,9 +339,22 @@ internal static partial class ApiRoutes
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchCreateRequest request,
+                AssociationGraph graph,
                 CommandBus commandBus,
                 TimeProvider timeProvider) =>
             {
+                foreach (var item in request.Inputs)
+                {
+                    foreach (var t in item.Types)
+                    {
+                        if (!graph.TryValidateAssociationType(fromObjectType, toObjectType, t.AssociationTypeId, t.AssociationCategory, out var error))
+                        {
+                            return CrmRouteHelpers.ToErrorResult(
+                                WriteValidationResult.InvalidRequest(error ?? "Invalid association type."));
+                        }
+                    }
+                }
+
                 var attribution = ChangeAttribution.FromHttpContext(context);
                 var created = new List<AssociationEdge>();
                 foreach (var item in request.Inputs)
@@ -527,9 +575,22 @@ internal static partial class ApiRoutes
                 [FromRoute] string fromObjectType,
                 [FromRoute] string toObjectType,
                 [FromBody] BatchCreateRequest request,
+                AssociationGraph graph,
                 CommandBus commandBus,
                 TimeProvider timeProvider) =>
             {
+                foreach (var item in request.Inputs)
+                {
+                    foreach (var t in item.Types)
+                    {
+                        if (!graph.TryValidateAssociationType(fromObjectType, toObjectType, t.AssociationTypeId, t.AssociationCategory, out var error))
+                        {
+                            return CrmRouteHelpers.ToErrorResult(
+                                WriteValidationResult.InvalidRequest(error ?? "Invalid association type."));
+                        }
+                    }
+                }
+
                 var attribution = ChangeAttribution.FromHttpContext(context);
                 var created = new List<AssociationEdge>();
                 foreach (var item in request.Inputs)

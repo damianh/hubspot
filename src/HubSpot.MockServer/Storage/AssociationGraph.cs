@@ -29,6 +29,13 @@ public sealed record AssociationTypeSpec(
 
 public sealed class AssociationGraph : ISnapshotParticipant
 {
+    private static readonly HashSet<string> ValidCategories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "HUBSPOT_DEFINED",
+        "USER_DEFINED",
+        "INTEGRATOR_DEFINED"
+    };
+
     private readonly Lock _lock = new();
     private readonly ObjectTypeRegistry _registry;
     private readonly TimeProvider _timeProvider;
@@ -112,6 +119,70 @@ public sealed class AssociationGraph : ISnapshotParticipant
         _standardTypes[toTypeId] = new AssociationTypeSpec(toTypeId, toObjType, fromObjType, toName, "HUBSPOT_DEFINED", fromTypeId, isPrimaryTo, labelTo, now, now);
     }
 
+    public bool TryValidateAssociationType(
+        string fromObjectType,
+        string toObjectType,
+        int typeId,
+        string? category,
+        out string? errorMessage)
+    {
+        lock (_lock)
+        {
+            var fromTypeId = _registry.ResolveOrFallback(fromObjectType);
+            var toTypeId = _registry.ResolveOrFallback(toObjectType);
+            return TryValidateAssociationTypeInternal(fromTypeId, toTypeId, typeId, category, out _, out errorMessage);
+        }
+    }
+
+    private bool TryValidateAssociationTypeInternal(
+        string fromTypeId,
+        string toTypeId,
+        int typeId,
+        string? category,
+        out AssociationTypeSpec? spec,
+        out string? errorMessage)
+    {
+        spec = null;
+        errorMessage = null;
+
+        if (typeId <= 0)
+        {
+            errorMessage = $"Association type ID must be a positive integer, got {typeId}.";
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(category) && !ValidCategories.Contains(category))
+        {
+            errorMessage = $"Invalid association category '{category}'. Expected HUBSPOT_DEFINED, USER_DEFINED, or INTEGRATOR_DEFINED.";
+            return false;
+        }
+
+        spec = FindTypeSpecInternal(typeId);
+        if (spec is null)
+        {
+            return true;
+        }
+
+        if (!string.Equals(spec.FromObjectTypeId, fromTypeId, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(spec.ToObjectTypeId, toTypeId, StringComparison.OrdinalIgnoreCase))
+        {
+            errorMessage =
+                $"Association type {typeId} ({spec.Name}) is defined for '{spec.FromObjectTypeId}' -> '{spec.ToObjectTypeId}', " +
+                $"not '{fromTypeId}' -> '{toTypeId}'.";
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(category) &&
+            !string.Equals(spec.Category, category, StringComparison.OrdinalIgnoreCase))
+        {
+            errorMessage =
+                $"Association type {typeId} ({spec.Name}) has category '{spec.Category}', not '{category}'.";
+            return false;
+        }
+
+        return true;
+    }
+
     public AssociationEdge Create(
         string fromObjectType,
         string fromObjectId,
@@ -138,7 +209,11 @@ public sealed class AssociationGraph : ISnapshotParticipant
             var fromTypeId = _registry.ResolveOrFallback(fromObjectType);
             var toTypeId = _registry.ResolveOrFallback(toObjectType);
 
-            var spec = FindTypeSpecInternal(typeId);
+            if (!TryValidateAssociationTypeInternal(fromTypeId, toTypeId, typeId, category, out var spec, out var errorMessage))
+            {
+                throw new ArgumentException(errorMessage, nameof(typeId));
+            }
+
             var effectiveCategory = !string.IsNullOrWhiteSpace(category)
                 ? category
                 : spec?.Category ?? "HUBSPOT_DEFINED";
@@ -301,6 +376,13 @@ public sealed class AssociationGraph : ISnapshotParticipant
                 return byName.TypeId;
             }
 
+            var mismatchedByName = _standardTypes.Values.Concat(_customTypes.Values)
+                .FirstOrDefault(t => string.Equals(t.Name, associationTypeIdOrName, StringComparison.OrdinalIgnoreCase));
+            if (mismatchedByName is not null)
+            {
+                return mismatchedByName.TypeId;
+            }
+
             return ResolveDefaultTypeId(fromTypeId, toTypeId);
         }
     }
@@ -321,12 +403,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
                 return spec.ToObjectTypeId;
             }
 
-            if (string.Equals(spec.ToObjectTypeId, fromTypeId, StringComparison.OrdinalIgnoreCase))
-            {
-                return spec.FromObjectTypeId;
-            }
-
-            return spec.ToObjectTypeId;
+            return null;
         }
     }
 

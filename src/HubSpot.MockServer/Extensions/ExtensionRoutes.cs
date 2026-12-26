@@ -83,7 +83,8 @@ internal static class ExtensionRoutes
 
         group.MapPost("/load-directory", ([FromBody] LoadDirectoryRequest req, UiExtensionRegistry registry) =>
         {
-            if (string.IsNullOrWhiteSpace(req.Path) || !registry.IsDirectoryWithinConfiguredExtensionsDirectory(req.Path))
+            if (string.IsNullOrWhiteSpace(req.Path) ||
+                !registry.TryResolveDirectoryWithinConfiguredExtensionsDirectory(req.Path, out var resolvedDirectoryPath))
             {
                 return Results.BadRequest(new
                 {
@@ -92,12 +93,12 @@ internal static class ExtensionRoutes
                 });
             }
 
-            if (!Directory.Exists(req.Path))
+            if (!Directory.Exists(resolvedDirectoryPath))
             {
                 return Results.BadRequest(new { status = "error", message = "Directory path does not exist." });
             }
 
-            var loaded = registry.LoadFromDirectory(req.Path);
+            var loaded = registry.LoadFromDirectory(resolvedDirectoryPath);
             return Results.Ok(new { loaded, apps = registry.ListApps(), extensions = registry.ListExtensions() });
         });
 
