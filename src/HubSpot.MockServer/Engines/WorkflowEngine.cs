@@ -595,14 +595,12 @@ public sealed partial class WorkflowEngine : IDomainEventSubscriber, ISnapshotPa
                         case "INCREMENT_PROPERTY":
                             if (!string.IsNullOrWhiteSpace(action.PropertyName))
                             {
-                                var currentStr = record.GetEffectivePropertyValue(action.PropertyName);
-                                var currentVal = decimal.TryParse(currentStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0m;
-                                var nextVal = currentVal + (action.Amount ?? 1m);
-                                var formatted = nextVal.ToString(CultureInfo.InvariantCulture);
-                                var updateResult = _commandBus.UpdateRecord(
+                                var updateResult = _commandBus.IncrementProperty(
                                     wf.ObjectTypeId,
                                     execution.RecordId,
-                                    new Dictionary<string, string?> { [action.PropertyName] = formatted },
+                                    action.PropertyName,
+                                    action.Amount ?? 1m,
+                                    out var formatted,
                                     attribution,
                                     correlationId,
                                     causationId,

@@ -113,7 +113,62 @@ public sealed class CommandBus(
         string? correlationId = null,
         string? causationId = null,
         int depth = 0,
+        bool allowSystemWrite = false) =>
+        UpdateRecordCore(
+            objectTypeOrAlias,
+            recordId,
+            _ => properties,
+            attribution,
+            correlationId,
+            causationId,
+            depth,
+            allowSystemWrite);
+
+    public CommandResult<CrmRecord> IncrementProperty(
+        string objectTypeOrAlias,
+        string recordId,
+        string propertyName,
+        decimal delta,
+        out string? formattedNewValue,
+        ChangeAttribution? attribution = null,
+        string? correlationId = null,
+        string? causationId = null,
+        int depth = 0,
         bool allowSystemWrite = false)
+    {
+        string? computed = null;
+        var result = UpdateRecordCore(
+            objectTypeOrAlias,
+            recordId,
+            record =>
+            {
+                var currentStr = record.GetEffectivePropertyValue(propertyName);
+                var currentVal = decimal.TryParse(currentStr, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed)
+                    ? parsed
+                    : 0m;
+                var nextVal = currentVal + delta;
+                computed = nextVal.ToString(CultureInfo.InvariantCulture);
+                return new Dictionary<string, string?> { [propertyName] = computed };
+            },
+            attribution,
+            correlationId,
+            causationId,
+            depth,
+            allowSystemWrite);
+
+        formattedNewValue = result.IsSuccess ? computed : null;
+        return result;
+    }
+
+    private CommandResult<CrmRecord> UpdateRecordCore(
+        string objectTypeOrAlias,
+        string recordId,
+        Func<CrmRecord, IReadOnlyDictionary<string, string?>> computeProperties,
+        ChangeAttribution? attribution,
+        string? correlationId,
+        string? causationId,
+        int depth,
+        bool allowSystemWrite)
     {
         using var _ = gate.EnterRead();
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
@@ -123,9 +178,9 @@ public sealed class CommandBus(
         if (!recordStore.TryUpdate(
                 canonicalTypeId,
                 recordId,
-                properties,
+                computeProperties,
                 uniqueProperties,
-                existingProperties => registry.ValidateWrite(
+                (properties, existingProperties) => registry.ValidateWrite(
                     objectTypeOrAlias,
                     properties,
                     isCreate: false,

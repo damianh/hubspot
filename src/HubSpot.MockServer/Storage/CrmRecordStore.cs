@@ -113,6 +113,27 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
         out RecordUpdateResult? result,
         out UniquePropertyConflict? conflict,
         out WriteValidationResult? validationError,
+        ChangeAttribution? attribution = null) =>
+        TryUpdate(
+            objectTypeId,
+            recordId,
+            _ => properties,
+            uniquePropertyNames,
+            validate is null ? null : (_, existingProperties) => validate(existingProperties),
+            out result,
+            out conflict,
+            out validationError,
+            attribution);
+
+    internal bool TryUpdate(
+        string objectTypeId,
+        string recordId,
+        Func<CrmRecord, IReadOnlyDictionary<string, string?>> computeProperties,
+        IReadOnlyCollection<string>? uniquePropertyNames,
+        Func<IReadOnlyDictionary<string, string?>, IReadOnlyDictionary<string, string?>, WriteValidationResult>? validate,
+        out RecordUpdateResult? result,
+        out UniquePropertyConflict? conflict,
+        out WriteValidationResult? validationError,
         ChangeAttribution? attribution = null)
     {
         var source = attribution ?? ChangeAttribution.Api;
@@ -128,9 +149,11 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
                 return false;
             }
 
+            var properties = computeProperties(record);
+
             if (validate is not null)
             {
-                var validation = validate(record.Properties);
+                var validation = validate(properties, record.Properties);
                 if (!validation.IsValid)
                 {
                     result = null;

@@ -2778,7 +2778,15 @@ public class SimulatorReviewFixesTests
         webhookSignedAt.ShouldBeLessThanOrEqualTo(afterWall);
         WebhookSignatureV3.Verify(secret, "POST", hookUrl, webhookBody!, webhookTs!, webhookSig!).ShouldBeTrue();
 
-        var deliveryLog = server.Outbox.GetWebhookDeliveries(10).First();
+        var deliveryLog = server.Outbox.GetWebhookDeliveries(10).FirstOrDefault();
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
+        while (deliveryLog is null && DateTimeOffset.UtcNow < deadline)
+        {
+            await Task.Delay(25, ct);
+            deliveryLog = server.Outbox.GetWebhookDeliveries(10).FirstOrDefault();
+        }
+
+        deliveryLog.ShouldNotBeNull();
         deliveryLog.Timestamp.ShouldBe(historicalTime);
 
         // 2. Proxied extension fetch under frozen historical clock
@@ -3225,6 +3233,52 @@ public class SimulatorReviewFixesTests
         }, cts.Token);
 
         await Task.WhenAll(writer, reader);
+    }
+
+    [Fact]
+    public async Task WorkflowEngine_concurrent_increment_property_never_loses_updates()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        server.Registry.CreateProperty("0-1", "increment_hits", "Increment Hits", "number", "number");
+        var wf = server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "Concurrent Increment",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            AllowReEnrollment = true,
+            Trigger = new WorkflowTrigger { EventTypes = [] },
+            Actions =
+            [
+                new WorkflowAction
+                {
+                    Type = "INCREMENT_PROPERTY",
+                    PropertyName = "increment_hits",
+                    Amount = 1m
+                }
+            ]
+        });
+
+        var contact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "wf-inc-race@example.com",
+            ["increment_hits"] = "0"
+        }).Value!;
+
+        const int concurrency = 20;
+        using var barrier = new Barrier(concurrency);
+        var tasks = Enumerable.Range(0, concurrency).Select(_ => Task.Run(() =>
+        {
+            barrier.SignalAndWait();
+            return server.Workflows.EnrollManually(wf.Id, contact.Id);
+        }, TestContext.Current.CancellationToken)).ToArray();
+
+        var executions = await Task.WhenAll(tasks);
+        executions.All(e => e is not null && e.Status == "Completed").ShouldBeTrue();
+
+        var finalContact = server.Records.TryGet("0-1", contact.Id);
+        finalContact.ShouldNotBeNull();
+        finalContact.Properties["increment_hits"].ShouldBe(concurrency.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)
