@@ -1,0 +1,35 @@
+{
+  "descriptionHash": "0B33B634225CC950FD0ED2CC07D99397E7BB55B732A3D3D89A9D64C44A29C3019F97A96B56D16B2E9E01F7C9F9D2D1DDEB8ADAEB71A69A10B1B47353EAC3181F",
+  "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/113349/version/2026-03",
+  "lockFileVersion": "1.0.0",
+  "kiotaVersion": "1.40.0",
+  "clientClassName": "HubSpotWebhooksJournalWebhooksJournalClient",
+  "typeAccessModifier": "Public",
+  "clientNamespaceName": "DamianH.HubSpot.KiotaClient.V202603.WebhooksJournal.WebhooksJournal",
+  "language": "CSharp",
+  "usesBackingStore": false,
+  "excludeBackwardCompatible": false,
+  "includeAdditionalData": true,
+  "disableSSLValidation": false,
+  "serializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Text.TextSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Form.FormSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Multipart.MultipartSerializationWriterFactory"
+  ],
+  "deserializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Text.TextParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Form.FormParseNodeFactory"
+  ],
+  "structuredMimeTypes": [
+    "application/json",
+    "text/plain;q=0.9",
+    "application/x-www-form-urlencoded;q=0.2",
+    "multipart/form-data;q=0.1"
+  ],
+  "includePatterns": [],
+  "excludePatterns": [],
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
+}

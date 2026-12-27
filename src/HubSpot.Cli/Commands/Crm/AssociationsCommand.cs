@@ -1,6 +1,6 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.CRM.Associations.V4;
-using DamianH.HubSpot.KiotaClient.CRM.Associations.V4.Models;
+using DamianH.HubSpot.KiotaClient.V4.CRM.Associations;
+using DamianH.HubSpot.KiotaClient.V4.CRM.Associations.Models;
 
 namespace DamianH.HubSpot.Cli.Commands.Crm;
 
@@ -47,7 +47,7 @@ internal static class AssociationsCommand
                     Inputs = ids.Select(id => new PublicFetchAssociationsBatchRequest { Id = id }).ToList(),
                 };
 
-                var client = new HubSpotCRMAssociationsV4Client(cli.Adapter);
+                var client = new HubSpotCRMAssociationsClient(cli.Adapter);
                 var result = await client.Crm.V4.Associations[fromType][toType].Batch.Read.PostAsync(
                     batchInput,
                     cancellationToken: cancellationToken);
@@ -158,7 +158,7 @@ internal static class AssociationsCommand
                     ],
                 };
 
-                var client = new HubSpotCRMAssociationsV4Client(cli.Adapter);
+                var client = new HubSpotCRMAssociationsClient(cli.Adapter);
                 var result = await client.Crm.V4.Associations[fromType][toType].Batch.Create.PostAsync(
                     batchInput,
                     cancellationToken: cancellationToken);
@@ -189,11 +189,11 @@ internal static class AssociationsCommand
         return command;
     }
 
-    private static AssociationSpec_associationCategory ParseCategory(string category) => category.ToUpperInvariant() switch
+    private static AssociationCategory ParseCategory(string category) => category.ToUpperInvariant() switch
     {
-        "HUBSPOT_DEFINED" => AssociationSpec_associationCategory.HUBSPOT_DEFINED,
-        "USER_DEFINED" => AssociationSpec_associationCategory.USER_DEFINED,
-        "INTEGRATOR_DEFINED" => AssociationSpec_associationCategory.INTEGRATOR_DEFINED,
+        "HUBSPOT_DEFINED" => AssociationCategory.HUBSPOT_DEFINED,
+        "USER_DEFINED" => AssociationCategory.USER_DEFINED,
+        "INTEGRATOR_DEFINED" => AssociationCategory.INTEGRATOR_DEFINED,
         _ => throw new ArgumentException(
             $"Unknown association category: '{category}'. Valid: HUBSPOT_DEFINED, USER_DEFINED, INTEGRATOR_DEFINED"),
     };

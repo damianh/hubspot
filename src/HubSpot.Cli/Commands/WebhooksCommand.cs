@@ -1,6 +1,6 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V3;
-using WebhookModels = DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.Webhooks.Webhooks;
+using WebhookModels = DamianH.HubSpot.KiotaClient.V3.Webhooks.Webhooks.Models;
 
 namespace DamianH.HubSpot.Cli.Commands;
 
@@ -39,7 +39,7 @@ internal static class WebhooksCommand
 
             try
             {
-                var client = new HubSpotWebhooksWebhooksV3Client(cli.Adapter);
+                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
                 var result = await client.Webhooks.V3[appId].Settings.GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -91,7 +91,7 @@ internal static class WebhooksCommand
 
             try
             {
-                var client = new HubSpotWebhooksWebhooksV3Client(cli.Adapter);
+                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
                 var result = await client.Webhooks.V3[appId].Subscriptions.GetAsync(cancellationToken: cancellationToken);
 
                 if (result?.Results is null or { Count: 0 })
@@ -135,7 +135,7 @@ internal static class WebhooksCommand
 
             try
             {
-                var client = new HubSpotWebhooksWebhooksV3Client(cli.Adapter);
+                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
                 var result = await client.Webhooks.V3[appId].Subscriptions[subscriptionId].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -196,12 +196,12 @@ internal static class WebhooksCommand
                 };
 
                 // Parse event type string to enum (e.g., "contact.creation" -> "ContactCreation")
-                if (Enum.TryParse<WebhookModels.SubscriptionCreateRequest_eventType>(eventType.Replace(".", ""), ignoreCase: true, out var parsed))
+                if (Enum.TryParse<WebhookModels.EventType>(eventType.Replace(".", ""), ignoreCase: true, out var parsed))
                 {
                     body.EventType = parsed;
                 }
 
-                var client = new HubSpotWebhooksWebhooksV3Client(cli.Adapter);
+                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
                 var result = await client.Webhooks.V3[appId].Subscriptions.PostAsync(body, cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -245,7 +245,7 @@ internal static class WebhooksCommand
 
             try
             {
-                var client = new HubSpotWebhooksWebhooksV3Client(cli.Adapter);
+                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
                 await client.Webhooks.V3[appId].Subscriptions[subscriptionId].DeleteAsync(cancellationToken: cancellationToken);
 
                 cli.Formatter.WriteMessage($"Subscription {subscriptionId} deleted", cli.Out);

@@ -1,0 +1,447 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Account Account Info",
+    "description": "Basepom for all HubSpot Projects",
+    "version": "2027-03-beta",
+    "x-hubspot-product-tier-requirements": {
+      "marketing": "FREE",
+      "sales": "FREE",
+      "service": "FREE",
+      "cms": "FREE",
+      "commerce": "FREE",
+      "crmHub": "FREE",
+      "dataHub": "FREE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.hubapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Basic"
+    }
+  ],
+  "paths": {
+    "/account-info/2027-03-beta/api-usage/daily/privately-distributed": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve API usage",
+        "description": "Retrieve the daily API usage for privately distributed apps in the account. This endpoint provides information about the current API usage, usage limits, and usage breakdown by app type. It is useful for monitoring and managing API consumption within your HubSpot account.",
+        "operationId": "get-/account-info/2027-03-beta/api-usage/daily/privately-distributed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiUsageMarch2027"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "account_info.api_usage.read"
+            ]
+          }
+        ],
+        "x-hubspot-user-level-auth": {
+          "internalOnly": false
+        }
+      }
+    },
+    "/account-info/2027-03-beta/details": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve details",
+        "description": "Retrieve detailed information about the account associated with the HubSpot portal. This endpoint provides insights into the account type, time zone, currency settings, and data hosting location. It is useful for obtaining a comprehensive overview of the account's configuration and settings.",
+        "operationId": "get-/account-info/2027-03-beta/details_/account-info/2027-03-beta/details",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalInformationResponseSeptember2026"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "oauth"
+            ]
+          }
+        ],
+        "x-hubspot-user-level-auth": {
+          "internalOnly": false
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiUsageMarch2027": {
+        "required": [
+          "collectedAt",
+          "currentUsage",
+          "usageByAppType",
+          "usageLimit"
+        ],
+        "type": "object",
+        "properties": {
+          "collectedAt": {
+            "type": "string",
+            "description": "The date and time when the API usage data was collected, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "currentUsage": {
+            "type": "integer",
+            "description": "An integer indicating the current amount of API usage.",
+            "format": "int32"
+          },
+          "resetsAt": {
+            "type": "string",
+            "description": "The date and time when the API usage limits will reset, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "usageByAppType": {
+            "type": "array",
+            "description": "An array of objects detailing API usage by application type, each object conforming to the AppTypeUsage schema.",
+            "items": {
+              "$ref": "#/components/schemas/AppTypeUsage"
+            }
+          },
+          "usageLimit": {
+            "type": "integer",
+            "description": "An integer representing the maximum allowed API usage.",
+            "format": "int32"
+          }
+        }
+      },
+      "AppTypeUsage": {
+        "required": [
+          "appType",
+          "apps",
+          "currentUsage"
+        ],
+        "type": "object",
+        "properties": {
+          "appType": {
+            "type": "string",
+            "description": "A string indicating the type of application. Valid values include 'LEGACY_PRIVATE_APP', 'PLATFORM_PRIVATE_APP', and 'SERVICE_KEY'.",
+            "enum": [
+              "LEGACY_PRIVATE_APP",
+              "PLATFORM_PRIVATE_APP",
+              "SERVICE_KEY"
+            ]
+          },
+          "apps": {
+            "type": "array",
+            "description": "An array of AppUsage objects, each detailing the usage statistics of individual applications within the specified app type.",
+            "items": {
+              "$ref": "#/components/schemas/AppUsage"
+            }
+          },
+          "currentUsage": {
+            "type": "integer",
+            "description": "An integer representing the current usage count of the application type.",
+            "format": "int32"
+          }
+        }
+      },
+      "AppUsage": {
+        "required": [
+          "appId",
+          "currentUsage",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "integer",
+            "description": "The unique identifier for the app, represented as an integer.",
+            "format": "int32"
+          },
+          "currentUsage": {
+            "type": "integer",
+            "description": "The current usage of the app, represented as an integer.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the app, represented as a string."
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "category",
+          "correlationId",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "The error category."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, represented as an object with additional properties that are arrays of strings.",
+            "example": "{invalidPropertyName=[propertyValue], missingScopes=[scope1, scope2]}"
+          },
+          "correlationId": {
+            "type": "string",
+            "description": "A unique identifier for the request. Include this value with any error reports or support tickets. It is a UUID format.",
+            "format": "uuid",
+            "example": "aeb5f871-7f07-4993-9211-075dc63e7cbf"
+          },
+          "errors": {
+            "type": "array",
+            "description": "Further information about the error, represented as an array of ErrorDetail objects.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs containing documentation about the error or recommended remediation steps."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate.",
+            "example": "An error occurred"
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error."
+          }
+        },
+        "description": "Represents an error response returned by the API when an operation fails. This component is used in various endpoints to provide detailed information about the error encountered.",
+        "example": {
+          "message": "Invalid input (details will vary based on the error)",
+          "correlationId": "aeb5f871-7f07-4993-9211-075dc63e7cbf",
+          "category": "VALIDATION_ERROR",
+          "links": {
+            "knowledge-base": "https://www.hubspot.com/products/service/knowledge-base"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The status code associated with the error detail."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, represented as an object with additional properties.",
+            "example": "{missingScopes=[scope1, scope2]}"
+          },
+          "in": {
+            "type": "string",
+            "description": "The name of the field or parameter in which the error was found."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate."
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error."
+          }
+        },
+        "description": "Represents detailed information about an error that occurred in the API. This component is used to provide additional context and specifics about errors, typically as part of an error response."
+      },
+      "PortalInformationResponseSeptember2026": {
+        "required": [
+          "accountType",
+          "additionalCurrencies",
+          "companyCurrency",
+          "dataHostingLocation",
+          "portalId",
+          "timeZone",
+          "uiDomain",
+          "utcOffset",
+          "utcOffsetMilliseconds"
+        ],
+        "type": "object",
+        "properties": {
+          "accountType": {
+            "type": "string",
+            "description": "The type of account associated with the portal. Valid values include 'STANDARD', 'DEVELOPER_TEST', 'SANDBOX', and 'APP_DEVELOPER'.",
+            "enum": [
+              "APP_DEVELOPER",
+              "DEVELOPER_TEST",
+              "SANDBOX",
+              "STANDARD"
+            ]
+          },
+          "additionalCurrencies": {
+            "type": "array",
+            "description": "An array of additional currencies supported by the portal, each represented as a string.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "companyCurrency": {
+            "type": "string",
+            "description": "The primary currency used by the company associated with the portal, represented as a string."
+          },
+          "createdAt": {
+            "type": "integer",
+            "description": "The creation date of the portal, represented as a Unix timestamp in milliseconds.",
+            "format": "int64"
+          },
+          "dataHostingLocation": {
+            "type": "string",
+            "description": "The location where the portal's data is hosted, represented as a string."
+          },
+          "portalId": {
+            "type": "integer",
+            "description": "The unique identifier for the HubSpot portal, represented as an integer.",
+            "format": "int32"
+          },
+          "portalName": {
+            "type": "string",
+            "description": "The name of the portal, represented as a string."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The time zone setting of the portal, represented as a string."
+          },
+          "uiDomain": {
+            "type": "string",
+            "description": "The domain used for the user interface of the portal, represented as a string."
+          },
+          "utcOffset": {
+            "type": "string",
+            "description": "The Coordinated Universal Time (UTC) offset for the portal's time zone, represented as a string."
+          },
+          "utcOffsetMilliseconds": {
+            "type": "integer",
+            "description": "The UTC offset for the portal's time zone, represented in milliseconds as an integer.",
+            "format": "int64"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error occurred.",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "developer_hapikey": {
+        "type": "apiKey",
+        "name": "hapikey",
+        "in": "query"
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://app.hubspot.com/oauth/authorize",
+            "tokenUrl": "https://api.hubapi.com/oauth/v1/token",
+            "scopes": {
+              "account-info.security.read": "",
+              "account.audit_logs.read": "",
+              "account_info.api_usage.read": "",
+              "oauth": ""
+            }
+          }
+        },
+        "x-hubspot-app-availability": {
+          "account-info.security.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "account.audit_logs.read": {
+            "user": [
+              "public"
+            ],
+            "developer": false
+          },
+          "account_info.api_usage.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "oauth": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          }
+        }
+      }
+    }
+  },
+  "x-hubspot-product-tier-requirements": {
+    "marketing": "FREE",
+    "sales": "FREE",
+    "service": "FREE",
+    "cms": "FREE",
+    "commerce": "FREE",
+    "crmHub": "FREE",
+    "dataHub": "FREE"
+  }
+}

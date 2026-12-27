@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>DamianH.HubSpot</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Replace call ToLowerInvariant with ToUpperInvariant -->
+    <NoWarn>$(NoWarn);CA1308</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="coverlet.msbuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.v3.core.mtp-v2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HubSpot.KiotaClient.Extensions.DependencyInjection\HubSpot.KiotaClient.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.MockServer\HubSpot.MockServer.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.Simulator\HubSpot.Simulator.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.Simulator.Aspire.Hosting\HubSpot.Simulator.Aspire.Hosting.csproj" />
+  </ItemGroup>
+
+  <!-- Generated clients exercised against the mock server. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Clients\V1\Meta\DamianH.HubSpot.KiotaClient.V1.Meta.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V1\Settings\DamianH.HubSpot.KiotaClient.V1.Settings.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202509\Account\DamianH.HubSpot.KiotaClient.V202509.Account.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202509\CRM\DamianH.HubSpot.KiotaClient.V202509.CRM.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202603\CRM\DamianH.HubSpot.KiotaClient.V202603.CRM.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202603\Marketing\DamianH.HubSpot.KiotaClient.V202603.Marketing.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202609\Account\DamianH.HubSpot.KiotaClient.V202609.Account.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202609\CRM\DamianH.HubSpot.KiotaClient.V202609.CRM.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202609\Marketing\DamianH.HubSpot.KiotaClient.V202609.Marketing.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202609\Meta\DamianH.HubSpot.KiotaClient.V202609.Meta.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V202609\Scheduler\DamianH.HubSpot.KiotaClient.V202609.Scheduler.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\Account\DamianH.HubSpot.KiotaClient.V3.Account.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\BusinessUnits\DamianH.HubSpot.KiotaClient.V3.BusinessUnits.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\CMS\DamianH.HubSpot.KiotaClient.V3.CMS.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\CRM\DamianH.HubSpot.KiotaClient.V3.CRM.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\CommunicationPreferences\DamianH.HubSpot.KiotaClient.V3.CommunicationPreferences.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\Marketing\DamianH.HubSpot.KiotaClient.V3.Marketing.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\Settings\DamianH.HubSpot.KiotaClient.V3.Settings.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\Webhooks\DamianH.HubSpot.KiotaClient.V3.Webhooks.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V4\Automation\DamianH.HubSpot.KiotaClient.V4.Automation.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V4\CommunicationPreferences\DamianH.HubSpot.KiotaClient.V4.CommunicationPreferences.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+
+</Project>

@@ -404,7 +404,10 @@ FodyWeavers.xsd
 *.sln.iml
 
 # Do not ignore generated Kiota client source files inside folders named like build/log directories (e.g. Developers/Logs/)
-!src/HubSpot.KiotaClient/Generated/**/
-!src/HubSpot.KiotaClient/Generated/**/*.cs
-!src/HubSpot.KiotaClient/Generated/**/kiota-lock.json
-!src/HubSpot.KiotaClient/Generated/generated-report.txt
+!src/Clients/**/
+src/Clients/**/bin/
+src/Clients/**/obj/
+!src/Clients/**/*.cs
+!src/Clients/**/*.csproj
+!src/Clients/**/kiota-lock.json
+!src/Clients/generated-report.txt

@@ -1,0 +1,2706 @@
+{
+  "results": [
+    {
+      "name": "Account Info",
+      "group": "Account",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75552/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75551/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/138942/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/235328/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/25201/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs",
+      "group": "Account",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75272/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211232/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276781/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22116/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Connected Email Inbox Status",
+      "group": "Account",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/271530/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Reporting",
+      "group": "Analytics",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/184405/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Oauth",
+      "group": "Auth",
+      "versions": [
+        {
+          "version": "1",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22117/version/1"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75328/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211233/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276773/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/67363/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Actions V4",
+      "group": "Automation",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75353/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211234/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276783/version/2027-03-beta"
+        },
+        {
+          "version": "4",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22118/version/4"
+        }
+      ]
+    },
+    {
+      "name": "Agentic Workflows Api",
+      "group": "Automation",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/215926/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Automation V4",
+      "group": "Automation",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211280/version/2027-03-beta"
+        },
+        {
+          "version": "4",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22119/version/4"
+        }
+      ]
+    },
+    {
+      "name": "Email Templates",
+      "group": "Automation",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/178981/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276844/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Sequences",
+      "group": "Automation",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75344/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/160272/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276836/version/2027-03-beta"
+        },
+        {
+          "version": "4",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22121/version/4"
+        }
+      ]
+    },
+    {
+      "name": "Workflow Runs",
+      "group": "Automation",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/233259/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Workflows Reporting",
+      "group": "Automation",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/226935/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Business Units",
+      "group": "Business Units",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75363/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211236/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22122/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Authors",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75364/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211237/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/247111/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22124/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Blog Settings",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75327/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211238/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/242314/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22125/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Cms Content Audit",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75331/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211239/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276839/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22126/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Comments Public Api (dbv)",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/265375/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Content Blogs",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/252607/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Contentsettings",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/236717/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Domains",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75374/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211240/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276823/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22127/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Folders",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/256389/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Graphql",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/284426/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Hubdb",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75317/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211250/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276806/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/26239/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Knowledge Base",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/195740/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Media Bridge",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "1",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22129/version/1"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75338/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211241/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276811/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Menus",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/254609/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Pages",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75337/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211242/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/265576/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22130/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Posts",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75356/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211243/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/247112/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22131/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Site Search",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75375/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211244/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276837/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22132/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Source Code",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75329/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211245/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276841/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22133/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Tags",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75319/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211246/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/247419/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22134/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Url Mappings",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75342/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211247/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276774/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22135/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Url Redirects",
+      "group": "CMS",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75326/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211248/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276822/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22136/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Activity Auto Associations",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/187255/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "App Uninstalls",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75343/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211249/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276852/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22137/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227882/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75226/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165138/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276805/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22138/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Associations",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75259/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75258/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165139/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276544/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/25198/version/3"
+        },
+        {
+          "version": "4",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/25199/version/4"
+        }
+      ]
+    },
+    {
+      "name": "Associations Schema",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75238/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211251/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276797/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22141/version/3"
+        },
+        {
+          "version": "4",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22142/version/4"
+        }
+      ]
+    },
+    {
+      "name": "Calling Extensions",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75362/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/216498/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/206835/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22143/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Calls",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227883/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75288/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165141/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276813/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22144/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Carts",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227884/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75250/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165142/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276812/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22145/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Commerce Payments",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227885/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75284/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165143/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276831/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22146/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Commerce Subscriptions",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75234/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165144/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276832/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22147/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Communications",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227886/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75303/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165145/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276801/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22148/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Companies",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227887/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75244/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165146/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276780/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22149/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Contacts",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227888/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75232/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165147/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22150/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Contracts",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227889/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75292/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165148/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276842/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22151/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Courses",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227890/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75270/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165149/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276794/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22152/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Crm Owners",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75347/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211252/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22153/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Custom Objects",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227891/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75278/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165137/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276853/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22154/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Data Quality",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/191199/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Deal Splits",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75324/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211253/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276807/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22155/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Deals",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75246/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165150/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276835/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/25196/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Discounts",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227892/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75266/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165151/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276821/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22157/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Emails",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227893/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75305/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165152/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276855/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22158/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Exports",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75339/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211254/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22159/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Feedback Submissions",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227894/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75276/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165153/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276790/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22160/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Fees",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227895/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75242/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165154/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276788/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22161/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Forecast Submissions",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/193153/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276789/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Forecast Types",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75358/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276799/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/36488/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Forecasts",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75311/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276782/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/33167/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Goal Targets",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227896/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75268/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165155/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276803/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22162/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Imports",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75332/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211255/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276776/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22163/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Invoices",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227897/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75254/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165156/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276779/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22164/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Leads",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227898/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75224/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165157/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276792/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22165/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Limits Tracking",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75369/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211256/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276828/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22166/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Line Items",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227899/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75315/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165158/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276808/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22167/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227900/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75252/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165159/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276775/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22168/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Lists",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75349/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/184424/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/26235/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Meetings",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227901/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75236/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165160/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276829/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22170/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227902/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75313/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165161/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276818/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22171/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Notetaker Conversation Recap",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/164586/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276848/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Object Library",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75336/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211257/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/183419/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22172/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Object Tags",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/172259/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276814/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227903/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75290/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165162/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276825/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22174/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Partner Clients",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227904/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75282/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165163/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276820/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22175/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Partner Services",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227905/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75309/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165164/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276857/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22176/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Pipeline Governance",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/160733/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276847/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Pipelines",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75321/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165192/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22177/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Postal Mail",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227906/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75248/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165165/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276824/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22178/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Price Book Items Crm Reads Api",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/181934/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276771/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Price Books Crm Reads Api",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/181933/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276838/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227907/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75228/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165166/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276772/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22179/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75307/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165167/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276817/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/33116/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75281/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75280/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211231/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/25174/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Property Validations",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75323/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211258/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22181/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Public App Crm Cards",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75355/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211259/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276840/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22182/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Public App Feature Flags V3",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75367/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211260/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276850/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22183/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Quotes",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227908/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75286/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165168/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22184/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Record Objects",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/193804/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Schemas",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75370/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211261/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276785/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22185/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227909/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75230/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165169/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276827/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22186/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Smart Transfer",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/219878/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Subscription Lifecycle",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "1",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/36416/version/1"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211281/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227910/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75262/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165170/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276798/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22187/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Tasks Series",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165314/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276851/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Taxes",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227911/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75294/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165171/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276849/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22188/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227912/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75274/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165172/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276793/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22189/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Timeline",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75345/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211262/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276833/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22190/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Transcriptions",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75341/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211263/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22191/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Unified Schemas",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/245091/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/227913/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75240/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/165173/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276826/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22192/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Video Conferencing Extension",
+      "group": "CRM",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75350/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211264/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276834/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22193/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Contracts",
+      "group": "Commerce",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/203771/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Payment Links",
+      "group": "Commerce",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/119657/version/2026-09"
+        }
+      ]
+    },
+    {
+      "name": "Payment Methods",
+      "group": "Commerce",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/191042/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "group": "Commerce",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/203462/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Payments Settings",
+      "group": "Commerce",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/191020/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Paymentsaccounts",
+      "group": "Commerce",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/178509/version/2026-09"
+        }
+      ]
+    },
+    {
+      "name": "Price Books",
+      "group": "Commerce",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/145621/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276800/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "group": "Communication Preferences",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75372/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211265/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276854/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22194/version/3"
+        },
+        {
+          "version": "4",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22195/version/4"
+        }
+      ]
+    },
+    {
+      "name": "Conversations",
+      "group": "Conversations",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75320/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22196/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Custom Channels",
+      "group": "Conversations",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75359/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211266/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22197/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Visitor Identification",
+      "group": "Conversations",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75351/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211267/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22198/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Datasource Ingestion",
+      "group": "Data Studio",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/87765/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/277657/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Data Sync",
+      "group": "Developers",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/226428/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Developer Logs",
+      "group": "Developers",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/242228/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Developer Secrets",
+      "group": "Developers",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/245843/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "group": "Events",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75357/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211268/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276777/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22199/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Manage Event Definitions",
+      "group": "Events",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75366/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211269/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276815/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22200/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Send Event Completions",
+      "group": "Events",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75361/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211270/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276810/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22201/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "group": "Files",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75340/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/143236/version/2026-09"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22202/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Aeo",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/206921/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Campaigns Public Api",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75325/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/122230/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276856/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22203/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Email Events",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/309715/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Forms",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22204/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Lead Scoring",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/200456/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Marketing Emails",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75322/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211277/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276784/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/35045/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Marketing Events",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75335/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211271/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276791/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22207/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Single-send",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75373/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211272/version/2026-09"
+        },
+        {
+          "version": "4",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22208/version/4"
+        }
+      ]
+    },
+    {
+      "name": "Transactional Single Send",
+      "group": "Marketing",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75348/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211273/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276843/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22209/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Origins",
+      "group": "Meta",
+      "versions": [
+        {
+          "version": "1",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/43061/version/1"
+        },
+        {
+          "version": "2025-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75223/version/2025-09"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75222/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/102300/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276786/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Meetings",
+      "group": "Scheduler",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75352/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/216499/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/208377/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22210/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Multicurrency",
+      "group": "Settings",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75365/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211274/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276778/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22211/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Resource Permissions",
+      "group": "Settings",
+      "versions": [
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/289273/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "Tax Rates",
+      "group": "Settings",
+      "versions": [
+        {
+          "version": "1",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22212/version/1"
+        },
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75334/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211275/version/2026-09"
+        }
+      ]
+    },
+    {
+      "name": "Teams",
+      "group": "Settings",
+      "versions": [
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/183672/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276804/version/2027-03-beta"
+        }
+      ]
+    },
+    {
+      "name": "User Provisioning",
+      "group": "Settings",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75360/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/179638/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/276819/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22213/version/3"
+        }
+      ]
+    },
+    {
+      "name": "At Debug",
+      "group": "Test",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75260/version/2026-03"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/204230/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22214/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "group": "Webhooks",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/75333/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211276/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/193175/version/2027-03-beta"
+        },
+        {
+          "version": "3",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/22217/version/3"
+        }
+      ]
+    },
+    {
+      "name": "Webhooks Journal",
+      "group": "Webhooks Journal",
+      "versions": [
+        {
+          "version": "2026-03",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/113349/version/2026-03"
+        },
+        {
+          "version": "2026-09",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/211278/version/2026-09"
+        },
+        {
+          "version": "2027-03-beta",
+          "openApi": "https://api.hubspot.com/public/api/spec/v2/specs/release/201113/version/2027-03-beta"
+        }
+      ]
+    }
+  ]
+}

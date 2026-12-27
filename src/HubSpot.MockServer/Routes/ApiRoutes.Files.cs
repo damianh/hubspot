@@ -162,7 +162,7 @@ internal static partial class ApiRoutes
         });
     }
 
-    private record FileUpdateRequest
+    internal record FileUpdateRequest
     {
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string? Name { get; init; }

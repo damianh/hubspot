@@ -1,6 +1,6 @@
 # DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection
 
-Host-agnostic .NET dependency injection extensions for [`DamianH.HubSpot.KiotaClient`](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient/). Works identically in production (against `https://api.hubapi.com`), local development, and .NET Aspire (against `DamianH.HubSpot.Simulator.Aspire.Hosting`) with zero Aspire runtime dependency.
+Host-agnostic .NET dependency injection extensions for the `DamianH.HubSpot.KiotaClient.*` client packages. Works identically in production (against `https://api.hubapi.com`), local development, and .NET Aspire (against `DamianH.HubSpot.Simulator.Aspire.Hosting`) with zero Aspire runtime dependency.
 
 ## Install
 
@@ -16,8 +16,8 @@ dotnet add package DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection
 builder.Services.AddHubSpotClient(builder.Configuration);
 
 // Register specific generated Kiota API clients directly:
-builder.Services.AddHubSpotApiClient<HubSpotCRMContactsV3Client>();
-builder.Services.AddHubSpotApiClient<HubSpotCRMDealsV3Client>();
+builder.Services.AddHubSpotApiClient<HubSpotCRMContactsClient>();
+builder.Services.AddHubSpotApiClient<HubSpotCRMDealsClient>();
 
 // Optional health check:
 builder.Services.AddHealthChecks().AddHubSpotHealthCheck();
@@ -30,7 +30,7 @@ public class SyncService(IHubSpotClientFactory hubSpot)
 {
     public async Task RunAsync(CancellationToken ct)
     {
-        var contacts = hubSpot.Create<HubSpotCRMContactsV3Client>();
+        var contacts = hubSpot.Create<HubSpotCRMContactsClient>();
         var page = await contacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: ct);
     }
 }
@@ -46,5 +46,5 @@ public class SyncService(IHubSpotClientFactory hubSpot)
 
 ```csharp
 builder.Services.AddKeyedHubSpotClient("eu-portal", builder.Configuration);
-builder.Services.AddKeyedHubSpotApiClient<HubSpotCRMContactsV3Client>("eu-portal");
+builder.Services.AddKeyedHubSpotApiClient<HubSpotCRMContactsClient>("eu-portal");
 ```

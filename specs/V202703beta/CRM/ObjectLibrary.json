@@ -1,0 +1,597 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "CRM Object Library",
+    "description": "Basepom for all HubSpot Projects",
+    "version": "2027-03-beta",
+    "x-hubspot-product-tier-requirements": {
+      "marketing": "FREE",
+      "sales": "FREE",
+      "service": "FREE",
+      "cms": "FREE",
+      "commerce": "FREE",
+      "crmHub": "FREE",
+      "dataHub": "FREE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.hubapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Advanced"
+    },
+    {
+      "name": "Basic"
+    }
+  ],
+  "paths": {
+    "/crm/object-library/2027-03-beta/enablement": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Get all object type activation statuses",
+        "description": "Retrieve whether all activatable object types are activated or deactivated.",
+        "operationId": "get-/crm/object-library/2027-03-beta/enablement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalObjectTypeEnablementPublicResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/crm/object-library/2027-03-beta/enablement/{objectTypeId}": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Get activation status for object type",
+        "description": "Retrieve whether the input object type is activated or deactivated.",
+        "operationId": "get-/crm/object-library/2027-03-beta/enablement/{objectTypeId}",
+        "parameters": [
+          {
+            "name": "objectTypeId",
+            "in": "path",
+            "description": "The unique identifier of the object type whose enablement status is being retrieved.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTypeEnablementPublicResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/crm/object-library/2027-03-beta/rename": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Get all renames",
+        "description": "Retrieves renames for all renamed object types, including their default HubSpot-provided labels.",
+        "operationId": "get-/crm/object-library/2027-03-beta/rename",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseObjectTypeRenamePublicResponseNoPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/crm/object-library/2027-03-beta/rename/{objectTypeId}": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Get rename for object type",
+        "description": "Retrieves rename, if exists, for the specified object type, including its default HubSpot-provided label.",
+        "operationId": "get-/crm/object-library/2027-03-beta/rename/{objectTypeId}",
+        "parameters": [
+          {
+            "name": "objectTypeId",
+            "in": "path",
+            "description": "objectTypeId",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTypeRenamePublicResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Rename object type",
+        "description": "Renames the object type, changing its singular and plural labels.",
+        "operationId": "put-/crm/object-library/2027-03-beta/rename/{objectTypeId}_/crm/object-library/2027-03-beta/rename/{objectTypeId}",
+        "parameters": [
+          {
+            "name": "objectTypeId",
+            "in": "path",
+            "description": "Object type ID of the object type to rename.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectTypeLabel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTypeRenameUpsertPublicResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.schemas.object_types.customize"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Clear rename for object type",
+        "description": "Clears the rename for the input object type, resetting its label back to the HubSpot-provided default.",
+        "operationId": "delete-/crm/object-library/2027-03-beta/rename/{objectTypeId}",
+        "parameters": [
+          {
+            "name": "objectTypeId",
+            "in": "path",
+            "description": "objectTypeId",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTypeRenameDeletePublicResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.schemas.object_types.customize"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/object-library/2027-03-beta/{objectTypeId}/activate": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "summary": "Activate object type",
+        "description": "Activates the object type, making it available across HubSpot. If the object type is already activated, this operation does nothing. ",
+        "operationId": "post-/crm/object-library/2027-03-beta/{objectTypeId}/activate_/crm/object-library/2027-03-beta/{objectTypeId}/activate",
+        "parameters": [
+          {
+            "name": "objectTypeId",
+            "in": "path",
+            "description": "Object type ID of the object type to activate.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectTypeEnablePublicResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.schemas.object_types.activate"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CollectionResponseObjectTypeRenamePublicResponseNoPaging": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "description": "Contains existing default and renamed labels for all renamed object types.",
+            "items": {
+              "$ref": "#/components/schemas/ObjectTypeRenamePublicResponse"
+            }
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "category",
+          "correlationId",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "The error category, represented as a string."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "An object providing context about the error condition, where each property is an array of strings.",
+            "example": "{invalidPropertyName=[propertyValue], missingScopes=[scope1, scope2]}"
+          },
+          "correlationId": {
+            "type": "string",
+            "description": "A unique identifier for the request, formatted as a UUID. This should be included with any error reports or support tickets.",
+            "format": "uuid",
+            "example": "aeb5f871-7f07-4993-9211-075dc63e7cbf"
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array providing further information about the error, with each item being an ErrorDetail object.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs containing documentation about the error or recommended remediation steps, represented as an object with string properties."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human-readable message describing the error along with remediation steps where appropriate. It is a string.",
+            "example": "An error occurred"
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that provides more detailed information about the error. It is a string."
+          }
+        },
+        "description": "Represents an error response returned by the API when an operation fails. This component is used in various endpoints to provide detailed information about the error encountered.",
+        "example": {
+          "message": "Invalid input (details will vary based on the error)",
+          "correlationId": "aeb5f871-7f07-4993-9211-075dc63e7cbf",
+          "category": "VALIDATION_ERROR",
+          "links": {
+            "knowledge-base": "https://www.hubspot.com/products/service/knowledge-base"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The status code associated with the error detail. This is a string property."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, represented as an object where each key is a context name and the value is an array of strings providing further details.",
+            "example": "{missingScopes=[scope1, scope2]}"
+          },
+          "in": {
+            "type": "string",
+            "description": "The name of the field or parameter in which the error was found. This is a string property."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate. It is a required string property."
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error. This is a string property."
+          }
+        },
+        "description": "Represents detailed information about an error that occurred in the API. This component is used to provide additional context and specifics about errors, typically as part of an error response."
+      },
+      "ObjectTypeEnablePublicResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "ObjectTypeEnablementPublicResponse": {
+        "required": [
+          "enablement"
+        ],
+        "type": "object",
+        "properties": {
+          "enablement": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the object type is enabled (true) or not (false)."
+          }
+        }
+      },
+      "ObjectTypeLabel": {
+        "required": [
+          "pluralLabel",
+          "singularLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "pluralLabel": {
+            "type": "string",
+            "description": "A string representing the plural form of the label for the object type."
+          },
+          "singularLabel": {
+            "type": "string",
+            "description": "A string representing the singular form of the label for the object type."
+          }
+        }
+      },
+      "ObjectTypeRenameDeletePublicResponse": {
+        "type": "object",
+        "properties": {}
+      },
+      "ObjectTypeRenamePublicResponse": {
+        "required": [
+          "objectTypeId",
+          "translatedDefaultLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "currentRenamedLabel": {
+            "$ref": "#/components/schemas/ObjectTypeLabel"
+          },
+          "objectTypeId": {
+            "type": "string",
+            "description": "Object type ID of the object type that was renamed."
+          },
+          "translatedDefaultLabel": {
+            "$ref": "#/components/schemas/ObjectTypeLabel"
+          }
+        }
+      },
+      "ObjectTypeRenameUpsertPublicResponse": {
+        "required": [
+          "proposedPropertyLabelChangesByInternalNameByObjectTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "proposedPropertyLabelChangesByInternalNameByObjectTypeId": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/components/schemas/PropertyLabelChange"
+              }
+            },
+            "description": "An object mapping each object type ID to another object, which maps internal property names to their proposed label changes. Each proposed label change is represented by a PropertyLabelChange object."
+          }
+        }
+      },
+      "PortalObjectTypeEnablementPublicResponse": {
+        "required": [
+          "enablementByObjectTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "enablementByObjectTypeId": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "A map where each key is an object type ID and each value is a boolean indicating whether the object type is enabled (true) or disabled (false)."
+          }
+        }
+      },
+      "PropertyLabelChange": {
+        "required": [
+          "currentLabel",
+          "proposedLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "currentLabel": {
+            "type": "string",
+            "description": "The existing label of the property, still referencing the pre-rename object label."
+          },
+          "proposedLabel": {
+            "type": "string",
+            "description": "The new proposed label for the property."
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error occurred.",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "developer_hapikey": {
+        "type": "apiKey",
+        "name": "hapikey",
+        "in": "query"
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://app.hubspot.com/oauth/authorize",
+            "tokenUrl": "https://api.hubapi.com/oauth/v1/token",
+            "scopes": {
+              "crm.schemas.object_types.activate": "",
+              "crm.schemas.object_types.customize": ""
+            }
+          }
+        },
+        "x-hubspot-app-availability": {
+          "crm.schemas.object_types.activate": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "crm.schemas.object_types.customize": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          }
+        }
+      }
+    }
+  },
+  "x-hubspot-product-tier-requirements": {
+    "marketing": "FREE",
+    "sales": "FREE",
+    "service": "FREE",
+    "cms": "FREE",
+    "commerce": "FREE",
+    "crmHub": "FREE",
+    "dataHub": "FREE"
+  }
+}

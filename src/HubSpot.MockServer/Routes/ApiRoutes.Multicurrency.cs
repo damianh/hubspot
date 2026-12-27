@@ -280,14 +280,14 @@ internal static partial class ApiRoutes
         }
     }
 
-    private record CompanyCurrencyUpdate(string CurrencyCode);
-    private record CurrencyCreateRequest(string CurrencyCode, string? DisplayName, string? Symbol);
-    private record CurrencyVisibilityUpdate(string CurrencyCode, bool IsVisible);
-    private record ExchangeRateCreateRequest(string FromCurrencyCode, string ToCurrencyCode, decimal ExchangeRate);
-    private record ExchangeRateUpdateRequest(decimal ExchangeRate);
-    private record BatchExchangeRateCreateRequest(List<ExchangeRateCreateRequest> Inputs);
-    private record BatchReadRequest(List<IdInput> Inputs);
-    private record BatchExchangeRateUpdateRequest(List<ExchangeRateUpdateInput> Inputs);
-    private record IdInput(string Id);
-    private record ExchangeRateUpdateInput(string Id, decimal ExchangeRate);
+    internal record CompanyCurrencyUpdate(string CurrencyCode);
+    internal record CurrencyCreateRequest(string CurrencyCode, string? DisplayName, string? Symbol);
+    internal record CurrencyVisibilityUpdate(string CurrencyCode, bool IsVisible);
+    internal record ExchangeRateCreateRequest(string FromCurrencyCode, string ToCurrencyCode, decimal ExchangeRate);
+    internal record ExchangeRateUpdateRequest(decimal ExchangeRate);
+    internal record BatchExchangeRateCreateRequest(List<ExchangeRateCreateRequest> Inputs);
+    internal record BatchReadRequest(List<IdInput> Inputs);
+    internal record BatchExchangeRateUpdateRequest(List<ExchangeRateUpdateInput> Inputs);
+    internal record IdInput(string Id);
+    internal record ExchangeRateUpdateInput(string Id, decimal ExchangeRate);
 }

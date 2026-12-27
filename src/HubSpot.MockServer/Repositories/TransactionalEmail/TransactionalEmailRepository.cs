@@ -1,5 +1,6 @@
 using System.Text.Json;
-using DamianH.HubSpot.KiotaClient.Marketing.TransactionalSingleSend.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.Marketing.TransactionalSingleSend.Models;
+using DamianH.HubSpot.KiotaClient.V3.Marketing.Models;
 using DamianH.HubSpot.MockServer.Core;
 
 namespace DamianH.HubSpot.MockServer.Repositories.TransactionalEmail;

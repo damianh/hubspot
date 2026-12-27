@@ -1,11 +1,11 @@
 using System.Net.Http.Json;
-using DamianH.HubSpot.KiotaClient.CRM.Companies.V3;
-using DamianH.HubSpot.KiotaClient.CRM.Contacts.V3;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Companies;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts;
 using DamianH.HubSpot.MockServer;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
-using ContactModels = DamianH.HubSpot.KiotaClient.CRM.Contacts.V3.Models;
-using CompanyModels = DamianH.HubSpot.KiotaClient.CRM.Companies.V3.Models;
+using ContactModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using CompanyModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 
 namespace DamianH.HubSpot.Sample;
 
@@ -15,8 +15,8 @@ namespace DamianH.HubSpot.Sample;
 public class AssociationSamples : IAsyncLifetime
 {
     private HubSpotMockServer _server = null!;
-    private HubSpotCRMContactsV3Client _contactsClient = null!;
-    private HubSpotCRMCompaniesV3Client _companiesClient = null!;
+    private HubSpotCRMContactsClient _contactsClient = null!;
+    private HubSpotCRMCompaniesClient _companiesClient = null!;
     private HttpClient _httpClient = null!;
 
     public async ValueTask InitializeAsync()
@@ -28,8 +28,8 @@ public class AssociationSamples : IAsyncLifetime
             BaseUrl = _server.Uri.ToString()
         };
 
-        _contactsClient = new HubSpotCRMContactsV3Client(adapter);
-        _companiesClient = new HubSpotCRMCompaniesV3Client(adapter);
+        _contactsClient = new HubSpotCRMContactsClient(adapter);
+        _companiesClient = new HubSpotCRMCompaniesClient(adapter);
         _httpClient = new HttpClient { BaseAddress = _server.Uri };
     }
 

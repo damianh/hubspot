@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared settings for every generated HubSpot client package under src/Clients.
+  Subdirectories of src/Clients are owned by tool/Generate; the generated .csproj files are intentionally empty
+  and everything (package ID, metadata, dependencies) is derived from the project name here.
+
+  Project name conventions:
+    DamianH.HubSpot.KiotaClient.{Version}.{Domain}  client package at src/Clients/{Version}/{Domain}/, compiling every
+                                                    area generated beneath it (namespace ...{Version}.{Domain}.{Area})
+    DamianH.HubSpot.KiotaClient.{Version}           per-version meta-package (no code), at src/Clients/{Version}/
+-->
+<Project>
+  <Import Project="..\Directory.Build.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ClientId>$(MSBuildProjectName.Substring(28))</ClientId>
+    <HubSpotApiVersion>$([System.Text.RegularExpressions.Regex]::Match('$(ClientId)', '^[^.]+').Value)</HubSpotApiVersion>
+    <IsClientMetaPackage>$([System.Text.RegularExpressions.Regex]::IsMatch('$(ClientId)', '^[^.]+$'))</IsClientMetaPackage>
+    <IsPrereleaseApiVersion>$([System.Text.RegularExpressions.Regex]::IsMatch('$(HubSpotApiVersion)', '(alpha|beta|preview)$'))</IsPrereleaseApiVersion>
+    <!-- CA1034: Kiota emits nested public types for inline schemas. -->
+    <NoWarn>$(NoWarn);CA1034</NoWarn>
+    <!-- Ignore build output left in area folders by the earlier per-area project layout. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);*/bin/**;*/obj/**</DefaultItemExcludes>
+    <PackageReadmePath>$(MSBuildThisFileDirectory)README.md</PackageReadmePath>
+    <PackageTags>hubspot;api;kiota;client;$(HubSpotApiVersion)</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsClientMetaPackage)' != 'true'">
+    <Description>HubSpot $(ClientId.Substring($([MSBuild]::Add($(HubSpotApiVersion.Length), 1)))) $(HubSpotApiVersion) API clients generated with Microsoft Kiota.</Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsClientMetaPackage)' == 'true'">
+    <Description>All HubSpot $(ClientId) API clients generated with Microsoft Kiota.</Description>
+    <!-- The meta-package project sits above its member clients' folders; never compile their sources. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- NU5128: meta-packages intentionally contain no lib assets, only dependencies. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <!-- Preview HubSpot API versions (e.g. V202703beta) are always published as NuGet prereleases. -->
+  <PropertyGroup Condition="'$(IsPrereleaseApiVersion)' == 'true' and !$(Version.Contains('-'))">
+    <PackageVersion>$(Version)-beta</PackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsClientMetaPackage)' != 'true'">
+    <PackageReference Include="Microsoft.Kiota.Bundle" />
+  </ItemGroup>
+</Project>

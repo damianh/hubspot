@@ -3,16 +3,57 @@
     <Project Path="sample/Sample/Sample.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <File Path="Directory.Packages.props" />
     <Project Path="src/HubSpot.Cli/HubSpot.Cli.csproj" />
-    <Project Path="src/HubSpot.KiotaClient/HubSpot.KiotaClient.csproj" />
     <Project Path="src/HubSpot.KiotaClient.Extensions.DependencyInjection/HubSpot.KiotaClient.Extensions.DependencyInjection.csproj" />
     <Project Path="src/HubSpot.MockServer/HubSpot.MockServer.csproj" />
     <Project Path="src/HubSpot.Simulator/HubSpot.Simulator.csproj" />
     <Project Path="src/HubSpot.Simulator.Aspire.Hosting/HubSpot.Simulator.Aspire.Hosting.csproj" />
     <Project Path="src/HubSpot.Simulator.Client/HubSpot.Simulator.Client.csproj" />
   </Folder>
+  <Folder Name="/src/Clients/">
+    <File Path="build/Clients.proj" />
+    <File Path="src/Clients/Directory.Build.props" />
+    <File Path="src/Clients/README.md" />
+  </Folder>
+  <Folder Name="/src/Clients/V1/">
+    <Project Path="src/Clients/V1/Meta/DamianH.HubSpot.KiotaClient.V1.Meta.csproj" />
+    <Project Path="src/Clients/V1/Settings/DamianH.HubSpot.KiotaClient.V1.Settings.csproj" />
+  </Folder>
+  <Folder Name="/src/Clients/V202509/">
+    <Project Path="src/Clients/V202509/Account/DamianH.HubSpot.KiotaClient.V202509.Account.csproj" />
+    <Project Path="src/Clients/V202509/CRM/DamianH.HubSpot.KiotaClient.V202509.CRM.csproj" />
+  </Folder>
+  <Folder Name="/src/Clients/V202603/">
+    <Project Path="src/Clients/V202603/CRM/DamianH.HubSpot.KiotaClient.V202603.CRM.csproj" />
+    <Project Path="src/Clients/V202603/Marketing/DamianH.HubSpot.KiotaClient.V202603.Marketing.csproj" />
+  </Folder>
+  <Folder Name="/src/Clients/V202609/">
+    <Project Path="src/Clients/V202609/Account/DamianH.HubSpot.KiotaClient.V202609.Account.csproj" />
+    <Project Path="src/Clients/V202609/CRM/DamianH.HubSpot.KiotaClient.V202609.CRM.csproj" />
+    <Project Path="src/Clients/V202609/Marketing/DamianH.HubSpot.KiotaClient.V202609.Marketing.csproj" />
+    <Project Path="src/Clients/V202609/Meta/DamianH.HubSpot.KiotaClient.V202609.Meta.csproj" />
+    <Project Path="src/Clients/V202609/Scheduler/DamianH.HubSpot.KiotaClient.V202609.Scheduler.csproj" />
+  </Folder>
+  <Folder Name="/src/Clients/V3/">
+    <Project Path="src/Clients/V3/Account/DamianH.HubSpot.KiotaClient.V3.Account.csproj" />
+    <Project Path="src/Clients/V3/BusinessUnits/DamianH.HubSpot.KiotaClient.V3.BusinessUnits.csproj" />
+    <Project Path="src/Clients/V3/CMS/DamianH.HubSpot.KiotaClient.V3.CMS.csproj" />
+    <Project Path="src/Clients/V3/CRM/DamianH.HubSpot.KiotaClient.V3.CRM.csproj" />
+    <Project Path="src/Clients/V3/CommunicationPreferences/DamianH.HubSpot.KiotaClient.V3.CommunicationPreferences.csproj" />
+    <Project Path="src/Clients/V3/Files/DamianH.HubSpot.KiotaClient.V3.Files.csproj" />
+    <Project Path="src/Clients/V3/Marketing/DamianH.HubSpot.KiotaClient.V3.Marketing.csproj" />
+    <Project Path="src/Clients/V3/Settings/DamianH.HubSpot.KiotaClient.V3.Settings.csproj" />
+    <Project Path="src/Clients/V3/Webhooks/DamianH.HubSpot.KiotaClient.V3.Webhooks.csproj" />
+  </Folder>
+  <Folder Name="/src/Clients/V4/">
+    <Project Path="src/Clients/V4/Automation/DamianH.HubSpot.KiotaClient.V4.Automation.csproj" />
+    <Project Path="src/Clients/V4/CRM/DamianH.HubSpot.KiotaClient.V4.CRM.csproj" />
+    <Project Path="src/Clients/V4/CommunicationPreferences/DamianH.HubSpot.KiotaClient.V4.CommunicationPreferences.csproj" />
+  </Folder>
   <Folder Name="/test/">
-    <Project Path="test/HubSpot.Tests/HubSpot.Tests.csproj" />
+    <Project Path="test/HubSpot.Generator.Tests/HubSpot.Generator.Tests.csproj" />
+    <Project Path="test/HubSpot.MockServer.Tests/HubSpot.MockServer.Tests.csproj" />
   </Folder>
   <Folder Name="/tool/">
     <File Path="tool/generate.ps1" />

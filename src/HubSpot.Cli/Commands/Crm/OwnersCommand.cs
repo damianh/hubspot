@@ -1,6 +1,6 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.CRM.CrmOwners.V3;
-using OwnerModels = DamianH.HubSpot.KiotaClient.CRM.CrmOwners.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.CrmOwners;
+using OwnerModels = DamianH.HubSpot.KiotaClient.V3.CRM.CrmOwners.Models;
 
 namespace DamianH.HubSpot.Cli.Commands.Crm;
 
@@ -45,7 +45,7 @@ internal static class OwnersCommand
 
             try
             {
-                var client = new HubSpotCRMCrmOwnersV3Client(cli.Adapter);
+                var client = new HubSpotCRMCrmOwnersClient(cli.Adapter);
                 var result = await client.Crm.V3.Owners.GetAsync(q =>
                 {
                     q.QueryParameters.Limit = limit;
@@ -104,7 +104,7 @@ internal static class OwnersCommand
 
             try
             {
-                var client = new HubSpotCRMCrmOwnersV3Client(cli.Adapter);
+                var client = new HubSpotCRMCrmOwnersClient(cli.Adapter);
                 // The indexer accepts int, so parse the ID
                 if (!int.TryParse(ownerId, out var ownerIdInt))
                 {

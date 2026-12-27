@@ -1,0 +1,3351 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Marketing Campaigns Public Api",
+    "description": "Basepom for all HubSpot Projects",
+    "version": "2027-03-beta",
+    "x-hubspot-product-tier-requirements": {
+      "marketing": "FREE",
+      "sales": "FREE",
+      "service": "FREE",
+      "cms": "FREE",
+      "commerce": "FREE",
+      "crmHub": "FREE",
+      "dataHub": "FREE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.hubapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Advanced"
+    },
+    {
+      "name": "Assets"
+    },
+    {
+      "name": "Basic"
+    },
+    {
+      "name": "Batch"
+    },
+    {
+      "name": "Budget"
+    },
+    {
+      "name": "Reports"
+    },
+    {
+      "name": "Spend"
+    }
+  ],
+  "paths": {
+    "/marketing/campaigns/2027-03-beta": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve campaigns",
+        "description": "Retrieve a page of marketing campaigns from your HubSpot account. This endpoint allows you to sort, filter, and paginate through campaigns, making it useful for managing and analyzing your marketing efforts.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "A cursor token for pagination. Use the value from the previous response's paging.next.after field.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "A string to filter campaigns by name.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "An array of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "A string to specify the sorting order of the results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseWithTotalPublicCampaign"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Create a campaign",
+        "description": "Create a campaign with the specified properties and receive a copy of the object, including its ID. Read-only and non-existent properties will result in a 400 error. Note: The 'hs_goal' property is deprecated and will be ignored if provided.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicCampaignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCampaign"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/asset-types": {
+      "get": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Retrieve asset types",
+        "description": "List all supported campaign asset types. This endpoint allows you to retrieve a list of asset types that can be used in campaigns, which is useful for understanding the available options when creating or managing campaign assets.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/asset-types",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseStringNoPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/batch/archive": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "summary": "Batch archive campaigns",
+        "description": "Delete a batch of campaigns using their identifiers. This endpoint allows you to efficiently remove multiple campaigns at once, streamlining the process of managing campaign data. It is particularly useful for cleaning up outdated or unnecessary campaigns in bulk.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta/batch/archive",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputPublicCampaignDeleteInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/batch/create": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "summary": "Batch create campaigns",
+        "description": "Create a batch of marketing campaigns with specified properties. This endpoint allows for the creation of multiple campaigns in a single request. Note that the 'hs_goal' property is deprecated and will be ignored if included in the request.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta/batch/create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputPublicCampaignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponsePublicCampaign"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "multiple statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponsePublicCampaignWithErrors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/batch/read": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "summary": "Batch retrieve campaigns",
+        "description": "Retrieve a batch of campaigns using specified parameters. This endpoint allows you to filter campaigns by date range and select specific properties to include in the response. It is useful for obtaining detailed information about multiple campaigns at once.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta/batch/read",
+        "parameters": [
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "The end date for filtering campaigns, formatted as a string.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A comma-separated list of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "The start date for filtering campaigns, formatted as a string.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputPublicCampaignReadInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponsePublicCampaignWithAssets"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "multiple statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponsePublicCampaignWithAssetsWithErrors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/batch/update": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "summary": "Batch update campaigns",
+        "description": "Update a batch of campaigns with the specified properties. This endpoint allows you to modify multiple campaigns in a single request. Note: The 'hs_goal' property is deprecated and will be ignored if provided.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta/batch/update",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputPublicCampaignBatchUpdateItem"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponsePublicCampaign"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "multiple statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponsePublicCampaignWithErrors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/clone": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "summary": "Clone a campaign",
+        "description": "Clone a campaign identified by sourceCampaignGuid in the request body. The cloned campaign will have its own GUID and the provided properties. Asset cloning is performed asynchronously. Use the clone-status endpoint to check progress.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta/clone_/marketing/campaigns/2026-09-beta/clone",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicCampaignCloneInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCampaignCloneResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/clone/asset-types": {
+      "get": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Retrieve cloneable asset types",
+        "description": "List the portal-wide asset types that can be cloned in a campaign clone operation.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/clone/asset-types_/marketing/campaigns/2026-09-beta/clone/asset-types",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseStringNoPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/clone/{campaignGuid}/status": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve clone status",
+        "description": "Check the status of an asynchronous campaign clone operation. The campaignGuid path parameter should be the GUID of the new campaign returned by the clone endpoint.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/clone/{campaignGuid}/status_/marketing/campaigns/2026-09-beta/clone/{campaignGuid}/status",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier (GUID) of the new campaign returned by the clone endpoint.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCampaignCloneResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve a campaign",
+        "description": "Retrieve details of a specific marketing campaign identified by its internal ID. This endpoint allows you to access campaign information and associated assets. It is useful for obtaining campaign data for analysis or reporting purposes. If the properties to be returned are not defined with the 'properties' query parameter, the response will include an empty properties map. ",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign to retrieve.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "The end date for filtering campaign data, formatted as YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A comma-separated list of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "The start date for filtering campaign data, formatted as YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCampaignWithAssets"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Delete a campaign",
+        "description": "Delete a specified campaign from the system. This operation will remove the campaign identified by the given campaignGuid from your HubSpot account.",
+        "operationId": "delete-/marketing/campaigns/2027-03-beta/{campaignGuid}",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign to delete.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Update a campaign",
+        "description": "Perform a partial update of a campaign identified by the specified ID. Provided property values will be overwritten. Read-only and non-existent properties will result in a 400 error. Property values can be cleared by passing an empty string. Note: The 'hs_goal' property is deprecated and will be ignored if provided.",
+        "operationId": "patch-/marketing/campaigns/2027-03-beta/{campaignGuid}",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign to update.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicCampaignInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCampaign"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/assets/{assetType}": {
+      "get": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Retrieve assets",
+        "description": "List all assets of a specific campaign by asset type. This endpoint allows you to retrieve various assets associated with a campaign, filtered by the type of asset. It supports pagination to handle large sets of results.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}/assets/{assetType}",
+        "parameters": [
+          {
+            "name": "assetType",
+            "in": "path",
+            "description": "The type of asset to filter the list.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "The end date for filtering assets, formatted as a string.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "The start date for filtering assets, formatted as a string.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponsePublicCampaignAssetForwardPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/assets/{assetType}/{assetId}": {
+      "put": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Add asset",
+        "description": "Associate an asset with a specific campaign. This operation links an asset of a specified type and ID to a campaign identified by its unique campaignGuid. It is useful for organizing and managing campaign assets within HubSpot. \n\nIf an asset has just been created, a 400 error may appear in the response when trying to add the new asset. It is recommended to wait a few minutes before trying again. ",
+        "operationId": "put-/marketing/campaigns/2027-03-beta/{campaignGuid}/assets/{assetType}/{assetId}",
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "description": "The unique identifier of the asset to be associated with the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetType",
+            "in": "path",
+            "description": "The type of asset being associated with the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign to which the asset will be associated.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Remove asset",
+        "description": "Disassociate an asset from a specified campaign. This operation removes the link between the asset and the campaign, effectively detaching the asset from the campaign's context.",
+        "operationId": "delete-/marketing/campaigns/2027-03-beta/{campaignGuid}/assets/{assetType}/{assetId}",
+        "parameters": [
+          {
+            "name": "assetId",
+            "in": "path",
+            "description": "The unique identifier of the asset to be disassociated from the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assetType",
+            "in": "path",
+            "description": "The type of asset to be disassociated from the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign from which the asset will be disassociated.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/budget": {
+      "post": {
+        "tags": [
+          "Budget"
+        ],
+        "summary": "Add budget item",
+        "description": "Add a new budget item to the specified campaign. This endpoint allows you to associate financial allocations with a campaign, enabling better tracking and management of campaign budgets.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta/{campaignGuid}/budget",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign to which the budget item will be added.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicBudgetItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBudgetItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/budget/totals": {
+      "get": {
+        "tags": [
+          "Budget"
+        ],
+        "summary": "Retrieve budget details",
+        "description": "Retrieve detailed budget and spending information, including totals, for a specific marketing campaign. This endpoint provides insights into the financial aspects of a campaign, helping users to manage and analyze budget allocations and spending patterns effectively.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}/budget/totals",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign for which budget totals are being retrieved.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBudgetTotals"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/budget/{budgetId}": {
+      "get": {
+        "tags": [
+          "Budget"
+        ],
+        "summary": "Retrieve budget item",
+        "description": "Retrieve a specific budget item associated with a campaign using its unique budget ID. This endpoint is useful for accessing detailed information about a particular budget item within a campaign, allowing for review and analysis of budget allocations.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}/budget/{budgetId}",
+        "parameters": [
+          {
+            "name": "budgetId",
+            "in": "path",
+            "description": "The unique identifier of the budget item, represented as an integer.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBudgetItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Budget"
+        ],
+        "summary": "Update budget item",
+        "description": "Update a specific budget item by ID within a marketing campaign. This endpoint allows you to modify the details of a budget item associated with a campaign, identified by its unique campaignGuid and budgetId. Use this to adjust budget allocations or update budget-related information for a campaign.",
+        "operationId": "put-/marketing/campaigns/2027-03-beta/{campaignGuid}/budget/{budgetId}",
+        "parameters": [
+          {
+            "name": "budgetId",
+            "in": "path",
+            "description": "The unique identifier of the budget item to update.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicBudgetItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBudgetItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Budget"
+        ],
+        "summary": "Delete budget item",
+        "description": "Delete a specific budget item by its ID from a campaign. This operation is useful for removing budget allocations that are no longer needed or were added in error.",
+        "operationId": "delete-/marketing/campaigns/2027-03-beta/{campaignGuid}/budget/{budgetId}",
+        "parameters": [
+          {
+            "name": "budgetId",
+            "in": "path",
+            "description": "The unique identifier of the budget item to be deleted.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign from which the budget item will be deleted.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/reports/contacts/{contactType}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Retrieve contact IDs",
+        "description": "Fetch the list of contact IDs for the specified campaign and contact type. This endpoint allows you to retrieve contact information associated with a particular campaign, filtered by the type of contact. It supports pagination and date filtering to manage large sets of data effectively.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}/reports/contacts/{contactType}",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contactType",
+            "in": "path",
+            "description": "The type of contact to filter the list.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "A cursor token for pagination. Use the value from the previous response's paging.next.after field.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "The end date for filtering contact data, formatted as YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "The start date for filtering contact data, formatted as YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseContactReferenceForwardPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/reports/metrics": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Retrieve metrics",
+        "description": "Fetch the metrics of a specific marketing campaign using its unique identifier. This endpoint allows you to gather insights into campaign performance over a specified date range.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}/reports/metrics",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "The end date for fetching campaign metrics, formatted as YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "The start date for fetching campaign metrics, formatted as YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsCounters"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/reports/revenue": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Retrieve revenue report",
+        "description": "Fetch revenue attribution report data for a specific campaign. This endpoint allows you to retrieve detailed revenue attribution metrics, which can be filtered by attribution model and date range. This data is useful for analyzing the financial impact of marketing campaigns.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}/reports/revenue",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attributionModel",
+            "in": "query",
+            "description": "The attribution model to use for the revenue report. Specify the model to filter the data accordingly.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "in": "query",
+            "description": "End date to fetch attribution data, in the format YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "in": "query",
+            "description": "Start date to fetch attribution data, in the format YYYY-MM-DD.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevenueAttributionAggregate"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.revenue.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "marketing.campaigns.revenue.lite.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "marketing.campaigns.revenue.full.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/spend": {
+      "post": {
+        "tags": [
+          "Spend"
+        ],
+        "summary": "Create spend item",
+        "description": "Create a new campaign spend item for a specified campaign. This endpoint allows you to add financial details related to campaign expenditures, which can help in tracking and managing marketing budgets effectively.",
+        "operationId": "post-/marketing/campaigns/2027-03-beta/{campaignGuid}/spend",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign for which the spend item is being created.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSpendItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSpendItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/marketing/campaigns/2027-03-beta/{campaignGuid}/spend/{spendId}": {
+      "get": {
+        "tags": [
+          "Spend"
+        ],
+        "summary": "Retrieve spend Item",
+        "description": "Retrieve a specific campaign spend item using its unique spendId. This endpoint allows you to access detailed information about a particular spend item associated with a campaign, which can be useful for tracking and managing campaign expenses.",
+        "operationId": "get-/marketing/campaigns/2027-03-beta/{campaignGuid}/spend/{spendId}",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "spendId",
+            "in": "path",
+            "description": "The unique identifier of the spend item to retrieve.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSpendItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.read"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Spend"
+        ],
+        "summary": "Update spend item",
+        "description": "Update a specific campaign spend item by its unique spendId. This operation allows you to modify the details of an existing spend item associated with a campaign, such as its amount or description.",
+        "operationId": "put-/marketing/campaigns/2027-03-beta/{campaignGuid}/spend/{spendId}",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "spendId",
+            "in": "path",
+            "description": "The unique identifier of the spend item to update.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSpendItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSpendItem"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Spend"
+        ],
+        "summary": "Delete spend item",
+        "description": "Delete a specific campaign spend item by its ID. This operation is useful for managing and cleaning up spend records associated with a particular marketing campaign.",
+        "operationId": "delete-/marketing/campaigns/2027-03-beta/{campaignGuid}/spend/{spendId}",
+        "parameters": [
+          {
+            "name": "campaignGuid",
+            "in": "path",
+            "description": "The unique identifier of the campaign.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "spendId",
+            "in": "path",
+            "description": "The unique identifier of the spend item to delete.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "marketing.campaigns.write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BatchInputPublicCampaignBatchUpdateItem": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "description": "An array of PublicCampaignBatchUpdateItem objects, each containing the details required to update a specific campaign.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignBatchUpdateItem"
+            }
+          }
+        }
+      },
+      "BatchInputPublicCampaignDeleteInput": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "description": "An array of PublicCampaignDeleteInput objects, each representing a campaign to be deleted. Each object must include the campaign's unique identifier.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignDeleteInput"
+            }
+          }
+        }
+      },
+      "BatchInputPublicCampaignInput": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "description": "An array of PublicCampaignInput objects, each representing the properties of a campaign to be created. This is a required field.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignInput"
+            }
+          }
+        }
+      },
+      "BatchInputPublicCampaignReadInput": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "description": "An array of PublicCampaignReadInput objects, each containing the ID of a campaign to be read. This property is required.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignReadInput"
+            }
+          }
+        }
+      },
+      "BatchResponsePublicCampaign": {
+        "required": [
+          "completedAt",
+          "results",
+          "startedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was completed, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs that provide additional information related to the batch operation."
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was requested, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of public campaign objects that represent the results of the batch operation.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaign"
+            }
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation started, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the batch operation. Valid values include 'PENDING', 'PROCESSING', 'CANCELED', and 'COMPLETE'.",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          }
+        }
+      },
+      "BatchResponsePublicCampaignWithAssets": {
+        "required": [
+          "completedAt",
+          "results",
+          "startedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was completed, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs, providing additional resources or documentation related to the batch operation."
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was requested, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of PublicCampaignWithAssets objects, representing the campaigns involved in the batch operation.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignWithAssets"
+            }
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation started, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the batch operation. Valid values include 'PENDING', 'PROCESSING', 'CANCELED', and 'COMPLETE'.",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          }
+        }
+      },
+      "BatchResponsePublicCampaignWithAssetsWithErrors": {
+        "required": [
+          "completedAt",
+          "results",
+          "startedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was completed, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of errors that occurred during the batch operation, each described by a standard error object.",
+            "items": {
+              "$ref": "#/components/schemas/StandardError"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs that provide additional information about the batch operation."
+          },
+          "numErrors": {
+            "type": "integer",
+            "description": "The number of errors that occurred during the batch operation.",
+            "format": "int32"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was requested, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of campaigns with their associated assets that were processed in the batch operation.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignWithAssets"
+            }
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation started, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the batch operation. Valid values include 'PENDING', 'PROCESSING', 'CANCELED', and 'COMPLETE'.",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          }
+        }
+      },
+      "BatchResponsePublicCampaignWithErrors": {
+        "required": [
+          "completedAt",
+          "results",
+          "startedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was completed, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of standard error objects detailing any errors that occurred during the batch operation.",
+            "items": {
+              "$ref": "#/components/schemas/StandardError"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs, providing additional information or actions related to the batch operation."
+          },
+          "numErrors": {
+            "type": "integer",
+            "description": "The number of errors encountered during the batch operation.",
+            "format": "int32"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation was requested, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of public campaign objects representing the results of the batch operation.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaign"
+            }
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "The date and time when the batch operation started, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the batch operation. Valid values include 'PENDING', 'PROCESSING', 'CANCELED', and 'COMPLETE'.",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          }
+        }
+      },
+      "CollectionResponseContactReferenceForwardPaging": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/ForwardPaging"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of contact references, each representing a contact associated with the campaign. Each item in the array is a ContactReference object.",
+            "items": {
+              "$ref": "#/components/schemas/ContactReference"
+            }
+          }
+        }
+      },
+      "CollectionResponsePublicCampaignAsset": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of PublicCampaignAsset objects, each representing an individual campaign asset.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignAsset"
+            }
+          }
+        }
+      },
+      "CollectionResponsePublicCampaignAssetForwardPaging": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/ForwardPaging"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of PublicCampaignAsset objects, each representing a campaign asset.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaignAsset"
+            }
+          }
+        }
+      },
+      "CollectionResponseStringNoPaging": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "description": "An array of strings representing the collection of results returned by the API. Each item in the array is a string.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CollectionResponseWithTotalPublicCampaign": {
+        "required": [
+          "results",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of PublicCampaign objects, each representing a campaign with its associated details.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCampaign"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "An integer representing the total number of campaigns available.",
+            "format": "int32"
+          }
+        }
+      },
+      "ContactReference": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the contact reference, represented as a string."
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "category",
+          "correlationId",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "The error category, represented as a string."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "An object providing context about the error condition, where each key is a string and each value is an array of strings.",
+            "example": "{invalidPropertyName=[propertyValue], missingScopes=[scope1, scope2]}"
+          },
+          "correlationId": {
+            "type": "string",
+            "description": "A unique identifier for the request, formatted as a UUID. This should be included with any error reports or support tickets.",
+            "format": "uuid",
+            "example": "aeb5f871-7f07-4993-9211-075dc63e7cbf"
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array providing further information about the error, with each item being an ErrorDetail object.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs containing documentation about the error or recommended remediation steps, represented as an object with string values."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate. It is a string.",
+            "example": "An error occurred"
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error, represented as a string."
+          }
+        },
+        "description": "Represents an error response returned by the API when an operation fails. This component is used in various endpoints to provide detailed information about the error encountered.",
+        "example": {
+          "message": "Invalid input (details will vary based on the error)",
+          "correlationId": "aeb5f871-7f07-4993-9211-075dc63e7cbf",
+          "category": "VALIDATION_ERROR",
+          "links": {
+            "knowledge-base": "https://www.hubspot.com/products/service/knowledge-base"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The status code associated with the error detail. This is a string."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, provided as an object where each key is a context name and the value is an array of strings providing additional information.",
+            "example": "{missingScopes=[scope1, scope2]}"
+          },
+          "in": {
+            "type": "string",
+            "description": "The name of the field or parameter in which the error was found. This is a string."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate. This is a string."
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error. This is a string."
+          }
+        },
+        "description": "Represents detailed information about an error that occurred in the API. This component is used to provide additional context and specifics about errors, typically as part of an error response."
+      },
+      "ForwardPaging": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "$ref": "#/components/schemas/NextPage"
+          }
+        },
+        "description": "Paging information for forward-only pagination. Contains the next page reference when more results are available; omitted or empty on the last page."
+      },
+      "MetricsCounters": {
+        "required": [
+          "influencedContacts",
+          "newContactsFirstTouch",
+          "newContactsLastTouch",
+          "sessions"
+        ],
+        "type": "object",
+        "properties": {
+          "influencedContacts": {
+            "type": "integer",
+            "description": "The number of contacts that were influenced by the campaign. This is an integer value.",
+            "format": "int32"
+          },
+          "newContactsFirstTouch": {
+            "type": "integer",
+            "description": "The number of new contacts that had their first interaction with the campaign. This is an integer value.",
+            "format": "int32"
+          },
+          "newContactsLastTouch": {
+            "type": "integer",
+            "description": "The number of new contacts that had their last interaction with the campaign. This is an integer value.",
+            "format": "int32"
+          },
+          "sessions": {
+            "type": "integer",
+            "description": "The number of sessions associated with the campaign. This is an integer value.",
+            "format": "int32"
+          }
+        }
+      },
+      "NextPage": {
+        "required": [
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "string",
+            "description": "A string token that serves as the paging cursor, indicating the position after the last successfully read resource."
+          },
+          "link": {
+            "type": "string",
+            "description": "A string URL that provides a link to the next page of results."
+          }
+        },
+        "description": "Specifies the paging information needed to retrieve the next set of results in a paginated API response"
+      },
+      "Paging": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "$ref": "#/components/schemas/NextPage"
+          },
+          "prev": {
+            "$ref": "#/components/schemas/PreviousPage"
+          }
+        },
+        "description": "Represents the pagination information for navigating through a list of results in the API. It provides details on how to access the previous or next set of results."
+      },
+      "PreviousPage": {
+        "required": [
+          "before"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "description": "A string token used to identify the position before the current page in the paginated results."
+          },
+          "link": {
+            "type": "string",
+            "description": "A URL string that provides a link to the previous page of results."
+          }
+        },
+        "description": "specifies the paging information needed to retrieve the previous set of results in a paginated API response"
+      },
+      "PublicBudgetItem": {
+        "required": [
+          "amount",
+          "createdAt",
+          "id",
+          "name",
+          "order",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The financial amount allocated to this budget item, represented as a number."
+          },
+          "createdAt": {
+            "type": "integer",
+            "description": "A Unix timestamp in milliseconds indicating when this budget item was created.",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string",
+            "description": "A description of the budget item, represented as a string."
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for this budget item, represented as a string."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the budget item, represented as a string."
+          },
+          "order": {
+            "type": "integer",
+            "description": "An integer representing the order or sequence of this budget item within the campaign.",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "description": "A Unix timestamp in milliseconds indicating when this budget item was last updated.",
+            "format": "int64"
+          }
+        }
+      },
+      "PublicBudgetItemInput": {
+        "required": [
+          "amount",
+          "name",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The monetary value of the budget item, represented as a number."
+          },
+          "description": {
+            "type": "string",
+            "description": "A string providing additional details about the budget item."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the budget item. It is a string that identifies the budget item."
+          },
+          "order": {
+            "type": "integer",
+            "description": "An integer indicating the order or sequence of the budget item.",
+            "format": "int32"
+          }
+        }
+      },
+      "PublicBudgetTotals": {
+        "required": [
+          "budgetItems",
+          "currencyCode",
+          "spendItems"
+        ],
+        "type": "object",
+        "properties": {
+          "budgetItems": {
+            "type": "array",
+            "description": "An array of budget items associated with the campaign, each represented by a PublicBudgetItem object.",
+            "items": {
+              "$ref": "#/components/schemas/PublicBudgetItem"
+            }
+          },
+          "budgetTotal": {
+            "type": "number",
+            "description": "The total amount of the budget allocated for the campaign, expressed as a number."
+          },
+          "currencyCode": {
+            "type": "string",
+            "description": "The currency code used for the budget and spending amounts, represented as a string. Valid values include standard currency codes such as 'USD', 'EUR', 'JPY', etc.",
+            "enum": [
+              "AED",
+              "AFN",
+              "ALL",
+              "AMD",
+              "ANG",
+              "AOA",
+              "ARS",
+              "AUD",
+              "AWG",
+              "AZN",
+              "BAM",
+              "BBD",
+              "BDT",
+              "BGN",
+              "BHD",
+              "BIF",
+              "BMD",
+              "BND",
+              "BOB",
+              "BOV",
+              "BRL",
+              "BSD",
+              "BTN",
+              "BWP",
+              "BYN",
+              "BZD",
+              "CAD",
+              "CDF",
+              "CHE",
+              "CHF",
+              "CHW",
+              "CLF",
+              "CLP",
+              "CNY",
+              "COP",
+              "COU",
+              "CRC",
+              "CUC",
+              "CUP",
+              "CVE",
+              "CZK",
+              "DJF",
+              "DKK",
+              "DOP",
+              "DZD",
+              "EGP",
+              "ERN",
+              "ETB",
+              "EUR",
+              "FJD",
+              "FKP",
+              "GBP",
+              "GEL",
+              "GHS",
+              "GIP",
+              "GMD",
+              "GNF",
+              "GTQ",
+              "GYD",
+              "HKD",
+              "HNL",
+              "HRK",
+              "HTG",
+              "HUF",
+              "IDR",
+              "ILS",
+              "INR",
+              "IQD",
+              "IRR",
+              "ISK",
+              "JMD",
+              "JOD",
+              "JPY",
+              "KES",
+              "KGS",
+              "KHR",
+              "KMF",
+              "KPW",
+              "KRW",
+              "KWD",
+              "KYD",
+              "KZT",
+              "LAK",
+              "LBP",
+              "LKR",
+              "LRD",
+              "LSL",
+              "LYD",
+              "MAD",
+              "MDL",
+              "MGA",
+              "MKD",
+              "MMK",
+              "MNT",
+              "MOP",
+              "MRU",
+              "MUR",
+              "MVR",
+              "MWK",
+              "MXN",
+              "MXV",
+              "MYR",
+              "MZN",
+              "NAD",
+              "NGN",
+              "NIO",
+              "NOK",
+              "NPR",
+              "NZD",
+              "OMR",
+              "PAB",
+              "PEN",
+              "PGK",
+              "PHP",
+              "PKR",
+              "PLN",
+              "PYG",
+              "QAR",
+              "RON",
+              "RSD",
+              "RUB",
+              "RWF",
+              "SAR",
+              "SBD",
+              "SCR",
+              "SDG",
+              "SEK",
+              "SGD",
+              "SHP",
+              "SLL",
+              "SOS",
+              "SRD",
+              "SSP",
+              "STN",
+              "SVC",
+              "SYP",
+              "SZL",
+              "THB",
+              "TJS",
+              "TMT",
+              "TND",
+              "TOP",
+              "TRY",
+              "TTD",
+              "TWD",
+              "TZS",
+              "UAH",
+              "UGX",
+              "USD",
+              "USN",
+              "UYI",
+              "UYU",
+              "UZS",
+              "VEF",
+              "VND",
+              "VUV",
+              "WST",
+              "XAF",
+              "XAG",
+              "XAU",
+              "XBA",
+              "XBB",
+              "XBC",
+              "XBD",
+              "XCD",
+              "XDR",
+              "XOF",
+              "XPD",
+              "XPF",
+              "XPT",
+              "XSU",
+              "XUA",
+              "YER",
+              "ZAR",
+              "ZMW",
+              "ZWL"
+            ]
+          },
+          "remainingBudget": {
+            "type": "number",
+            "description": "The remaining budget available for the campaign, calculated as the difference between the budgetTotal and spendTotal, expressed as a number."
+          },
+          "spendItems": {
+            "type": "array",
+            "description": "An array of spend items associated with the campaign, each represented by a PublicSpendItem object.",
+            "items": {
+              "$ref": "#/components/schemas/PublicSpendItem"
+            }
+          },
+          "spendTotal": {
+            "type": "number",
+            "description": "The total amount spent in the campaign, expressed as a number."
+          }
+        }
+      },
+      "PublicBusinessUnit": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The unique identifier for the business unit, represented as a 64-bit integer.",
+            "format": "int64"
+          }
+        }
+      },
+      "PublicCampaign": {
+        "required": [
+          "businessUnits",
+          "createdAt",
+          "id",
+          "properties",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "businessUnits": {
+            "type": "array",
+            "description": "An array of business units associated with the campaign, where each business unit is represented by its unique identifier.",
+            "items": {
+              "$ref": "#/components/schemas/PublicBusinessUnit"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the campaign was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the campaign."
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of custom property names to their values, representing specific attributes of the campaign."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the campaign was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublicCampaignAsset": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the campaign asset, represented as a string."
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "A collection of performance metrics for the campaign asset, represented as a map where each key is a metric name and each value is a number."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the campaign asset, represented as a string."
+          }
+        }
+      },
+      "PublicCampaignBatchUpdateItem": {
+        "required": [
+          "id",
+          "properties"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the campaign to be updated. It is a string."
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object containing key-value pairs of the campaign properties to be updated. Each key is a property name, and each value is the new value for that property, represented as a string."
+          }
+        }
+      },
+      "PublicCampaignCloneInput": {
+        "required": [
+          "assetsToClone",
+          "name",
+          "shouldCloneDraftNodes",
+          "shouldCloneEdges",
+          "shouldCloneStickyNotes",
+          "shouldCloneTasks",
+          "shouldCloneTrackingUrls",
+          "sourceCampaignGuid"
+        ],
+        "type": "object",
+        "properties": {
+          "assetsToClone": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "A map of asset types to be cloned, where each key is an asset type and the value is an array of asset identifiers. It is an object."
+          },
+          "audience": {
+            "type": "string",
+            "description": "The target audience for the cloned campaign. It is a string."
+          },
+          "currencyCode": {
+            "type": "string",
+            "description": "The currency code for the cloned campaign's budget. It is a string. This value is optional."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "The end date for the cloned campaign. It is a string in ISO 8601 format (YYYY-MM-DD).  If omitted, this will match the start date of the source campaign."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name for the new cloned campaign. It is a string. The name needs to be unique compared to other campaigns in the portal."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional notes or comments about the cloned campaign. It is a string. This value is optional."
+          },
+          "shouldCloneDraftNodes": {
+            "type": "boolean",
+            "description": "A boolean indicating whether draft nodes should be cloned. By default this is true."
+          },
+          "shouldCloneEdges": {
+            "type": "boolean",
+            "description": "A boolean indicating whether edges should be cloned. By default this is true."
+          },
+          "shouldCloneStickyNotes": {
+            "type": "boolean",
+            "description": "A boolean indicating whether sticky notes should be cloned. By default this is true."
+          },
+          "shouldCloneTasks": {
+            "type": "boolean",
+            "description": "A boolean indicating whether tasks should be cloned. By default this is true."
+          },
+          "shouldCloneTrackingUrls": {
+            "type": "boolean",
+            "description": "A boolean indicating whether tracking URLs should be cloned. By default this is true."
+          },
+          "sourceCampaignGuid": {
+            "type": "string",
+            "description": "The unique identifier of the campaign to be cloned. It is a string."
+          },
+          "startDate": {
+            "type": "string",
+            "description": "The start date for the cloned campaign. It is a string in ISO 8601 format (YYYY-MM-DD). If omitted, this will match the start date of the source campaign."
+          }
+        }
+      },
+      "PublicCampaignCloneResponse": {
+        "required": [
+          "campaignGuid",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "campaignGuid": {
+            "type": "string",
+            "description": "The unique identifier for the newly cloned campaign."
+          },
+          "status": {
+            "type": "string",
+            "description": "The status of the cloning operation. Valid values include 'PENDING', 'COMPLETE', 'FAILED', and 'PARTIAL_FAILURE'.",
+            "enum": [
+              "COMPLETE",
+              "FAILED",
+              "PARTIAL_FAILURE",
+              "PENDING"
+            ]
+          }
+        }
+      },
+      "PublicCampaignDeleteInput": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the campaign to be deleted. It is a string."
+          }
+        }
+      },
+      "PublicCampaignInput": {
+        "required": [
+          "properties"
+        ],
+        "type": "object",
+        "properties": {
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object containing key-value pairs where each key is a property name and each value is a string representing the property's value. This object holds the various attributes of the campaign."
+          }
+        }
+      },
+      "PublicCampaignReadInput": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the campaign. It is a string and is required to retrieve the campaign details."
+          }
+        }
+      },
+      "PublicCampaignWithAssets": {
+        "required": [
+          "assets",
+          "businessUnits",
+          "createdAt",
+          "id",
+          "properties",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CollectionResponsePublicCampaignAsset"
+            },
+            "description": "A map of asset types to their respective collections of campaign assets, represented by CollectionResponsePublicCampaignAsset objects."
+          },
+          "businessUnits": {
+            "type": "array",
+            "description": "An array of business units associated with the campaign, each represented by a PublicBusinessUnit object.",
+            "items": {
+              "$ref": "#/components/schemas/PublicBusinessUnit"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the campaign was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the campaign, represented as a string."
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of custom property names to their values, where each value is a string."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the campaign was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublicSpendItem": {
+        "required": [
+          "amount",
+          "createdAt",
+          "id",
+          "name",
+          "order",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The financial amount associated with the spend item, represented as a number."
+          },
+          "createdAt": {
+            "type": "integer",
+            "description": "A Unix timestamp in milliseconds indicating when the spend item was created.",
+            "format": "int64"
+          },
+          "description": {
+            "type": "string",
+            "description": "A string providing additional details about the spend item."
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the spend item, represented as a string."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the spend item, represented as a string."
+          },
+          "order": {
+            "type": "integer",
+            "description": "An integer indicating the order or sequence of the spend item.",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "integer",
+            "description": "A Unix timestamp in milliseconds indicating when the spend item was last updated.",
+            "format": "int64"
+          }
+        }
+      },
+      "PublicSpendItemInput": {
+        "required": [
+          "amount",
+          "name",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "The monetary value of the spend item, represented as a number."
+          },
+          "description": {
+            "type": "string",
+            "description": "A string providing additional details or context about the spend item."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the spend item, represented as a string."
+          },
+          "order": {
+            "type": "integer",
+            "description": "An integer indicating the order or sequence of the spend item within a list.",
+            "format": "int32"
+          }
+        }
+      },
+      "RevenueAttributionAggregate": {
+        "type": "object",
+        "properties": {
+          "contactsNumber": {
+            "type": "integer",
+            "description": "An integer representing the number of contacts associated with the campaign.",
+            "format": "int32"
+          },
+          "currencyCode": {
+            "type": "string",
+            "description": "A string representing the currency code for the financial amounts, following ISO 4217 standards. Valid values include currency codes like 'USD', 'EUR', 'JPY', etc.",
+            "enum": [
+              "AED",
+              "AFN",
+              "ALL",
+              "AMD",
+              "ANG",
+              "AOA",
+              "ARS",
+              "AUD",
+              "AWG",
+              "AZN",
+              "BAM",
+              "BBD",
+              "BDT",
+              "BGN",
+              "BHD",
+              "BIF",
+              "BMD",
+              "BND",
+              "BOB",
+              "BOV",
+              "BRL",
+              "BSD",
+              "BTN",
+              "BWP",
+              "BYN",
+              "BZD",
+              "CAD",
+              "CDF",
+              "CHE",
+              "CHF",
+              "CHW",
+              "CLF",
+              "CLP",
+              "CNY",
+              "COP",
+              "COU",
+              "CRC",
+              "CUC",
+              "CUP",
+              "CVE",
+              "CZK",
+              "DJF",
+              "DKK",
+              "DOP",
+              "DZD",
+              "EGP",
+              "ERN",
+              "ETB",
+              "EUR",
+              "FJD",
+              "FKP",
+              "GBP",
+              "GEL",
+              "GHS",
+              "GIP",
+              "GMD",
+              "GNF",
+              "GTQ",
+              "GYD",
+              "HKD",
+              "HNL",
+              "HRK",
+              "HTG",
+              "HUF",
+              "IDR",
+              "ILS",
+              "INR",
+              "IQD",
+              "IRR",
+              "ISK",
+              "JMD",
+              "JOD",
+              "JPY",
+              "KES",
+              "KGS",
+              "KHR",
+              "KMF",
+              "KPW",
+              "KRW",
+              "KWD",
+              "KYD",
+              "KZT",
+              "LAK",
+              "LBP",
+              "LKR",
+              "LRD",
+              "LSL",
+              "LYD",
+              "MAD",
+              "MDL",
+              "MGA",
+              "MKD",
+              "MMK",
+              "MNT",
+              "MOP",
+              "MRU",
+              "MUR",
+              "MVR",
+              "MWK",
+              "MXN",
+              "MXV",
+              "MYR",
+              "MZN",
+              "NAD",
+              "NGN",
+              "NIO",
+              "NOK",
+              "NPR",
+              "NZD",
+              "OMR",
+              "PAB",
+              "PEN",
+              "PGK",
+              "PHP",
+              "PKR",
+              "PLN",
+              "PYG",
+              "QAR",
+              "RON",
+              "RSD",
+              "RUB",
+              "RWF",
+              "SAR",
+              "SBD",
+              "SCR",
+              "SDG",
+              "SEK",
+              "SGD",
+              "SHP",
+              "SLL",
+              "SOS",
+              "SRD",
+              "SSP",
+              "STN",
+              "SVC",
+              "SYP",
+              "SZL",
+              "THB",
+              "TJS",
+              "TMT",
+              "TND",
+              "TOP",
+              "TRY",
+              "TTD",
+              "TWD",
+              "TZS",
+              "UAH",
+              "UGX",
+              "USD",
+              "USN",
+              "UYI",
+              "UYU",
+              "UZS",
+              "VEF",
+              "VND",
+              "VUV",
+              "WST",
+              "XAF",
+              "XAG",
+              "XAU",
+              "XBA",
+              "XBB",
+              "XBC",
+              "XBD",
+              "XCD",
+              "XDR",
+              "XOF",
+              "XPD",
+              "XPF",
+              "XPT",
+              "XSU",
+              "XUA",
+              "YER",
+              "ZAR",
+              "ZMW",
+              "ZWL"
+            ]
+          },
+          "dealAmount": {
+            "type": "number",
+            "description": "A number representing the total amount from deals associated with the campaign."
+          },
+          "dealsNumber": {
+            "type": "integer",
+            "description": "An integer indicating the number of deals associated with the campaign.",
+            "format": "int32"
+          },
+          "revenueAmount": {
+            "type": "number",
+            "description": "A number indicating the total revenue amount attributed to the campaign."
+          }
+        }
+      },
+      "StandardError": {
+        "required": [
+          "category",
+          "context",
+          "errors",
+          "links",
+          "message",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "A string categorizing the type of error."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "An object containing additional context about the error, with keys as context names and values as arrays of strings."
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of ErrorDetail objects providing further information about the error.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "A string representing a unique identifier for the error."
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object mapping link names to associated URIs that contain documentation or remediation steps related to the error."
+          },
+          "message": {
+            "type": "string",
+            "description": "A string containing a human-readable message describing the error."
+          },
+          "status": {
+            "type": "integer",
+            "description": "A string indicating the status of the error.",
+            "format": "int32"
+          },
+          "subCategory": {
+            "type": "object",
+            "properties": {},
+            "description": "An object providing more specific categorization of the error."
+          }
+        },
+        "description": "Ye olde error"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error occurred.",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "developer_hapikey": {
+        "type": "apiKey",
+        "name": "hapikey",
+        "in": "query"
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://app.hubspot.com/oauth/authorize",
+            "tokenUrl": "https://api.hubapi.com/oauth/v1/token",
+            "scopes": {
+              "marketing.campaigns.read": "",
+              "marketing.campaigns.revenue.full.read": "",
+              "marketing.campaigns.revenue.lite.read": "",
+              "marketing.campaigns.revenue.read": "",
+              "marketing.campaigns.write": ""
+            }
+          }
+        },
+        "x-hubspot-app-availability": {
+          "marketing.campaigns.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "marketing.campaigns.revenue.full.read": {
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "marketing.campaigns.revenue.lite.read": {
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "marketing.campaigns.revenue.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "marketing.campaigns.write": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          }
+        }
+      }
+    }
+  },
+  "x-hubspot-product-tier-requirements": {
+    "marketing": "FREE",
+    "sales": "FREE",
+    "service": "FREE",
+    "cms": "FREE",
+    "commerce": "FREE",
+    "crmHub": "FREE",
+    "dataHub": "FREE"
+  }
+}

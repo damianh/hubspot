@@ -67,5 +67,5 @@ Pair with [`DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection`](https:/
 
 ```csharp
 builder.Services.AddHubSpotClient(builder.Configuration, connectionName: "hubspot");
-builder.Services.AddHubSpotApiClient<HubSpotCRMContactsV3Client>();
+builder.Services.AddHubSpotApiClient<HubSpotCRMContactsClient>();
 ```

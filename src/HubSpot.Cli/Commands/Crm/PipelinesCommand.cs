@@ -1,6 +1,6 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.CRM.Pipelines.V3;
-using PipelineModels = DamianH.HubSpot.KiotaClient.CRM.Pipelines.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Pipelines;
+using PipelineModels = DamianH.HubSpot.KiotaClient.V3.CRM.Pipelines.Models;
 
 namespace DamianH.HubSpot.Cli.Commands.Crm;
 
@@ -36,7 +36,7 @@ internal static class PipelinesCommand
 
             try
             {
-                var client = new HubSpotCRMPipelinesV3Client(cli.Adapter);
+                var client = new HubSpotCRMPipelinesClient(cli.Adapter);
                 var result = await client.Crm.V3.Pipelines[objectType].GetAsync(cancellationToken: cancellationToken);
 
                 if (result?.Results is null or { Count: 0 })
@@ -80,7 +80,7 @@ internal static class PipelinesCommand
 
             try
             {
-                var client = new HubSpotCRMPipelinesV3Client(cli.Adapter);
+                var client = new HubSpotCRMPipelinesClient(cli.Adapter);
                 var result = await client.Crm.V3.Pipelines[objectType][pipelineId].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)

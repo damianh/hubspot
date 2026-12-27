@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DamianH.HubSpot.KiotaClient.Webhooks.Webhooks.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.Webhooks.Webhooks.Models;
 using DamianH.HubSpot.MockServer.Apis.Models;
 using DamianH.HubSpot.MockServer.Core;
 
@@ -90,13 +90,13 @@ internal class WebhookRepository : ISnapshotParticipant
                             maxId = numericId;
                         }
 
-                        SubscriptionResponse_eventType? eventType = null;
+                        EventType? eventType = null;
                         if (subEl.TryGetProperty("eventType", out var etEl) && etEl.ValueKind == JsonValueKind.String)
                         {
                             var etStr = etEl.GetString();
                             if (!string.IsNullOrWhiteSpace(etStr))
                             {
-                                if (Enum.TryParse<SubscriptionResponse_eventType>(etStr, ignoreCase: true, out var parsedEt))
+                                if (Enum.TryParse<EventType>(etStr, ignoreCase: true, out var parsedEt))
                                 {
                                     eventType = parsedEt;
                                 }
@@ -151,7 +151,7 @@ internal class WebhookRepository : ISnapshotParticipant
             var subscriptionId = (++_subscriptionCounter).ToString();
             var now = _timeProvider.GetUtcNow();
 
-            SubscriptionResponse_eventType? eventType = null;
+            EventType? eventType = null;
             if (!string.IsNullOrEmpty(request.EventType))
             {
                 eventType = MapEventType(request.EventType);
@@ -179,55 +179,55 @@ internal class WebhookRepository : ISnapshotParticipant
         }
     }
 
-    private static SubscriptionResponse_eventType MapEventType(string eventTypeString) => eventTypeString switch
+    private static EventType MapEventType(string eventTypeString) => eventTypeString switch
     {
-        "contact.propertyChange" => SubscriptionResponse_eventType.ContactPropertyChange,
-        "company.propertyChange" => SubscriptionResponse_eventType.CompanyPropertyChange,
-        "deal.propertyChange" => SubscriptionResponse_eventType.DealPropertyChange,
-        "ticket.propertyChange" => SubscriptionResponse_eventType.TicketPropertyChange,
-        "product.propertyChange" => SubscriptionResponse_eventType.ProductPropertyChange,
-        "line_item.propertyChange" => SubscriptionResponse_eventType.Line_itemPropertyChange,
-        "contact.creation" => SubscriptionResponse_eventType.ContactCreation,
-        "contact.deletion" => SubscriptionResponse_eventType.ContactDeletion,
-        "contact.privacyDeletion" => SubscriptionResponse_eventType.ContactPrivacyDeletion,
-        "company.creation" => SubscriptionResponse_eventType.CompanyCreation,
-        "company.deletion" => SubscriptionResponse_eventType.CompanyDeletion,
-        "deal.creation" => SubscriptionResponse_eventType.DealCreation,
-        "deal.deletion" => SubscriptionResponse_eventType.DealDeletion,
-        "ticket.creation" => SubscriptionResponse_eventType.TicketCreation,
-        "ticket.deletion" => SubscriptionResponse_eventType.TicketDeletion,
-        "product.creation" => SubscriptionResponse_eventType.ProductCreation,
-        "product.deletion" => SubscriptionResponse_eventType.ProductDeletion,
-        "line_item.creation" => SubscriptionResponse_eventType.Line_itemCreation,
-        "line_item.deletion" => SubscriptionResponse_eventType.Line_itemDeletion,
-        "conversation.creation" => SubscriptionResponse_eventType.ConversationCreation,
-        "conversation.deletion" => SubscriptionResponse_eventType.ConversationDeletion,
-        "conversation.newMessage" => SubscriptionResponse_eventType.ConversationNewMessage,
-        "conversation.privacyDeletion" => SubscriptionResponse_eventType.ConversationPrivacyDeletion,
-        "conversation.propertyChange" => SubscriptionResponse_eventType.ConversationPropertyChange,
-        "contact.merge" => SubscriptionResponse_eventType.ContactMerge,
-        "company.merge" => SubscriptionResponse_eventType.CompanyMerge,
-        "deal.merge" => SubscriptionResponse_eventType.DealMerge,
-        "ticket.merge" => SubscriptionResponse_eventType.TicketMerge,
-        "product.merge" => SubscriptionResponse_eventType.ProductMerge,
-        "line_item.merge" => SubscriptionResponse_eventType.Line_itemMerge,
-        "contact.restore" => SubscriptionResponse_eventType.ContactRestore,
-        "company.restore" => SubscriptionResponse_eventType.CompanyRestore,
-        "deal.restore" => SubscriptionResponse_eventType.DealRestore,
-        "ticket.restore" => SubscriptionResponse_eventType.TicketRestore,
-        "product.restore" => SubscriptionResponse_eventType.ProductRestore,
-        "line_item.restore" => SubscriptionResponse_eventType.Line_itemRestore,
-        "contact.associationChange" => SubscriptionResponse_eventType.ContactAssociationChange,
-        "company.associationChange" => SubscriptionResponse_eventType.CompanyAssociationChange,
-        "deal.associationChange" => SubscriptionResponse_eventType.DealAssociationChange,
-        "ticket.associationChange" => SubscriptionResponse_eventType.TicketAssociationChange,
-        "line_item.associationChange" => SubscriptionResponse_eventType.Line_itemAssociationChange,
-        "object.propertyChange" => SubscriptionResponse_eventType.ObjectPropertyChange,
-        "object.creation" => SubscriptionResponse_eventType.ObjectCreation,
-        "object.deletion" => SubscriptionResponse_eventType.ObjectDeletion,
-        "object.merge" => SubscriptionResponse_eventType.ObjectMerge,
-        "object.restore" => SubscriptionResponse_eventType.ObjectRestore,
-        "object.associationChange" => SubscriptionResponse_eventType.ObjectAssociationChange,
+        "contact.propertyChange" => EventType.ContactPropertyChange,
+        "company.propertyChange" => EventType.CompanyPropertyChange,
+        "deal.propertyChange" => EventType.DealPropertyChange,
+        "ticket.propertyChange" => EventType.TicketPropertyChange,
+        "product.propertyChange" => EventType.ProductPropertyChange,
+        "line_item.propertyChange" => EventType.Line_itemPropertyChange,
+        "contact.creation" => EventType.ContactCreation,
+        "contact.deletion" => EventType.ContactDeletion,
+        "contact.privacyDeletion" => EventType.ContactPrivacyDeletion,
+        "company.creation" => EventType.CompanyCreation,
+        "company.deletion" => EventType.CompanyDeletion,
+        "deal.creation" => EventType.DealCreation,
+        "deal.deletion" => EventType.DealDeletion,
+        "ticket.creation" => EventType.TicketCreation,
+        "ticket.deletion" => EventType.TicketDeletion,
+        "product.creation" => EventType.ProductCreation,
+        "product.deletion" => EventType.ProductDeletion,
+        "line_item.creation" => EventType.Line_itemCreation,
+        "line_item.deletion" => EventType.Line_itemDeletion,
+        "conversation.creation" => EventType.ConversationCreation,
+        "conversation.deletion" => EventType.ConversationDeletion,
+        "conversation.newMessage" => EventType.ConversationNewMessage,
+        "conversation.privacyDeletion" => EventType.ConversationPrivacyDeletion,
+        "conversation.propertyChange" => EventType.ConversationPropertyChange,
+        "contact.merge" => EventType.ContactMerge,
+        "company.merge" => EventType.CompanyMerge,
+        "deal.merge" => EventType.DealMerge,
+        "ticket.merge" => EventType.TicketMerge,
+        "product.merge" => EventType.ProductMerge,
+        "line_item.merge" => EventType.Line_itemMerge,
+        "contact.restore" => EventType.ContactRestore,
+        "company.restore" => EventType.CompanyRestore,
+        "deal.restore" => EventType.DealRestore,
+        "ticket.restore" => EventType.TicketRestore,
+        "product.restore" => EventType.ProductRestore,
+        "line_item.restore" => EventType.Line_itemRestore,
+        "contact.associationChange" => EventType.ContactAssociationChange,
+        "company.associationChange" => EventType.CompanyAssociationChange,
+        "deal.associationChange" => EventType.DealAssociationChange,
+        "ticket.associationChange" => EventType.TicketAssociationChange,
+        "line_item.associationChange" => EventType.Line_itemAssociationChange,
+        "object.propertyChange" => EventType.ObjectPropertyChange,
+        "object.creation" => EventType.ObjectCreation,
+        "object.deletion" => EventType.ObjectDeletion,
+        "object.merge" => EventType.ObjectMerge,
+        "object.restore" => EventType.ObjectRestore,
+        "object.associationChange" => EventType.ObjectAssociationChange,
         _ => throw new ArgumentException($"Unknown event type: {eventTypeString}")
     };
 
@@ -319,7 +319,7 @@ internal class WebhookRepository : ISnapshotParticipant
             var now = _timeProvider.GetUtcNow();
             return new BatchResponseSubscriptionResponse
             {
-                Status = BatchResponseSubscriptionResponse_status.COMPLETE,
+                Status = Status.COMPLETE,
                 Results = results,
                 StartedAt = now,
                 CompletedAt = now

@@ -168,28 +168,28 @@ internal static partial class ApiRoutes
         });
 
         definitions.MapPost("/", (
-            [FromBody] dynamic request,
+            [FromBody] EventDefinitionCreateRequest request,
             EventRepository repo) =>
         {
             var definition = new EventDefinition
             {
-                Name = request.name,
-                Label = request.label,
-                Description = request.description,
-                PropertyDefinitions = request.propertyDefinitions != null
+                Name = request.Name,
+                Label = request.Label,
+                Description = request.Description,
+                PropertyDefinitions = request.PropertyDefinitions != null
                     ? []
                     : null
             };
 
-            if (request.propertyDefinitions != null)
+            if (request.PropertyDefinitions != null)
             {
-                foreach (var prop in request.propertyDefinitions)
+                foreach (var prop in request.PropertyDefinitions)
                 {
                     definition.PropertyDefinitions!.Add(new EventPropertyDefinition
                     {
-                        Name = prop.name,
-                        Label = prop.label,
-                        Type = prop.type ?? "string"
+                        Name = prop.Name,
+                        Label = prop.Label,
+                        Type = prop.Type ?? "string"
                     });
                 }
             }
@@ -245,4 +245,12 @@ internal static partial class ApiRoutes
             return deleted ? Results.NoContent() : Results.NotFound();
         });
     }
+
+    internal sealed record EventDefinitionCreateRequest(
+        string Name,
+        string? Label,
+        string? Description,
+        List<EventPropertyDefinitionInput>? PropertyDefinitions);
+
+    internal sealed record EventPropertyDefinitionInput(string Name, string? Label, string? Type);
 }

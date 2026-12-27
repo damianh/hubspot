@@ -1,6 +1,6 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.Files.Files.V3;
-using FileModels = DamianH.HubSpot.KiotaClient.Files.Files.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.Files.Files;
+using FileModels = DamianH.HubSpot.KiotaClient.V3.Files.Files.Models;
 
 namespace DamianH.HubSpot.Cli.Commands;
 
@@ -55,7 +55,7 @@ internal static class FilesCommand
 
             try
             {
-                var client = new HubSpotFilesFilesV3Client(cli.Adapter);
+                var client = new HubSpotFilesFilesClient(cli.Adapter);
                 var result = await client.Files.V3.Files.Search.GetAsync(q =>
                 {
                     q.QueryParameters.Limit = limit;
@@ -133,7 +133,7 @@ internal static class FilesCommand
 
             try
             {
-                var client = new HubSpotFilesFilesV3Client(cli.Adapter);
+                var client = new HubSpotFilesFilesClient(cli.Adapter);
                 var result = await client.Files.V3.Files[fileId].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -174,7 +174,7 @@ internal static class FilesCommand
 
             try
             {
-                var client = new HubSpotFilesFilesV3Client(cli.Adapter);
+                var client = new HubSpotFilesFilesClient(cli.Adapter);
                 await client.Files.V3.Files[fileId].DeleteAsync(cancellationToken: cancellationToken);
 
                 cli.Formatter.WriteMessage($"File {fileId} deleted", cli.Out);

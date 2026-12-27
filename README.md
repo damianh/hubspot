@@ -11,7 +11,7 @@ A comprehensive .NET library for interacting with HubSpot APIs.
 
 | Package | Description | NuGet | Downloads |
 |---------|-------------|-------|-----------|
-| **DamianH.HubSpot.KiotaClient** | Auto-generated HubSpot API client using Microsoft Kiota | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.KiotaClient.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.KiotaClient.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient/) |
+| **DamianH.HubSpot.KiotaClient.{Version}.{Domain}** | Auto-generated HubSpot API clients using Microsoft Kiota, one package per API version and domain (e.g. `DamianH.HubSpot.KiotaClient.V3.CRM`), plus `DamianH.HubSpot.KiotaClient.{Version}` meta-packages. See [src/Clients/README.md](src/Clients/README.md). | [Search](https://www.nuget.org/packages?q=DamianH.HubSpot.KiotaClient) | |
 | **DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection** | Host-agnostic .NET DI, configuration, keyed multi-portal, and health check extensions for Kiota clients | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection.svg)](https://www.nuget.org/packages/DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection/) |
 | **DamianH.HubSpot.MockServer** | In-memory HubSpot simulator & mock server for testing without external dependencies | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.MockServer.svg)](https://www.nuget.org/packages/DamianH.HubSpot.MockServer/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.MockServer.svg)](https://www.nuget.org/packages/DamianH.HubSpot.MockServer/) |
 | **DamianH.HubSpot.Simulator.Aspire.Hosting** | .NET Aspire AppHost integration for the HubSpot Simulator (container and zero-Docker in-process modes) | [![NuGet](https://img.shields.io/nuget/v/DamianH.HubSpot.Simulator.Aspire.Hosting.svg)](https://www.nuget.org/packages/DamianH.HubSpot.Simulator.Aspire.Hosting/) | [![Downloads](https://img.shields.io/nuget/dt/DamianH.HubSpot.Simulator.Aspire.Hosting.svg)](https://www.nuget.org/packages/DamianH.HubSpot.Simulator.Aspire.Hosting/) |
@@ -175,7 +175,7 @@ builder.Build().Run();
 ```csharp
 // Consuming API / Worker Program.cs (works identically in production and Aspire)
 builder.Services.AddHubSpotClient(builder.Configuration, connectionName: "hubspot");
-builder.Services.AddHubSpotApiClient<HubSpotCRMContactsV3Client>();
+builder.Services.AddHubSpotApiClient<HubSpotCRMContactsClient>();
 builder.Services.AddHealthChecks().AddHubSpotHealthCheck();
 ```
 
@@ -218,16 +218,33 @@ Alternatively, from the repository root, run `dotnet run --project tool/Generate
 Both PowerShell entry points resolve paths relative to the repository, not the
 caller's current directory.
 
+Generation is incremental. Every run downloads HubSpot's catalog and specifications and compares them with the
+committed snapshot in `specs/` (`specs/catalog.json`, one `specs/{Version}/{Domain}/{Area}.json` per client, and
+`specs/fingerprint.txt`, a hash of the pinned Kiota version and the generator's sources). A domain package is copied
+unchanged when its area set and every area's specification match the snapshot and the fingerprint is unchanged;
+otherwise every area of that domain is regenerated, because shared models are de-duplicated across a domain's areas.
+A successful run rewrites the snapshot, so spec changes appear as reviewable diffs.
+
+| Option | Effect |
+|---|---|
+| `--offline` | Use the committed `specs/` snapshot instead of downloading (reproducible; useful after changing the generator). |
+| `--force` | Regenerate every domain even if nothing changed. |
+
+The `regenerate-clients` workflow runs this daily and opens (or updates) a pull request on the
+`automation/regenerate-clients` branch when HubSpot changed anything. Pull requests created with the default
+`GITHUB_TOKEN` don't trigger CI; set a `REGENERATE_TOKEN` secret (fine-grained PAT or GitHub App token with contents
+and pull-request write access) so they do.
+
 The generator reads every API/version from HubSpot's live
 [OpenAPI catalog](https://api.hubspot.com/public/api/spec/v1/specs), including
 beta/developer-preview versions and the Test group. It uses the Kiota version
 pinned in `.config/dotnet-tools.json`, bypasses Kiota's spec cache, and
 regenerates into staging. Only a
-complete successful run replaces `src/HubSpot.KiotaClient/Generated`; the
+complete successful run replaces the generated subfolders of `src/Clients`; the
 resulting clients exactly match that run's catalog, removing versions no longer
 published. A failed run exits nonzero, preserves the existing clients, and
-writes `src/HubSpot.KiotaClient/generated-report-failed.txt`. Successful runs
-write `Generated/generated-report.txt`.
+writes `src/Clients/generated-report-failed.txt`. Successful runs
+write `src/Clients/generated-report.txt` and regenerate the client projects and `build/Clients.proj`.
 
 An exact catalog refresh can remove public generated types. In particular,
 HubSpot no longer lists the generic `CRM.Objects` V3, V202509, and V202603

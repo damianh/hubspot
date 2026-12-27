@@ -4,7 +4,7 @@ namespace DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection;
 
 /// <summary>
 /// Factory for instantiating any generated HubSpot Kiota API client
-/// (for example <c>HubSpotCRMContactsV3Client</c>) backed by a configured <see cref="IRequestAdapter"/>.
+/// (for example <c>HubSpotCRMContactsClient</c>) backed by a configured <see cref="IRequestAdapter"/>.
 /// </summary>
 public interface IHubSpotClientFactory
 {
