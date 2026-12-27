@@ -2925,6 +2925,66 @@ public class SimulatorReviewFixesTests
         after.UpdatedAt.ShouldBe(archivedSnapshot.UpdatedAt);
     }
 
+    [Fact]
+    public async Task ExtensionRoutes_do_not_expose_clientSecret_in_app_responses_while_preserving_snapshots()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"hs-sim-ext-secret-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempRoot);
+        const string secret = "super-sensitive-signing-secret-xyz";
+
+        try
+        {
+            await using var server = await HubSpotMockServer.StartNew(opts => opts.ExtensionsDirectory = tempRoot);
+            using var http = new HttpClient { BaseAddress = server.Uri };
+
+            // POST /_sim/extensions response must omit clientSecret
+            var postResp = await http.PostAsJsonAsync("/_sim/extensions", new
+            {
+                app = new
+                {
+                    appId = "secret-app",
+                    uid = "secret-app",
+                    name = "Secret App",
+                    clientSecret = secret
+                }
+            }, ct);
+            postResp.StatusCode.ShouldBe(HttpStatusCode.Created);
+            var postBody = await postResp.Content.ReadAsStringAsync(ct);
+            postBody.ShouldNotContain(secret);
+            postBody.ShouldNotContain("clientSecret", Case.Insensitive);
+            postBody.ShouldContain("secret-app");
+
+            // GET /_sim/extensions response must omit clientSecret (including built-in demo app)
+            var getBody = await http.GetStringAsync("/_sim/extensions", ct);
+            getBody.ShouldNotContain(secret);
+            getBody.ShouldNotContain("sim-demo-app-secret");
+            getBody.ShouldNotContain("clientSecret", Case.Insensitive);
+            getBody.ShouldContain("secret-app");
+
+            // POST /_sim/extensions/load-directory response must omit clientSecret
+            var loadResp = await http.PostAsJsonAsync("/_sim/extensions/load-directory", new { path = tempRoot }, ct);
+            loadResp.EnsureSuccessStatusCode();
+            var loadBody = await loadResp.Content.ReadAsStringAsync(ct);
+            loadBody.ShouldNotContain(secret);
+            loadBody.ShouldNotContain("sim-demo-app-secret");
+            loadBody.ShouldNotContain("clientSecret", Case.Insensitive);
+
+            // Server-side registry and snapshot round-trip must still preserve ClientSecret
+            server.Extensions.GetApp("secret-app")!.ClientSecret.ShouldBe(secret);
+            var snapshot = server.Extensions.ExportSnapshot();
+            server.Extensions.ImportSnapshot(snapshot);
+            server.Extensions.GetApp("secret-app")!.ClientSecret.ShouldBe(secret);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
+
     private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)
     {
         try

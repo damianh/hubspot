@@ -19,7 +19,7 @@ internal static class ExtensionRoutes
         {
             return Results.Ok(new
             {
-                apps = registry.ListApps(),
+                apps = SanitizeApps(registry.ListApps()),
                 extensions = registry.ListExtensions(location, objectTypeId).Select(e => new
                 {
                     e.AppId,
@@ -76,7 +76,7 @@ internal static class ExtensionRoutes
 
             return Results.Created("/_sim/extensions", new
             {
-                apps = registry.ListApps(),
+                apps = SanitizeApps(registry.ListApps()),
                 extensions = registry.ListExtensions()
             });
         });
@@ -99,7 +99,7 @@ internal static class ExtensionRoutes
             }
 
             var loaded = registry.LoadFromDirectory(resolvedDirectoryPath);
-            return Results.Ok(new { loaded, apps = registry.ListApps(), extensions = registry.ListExtensions() });
+            return Results.Ok(new { loaded, apps = SanitizeApps(registry.ListApps()), extensions = registry.ListExtensions() });
         });
 
         group.MapDelete("/{appId}", (string appId, UiExtensionRegistry registry) =>
@@ -162,6 +162,25 @@ internal static class ExtensionRoutes
             return Results.NoContent();
         });
     }
+
+    private static List<SanitizedUiExtensionApp> SanitizeApps(IReadOnlyList<UiExtensionApp> apps) =>
+        apps.Select(a => new SanitizedUiExtensionApp(
+            a.AppId,
+            a.Uid,
+            a.Name,
+            a.PermittedFetchUrls,
+            a.PermittedIframeUrls,
+            a.AllowLocalhostFetch,
+            a.IsBuiltIn)).ToList();
+
+    private sealed record SanitizedUiExtensionApp(
+        string AppId,
+        string Uid,
+        string Name,
+        List<string> PermittedFetchUrls,
+        List<string> PermittedIframeUrls,
+        bool AllowLocalhostFetch,
+        bool IsBuiltIn);
 
     private sealed record RegisterExtensionRequest(
         UiExtensionApp? App,
