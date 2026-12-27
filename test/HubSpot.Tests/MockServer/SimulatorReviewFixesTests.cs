@@ -7,6 +7,7 @@ using DamianH.HubSpot.MockServer.Engines;
 using DamianH.HubSpot.MockServer.Extensions;
 using DamianH.HubSpot.MockServer.Query;
 using DamianH.HubSpot.MockServer.Registry;
+using DamianH.HubSpot.MockServer.Storage;
 using DamianH.HubSpot.MockServer.Webhooks;
 using DamianH.HubSpot.Simulator;
 using Microsoft.AspNetCore.Builder;
@@ -2807,6 +2808,121 @@ public class SimulatorReviewFixesTests
 
         var extLog = server.Extensions.GetLogs(10).First(l => l.AppId == "frozen-ext-app");
         extLog.Timestamp.ShouldBe(historicalTime);
+    }
+
+    [Fact]
+    public async Task UiExtensionRegistry_orphan_card_manifest_with_sibling_app_uses_local_extensions_fallback()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), $"hs-sim-ext-orphan-{Guid.NewGuid():N}");
+        var appDir = Path.Combine(tempRoot, "sibling-app");
+        var appCardsDir = Path.Combine(appDir, "cards");
+        var orphanDir = Path.Combine(tempRoot, "orphan-cards");
+        Directory.CreateDirectory(appCardsDir);
+        Directory.CreateDirectory(orphanDir);
+
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(appDir, "app-hsmeta.json"), """
+                {
+                  "uid": "sibling-app",
+                  "type": "app",
+                  "config": {
+                    "name": "Sibling App",
+                    "permittedUrls": {
+                      "fetch": ["https://secret.sibling.example"]
+                    }
+                  }
+                }
+                """, TestContext.Current.CancellationToken);
+
+            await File.WriteAllTextAsync(Path.Combine(appCardsDir, "owned-card-hsmeta.json"), """
+                {
+                  "uid": "owned-card",
+                  "type": "card",
+                  "config": {
+                    "name": "Owned Card",
+                    "location": "crm.record.tab",
+                    "objectTypes": ["contacts"]
+                  }
+                }
+                """, TestContext.Current.CancellationToken);
+
+            await File.WriteAllTextAsync(Path.Combine(orphanDir, "orphan-card-hsmeta.json"), """
+                {
+                  "uid": "orphan-card",
+                  "type": "card",
+                  "config": {
+                    "name": "Orphan Card",
+                    "location": "crm.record.tab",
+                    "objectTypes": ["contacts"]
+                  }
+                }
+                """, TestContext.Current.CancellationToken);
+
+            var clock = new SimulatorClock();
+            var options = new HubSpotSimulatorOptions();
+            var registry = new UiExtensionRegistry(new ObjectTypeRegistry(clock, options), options, clock);
+            registry.LoadFromDirectory(tempRoot);
+
+            var ownedCard = registry.GetExtension("sibling-app", "owned-card");
+            ownedCard.ShouldNotBeNull();
+            ownedCard.AppId.ShouldBe("sibling-app");
+
+            registry.GetExtension("sibling-app", "orphan-card").ShouldBeNull();
+
+            var orphanCard = registry.GetExtension("local-extensions", "orphan-card");
+            orphanCard.ShouldNotBeNull();
+            orphanCard.AppId.ShouldBe("local-extensions");
+
+            var localApp = registry.GetApp("local-extensions");
+            localApp.ShouldNotBeNull();
+            localApp.PermittedFetchUrls.ShouldNotContain("https://secret.sibling.example");
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+            {
+                Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void CrmRecordStore_TryUpdate_and_Update_reject_archived_records()
+    {
+        var clock = new SimulatorClock();
+        var store = new CrmRecordStore(clock);
+
+        var created = store.Create("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "archived-check@example.com",
+            ["firstname"] = "Before"
+        });
+
+        store.Archive("0-1", created.Id).ShouldBeTrue();
+        var archivedSnapshot = store.TryGet("0-1", created.Id, includeArchived: true);
+        archivedSnapshot.ShouldNotBeNull();
+        archivedSnapshot.Archived.ShouldBeTrue();
+
+        var updated = store.TryUpdate(
+            "0-1",
+            created.Id,
+            new Dictionary<string, string?> { ["firstname"] = "After" },
+            ["email"],
+            out var updateResult,
+            out var conflict);
+
+        updated.ShouldBeFalse();
+        updateResult.ShouldBeNull();
+        conflict.ShouldBeNull();
+
+        store.Update("0-1", created.Id, new Dictionary<string, string?> { ["firstname"] = "AfterDirect" })
+            .ShouldBeNull();
+
+        var after = store.TryGet("0-1", created.Id, includeArchived: true);
+        after.ShouldNotBeNull();
+        after.Properties["firstname"].ShouldBe("Before");
+        after.UpdatedAt.ShouldBe(archivedSnapshot.UpdatedAt);
     }
 
     private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)

@@ -106,7 +106,8 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
         lock (_lock)
         {
             if (!_partitions.TryGetValue(objectTypeId, out var partition) ||
-                !partition.TryGetValue(recordId, out var record))
+                !partition.TryGetValue(recordId, out var record) ||
+                record.Archived)
             {
                 result = null;
                 conflict = null;

@@ -634,7 +634,7 @@ public sealed class UiExtensionRegistry : ISnapshotParticipant
             if (appsByDir.TryGetValue(current.FullName, out var app)) return app;
             current = current.Parent;
         }
-        return appsByDir.Values.FirstOrDefault();
+        return null;
     }
 
     private void RegisterBuiltInDemoExtensions()
