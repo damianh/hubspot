@@ -106,8 +106,6 @@ jobs:
           --configuration Release \
           -t:PublishContainer \
           -p:Version="$VERSION" \
-          -p:RuntimeIdentifiers="linux-x64%3Blinux-arm64" \
-          -p:ContainerRuntimeIdentifiers="linux-x64%3Blinux-arm64" \
           -p:ContainerRegistry=ghcr.io \
           -p:ContainerImageTags="$VERSION%3Blatest"
     
