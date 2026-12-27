@@ -1,13 +1,24 @@
+using DamianH.HubSpot.MockServer.Core;
+
 namespace DamianH.HubSpot.MockServer.Webhooks;
 
-internal abstract record WebhookEvent(string ObjectType, string ObjectId, DateTimeOffset OccurredAt);
+internal abstract record WebhookEvent(
+    string ObjectType,
+    string ObjectId,
+    DateTimeOffset OccurredAt,
+    string? CorrelationId = null,
+    ChangeAttribution? Attribution = null,
+    long Generation = 0);
 
 internal sealed record ObjectCreatedEvent(
     string ObjectType,
     string ObjectId,
     DateTimeOffset OccurredAt,
-    IReadOnlyDictionary<string, string?> Properties)
-    : WebhookEvent(ObjectType, ObjectId, OccurredAt);
+    IReadOnlyDictionary<string, string?> Properties,
+    string? CorrelationId = null,
+    ChangeAttribution? Attribution = null,
+    long Generation = 0)
+    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution, Generation);
 
 internal sealed record ObjectPropertyChangedEvent(
     string ObjectType,
@@ -15,11 +26,17 @@ internal sealed record ObjectPropertyChangedEvent(
     DateTimeOffset OccurredAt,
     string PropertyName,
     string? OldValue,
-    string? NewValue)
-    : WebhookEvent(ObjectType, ObjectId, OccurredAt);
+    string? NewValue,
+    string? CorrelationId = null,
+    ChangeAttribution? Attribution = null,
+    long Generation = 0)
+    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution, Generation);
 
 internal sealed record ObjectDeletedEvent(
     string ObjectType,
     string ObjectId,
-    DateTimeOffset OccurredAt)
-    : WebhookEvent(ObjectType, ObjectId, OccurredAt);
+    DateTimeOffset OccurredAt,
+    string? CorrelationId = null,
+    ChangeAttribution? Attribution = null,
+    long Generation = 0)
+    : WebhookEvent(ObjectType, ObjectId, OccurredAt, CorrelationId, Attribution, Generation);

@@ -14,7 +14,7 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
 
-    <Version Condition="'$(Version)' == ''">$([System.DateTime]::UtcNow.ToString('yy.M', $([System.Globalization.CultureInfo]::GetCultureInfo('')))).0-dev</Version>
+    <Version Condition="'$(Version)' == ''">$([System.DateTime]::UtcNow.ToString('yy.Mdd', $([System.Globalization.CultureInfo]::GetCultureInfo('')))).0-dev</Version>
 
     <!--SourceLink-->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

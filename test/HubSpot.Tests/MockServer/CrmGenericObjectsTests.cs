@@ -1,5 +1,7 @@
 using DamianH.HubSpot.KiotaClient.CRM.CustomObjects.V3;
 using DamianH.HubSpot.KiotaClient.CRM.CustomObjects.V3.Models;
+using DamianH.HubSpot.MockServer.Registry;
+using Microsoft.Kiota.Abstractions;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
 
@@ -22,10 +24,42 @@ public class CrmGenericObjectsTests : IAsyncLifetime
 
     public async ValueTask DisposeAsync() => await _server.DisposeAsync();
 
+    private void RegisterSchema(string name, string primaryProperty, params string[] extraProperties)
+    {
+        var props = extraProperties.Select(p => new PropertyMetadata
+        {
+            ObjectTypeId = name,
+            Name = p,
+            Label = p,
+            Type = "string",
+            FieldType = "text"
+        }).ToList();
+
+        _server.Registry.CreateCustomSchema(name, name, $"{name}s", primaryProperty, initialProperties: props);
+    }
+
+    [Fact]
+    public async Task Unregistered_custom_object_returns_404_under_strict_validation()
+    {
+        var input = new SimplePublicObjectInputForCreate
+        {
+            Properties = new SimplePublicObjectInputForCreate_properties
+            {
+                AdditionalData = new Dictionary<string, object> { { "name", "Ghost" } }
+            }
+        };
+
+        var ex = await Should.ThrowAsync<ApiException>(async () =>
+            await _client.Crm.V3.Objects["unregistered_type"].PostAsync(input));
+        ex.ResponseStatusCode.ShouldBe(404);
+    }
+
     [Fact]
     public async Task Can_create_custom_object()
     {
         var customObjectType = "custom_pets";
+        RegisterSchema(customObjectType, "name", "species", "age");
+
         var input = new SimplePublicObjectInputForCreate
         {
             Properties = new SimplePublicObjectInputForCreate_properties
@@ -53,6 +87,7 @@ public class CrmGenericObjectsTests : IAsyncLifetime
     public async Task Can_list_custom_objects()
     {
         var customObjectType = "custom_books";
+        RegisterSchema(customObjectType, "title", "author");
 
         await _client.Crm.V3.Objects[customObjectType].PostAsync(new SimplePublicObjectInputForCreate
         {
@@ -90,6 +125,8 @@ public class CrmGenericObjectsTests : IAsyncLifetime
     {
         var type1 = "custom_apples";
         var type2 = "custom_oranges";
+        RegisterSchema(type1, "variety");
+        RegisterSchema(type2, "variety");
 
         await _client.Crm.V3.Objects[type1].PostAsync(new SimplePublicObjectInputForCreate
         {
@@ -122,6 +159,8 @@ public class CrmGenericObjectsTests : IAsyncLifetime
     public async Task Can_search_custom_objects_with_in_filter_values()
     {
         var customObjectType = "custom_licenses";
+        RegisterSchema(customObjectType, "license_id");
+
         foreach (var licenseId in new[] { "license-1", "license-2", "license-3" })
         {
             await _client.Crm.V3.Objects[customObjectType].PostAsync(new SimplePublicObjectInputForCreate

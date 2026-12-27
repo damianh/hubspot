@@ -1,42 +1,57 @@
-using System.Collections.Concurrent;
-
 namespace DamianH.HubSpot.MockServer.Repositories.Automation;
 
 internal class AutomationRepository
 {
-    private readonly ConcurrentDictionary<int, List<CustomAction>> _actionsByApp = new();
-    private readonly ConcurrentDictionary<string, CallbackCompletion> _callbacks = new();
+    private readonly Lock _lock = new();
+    private readonly Dictionary<int, List<CustomAction>> _actionsByApp = new();
+    private readonly Dictionary<string, CallbackCompletion> _callbacks = new();
 
     public IReadOnlyList<CustomAction> GetActionsForApp(int appId)
     {
-        if (_actionsByApp.TryGetValue(appId, out var actions))
+        lock (_lock)
         {
-            return actions;
+            return _actionsByApp.TryGetValue(appId, out var actions)
+                ? actions.ToList()
+                : [];
         }
-        return Array.Empty<CustomAction>();
     }
 
-    public void AddAction(CustomAction action) =>
-        _actionsByApp.AddOrUpdate(
-            action.AppId,
-            [action],
-            (_, list) =>
+    public void AddAction(CustomAction action)
+    {
+        lock (_lock)
+        {
+            if (!_actionsByApp.TryGetValue(action.AppId, out var list))
             {
-                list.Add(action);
-                return list;
-            });
+                list = [];
+                _actionsByApp[action.AppId] = list;
+            }
+            list.Add(action);
+        }
+    }
 
-    public void CompleteCallback(CallbackCompletion completion) => _callbacks[completion.CallbackId] = completion;
+    public void CompleteCallback(CallbackCompletion completion)
+    {
+        lock (_lock)
+        {
+            _callbacks[completion.CallbackId] = completion;
+        }
+    }
 
     public CallbackCompletion? GetCallback(string callbackId)
     {
-        _callbacks.TryGetValue(callbackId, out var completion);
-        return completion;
+        lock (_lock)
+        {
+            _callbacks.TryGetValue(callbackId, out var completion);
+            return completion;
+        }
     }
 
     public void Clear()
     {
-        _actionsByApp.Clear();
-        _callbacks.Clear();
+        lock (_lock)
+        {
+            _actionsByApp.Clear();
+            _callbacks.Clear();
+        }
     }
 }

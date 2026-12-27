@@ -1,65 +1,89 @@
-using System.Collections.Concurrent;
-
 namespace DamianH.HubSpot.MockServer.Repositories.CustomChannel;
 
 internal class CustomChannelRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, CustomChannelData> _channels = new();
+    private readonly Dictionary<string, CustomChannelData> _channels = new();
     private long _nextChannelId = 1;
-
-
 
     public CustomChannelRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
     public CustomChannelData CreateChannel(string name, string? accountId = null)
     {
-        var id = Interlocked.Increment(ref _nextChannelId).ToString();
-        var now = _timeProvider.GetUtcNow();
-
-        var channel = new CustomChannelData
+        lock (_lock)
         {
-            Id = id,
-            AccountId = accountId ?? "default-account",
-            Name = name,
-            CreatedAt = now,
-            Active = true
-        };
+            var id = (++_nextChannelId).ToString();
+            var now = _timeProvider.GetUtcNow();
 
-        _channels[id] = channel;
+            var channel = new CustomChannelData
+            {
+                Id = id,
+                AccountId = accountId ?? "default-account",
+                Name = name,
+                CreatedAt = now,
+                Active = true
+            };
 
-        return channel;
+            _channels[id] = channel;
+
+            return channel;
+        }
     }
 
-    public CustomChannelData? GetChannel(string channelId) => _channels.GetValueOrDefault(channelId);
+    public CustomChannelData? GetChannel(string channelId)
+    {
+        lock (_lock)
+        {
+            return _channels.GetValueOrDefault(channelId);
+        }
+    }
 
-    public List<CustomChannelData> ListChannels() => _channels.Values.OrderBy(c => c.CreatedAt).ToList();
+    public List<CustomChannelData> ListChannels()
+    {
+        lock (_lock)
+        {
+            return _channels.Values.OrderBy(c => c.CreatedAt).ToList();
+        }
+    }
 
     public CustomChannelData? UpdateChannel(string channelId, string? name = null, bool? active = null)
     {
-        if (!_channels.TryGetValue(channelId, out var channel))
+        lock (_lock)
         {
-            return null;
-        }
+            if (!_channels.TryGetValue(channelId, out var channel))
+            {
+                return null;
+            }
 
-        if (name != null)
-        {
-            channel.Name = name;
-        }
+            if (name != null)
+            {
+                channel.Name = name;
+            }
 
-        if (active.HasValue)
-        {
-            channel.Active = active.Value;
-        }
+            if (active.HasValue)
+            {
+                channel.Active = active.Value;
+            }
 
-        return channel;
+            return channel;
+        }
     }
 
-    public bool DeleteChannel(string channelId) => _channels.TryRemove(channelId, out _);
+    public bool DeleteChannel(string channelId)
+    {
+        lock (_lock)
+        {
+            return _channels.Remove(channelId);
+        }
+    }
 
     public void Clear()
     {
-        _channels.Clear();
-        _nextChannelId = 1;
+        lock (_lock)
+        {
+            _channels.Clear();
+            _nextChannelId = 1;
+        }
     }
 }

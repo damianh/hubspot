@@ -1,0 +1,17 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found — HubSpot Simulator</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <div class="hs-empty-state" style="margin: 48px auto; max-width: 480px;">
+                <div class="hs-empty-icon">404</div>
+                <h3>Page not found</h3>
+                <p>This HubSpot Simulator route does not exist.</p>
+                <a class="hs-btn hs-btn-primary" href="/objects/0-1/views/all/list">Go to Contacts</a>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>

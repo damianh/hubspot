@@ -2,6 +2,7 @@ namespace DamianH.HubSpot.MockServer.Repositories.Blog;
 
 internal class BlogAuthorRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
     private readonly Dictionary<string, BlogAuthor> _authors = new();
     private readonly Dictionary<string, List<string>> _languageGroups = new();
@@ -11,23 +12,51 @@ internal class BlogAuthorRepository
 
     public BlogAuthor Create(BlogAuthor author)
     {
-        author.Id = _nextId++.ToString();
-        author.Created = _timeProvider.GetUtcNow().UtcDateTime;
-        author.Updated = _timeProvider.GetUtcNow().UtcDateTime;
+        lock (_lock)
+        {
+            return CreateLocked(author);
+        }
+    }
+
+    private BlogAuthor CreateLocked(BlogAuthor author)
+    {
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        author.Id = (_nextId++).ToString();
+        author.Created = now;
+        author.Updated = now;
         _authors[author.Id] = author;
         return author;
     }
 
-    public BlogAuthor? GetById(string id) => _authors.GetValueOrDefault(id);
+    public BlogAuthor? GetById(string id)
+    {
+        lock (_lock)
+        {
+            return _authors.GetValueOrDefault(id);
+        }
+    }
 
-    public List<BlogAuthor> GetAll(int offset = 0, int limit = 100) =>
-        _authors.Values
-            .OrderBy(a => a.FullName)
-            .Skip(offset)
-            .Take(limit)
-            .ToList();
+    public List<BlogAuthor> GetAll(int offset = 0, int limit = 100)
+    {
+        lock (_lock)
+        {
+            return _authors.Values
+                .OrderBy(a => a.FullName)
+                .Skip(offset)
+                .Take(limit)
+                .ToList();
+        }
+    }
 
     public BlogAuthor? Update(string id, BlogAuthor updatedAuthor)
+    {
+        lock (_lock)
+        {
+            return UpdateLocked(id, updatedAuthor);
+        }
+    }
+
+    private BlogAuthor? UpdateLocked(string id, BlogAuthor updatedAuthor)
     {
         if (!_authors.ContainsKey(id))
         {
@@ -40,65 +69,104 @@ internal class BlogAuthorRepository
         return updatedAuthor;
     }
 
-    public bool Delete(string id) =>
-        _authors.Remove(id);
+    public bool Delete(string id)
+    {
+        lock (_lock)
+        {
+            return _authors.Remove(id);
+        }
+    }
 
-    public List<BlogAuthor> BatchCreate(List<BlogAuthor> authors) =>
-        authors.Select(Create).ToList();
+    public List<BlogAuthor> BatchCreate(List<BlogAuthor> authors)
+    {
+        lock (_lock)
+        {
+            return authors.Select(CreateLocked).ToList();
+        }
+    }
 
-    public List<BlogAuthor> BatchRead(List<string> ids) =>
-        ids.Select(id => _authors.GetValueOrDefault(id))
-            .Where(a => a != null)
-            .Cast<BlogAuthor>()
-            .ToList();
+    public List<BlogAuthor> BatchRead(List<string> ids)
+    {
+        lock (_lock)
+        {
+            return ids.Select(id => _authors.GetValueOrDefault(id))
+                .Where(a => a != null)
+                .Cast<BlogAuthor>()
+                .ToList();
+        }
+    }
 
     public List<BlogAuthor> BatchUpdate(List<BlogAuthor> authors)
     {
-        var results = new List<BlogAuthor>();
-        foreach (var author in authors)
+        lock (_lock)
         {
-            if (author.Id != null)
+            var results = new List<BlogAuthor>();
+            foreach (var author in authors)
             {
-                var updated = Update(author.Id, author);
-                if (updated != null)
+                if (author.Id != null)
                 {
-                    results.Add(updated);
+                    var updated = UpdateLocked(author.Id, author);
+                    if (updated != null)
+                    {
+                        results.Add(updated);
+                    }
                 }
             }
+            return results;
         }
-        return results;
     }
 
-    public int BatchDelete(List<string> ids) => ids.Count(Delete);
+    public int BatchDelete(List<string> ids)
+    {
+        lock (_lock)
+        {
+            return ids.Count(_authors.Remove);
+        }
+    }
 
     public void AttachToLanguageGroup(string authorId, string languageGroupId)
     {
-        if (!_languageGroups.TryGetValue(languageGroupId, out var group))
+        lock (_lock)
         {
-            group = [];
-            _languageGroups[languageGroupId] = group;
-        }
+            if (!_languageGroups.TryGetValue(languageGroupId, out var group))
+            {
+                group = [];
+                _languageGroups[languageGroupId] = group;
+            }
 
-        if (!group.Contains(authorId))
-        {
-            group.Add(authorId);
+            if (!group.Contains(authorId))
+            {
+                group.Add(authorId);
+            }
         }
     }
 
     public void DetachFromLanguageGroup(string authorId)
     {
-        foreach (var group in _languageGroups.Values)
+        lock (_lock)
         {
-            group.Remove(authorId);
+            foreach (var group in _languageGroups.Values)
+            {
+                group.Remove(authorId);
+            }
         }
     }
 
-    public int Count() => _authors.Count;
+    public int Count()
+    {
+        lock (_lock)
+        {
+            return _authors.Count;
+        }
+    }
 
     public void Clear()
     {
-        _authors.Clear();
-        _languageGroups.Clear();
-        _nextId = 1;
+        lock (_lock)
+        {
+            _authors.Clear();
+            _languageGroups.Clear();
+            _nextId = 1;
+        }
     }
 }

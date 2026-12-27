@@ -1,0 +1,237 @@
+@page "/settings"
+@page "/settings/objects/{ObjectTypeId}"
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+
+<PageTitle>Data Model &amp; Settings — HubSpot Simulator</PageTitle>
+
+<div class="hs-page-header">
+    <div class="hs-page-header-row">
+        <h1 class="hs-page-title">Data Model &amp; Portal Settings</h1>
+        <div class="hs-flex">
+            <button type="button" class="hs-btn" @onclick="() => _showNewSchema = true">+ Create Custom Object</button>
+            <button type="button" class="hs-btn hs-btn-primary" @onclick="() => _showNewProp = true">+ Create Property</button>
+        </div>
+    </div>
+    <div class="hs-tabs">
+        @foreach (var ot in State.Metadata.ObjectTypes.Where(o => o.ObjectTypeId is "0-1" or "0-2" or "0-3" or "0-5" || o.IsCustom))
+        {
+            <button type="button" class="hs-tab @(_selectedTypeId == ot.ObjectTypeId ? "active" : "")"
+                    @onclick="() => _selectedTypeId = ot.ObjectTypeId">
+                @ot.PluralLabel (@ot.ObjectTypeId)
+            </button>
+        }
+    </div>
+</div>
+
+<div class="hs-table-wrap">
+    @if (SelectedMeta is not null)
+    {
+        <div class="hs-card">
+            <div class="hs-card-header">
+                <span>Properties for @SelectedMeta.PluralLabel (@SelectedMeta.Properties.Count)</span>
+                <span class="hs-mono hs-muted">Primary: @SelectedMeta.PrimaryDisplayProperty</span>
+            </div>
+            <table class="hs-table">
+                <thead>
+                    <tr>
+                        <th>Label</th>
+                        <th>Internal Name</th>
+                        <th>Type / FieldType</th>
+                        <th>Group</th>
+                        <th>Formula / Options</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in SelectedMeta.Properties.OrderBy(x => x.Label))
+                    {
+                        <tr>
+                            <td style="font-weight: 600;">
+                                @p.Label
+                                @if (p.Calculated) { <span class="hs-tag hs-tag-calypso">CALC</span> }
+                            </td>
+                            <td class="hs-mono">@p.Name</td>
+                            <td class="hs-mono">@p.Type / @p.FieldType</td>
+                            <td>@p.GroupName</td>
+                            <td class="hs-mono" style="font-size: 11px;">
+                                @(p.CalculationFormula ?? (p.Options.Count > 0 ? string.Join(", ", p.Options.Select(o => o.Value).Take(5)) : "—"))
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (SelectedMeta.Pipelines.Count > 0)
+        {
+            <div class="hs-card">
+                <div class="hs-card-header">Pipelines (@SelectedMeta.Pipelines.Count)</div>
+                @foreach (var pipe in SelectedMeta.Pipelines)
+                {
+                    <div style="margin-bottom: 10px;">
+                        <div style="font-weight: 700; margin-bottom: 6px;">@pipe.Label <span class="hs-mono hs-muted">(@pipe.Id)</span></div>
+                        <div class="hs-flex" style="flex-wrap: wrap;">
+                            @foreach (var stage in pipe.Stages.OrderBy(s => s.DisplayOrder))
+                            {
+                                <span class="hs-tag hs-tag-calypso">@stage.Label (@stage.Id)</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@if (_showNewProp && SelectedMeta is not null)
+{
+    <div class="hs-backdrop center" @onclick="() => _showNewProp = false">
+        <div class="hs-modal" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>Create Property on @SelectedMeta.PluralLabel</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _showNewProp = false">✕</button>
+            </div>
+            <div class="hs-modal-body">
+                <div class="hs-grid-2">
+                    <div class="hs-field"><label class="hs-label">Internal Name</label><input class="hs-input" @bind="_propName" placeholder="annual_value" /></div>
+                    <div class="hs-field"><label class="hs-label">Label</label><input class="hs-input" @bind="_propLabel" placeholder="Annual Value" /></div>
+                </div>
+                <div class="hs-grid-2">
+                    <div class="hs-field">
+                        <label class="hs-label">Type</label>
+                        <select class="hs-select" @bind="_propType">
+                            <option value="string">string</option>
+                            <option value="number">number</option>
+                            <option value="bool">bool</option>
+                            <option value="date">date</option>
+                            <option value="enumeration">enumeration</option>
+                        </select>
+                    </div>
+                    <div class="hs-field">
+                        <label class="hs-label">Field Type</label>
+                        <select class="hs-select" @bind="_propFieldType">
+                            <option value="text">text</option>
+                            <option value="number">number</option>
+                            <option value="calculation_equation">calculation_equation</option>
+                            <option value="select">select</option>
+                            <option value="booleancheckbox">booleancheckbox</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="hs-field">
+                    <label class="hs-label">Calculation Formula (optional — e.g. amount * 0.2)</label>
+                    <input class="hs-input hs-mono" @bind="_propFormula" placeholder="IF(amount > 10000, 'Enterprise', 'SMB')" />
+                </div>
+            </div>
+            <div class="hs-modal-footer">
+                <button type="button" class="hs-btn" @onclick="() => _showNewProp = false">Cancel</button>
+                <button type="button" class="hs-btn hs-btn-primary" @onclick="CreatePropertyAsync">Create Property</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_showNewSchema)
+{
+    <div class="hs-backdrop center" @onclick="() => _showNewSchema = false">
+        <div class="hs-modal" @onclick:stopPropagation="true">
+            <div class="hs-modal-header">
+                <span>Create Custom Object Schema</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => _showNewSchema = false">✕</button>
+            </div>
+            <div class="hs-modal-body">
+                <div class="hs-field"><label class="hs-label">Internal Name</label><input class="hs-input" @bind="_schemaName" placeholder="subscriptions" /></div>
+                <div class="hs-grid-2">
+                    <div class="hs-field"><label class="hs-label">Singular Label</label><input class="hs-input" @bind="_schemaSingular" placeholder="Subscription" /></div>
+                    <div class="hs-field"><label class="hs-label">Plural Label</label><input class="hs-input" @bind="_schemaPlural" placeholder="Subscriptions" /></div>
+                </div>
+                <div class="hs-field"><label class="hs-label">Primary Display Property</label><input class="hs-input" @bind="_schemaPrimaryProp" placeholder="plan_name" /></div>
+            </div>
+            <div class="hs-modal-footer">
+                <button type="button" class="hs-btn" @onclick="() => _showNewSchema = false">Cancel</button>
+                <button type="button" class="hs-btn hs-btn-primary" @onclick="CreateSchemaAsync">Create Custom Object</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? ObjectTypeId { get; set; }
+
+    private string _selectedTypeId = "0-1";
+    private bool _showNewProp;
+    private string _propName = string.Empty;
+    private string _propLabel = string.Empty;
+    private string _propType = "string";
+    private string _propFieldType = "text";
+    private string _propFormula = string.Empty;
+
+    private bool _showNewSchema;
+    private string _schemaName = string.Empty;
+    private string _schemaSingular = string.Empty;
+    private string _schemaPlural = string.Empty;
+    private string _schemaPrimaryProp = "name";
+
+    private ObjectTypeMeta? SelectedMeta => State.GetObjectType(_selectedTypeId);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await State.EnsureInitializedAsync();
+        if (!string.IsNullOrWhiteSpace(ObjectTypeId)) _selectedTypeId = ObjectTypeId;
+    }
+
+    private async Task CreatePropertyAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_propName)) return;
+        var isCalc = !string.IsNullOrWhiteSpace(_propFormula);
+        var (ok, err) = await Api.CreatePropertyAsync(_selectedTypeId, new
+        {
+            name = _propName.Trim(),
+            label = string.IsNullOrWhiteSpace(_propLabel) ? _propName.Trim() : _propLabel.Trim(),
+            type = _propType,
+            fieldType = isCalc ? "calculation_equation" : _propFieldType,
+            groupName = "custom_properties",
+            calculated = isCalc,
+            calculationFormula = isCalc ? _propFormula.Trim() : null
+        });
+        if (ok)
+        {
+            _showNewProp = false;
+            _propName = _propLabel = _propFormula = string.Empty;
+            await State.RefreshMetadataAsync();
+            State.ShowToast("Property created", "success");
+        }
+        else
+        {
+            State.ShowToast(err ?? "Failed to create property", "danger");
+        }
+    }
+
+    private async Task CreateSchemaAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_schemaName)) return;
+        var (ok, err) = await Api.CreateCustomSchemaAsync(new
+        {
+            name = _schemaName.Trim().ToLowerInvariant(),
+            labels = new { singular = _schemaSingular.Trim(), plural = _schemaPlural.Trim() },
+            primaryDisplayProperty = _schemaPrimaryProp.Trim(),
+            requiredProperties = new[] { _schemaPrimaryProp.Trim() },
+            searchableProperties = new[] { _schemaPrimaryProp.Trim() },
+            properties = new[]
+            {
+                new { name = _schemaPrimaryProp.Trim(), label = _schemaPrimaryProp.Trim(), type = "string", fieldType = "text" }
+            }
+        });
+        if (ok)
+        {
+            _showNewSchema = false;
+            _schemaName = _schemaSingular = _schemaPlural = string.Empty;
+            await State.RefreshMetadataAsync();
+            State.ShowToast("Custom object schema created", "success");
+        }
+        else
+        {
+            State.ShowToast(err ?? "Failed to create custom object", "danger");
+        }
+    }
+}

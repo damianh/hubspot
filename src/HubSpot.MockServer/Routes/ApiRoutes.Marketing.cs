@@ -1,4 +1,7 @@
+using System.Text.Json;
 using DamianH.HubSpot.KiotaClient.Marketing.TransactionalSingleSend.V3.Models;
+using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Events;
 using V202603Models = DamianH.HubSpot.KiotaClient.Marketing.Singlesend.V202603.Models;
 using DamianH.HubSpot.MockServer.Repositories.Campaign;
 using DamianH.HubSpot.MockServer.Repositories.MarketingEmail;
@@ -83,10 +86,33 @@ internal static partial class ApiRoutes
         }
 
         private static IResult SendSingleEmail(
+            HttpContext httpContext,
             TransactionalEmailRepository repository,
+            SimulatorOutbox outbox,
+            DomainEventBus eventBus,
             PublicSingleSendRequestEgg request)
         {
             var status = repository.SendEmail(request);
+            var ev = eventBus.Publish(
+                "email.sent",
+                ChangeAttribution.FromHttpContext(httpContext),
+                data: new Dictionary<string, string?>
+                {
+                    ["kind"] = "transactional",
+                    ["emailId"] = request.EmailId?.ToString(),
+                    ["to"] = request.Message?.To,
+                    ["from"] = request.Message?.From,
+                    ["statusId"] = status.StatusId
+                });
+            outbox.RecordEmail(
+                "transactional",
+                request.EmailId?.ToString(),
+                request.Message?.To,
+                request.Message?.From,
+                null,
+                status.StatusId,
+                JsonSerializer.SerializeToElement(request),
+                ev.CorrelationId);
             return Results.Ok(status);
         }
 
@@ -315,14 +341,39 @@ internal static partial class ApiRoutes
             return Results.NoContent();
         }
 
-        private static IResult SendSingleEmailV202603(V202603Models.PublicSingleSendRequestEgg request)
+        private static IResult SendSingleEmailV202603(
+            HttpContext httpContext,
+            SimulatorOutbox outbox,
+            DomainEventBus eventBus,
+            TimeProvider timeProvider,
+            V202603Models.PublicSingleSendRequestEgg request)
         {
             var statusView = new V202603Models.EmailSendStatusView
             {
                 StatusId = Guid.NewGuid().ToString(),
                 Status = V202603Models.EmailSendStatusView_status.PENDING,
-                RequestedAt = DateTimeOffset.UtcNow,
+                RequestedAt = timeProvider.GetUtcNow(),
             };
+            var ev = eventBus.Publish(
+                "email.sent",
+                ChangeAttribution.FromHttpContext(httpContext),
+                data: new Dictionary<string, string?>
+                {
+                    ["kind"] = "single-send-2026-03",
+                    ["emailId"] = request.EmailId?.ToString(),
+                    ["to"] = request.Message?.To,
+                    ["from"] = request.Message?.From,
+                    ["statusId"] = statusView.StatusId
+                });
+            outbox.RecordEmail(
+                "single-send-2026-03",
+                request.EmailId?.ToString(),
+                request.Message?.To,
+                request.Message?.From,
+                null,
+                statusView.StatusId,
+                JsonSerializer.SerializeToElement(request),
+                ev.CorrelationId);
             return Results.Ok(statusView);
         }
     }

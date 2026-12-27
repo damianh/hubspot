@@ -1,0 +1,27 @@
+@implements IDisposable
+@inject SimulatorState State
+
+<div class="hs-toasts" aria-live="polite" aria-relevant="additions text">
+    @foreach (var toast in State.Toasts)
+    {
+        var isAlert = toast.Type is "danger" or "warning";
+        <div class="hs-toast @toast.Type" role="@(isAlert ? "alert" : "status")" aria-atomic="true">
+            <div>
+                @if (!string.IsNullOrWhiteSpace(toast.Title))
+                {
+                    <div style="font-weight: 700; margin-bottom: 2px;">@toast.Title</div>
+                }
+                <div>@toast.Message</div>
+            </div>
+            <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" aria-label="Dismiss notification" @onclick="() => State.DismissToast(toast.Id)">✕</button>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => State.OnChanged += HandleStateChanged;
+
+    private void HandleStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChanged -= HandleStateChanged;
+}

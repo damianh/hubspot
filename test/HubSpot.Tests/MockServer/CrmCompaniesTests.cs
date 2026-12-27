@@ -115,7 +115,7 @@ public class CrmCompaniesTests : IAsyncLifetime
     {
         var request = CreateV3CompanyRequest();
         var createdCompany = (await _v3Client.Crm.V3.Objects.Companies.PostAsync(request))!;
-        var newPropertyName = "NewProperty";
+        var newPropertyName = "city";
         var updatedCompany = await _v3Client.Crm.V3.Objects.Companies[createdCompany.Id].PatchAsync(
             new SimplePublicObjectInput
             {

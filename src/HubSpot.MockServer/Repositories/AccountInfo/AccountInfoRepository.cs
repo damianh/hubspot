@@ -2,6 +2,7 @@ namespace DamianH.HubSpot.MockServer.Repositories.AccountInfo;
 
 internal class AccountInfoRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
     private AccountDetail _accountDetail;
     private readonly List<ApiUsageData> _apiUsageData = [];
@@ -53,66 +54,94 @@ internal class AccountInfoRepository
         AddAuditLog("SECURITY", "PASSWORD_CHANGED", "user@example.com");
     }
 
-    public AccountDetail GetAccountDetails() => _accountDetail;
+    public AccountDetail GetAccountDetails()
+    {
+        lock (_lock)
+        {
+            return _accountDetail;
+        }
+    }
 
     public void UpdateAccountDetails(AccountDetail details)
-        => _accountDetail = details;
+    {
+        lock (_lock)
+        {
+            _accountDetail = details;
+        }
+    }
 
-    public List<ApiUsageData> GetDailyApiUsage(int days = 30) =>
-        _apiUsageData
-            .OrderByDescending(d => d.Date)
-            .Take(days)
-            .ToList();
+    public List<ApiUsageData> GetDailyApiUsage(int days = 30)
+    {
+        lock (_lock)
+        {
+            return _apiUsageData
+                .OrderByDescending(d => d.Date)
+                .Take(days)
+                .ToList();
+        }
+    }
 
-    public List<ApiUsageData> GetPrivateAppsDailyUsage(int days = 30) =>
-        _apiUsageData
-            .OrderByDescending(d => d.Date)
-            .Take(days)
-            .Select(d => new ApiUsageData
-            {
-                Date = d.Date,
-                TotalUsage = d.UsageBySource.GetValueOrDefault("PRIVATE_APPS", 0),
-                ApiCallUsage = d.UsageBySource.GetValueOrDefault("PRIVATE_APPS", 0),
-                UsageBySource = new Dictionary<string, int>
+    public List<ApiUsageData> GetPrivateAppsDailyUsage(int days = 30)
+    {
+        lock (_lock)
+        {
+            return _apiUsageData
+                .OrderByDescending(d => d.Date)
+                .Take(days)
+                .Select(d => new ApiUsageData
                 {
-                    ["PRIVATE_APPS"] = d.UsageBySource.GetValueOrDefault("PRIVATE_APPS", 0)
-                }
-            })
-            .ToList();
+                    Date = d.Date,
+                    TotalUsage = d.UsageBySource.GetValueOrDefault("PRIVATE_APPS", 0),
+                    ApiCallUsage = d.UsageBySource.GetValueOrDefault("PRIVATE_APPS", 0),
+                    UsageBySource = new Dictionary<string, int>
+                    {
+                        ["PRIVATE_APPS"] = d.UsageBySource.GetValueOrDefault("PRIVATE_APPS", 0)
+                    }
+                })
+                .ToList();
+        }
+    }
 
     public List<AuditLogEntry> GetAuditLogs(string eventType, int limit = 100, string? after = null)
     {
-        var query = _auditLogs.Where(log => log.EventType == eventType);
-
-        if (!string.IsNullOrEmpty(after))
+        lock (_lock)
         {
-            query = query.Where(log => string.Compare(log.Id, after) > 0);
-        }
+            var query = _auditLogs.Where(log => log.EventType == eventType);
 
-        return query
-            .OrderByDescending(log => log.Timestamp)
-            .Take(limit)
-            .ToList();
+            if (!string.IsNullOrEmpty(after))
+            {
+                query = query.Where(log => string.Compare(log.Id, after) > 0);
+            }
+
+            return query
+                .OrderByDescending(log => log.Timestamp)
+                .Take(limit)
+                .ToList();
+        }
     }
 
     public void AddAuditLog(string eventType, string action, string userEmail)
     {
-        var log = new AuditLogEntry
+        lock (_lock)
         {
-            Id = _auditLogIdCounter++.ToString(),
-            EventType = eventType,
-            Timestamp = _timeProvider.GetUtcNow(),
-            UserId = Guid.NewGuid().ToString(),
-            UserEmail = userEmail,
-            IpAddress = "192.168.1.1",
-            Action = action,
-            Details = new Dictionary<string, object>
+            var now = _timeProvider.GetUtcNow();
+            var log = new AuditLogEntry
             {
-                ["timestamp"] = _timeProvider.GetUtcNow().ToString("O"),
-                ["action"] = action
-            }
-        };
+                Id = (_auditLogIdCounter++).ToString(),
+                EventType = eventType,
+                Timestamp = now,
+                UserId = Guid.NewGuid().ToString(),
+                UserEmail = userEmail,
+                IpAddress = "192.168.1.1",
+                Action = action,
+                Details = new Dictionary<string, object>
+                {
+                    ["timestamp"] = now.ToString("O"),
+                    ["action"] = action
+                }
+            };
 
-        _auditLogs.Add(log);
+            _auditLogs.Add(log);
+        }
     }
 }

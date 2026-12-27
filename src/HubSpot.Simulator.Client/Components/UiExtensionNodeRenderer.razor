@@ -1,0 +1,304 @@
+@using System.Text.Json
+
+@if (Node.ValueKind != JsonValueKind.Object) { return; }
+
+@{
+    var type = GetString(Node, "type") ?? string.Empty;
+    var props = Node.TryGetProperty("props", out var pEl) && pEl.ValueKind == JsonValueKind.Object ? pEl : default;
+    var events = Node.TryGetProperty("events", out var eEl) && eEl.ValueKind == JsonValueKind.Object ? eEl : default;
+    var children = Node.TryGetProperty("children", out var cEl) && cEl.ValueKind == JsonValueKind.Array ? cEl.EnumerateArray().ToList() : [];
+}
+
+@if (type == "#text")
+{
+    @(GetString(Node, "text"))
+}
+else if (type == "Fragment")
+{
+    @foreach (var child in children)
+    {
+        <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+    }
+}
+else if (IsBlockedCrmSidebarComponent(type))
+{
+    <div class="hs-tag hs-tag-warning" title="HubSpot restricts CRM data components in crm.record.sidebar">
+        ⚠ @type is not supported in crm.record.sidebar
+    </div>
+}
+else
+{
+    @switch (type)
+    {
+        case "Tile":
+            <div class="hs-card" style="margin-bottom: 10px;">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </div>
+            break;
+
+        case "Flex":
+        case "Inline":
+            var dir = type == "Inline" ? "row" : MapDirection(GetString(props, "direction"));
+            var gap = MapGap(GetString(props, "gap"));
+            var justify = MapJustify(GetString(props, "justify"));
+            var align = MapAlign(GetString(props, "align"));
+            <div style="display: flex; flex-direction: @dir; gap: @gap; justify-content: @justify; align-items: @align; flex-wrap: wrap;">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </div>
+            break;
+
+        case "Box":
+            <div style="padding: 6px;">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </div>
+            break;
+
+        case "Divider":
+            <hr style="border: 0; border-top: 1px solid var(--hs-border); margin: 8px 0; width: 100%;" />
+            break;
+
+        case "Heading":
+            <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--hs-obsidian);">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </h3>
+            break;
+
+        case "Text":
+            <p style="margin: 0; font-size: 13px; color: var(--hs-obsidian);">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </p>
+            break;
+
+        case "Link":
+            var href = GetString(props, "href") ?? "#";
+            <a href="@href" target="_blank" rel="noopener noreferrer">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </a>
+            break;
+
+        case "Tag":
+        case "StatusTag":
+            var tagVariant = GetString(props, "variant") switch
+            {
+                "success" => "hs-tag-success",
+                "warning" => "hs-tag-warning",
+                "error" or "danger" => "hs-tag-danger",
+                "info" => "hs-tag-calypso",
+                _ => "hs-tag-calypso"
+            };
+            <span class="hs-tag @tagVariant">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </span>
+            break;
+
+        case "Alert":
+            var alertTitle = GetString(props, "title");
+            var alertBorder = GetString(props, "variant") switch
+            {
+                "success" => "var(--hs-success)",
+                "warning" => "var(--hs-warning)",
+                "error" or "danger" => "var(--hs-danger)",
+                _ => "var(--hs-calypso)"
+            };
+            <div style="border: 1px solid @alertBorder; background: var(--hs-surface-subtle); border-radius: var(--hs-radius); padding: 10px 12px; width: 100%;">
+                @if (!string.IsNullOrEmpty(alertTitle))
+                {
+                    <div style="font-weight: 700; margin-bottom: 4px;">@alertTitle</div>
+                }
+                <div style="font-size: 12px;">
+                    @foreach (var child in children)
+                    {
+                        <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                    }
+                </div>
+            </div>
+            break;
+
+        case "Button":
+        case "LoadingButton":
+            var btnVariant = GetString(props, "variant") switch
+            {
+                "primary" => "hs-btn-primary",
+                "destructive" => "hs-btn-danger",
+                "transparent" => "hs-btn-ghost",
+                _ => ""
+            };
+            var btnSize = GetString(props, "size") is "xs" or "sm" ? "hs-btn-sm" : "";
+            var btnDisabled = GetBool(props, "disabled");
+            var clickId = GetString(events, "onClick");
+            <button type="button" class="hs-btn @btnVariant @btnSize" disabled="@btnDisabled" @onclick="() => InvokeAsync(clickId, null)">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </button>
+            break;
+
+        case "Input":
+            var inputLabel = GetString(props, "label");
+            var inputVal = GetString(props, "value") ?? string.Empty;
+            var changeId = GetString(events, "onChange") ?? GetString(events, "onInput");
+            <div class="hs-field" style="width: 100%;">
+                @if (!string.IsNullOrEmpty(inputLabel)) { <label class="hs-label">@inputLabel</label> }
+                <input class="hs-input" value="@inputVal" @onchange="e => InvokeAsync(changeId, e.Value?.ToString())" />
+            </div>
+            break;
+
+        case "Statistics":
+            <div class="hs-grid-3" style="width: 100%;">
+                @if (props.ValueKind == JsonValueKind.Object && props.TryGetProperty("items", out var statItems) && statItems.ValueKind == JsonValueKind.Array)
+                {
+                    @foreach (var item in statItems.EnumerateArray())
+                    {
+                        <div style="background: var(--hs-surface-subtle); border: 1px solid var(--hs-border); border-radius: var(--hs-radius); padding: 10px 12px;">
+                            <div class="hs-muted" style="font-size: 11px; font-weight: 600;">@(GetString(item, "label"))</div>
+                            <div style="font-size: 18px; font-weight: 700; color: var(--hs-obsidian); margin: 2px 0;">@(GetString(item, "number"))</div>
+                            <div class="hs-muted" style="font-size: 11px;">@(GetString(item, "description"))</div>
+                        </div>
+                    }
+                }
+            </div>
+            break;
+
+        case "DescriptionList":
+            <div style="width: 100%;">
+                @if (props.ValueKind == JsonValueKind.Object && props.TryGetProperty("items", out var descItems) && descItems.ValueKind == JsonValueKind.Array)
+                {
+                    @foreach (var item in descItems.EnumerateArray())
+                    {
+                        <div class="hs-flex-between" style="padding: 4px 0; border-bottom: 1px solid var(--hs-surface-subtle); font-size: 12px;">
+                            <span class="hs-muted">@(GetString(item, "label"))</span>
+                            <span class="hs-mono">@(GetString(item, "value"))</span>
+                        </div>
+                    }
+                }
+            </div>
+            break;
+
+        case "ProgressBar":
+            var val = props.ValueKind == JsonValueKind.Object && props.TryGetProperty("value", out var vEl) && vEl.TryGetDouble(out var dVal) ? Math.Clamp(dVal, 0, 100) : 0;
+            <div style="width: 100%; background: var(--hs-surface-subtle); border-radius: 999px; height: 8px; overflow: hidden;">
+                <div style="width: @(val)%; background: var(--hs-calypso); height: 100%;"></div>
+            </div>
+            break;
+
+        case "CrmPropertyList":
+        case "CrmDataHighlight":
+            <div style="width: 100%; border: 1px solid var(--hs-border); border-radius: var(--hs-radius); padding: 10px 12px; background: var(--hs-surface);">
+                <div class="hs-muted" style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Record Properties</div>
+                <div class="hs-grid-2">
+                    @if (props.ValueKind == JsonValueKind.Object && props.TryGetProperty("properties", out var propNames) && propNames.ValueKind == JsonValueKind.Array)
+                    {
+                        @foreach (var pn in propNames.EnumerateArray())
+                        {
+                            var name = pn.GetString() ?? string.Empty;
+                            <div>
+                                <div class="hs-muted" style="font-size: 11px;">@name</div>
+                                <div style="font-weight: 600;">@(Properties?.GetValueOrDefault(name) ?? "—")</div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+            break;
+
+        case "EmptyState":
+            <div class="hs-empty-state" style="padding: 18px;">
+                @(GetString(props, "title") ?? "Empty")
+            </div>
+            break;
+
+        case "LoadingSpinner":
+            <span class="hs-muted">Loading...</span>
+            break;
+
+        default:
+            <div data-ext-component="@type">
+                @foreach (var child in children)
+                {
+                    <UiExtensionNodeRenderer Node="child" Location="@Location" Properties="Properties" OnInvokeEvent="OnInvokeEvent" />
+                }
+            </div>
+            break;
+    }
+}
+
+@code {
+    [Parameter] public JsonElement Node { get; set; }
+    [Parameter] public string Location { get; set; } = string.Empty;
+    [Parameter] public Dictionary<string, string?>? Properties { get; set; }
+    [Parameter] public EventCallback<(string HandlerId, string? Payload)> OnInvokeEvent { get; set; }
+
+    private bool IsBlockedCrmSidebarComponent(string type) =>
+        string.Equals(Location, "crm.record.sidebar", StringComparison.OrdinalIgnoreCase) &&
+        type.StartsWith("Crm", StringComparison.OrdinalIgnoreCase);
+
+    private Task InvokeAsync(string? handlerId, string? payload) =>
+        string.IsNullOrEmpty(handlerId)
+            ? Task.CompletedTask
+            : OnInvokeEvent.InvokeAsync((handlerId, payload));
+
+    private static string? GetString(JsonElement el, string prop) =>
+        el.ValueKind == JsonValueKind.Object && el.TryGetProperty(prop, out var v) && v.ValueKind == JsonValueKind.String
+            ? v.GetString()
+            : null;
+
+    private static bool GetBool(JsonElement el, string prop) =>
+        el.ValueKind == JsonValueKind.Object &&
+        el.TryGetProperty(prop, out var v) &&
+        v.ValueKind == JsonValueKind.True;
+
+    private static string MapDirection(string? direction) => direction switch
+    {
+        "column" => "column",
+        "row-reverse" => "row-reverse",
+        "column-reverse" => "column-reverse",
+        _ => "row"
+    };
+
+    private static string MapGap(string? gap) => gap switch
+    {
+        "xs" => "4px",
+        "sm" => "8px",
+        "md" => "14px",
+        "lg" => "20px",
+        _ => "8px"
+    };
+
+    private static string MapJustify(string? justify) => justify switch
+    {
+        "between" => "space-between",
+        "center" => "center",
+        "end" => "flex-end",
+        _ => "flex-start"
+    };
+
+    private static string MapAlign(string? align) => align switch
+    {
+        "center" => "center",
+        "end" => "flex-end",
+        "stretch" => "stretch",
+        _ => "flex-start"
+    };
+}

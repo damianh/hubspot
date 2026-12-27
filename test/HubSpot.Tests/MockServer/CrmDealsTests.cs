@@ -33,9 +33,9 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "test@example.com" },
-                    { "firstname", "John" },
-                    { "lastname", "Doe" }
+                    { "dealname", "Acme Enterprise" },
+                    { "amount", "50000" },
+                    { "dealstage", "appointmentscheduled" }
                 }
             }
         };
@@ -46,9 +46,9 @@ public class CrmDealsTests : IAsyncLifetime
         deal.ShouldNotBeNull();
         deal.Id.ShouldNotBeNullOrEmpty();
         deal.Properties.ShouldNotBeNull();
-        deal.Properties.AdditionalData.ShouldContainKeyAndValue("email", "test@example.com");
-        deal.Properties.AdditionalData.ShouldContainKeyAndValue("firstname", "John");
-        deal.Properties.AdditionalData.ShouldContainKeyAndValue("lastname", "Doe");
+        deal.Properties.AdditionalData.ShouldContainKeyAndValue("dealname", "Acme Enterprise");
+        deal.Properties.AdditionalData.ShouldContainKeyAndValue("amount", "50000");
+        deal.Properties.AdditionalData.ShouldContainKeyAndValue("dealstage", "appointmentscheduled");
         deal.CreatedAt.ShouldNotBeNull();
         deal.UpdatedAt.ShouldNotBeNull();
     }
@@ -62,8 +62,8 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "jane@example.com" },
-                    { "firstname", "Jane" }
+                    { "dealname", "Jane Deal" },
+                    { "amount", "12000" }
                 }
             }
         };
@@ -88,9 +88,9 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "bob@example.com" },
-                    { "firstname", "Bob" },
-                    { "lastname", "Smith" }
+                    { "dealname", "Bob Deal" },
+                    { "amount", "15000" },
+                    { "description", "Annual renewal" }
                 }
             }
         };
@@ -100,16 +100,16 @@ public class CrmDealsTests : IAsyncLifetime
 
         var retrieved = await _client.Crm.V3.Objects.ZeroThree[DealId].GetAsync(config =>
         {
-            config.QueryParameters.Properties = ["email", "firstname"];
+            config.QueryParameters.Properties = ["dealname", "amount"];
         });
 
         retrieved.ShouldNotBeNull();
         retrieved.Id.ShouldBe(DealId);
         retrieved.Properties.ShouldNotBeNull();
         retrieved.Properties.AdditionalData.Count.ShouldBe(2);
-        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("email", "bob@example.com");
-        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("firstname", "Bob");
-        retrieved.Properties.AdditionalData.ContainsKey("lastname").ShouldBeFalse();
+        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("dealname", "Bob Deal");
+        retrieved.Properties.AdditionalData.ShouldContainKeyAndValue("amount", "15000");
+        retrieved.Properties.AdditionalData.ContainsKey("description").ShouldBeFalse();
     }
 
     [Fact]
@@ -121,8 +121,8 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "alice@example.com" },
-                    { "firstname", "Alice" }
+                    { "dealname", "Alice Deal" },
+                    { "amount", "20000" }
                 }
             }
         };
@@ -136,7 +136,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "firstname", "Alicia" }
+                    { "amount", "25000" }
                 }
             }
         };
@@ -146,8 +146,8 @@ public class CrmDealsTests : IAsyncLifetime
         updated.ShouldNotBeNull();
         updated.Id.ShouldBe(DealId);
         updated.Properties.ShouldNotBeNull();
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("firstname", "Alicia");
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("email", "alice@example.com");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("amount", "25000");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("dealname", "Alice Deal");
         updated.UpdatedAt.ShouldNotBe(updated.CreatedAt);
     }
 
@@ -160,7 +160,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "charlie@example.com" }
+                    { "dealname", "Charlie Deal" }
                 }
             }
         };
@@ -174,7 +174,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "phone", "555-1234" }
+                    { "description", "Strategic account" }
                 }
             }
         };
@@ -184,8 +184,8 @@ public class CrmDealsTests : IAsyncLifetime
         updated.ShouldNotBeNull();
         updated.Id.ShouldBe(dealId);
         updated.Properties.ShouldNotBeNull();
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("email", "charlie@example.com");
-        updated.Properties.AdditionalData.ShouldContainKeyAndValue("phone", "555-1234");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("dealname", "Charlie Deal");
+        updated.Properties.AdditionalData.ShouldContainKeyAndValue("description", "Strategic account");
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "deal1@example.com" }
+                    { "dealname", "Deal One" }
                 }
             }
         };
@@ -207,7 +207,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "deal2@example.com" }
+                    { "dealname", "Deal Two" }
                 }
             }
         };
@@ -217,14 +217,14 @@ public class CrmDealsTests : IAsyncLifetime
 
         var list = await _client.Crm.V3.Objects.ZeroThree.GetAsync(config =>
         {
-            config.QueryParameters.Properties = ["email"];
+            config.QueryParameters.Properties = ["dealname"];
         });
 
         list.ShouldNotBeNull();
         list.Results.ShouldNotBeNull();
         list.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "deal1@example.com").ShouldBeTrue();
-        list.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "deal2@example.com").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["dealname"] as string == "Deal One").ShouldBeTrue();
+        list.Results.Any(c => c.Properties?.AdditionalData["dealname"] as string == "Deal Two").ShouldBeTrue();
     }
 
     [Fact]
@@ -238,7 +238,7 @@ public class CrmDealsTests : IAsyncLifetime
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
-                        { "email", $"Deal{i}@example.com" }
+                        { "dealname", $"Deal {i}" }
                     }
                 }
             };
@@ -276,7 +276,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "todelete@example.com" }
+                    { "dealname", "Deal To Archive" }
                 }
             }
         };
@@ -301,7 +301,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "archived1@example.com" }
+                    { "dealname", "Archived Deal 1" }
                 }
             }
         };
@@ -311,7 +311,7 @@ public class CrmDealsTests : IAsyncLifetime
             {
                 AdditionalData = new Dictionary<string, object>
                 {
-                    { "email", "archived2@example.com" }
+                    { "dealname", "Archived Deal 2" }
                 }
             }
         };
@@ -325,14 +325,14 @@ public class CrmDealsTests : IAsyncLifetime
         var archivedList = await _client.Crm.V3.Objects.ZeroThree.GetAsync(config =>
         {
             config.QueryParameters.Archived = true;
-            config.QueryParameters.Properties = ["email"];
+            config.QueryParameters.Properties = ["dealname"];
         });
 
         archivedList.ShouldNotBeNull();
         archivedList.Results.ShouldNotBeNull();
         archivedList.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
-        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived1@example.com").ShouldBeTrue();
-        archivedList.Results.Any(c => c.Properties?.AdditionalData["email"] as string == "archived2@example.com").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["dealname"] as string == "Archived Deal 1").ShouldBeTrue();
+        archivedList.Results.Any(c => c.Properties?.AdditionalData["dealname"] as string == "Archived Deal 2").ShouldBeTrue();
     }
 
     public ValueTask DisposeAsync() => _server.DisposeAsync();

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DamianH.HubSpot.Simulator.Aspire.Hosting</RootNamespace>
+    <AssemblyName>DamianH.HubSpot.Simulator.Aspire.Hosting</AssemblyName>
+    <PackageId>DamianH.HubSpot.Simulator.Aspire.Hosting</PackageId>
+    <Description>.NET Aspire hosting integration for the in-memory HubSpot Simulator (container and in-process modes)</Description>
+    <PackageTags>hubspot;aspire;simulator;mock;testing;crm</PackageTags>
+    <IsTrimmable>false</IsTrimmable>
+    <NoWarn>$(NoWarn);CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting" Version="17.0.2" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HubSpot.MockServer\HubSpot.MockServer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HubSpot.Tests" />
+  </ItemGroup>
+
+</Project>

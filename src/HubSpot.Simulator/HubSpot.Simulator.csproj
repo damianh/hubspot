@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DamianH.HubSpot.Simulator</RootNamespace>
+    <AssemblyName>HubSpot.Simulator</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTrimmable>false</IsTrimmable>
+    <DisableBuildCompression Condition="'$(Configuration)' == 'Debug'">true</DisableBuildCompression>
+    <PackageReadmeFile />
+    <PackageReadmePath />
+    <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
+    <ContainerRepository>damianh/hubspot-simulator</ContainerRepository>
+    <ContainerImageTag>latest</ContainerImageTag>
+    <NoWarn>$(NoWarn);CA1031;CA1062;CA1305;CA1307;CA1308;CA1515;CA1848;CA1849;CA2007;IL2026</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ContainerPort Include="8080" Type="tcp" />
+    <ContainerLabel Include="org.opencontainers.image.source" Value="https://github.com/damianh/hubspot" />
+    <ContainerLabel Include="org.opencontainers.image.description" Value="Purely in-memory HubSpot Simulator with Blazor WebAssembly UI" />
+    <ContainerLabel Include="org.opencontainers.image.licenses" Value="MIT" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HubSpot.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HubSpot.MockServer\HubSpot.MockServer.csproj" />
+    <ProjectReference Include="..\HubSpot.Simulator.Client\HubSpot.Simulator.Client.csproj" />
+  </ItemGroup>
+
+</Project>

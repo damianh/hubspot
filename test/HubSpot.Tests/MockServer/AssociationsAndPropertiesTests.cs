@@ -116,7 +116,7 @@ public class AssociationsAndPropertiesTests : IAsyncLifetime
                     to = new { id = "deal-123" },
                     types = new[]
                     {
-                        new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 3 }
+                        new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 4 }
                     }
                 }
             }
@@ -144,7 +144,7 @@ public class AssociationsAndPropertiesTests : IAsyncLifetime
                 {
                     from = new { id = fromObjectId },
                     to = new { id = toObjectId },
-                    types = new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 1 } }
+                    types = new[] { new { associationCategory = "USER_DEFINED", associationTypeId = 1001 } }
                 }
             }
         };

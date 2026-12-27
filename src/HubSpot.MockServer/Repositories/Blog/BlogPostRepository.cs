@@ -2,6 +2,7 @@ namespace DamianH.HubSpot.MockServer.Repositories.Blog;
 
 internal class BlogPostRepository
 {
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
     private readonly Dictionary<string, BlogPost> _posts = new();
     private readonly Dictionary<string, List<BlogPostRevision>> _revisions = new();
@@ -12,25 +13,54 @@ internal class BlogPostRepository
 
     public BlogPost Create(BlogPost post)
     {
-        post.Id = _nextId++.ToString();
-        post.Created = _timeProvider.GetUtcNow().UtcDateTime;
-        post.Updated = _timeProvider.GetUtcNow().UtcDateTime;
+        lock (_lock)
+        {
+            return CreateLocked(post);
+        }
+    }
+
+    private BlogPost CreateLocked(BlogPost post)
+    {
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        post.Id = (_nextId++).ToString();
+        post.Created = now;
+        post.Updated = now;
         _posts[post.Id] = post;
 
-        AddRevision(post.Id, post);
+        AddRevisionLocked(post.Id, post);
 
         return post;
     }
 
-    public BlogPost? GetById(string id) => _posts.GetValueOrDefault(id);
+    public BlogPost? GetById(string id)
+    {
+        lock (_lock)
+        {
+            return _posts.GetValueOrDefault(id);
+        }
+    }
 
-    public List<BlogPost> GetAll(int offset = 0, int limit = 100) => _posts.Values
-            .OrderByDescending(p => p.Created)
-            .Skip(offset)
-            .Take(limit)
-            .ToList();
+    public List<BlogPost> GetAll(int offset = 0, int limit = 100)
+    {
+        lock (_lock)
+        {
+            return _posts.Values
+                .OrderByDescending(p => p.Created)
+                .Skip(offset)
+                .Take(limit)
+                .ToList();
+        }
+    }
 
     public BlogPost? Update(string id, BlogPost updatedPost)
+    {
+        lock (_lock)
+        {
+            return UpdateLocked(id, updatedPost);
+        }
+    }
+
+    private BlogPost? UpdateLocked(string id, BlogPost updatedPost)
     {
         if (!_posts.ContainsKey(id))
         {
@@ -41,12 +71,20 @@ internal class BlogPostRepository
         updatedPost.Updated = _timeProvider.GetUtcNow().UtcDateTime;
         _posts[id] = updatedPost;
 
-        AddRevision(id, updatedPost);
+        AddRevisionLocked(id, updatedPost);
 
         return updatedPost;
     }
 
     public bool Delete(string id)
+    {
+        lock (_lock)
+        {
+            return DeleteLocked(id);
+        }
+    }
+
+    private bool DeleteLocked(string id)
     {
         var removed = _posts.Remove(id);
         if (removed)
@@ -56,33 +94,54 @@ internal class BlogPostRepository
         return removed;
     }
 
-    public List<BlogPost> BatchCreate(List<BlogPost> posts) => posts.Select(Create).ToList();
+    public List<BlogPost> BatchCreate(List<BlogPost> posts)
+    {
+        lock (_lock)
+        {
+            return posts.Select(CreateLocked).ToList();
+        }
+    }
 
-    public List<BlogPost> BatchRead(List<string> ids) => ids.Select(id => _posts.GetValueOrDefault(id))
-            .Where(p => p != null)
-            .Cast<BlogPost>()
-            .ToList();
+    public List<BlogPost> BatchRead(List<string> ids)
+    {
+        lock (_lock)
+        {
+            return ids.Select(id => _posts.GetValueOrDefault(id))
+                .Where(p => p != null)
+                .Cast<BlogPost>()
+                .ToList();
+        }
+    }
 
     public List<BlogPost> BatchUpdate(List<BlogPost> posts)
     {
-        var results = new List<BlogPost>();
-        foreach (var post in posts)
+        lock (_lock)
         {
-            if (post.Id != null)
+            var results = new List<BlogPost>();
+            foreach (var post in posts)
             {
-                var updated = Update(post.Id, post);
-                if (updated != null)
+                if (post.Id != null)
                 {
-                    results.Add(updated);
+                    var updated = UpdateLocked(post.Id, post);
+                    if (updated != null)
+                    {
+                        results.Add(updated);
+                    }
                 }
             }
+            return results;
         }
-        return results;
     }
 
-    public int BatchDelete(List<string> ids) => ids.Count(Delete);
+    public int BatchDelete(List<string> ids)
+    {
+        lock (_lock)
+        {
+            return ids.Count(DeleteLocked);
+        }
+    }
 
-    private void AddRevision(string postId, BlogPost post)
+    private void AddRevisionLocked(string postId, BlogPost post)
     {
         if (!_revisions.TryGetValue(postId, out var postRevisions))
         {
@@ -101,75 +160,109 @@ internal class BlogPostRepository
         postRevisions.Add(revision);
     }
 
-    public List<BlogPostRevision> GetRevisions(string postId) => _revisions.GetValueOrDefault(postId) ?? [];
+    public List<BlogPostRevision> GetRevisions(string postId)
+    {
+        lock (_lock)
+        {
+            return _revisions.TryGetValue(postId, out var revs) ? revs.ToList() : [];
+        }
+    }
 
-    public BlogPostRevision? GetRevisionById(string postId, string revisionId) => _revisions.GetValueOrDefault(postId)
-            ?.FirstOrDefault(r => r.Id == revisionId);
+    public BlogPostRevision? GetRevisionById(string postId, string revisionId)
+    {
+        lock (_lock)
+        {
+            return _revisions.GetValueOrDefault(postId)
+                ?.FirstOrDefault(r => r.Id == revisionId);
+        }
+    }
 
     public BlogPost? RestoreRevision(string postId, string revisionId)
     {
-        var revision = GetRevisionById(postId, revisionId);
-        if (revision?.Content == null)
+        lock (_lock)
         {
-            return null;
-        }
+            var revision = _revisions.GetValueOrDefault(postId)
+                ?.FirstOrDefault(r => r.Id == revisionId);
+            if (revision?.Content == null)
+            {
+                return null;
+            }
 
-        return Update(postId, revision.Content);
+            return UpdateLocked(postId, revision.Content);
+        }
     }
 
     public void AttachToLanguageGroup(string postId, string languageGroupId)
     {
-        if (!_languageGroups.TryGetValue(languageGroupId, out var group))
+        lock (_lock)
         {
-            group = [];
-            _languageGroups[languageGroupId] = group;
-        }
+            if (!_languageGroups.TryGetValue(languageGroupId, out var group))
+            {
+                group = [];
+                _languageGroups[languageGroupId] = group;
+            }
 
-        if (!group.Contains(postId))
-        {
-            group.Add(postId);
+            if (!group.Contains(postId))
+            {
+                group.Add(postId);
+            }
         }
     }
 
     public void DetachFromLanguageGroup(string postId)
     {
-        foreach (var group in _languageGroups.Values)
+        lock (_lock)
         {
-            group.Remove(postId);
+            foreach (var group in _languageGroups.Values)
+            {
+                group.Remove(postId);
+            }
         }
     }
 
     public List<BlogPost> GetLanguageVariants(string postId)
     {
-        var post = GetById(postId);
-        if (post?.Language == null)
+        lock (_lock)
         {
-            return [];
+            var post = _posts.GetValueOrDefault(postId);
+            if (post?.Language == null)
+            {
+                return [];
+            }
+
+            var groupId = _languageGroups
+                .FirstOrDefault(g => g.Value.Contains(postId))
+                .Key;
+
+            if (groupId == null)
+            {
+                return [post];
+            }
+
+            return _languageGroups[groupId]
+                .Select(id => _posts.GetValueOrDefault(id))
+                .Where(p => p != null)
+                .Cast<BlogPost>()
+                .ToList();
         }
-
-        var groupId = _languageGroups
-            .FirstOrDefault(g => g.Value.Contains(postId))
-            .Key;
-
-        if (groupId == null)
-        {
-            return [post];
-        }
-
-        return _languageGroups[groupId]
-            .Select(GetById)
-            .Where(p => p != null)
-            .Cast<BlogPost>()
-            .ToList();
     }
 
-    public int Count() => _posts.Count;
+    public int Count()
+    {
+        lock (_lock)
+        {
+            return _posts.Count;
+        }
+    }
 
     public void Clear()
     {
-        _posts.Clear();
-        _revisions.Clear();
-        _languageGroups.Clear();
-        _nextId = 1;
+        lock (_lock)
+        {
+            _posts.Clear();
+            _revisions.Clear();
+            _languageGroups.Clear();
+            _nextId = 1;
+        }
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace DamianH.HubSpot.MockServer.Repositories.VideoConferencing;
@@ -10,40 +9,51 @@ internal class VideoConferencingRepository
         "createMeetingUrl", "updateMeetingUrl", "deleteMeetingUrl", "fetchAccountsUri", "userVerifyUrl"
     ];
 
+    private readonly Lock _lock = new();
     private readonly TimeProvider _timeProvider;
-    private readonly ConcurrentDictionary<string, JsonElement> _settings = new();
-
-
+    private readonly Dictionary<string, JsonElement> _settings = new();
 
     public VideoConferencingRepository(TimeProvider timeProvider) => _timeProvider = timeProvider;
 
     public Task<JsonElement?> GetSettingsAsync(string appId)
     {
-        _settings.TryGetValue(appId, out var settings);
-        return Task.FromResult<JsonElement?>(settings.ValueKind != JsonValueKind.Undefined ? settings : null);
+        lock (_lock)
+        {
+            _settings.TryGetValue(appId, out var settings);
+            return Task.FromResult<JsonElement?>(settings.ValueKind != JsonValueKind.Undefined ? settings : null);
+        }
     }
 
     public Task<JsonElement> CreateSettingsAsync(string appId, JsonElement body)
     {
-        var settings = CreateSettingsObject(appId, body);
-        _settings[appId] = settings;
-        return Task.FromResult(settings);
+        lock (_lock)
+        {
+            var settings = CreateSettingsObject(appId, body);
+            _settings[appId] = settings;
+            return Task.FromResult(settings);
+        }
     }
 
     public Task<JsonElement> UpdateSettingsAsync(string appId, JsonElement body)
     {
-        var existing = _settings.GetValueOrDefault(appId);
-        var settings = existing.ValueKind != JsonValueKind.Undefined
-            ? MergeSettings(existing, body)
-            : CreateSettingsObject(appId, body);
+        lock (_lock)
+        {
+            var existing = _settings.GetValueOrDefault(appId);
+            var settings = existing.ValueKind != JsonValueKind.Undefined
+                ? MergeSettings(existing, body)
+                : CreateSettingsObject(appId, body);
 
-        _settings[appId] = settings;
-        return Task.FromResult(settings);
+            _settings[appId] = settings;
+            return Task.FromResult(settings);
+        }
     }
 
     public Task DeleteSettingsAsync(string appId)
     {
-        _settings.TryRemove(appId, out _);
+        lock (_lock)
+        {
+            _settings.Remove(appId);
+        }
         return Task.CompletedTask;
     }
 

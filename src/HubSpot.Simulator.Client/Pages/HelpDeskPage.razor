@@ -1,0 +1,542 @@
+@page "/help-desk"
+@page "/help-desk/tickets/{TicketId}"
+@inject SimulatorApiClient Api
+@inject SimulatorState State
+@implements IDisposable
+
+<PageTitle>Help Desk — HubSpot Simulator</PageTitle>
+
+<div class="hs-page-header">
+    <div class="hs-page-header-row">
+        <h1 class="hs-page-title">Help Desk <span class="hs-record-count">@_tickets.Count tickets</span></h1>
+        <button type="button" class="hs-btn hs-btn-primary" @onclick="() => _showCreate = true">+ Create Ticket</button>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(_loadError))
+{
+    <div style="background: #fde8e8; color: #9b1c1c; border-bottom: 1px solid #f8b4b4; padding: 10px 20px;" class="hs-flex-between" role="alert">
+        <span>Failed to load tickets: @_loadError</span>
+        <button type="button" class="hs-btn hs-btn-sm" @onclick="LoadTicketsAsync">Retry</button>
+    </div>
+}
+
+<div class="hs-helpdesk-grid">
+    <section style="background: var(--hs-surface); border-right: 1px solid var(--hs-border); overflow-y: auto;">
+        <div style="padding: 10px 12px; border-bottom: 1px solid var(--hs-border);">
+            <input class="hs-input" placeholder="Filter tickets..." @bind="_filter" @bind:event="oninput" />
+        </div>
+        @foreach (var t in FilteredTickets)
+        {
+            var isSelected = _selected?.Id == t.Id;
+            <a class="hs-ticket-row @(isSelected ? "selected" : "")"
+               href="/help-desk/tickets/@t.Id"
+               aria-current="@(isSelected ? "page" : null)"
+               style="display: block; text-decoration: none; color: inherit;">
+                <div style="font-weight: 600;">@(t.Properties.GetValueOrDefault("subject") ?? $"Ticket #{t.Id}")</div>
+                <div class="hs-flex-between hs-muted" style="font-size: 11px; margin-top: 4px;">
+                    <span>Stage: @(t.Properties.GetValueOrDefault("hs_pipeline_stage") ?? "—")</span>
+                    @if (!string.IsNullOrEmpty(t.Properties.GetValueOrDefault("hs_ticket_priority")))
+                    {
+                        <span class="hs-tag hs-tag-warning">@t.Properties.GetValueOrDefault("hs_ticket_priority")</span>
+                    }
+                </div>
+            </a>
+        }
+    </section>
+
+    <section style="padding: 16px; overflow-y: auto;">
+        @if (_ticketNotFound)
+        {
+            <div class="hs-empty-state">Ticket <span class="hs-mono">@TicketId</span> was not found. Select a ticket from the inbox or check the ID.</div>
+        }
+        else if (_selected is null)
+        {
+            <div class="hs-empty-state">Select a ticket from the inbox to inspect or reply.</div>
+        }
+        else
+        {
+            <div class="hs-card">
+                <div class="hs-flex-between" style="margin-bottom: 10px;">
+                    <div>
+                        <h2 style="margin: 0; font-size: 17px;">@(_selected.Properties.GetValueOrDefault("subject") ?? $"Ticket #{_selected.Id}")</h2>
+                        <div class="hs-muted hs-mono" style="font-size: 11px;">0-5 / @_selected.Id</div>
+                    </div>
+                    <a class="hs-btn hs-btn-sm" href="/objects/0-5/@_selected.Id">Open full record ↗</a>
+                </div>
+                <p>@(_selected.Properties.GetValueOrDefault("content") ?? "(No description)")</p>
+            </div>
+
+            <div class="hs-card">
+                <div class="hs-card-header">Log Ticket Reply / Note</div>
+                <div class="hs-field">
+                    <textarea class="hs-textarea" rows="3" @bind="_replyText" placeholder="Write a response or internal note..."></textarea>
+                </div>
+                <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" disabled="@_postingReply" @onclick="PostReplyAsync">
+                    @(HasMatchingPendingReply ? "Retry Link" : "Post Reply")
+                </button>
+            </div>
+        }
+    </section>
+
+    <section style="background: var(--hs-surface); border-left: 1px solid var(--hs-border); padding: 14px; overflow-y: auto;">
+        @if (_selected is not null)
+        {
+            <div class="hs-card">
+                <div class="hs-card-header">Ticket Details</div>
+                <div class="hs-field">
+                    <label class="hs-label">Priority</label>
+                    <select class="hs-select" value="@(_selected.Properties.GetValueOrDefault("hs_ticket_priority") ?? "")" @onchange="@(e => UpdateTicketPropAsync(_selected.Id, "hs_ticket_priority", e.Value?.ToString()))">
+                        <option value="">—</option>
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+                @if (SelectedTicketPipeline is { } pipe)
+                {
+                    <div class="hs-field">
+                        <label class="hs-label">Status / Stage</label>
+                        <select class="hs-select" value="@(_selected.Properties.GetValueOrDefault("hs_pipeline_stage") ?? "")" @onchange="@(e => UpdateTicketPropAsync(_selected.Id, "hs_pipeline_stage", e.Value?.ToString()))">
+                            @foreach (var s in pipe.Stages.OrderBy(st => st.DisplayOrder))
+                            {
+                                <option value="@s.Id">@s.Label</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+
+            <UiExtensionSlot Location="helpdesk.sidebar"
+                             ObjectTypeId="0-5"
+                             RecordId="@_selected.Id"
+                             Properties="@_selected.Properties"
+                             OnPropertiesRefreshRequested="RefreshSelectedTicketAsync" />
+            <UiExtensionSlot Location="crm.record.sidebar"
+                             ObjectTypeId="0-5"
+                             RecordId="@_selected.Id"
+                             Properties="@_selected.Properties"
+                             OnPropertiesRefreshRequested="RefreshSelectedTicketAsync" />
+        }
+    </section>
+</div>
+
+@if (_showCreate)
+{
+    <CreateRecordModal ObjectTypeId="0-5" OnClose="() => _showCreate = false" OnCreated="HandleTicketCreatedAsync" />
+}
+
+@code {
+    private const int TicketPageSize = 200;
+    private const int MaxTicketPages = 500;
+
+    [Parameter] public string? TicketId { get; set; }
+
+    private ObjectTypeMeta? _ticketMeta;
+    private List<CrmRecordDto> _tickets = [];
+    private CrmRecordDto? _selected;
+    private string _filter = string.Empty;
+    private string _replyText = string.Empty;
+    private bool _showCreate;
+    private bool _ticketNotFound;
+    private bool _ticketsLoaded;
+    private bool _postingReply;
+    private bool _disposed;
+    private string? _loadError;
+    private int _ticketsLoadGeneration;
+    private int _selectionGeneration;
+    private PendingReplyLink? _pendingReplyLink;
+
+    private bool HasMatchingPendingReply =>
+        _pendingReplyLink is { } pending &&
+        string.Equals(_selected?.Id, pending.TicketId, StringComparison.Ordinal) &&
+        string.Equals(_replyText, pending.ReplyText, StringComparison.Ordinal);
+
+    private IEnumerable<CrmRecordDto> FilteredTickets =>
+        string.IsNullOrWhiteSpace(_filter)
+            ? _tickets
+            : _tickets.Where(t =>
+                (t.Properties.GetValueOrDefault("subject") ?? $"Ticket #{t.Id}").Contains(_filter, StringComparison.OrdinalIgnoreCase) ||
+                t.Id.Contains(_filter, StringComparison.OrdinalIgnoreCase));
+
+    private PipelineMeta? SelectedTicketPipeline
+    {
+        get
+        {
+            var pipelines = _ticketMeta?.Pipelines;
+            if (pipelines is null || pipelines.Count == 0) return null;
+
+            var pipelineId = _selected?.Properties.GetValueOrDefault("hs_pipeline");
+            if (!string.IsNullOrWhiteSpace(pipelineId))
+            {
+                var byId = pipelines.FirstOrDefault(p => string.Equals(p.Id, pipelineId, StringComparison.OrdinalIgnoreCase));
+                if (byId is not null) return byId;
+            }
+
+            var stageId = _selected?.Properties.GetValueOrDefault("hs_pipeline_stage");
+            if (!string.IsNullOrWhiteSpace(stageId))
+            {
+                var byStage = pipelines.FirstOrDefault(p => p.Stages.Any(s => string.Equals(s.Id, stageId, StringComparison.OrdinalIgnoreCase)));
+                if (byStage is not null) return byStage;
+            }
+
+            return pipelines[0];
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        State.OnPortalDataChanged += HandlePortalDataChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var requestedTicketId = TicketId;
+        await State.EnsureInitializedAsync();
+        if (_disposed || !string.Equals(TicketId, requestedTicketId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _ticketMeta = State.GetObjectType("0-5");
+        if (!_ticketsLoaded)
+        {
+            await LoadTicketsAsync();
+        }
+        else
+        {
+            await LoadSelectedTicketAsync(requestedTicketId);
+        }
+    }
+
+    private void HandlePortalDataChanged(string? objectTypeId)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (objectTypeId is not null &&
+            !string.Equals(objectTypeId, "0-5", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(objectTypeId, "tickets", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _ = InvokeAsync(async () =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _ticketMeta = State.GetObjectType("0-5");
+            if (objectTypeId is null)
+            {
+                _ticketsLoadGeneration++;
+                _selectionGeneration++;
+                _pendingReplyLink = null;
+                _replyText = string.Empty;
+                _showCreate = false;
+                _selected = null;
+                _ticketNotFound = false;
+                _loadError = null;
+                _tickets = [];
+                _ticketsLoaded = false;
+                StateHasChanged();
+            }
+
+            await LoadTicketsAsync();
+        });
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _ticketsLoadGeneration++;
+        _selectionGeneration++;
+        State.OnPortalDataChanged -= HandlePortalDataChanged;
+    }
+
+    private async Task LoadTicketsAsync()
+    {
+        var generation = ++_ticketsLoadGeneration;
+        _loadError = null;
+
+        var allTickets = new List<CrmRecordDto>();
+        var seenIds = new HashSet<string>(StringComparer.Ordinal);
+        var seenCursors = new HashSet<string>(StringComparer.Ordinal);
+        string? after = null;
+
+        for (var page = 0; page < MaxTicketPages; page++)
+        {
+            var resp = await Api.SearchObjectsAsync("0-5", limit: TicketPageSize, after: after);
+            if (_disposed || generation != _ticketsLoadGeneration)
+            {
+                return;
+            }
+
+            if (resp.IsError)
+            {
+                _loadError = resp.Error;
+                State.ShowToast(resp.Error ?? "Failed to load tickets", "danger");
+                StateHasChanged();
+                return;
+            }
+
+            foreach (var ticket in resp.Results)
+            {
+                if (seenIds.Add(ticket.Id))
+                {
+                    allTickets.Add(ticket);
+                }
+            }
+
+            var nextAfter = resp.Paging?.Next?.After;
+            if (string.IsNullOrWhiteSpace(nextAfter) || !seenCursors.Add(nextAfter))
+            {
+                break;
+            }
+
+            after = nextAfter;
+        }
+
+        if (_disposed || generation != _ticketsLoadGeneration)
+        {
+            return;
+        }
+
+        _tickets = allTickets;
+        _ticketsLoaded = true;
+        await LoadSelectedTicketAsync(TicketId);
+    }
+
+    private async Task LoadSelectedTicketAsync(string? requestedTicketId, bool requireRouteMatch = true)
+    {
+        var generation = ++_selectionGeneration;
+
+        if (string.IsNullOrEmpty(requestedTicketId))
+        {
+            _ticketNotFound = false;
+            var currentId = _selected?.Id;
+            var nextSelected = !string.IsNullOrEmpty(currentId)
+                ? _tickets.FirstOrDefault(t => string.Equals(t.Id, currentId, StringComparison.Ordinal))
+                : null;
+            nextSelected ??= _tickets.FirstOrDefault();
+
+            if (!string.Equals(_pendingReplyLink?.TicketId, nextSelected?.Id, StringComparison.Ordinal))
+            {
+                _pendingReplyLink = null;
+            }
+
+            _selected = nextSelected;
+            StateHasChanged();
+            return;
+        }
+
+        var existing = _tickets.FirstOrDefault(t => string.Equals(t.Id, requestedTicketId, StringComparison.Ordinal));
+        if (existing is not null)
+        {
+            if (!string.Equals(_pendingReplyLink?.TicketId, existing.Id, StringComparison.Ordinal))
+            {
+                _pendingReplyLink = null;
+            }
+
+            _selected = existing;
+            _ticketNotFound = false;
+        }
+        else if (!string.Equals(_selected?.Id, requestedTicketId, StringComparison.Ordinal))
+        {
+            _selected = null;
+            _pendingReplyLink = null;
+            _ticketNotFound = false;
+        }
+
+        var props = _ticketMeta?.Properties.Select(p => p.Name).ToList();
+        var found = await Api.GetObjectAsync("0-5", requestedTicketId, props);
+        if (_disposed || generation != _selectionGeneration || !IsSelectionStillCurrent(requestedTicketId, requireRouteMatch))
+        {
+            return;
+        }
+
+        if (found is null)
+        {
+            _selected = null;
+            _pendingReplyLink = null;
+            _ticketNotFound = true;
+            StateHasChanged();
+            return;
+        }
+
+        ApplyTicketUpdate(found, insertIfMissing: true, selectRecord: true);
+        if (!string.Equals(_pendingReplyLink?.TicketId, found.Id, StringComparison.Ordinal))
+        {
+            _pendingReplyLink = null;
+        }
+
+        _ticketNotFound = false;
+        StateHasChanged();
+    }
+
+    private Task RefreshSelectedTicketAsync()
+    {
+        var targetId = !string.IsNullOrEmpty(TicketId) ? TicketId : _selected?.Id;
+        return string.IsNullOrEmpty(targetId)
+            ? Task.CompletedTask
+            : LoadSelectedTicketAsync(targetId, requireRouteMatch: !string.IsNullOrEmpty(TicketId));
+    }
+
+    private bool IsSelectionStillCurrent(string requestedTicketId, bool requireRouteMatch) =>
+        requireRouteMatch
+            ? string.Equals(TicketId, requestedTicketId, StringComparison.Ordinal)
+            : string.IsNullOrEmpty(TicketId) && string.Equals(_selected?.Id, requestedTicketId, StringComparison.Ordinal);
+
+    private void ApplyTicketUpdate(CrmRecordDto updated, bool insertIfMissing, bool selectRecord)
+    {
+        CrmRecordDto target;
+        if (_selected is not null && string.Equals(_selected.Id, updated.Id, StringComparison.Ordinal))
+        {
+            _selected.Properties.Clear();
+            foreach (var kv in updated.Properties)
+            {
+                _selected.Properties[kv.Key] = kv.Value;
+            }
+
+            _selected.PropertiesWithHistory = updated.PropertiesWithHistory;
+            _selected.CreatedAt = updated.CreatedAt;
+            _selected.UpdatedAt = updated.UpdatedAt;
+            _selected.Archived = updated.Archived;
+            target = _selected;
+        }
+        else
+        {
+            target = updated;
+            if (selectRecord)
+            {
+                _selected = updated;
+            }
+        }
+
+        var index = _tickets.FindIndex(t => string.Equals(t.Id, updated.Id, StringComparison.Ordinal));
+        if (index >= 0)
+        {
+            _tickets[index] = target;
+        }
+        else if (insertIfMissing)
+        {
+            _tickets.Insert(0, target);
+        }
+    }
+
+    private async Task UpdateTicketPropAsync(string id, string prop, string? val)
+    {
+        var ticketsGeneration = _ticketsLoadGeneration;
+        var (ok, updated, err) = await Api.UpdateObjectAsync("0-5", id, new Dictionary<string, string?> { [prop] = val });
+        if (_disposed || ticketsGeneration != _ticketsLoadGeneration)
+        {
+            return;
+        }
+
+        if (ok)
+        {
+            State.ShowToast("Ticket updated", "success");
+            if (updated is not null)
+            {
+                ApplyTicketUpdate(updated, insertIfMissing: false, selectRecord: false);
+            }
+            else if (string.Equals(_selected?.Id, id, StringComparison.Ordinal))
+            {
+                await RefreshSelectedTicketAsync();
+            }
+        }
+        else
+        {
+            State.ShowToast(err ?? "Failed to update ticket", "danger");
+        }
+    }
+
+    private async Task PostReplyAsync()
+    {
+        if (_postingReply) return;
+
+        var ticketsGeneration = _ticketsLoadGeneration;
+        var ticketId = _selected?.Id;
+        var replyText = _replyText;
+        if (string.IsNullOrEmpty(ticketId) || string.IsNullOrWhiteSpace(replyText)) return;
+
+        _postingReply = true;
+        try
+        {
+            string noteId;
+            if (_pendingReplyLink is { } pending &&
+                string.Equals(pending.TicketId, ticketId, StringComparison.Ordinal) &&
+                string.Equals(pending.ReplyText, replyText, StringComparison.Ordinal))
+            {
+                noteId = pending.NoteId;
+            }
+            else
+            {
+                _pendingReplyLink = null;
+                var (ok, note, err) = await Api.CreateObjectAsync("notes", new Dictionary<string, string?> { ["hs_note_body"] = replyText });
+                if (_disposed || ticketsGeneration != _ticketsLoadGeneration)
+                {
+                    return;
+                }
+
+                if (!ok || note is null)
+                {
+                    State.ShowToast(err ?? "Could not log ticket note", "danger");
+                    return;
+                }
+
+                noteId = note.Id;
+            }
+
+            var linked = await Api.CreateDefaultAssociationAsync("0-5", ticketId, "notes", noteId);
+            if (_disposed || ticketsGeneration != _ticketsLoadGeneration)
+            {
+                return;
+            }
+
+            var isSameDraft = string.Equals(_selected?.Id, ticketId, StringComparison.Ordinal) &&
+                              string.Equals(_replyText, replyText, StringComparison.Ordinal);
+
+            if (!linked)
+            {
+                if (isSameDraft)
+                {
+                    _pendingReplyLink = new PendingReplyLink(ticketId, noteId, replyText);
+                }
+
+                State.ShowToast($"Created note #{noteId}, but failed to associate it with ticket #{ticketId}. Retry to link without creating a duplicate.", "danger");
+                return;
+            }
+
+            if (string.Equals(_pendingReplyLink?.NoteId, noteId, StringComparison.Ordinal))
+            {
+                _pendingReplyLink = null;
+            }
+
+            if (isSameDraft)
+            {
+                _replyText = string.Empty;
+            }
+
+            State.ShowToast("Ticket note logged", "success");
+        }
+        finally
+        {
+            _postingReply = false;
+        }
+    }
+
+    private async Task HandleTicketCreatedAsync(CrmRecordDto _)
+    {
+        _showCreate = false;
+        await State.RefreshMetadataAsync();
+        if (_disposed) return;
+        await LoadTicketsAsync();
+    }
+
+    private sealed record PendingReplyLink(string TicketId, string NoteId, string ReplyText);
+}

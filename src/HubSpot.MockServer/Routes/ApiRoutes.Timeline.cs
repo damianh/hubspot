@@ -1,3 +1,6 @@
+using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Events;
+using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.Timeline;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -108,7 +111,11 @@ internal static partial class ApiRoutes
 
         // POST /crm/v3/timeline/events
         events.MapPost("/", (
+            HttpContext httpContext,
             TimelineRepository timelineRepo,
+            SimulatorOutbox outbox,
+            DomainEventBus eventBus,
+            ObjectTypeRegistry registry,
             [FromBody] TimelineEventRequest request) =>
         {
             var timelineEvent = timelineRepo.CreateEvent(
@@ -118,6 +125,30 @@ internal static partial class ApiRoutes
                 request.Tokens,
                 request.Timestamp
             );
+
+            var rawObjectType = !string.IsNullOrWhiteSpace(request.ObjectType)
+                ? request.ObjectType
+                : timelineRepo.GetEventTemplate(request.EventTemplateId)?.ObjectType;
+            var canonicalObjectTypeId = !string.IsNullOrWhiteSpace(rawObjectType)
+                ? registry.ResolveOrFallback(rawObjectType)
+                : null;
+            var ev = eventBus.Publish(
+                "timeline.recorded",
+                ChangeAttribution.FromHttpContext(httpContext),
+                canonicalObjectTypeId,
+                request.ObjectId,
+                new Dictionary<string, string?>
+                {
+                    ["eventTemplateId"] = request.EventTemplateId,
+                    ["timelineEventId"] = timelineEvent.Id
+                });
+            outbox.RecordTimelineEvent(
+                request.EventTemplateId,
+                request.ObjectId,
+                null,
+                request.Tokens?.ToDictionary(kv => kv.Key, kv => kv.Value?.ToString() ?? string.Empty),
+                ev.CorrelationId,
+                timelineEvent.Timestamp);
 
             return Results.Created($"/crm/v3/timeline/events/{timelineEvent.Id}", timelineEvent);
         });

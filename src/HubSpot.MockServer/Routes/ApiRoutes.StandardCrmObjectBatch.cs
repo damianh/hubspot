@@ -1,5 +1,8 @@
 using DamianH.HubSpot.MockServer.Apis.Models;
-using DamianH.HubSpot.MockServer.Objects;
+using DamianH.HubSpot.MockServer.Commands;
+using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Registry;
+using DamianH.HubSpot.MockServer.Storage;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -8,10 +11,6 @@ namespace DamianH.HubSpot.MockServer.Routes;
 
 internal static partial class ApiRoutes
 {
-    /// <summary>
-    /// Registers batch endpoints for a standard CRM object type.
-    /// Pattern: /crm/v3/objects/{objectType}/batch/{operation}
-    /// </summary>
     internal static void RegisterStandardCrmObjectBatchOperations(
         WebApplication app,
         string route,
@@ -20,62 +19,56 @@ internal static partial class ApiRoutes
         var batchGroup = app.MapGroup($"/crm/v3/objects/{route}/batch")
             .WithTags(tag);
 
-        // POST /crm/v3/objects/{objectType}/batch/create
         batchGroup.MapPost("/create", (
+            HttpContext context,
             [FromBody] BatchInputSimplePublicObjectInputForCreate batchInput,
-            HubSpotObjectRepository repo) =>
+            CommandBus commandBus,
+            AssociationGraph associationsGraph,
+            TimeProvider timeProvider) =>
         {
             if (batchInput?.Inputs == null || batchInput.Inputs.Count == 0)
             {
                 return Results.BadRequest(new { message = "Invalid request body" });
             }
 
+            var attribution = ChangeAttribution.FromHttpContext(context);
             var results = new List<SimplePublicObject>();
+            var started = timeProvider.GetUtcNow().UtcDateTime;
 
             foreach (var input in batchInput.Inputs)
             {
-                var hubSpotAssociations = input.Associations
-                    .Select(association => new
-                    {
-                        Association = association,
-                        To = new HubSpotAssociationTo(association.To.Id)
-                    })
-                    .Select(to => new
-                    {
-                        To = to,
-                        AssociationTypes = to.Association
-                            .Types
-                            .Select(t => new HubSpotAssociationType(t.AssociationTypeId, t.AssociationCategory ?? string.Empty))
-                            .ToArray()
-                    })
-                    .Select(t => new HubSpotAssociation(t.To.To, t.AssociationTypes))
-                    .ToList();
+                var inlineAssocs = CrmRouteHelpers.ParseInlineAssociations(input.Associations);
+                var created = commandBus.CreateRecord(
+                    route,
+                    CrmRouteHelpers.ToNullableDictionary(input.Properties),
+                    inlineAssocs,
+                    attribution);
 
-                var newHubSpotObject = new NewHubSpotObject(input.Properties, hubSpotAssociations);
-                var hubSpotObject = repo.Create(newHubSpotObject);
-
-                results.Add(new SimplePublicObject
+                if (!created.IsSuccess)
                 {
-                    Id = hubSpotObject.Id.Value.ToString(),
-                    CreatedAt = hubSpotObject.CreatedAt,
-                    UpdatedAt = hubSpotObject.UpdatedAt,
-                    Properties = hubSpotObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue),
-                    Archived = hubSpotObject.Archived,
-                    ArchivedAt = hubSpotObject.ArchivedAt
-                });
+                    return created.ValidationError is not null
+                        ? CrmRouteHelpers.ToErrorResult(created.ValidationError)
+                        : Results.BadRequest();
+                }
+
+                results.Add(CrmRouteHelpers.ToSimplePublicObject(created.Value!, associationsGraph));
             }
 
             return Results.Ok(new BatchResponseSimplePublicObject
             {
                 Status = "COMPLETE",
+                StartedAt = started,
+                CompletedAt = timeProvider.GetUtcNow().UtcDateTime,
                 Results = results
             });
         });
 
-        // POST /crm/v3/objects/{objectType}/batch/read
         batchGroup.MapPost("/read", (
             [FromBody] BatchReadInputSimplePublicObjectId batchInput,
-            HubSpotObjectRepository repo,
+            ObjectTypeRegistry registry,
+            CrmRecordStore store,
+            AssociationGraph associationsGraph,
+            TimeProvider timeProvider,
             [FromQuery] string[]? properties = null) =>
         {
             if (batchInput?.Inputs == null || batchInput.Inputs.Count == 0)
@@ -83,185 +76,130 @@ internal static partial class ApiRoutes
                 return Results.BadRequest(new { message = "Invalid request body" });
             }
 
+            var canonicalTypeId = registry.ResolveOrFallback(route);
+            var effectiveProps = properties is { Length: > 0 } ? properties : batchInput.Properties?.ToArray();
+            var historyProps = batchInput.PropertiesWithHistory?.ToArray();
+            var useIdProperty = !string.IsNullOrWhiteSpace(batchInput.IdProperty) &&
+                                !string.Equals(batchInput.IdProperty, "hs_object_id", StringComparison.OrdinalIgnoreCase);
+            var started = timeProvider.GetUtcNow().UtcDateTime;
             var results = new List<SimplePublicObject>();
 
             foreach (var input in batchInput.Inputs)
             {
-                var id = HubSpotObjectId.From(input.Id);
-                if (repo.TryRead(id, out var hubSpotObject) && !hubSpotObject!.Archived)
+                var record = useIdProperty
+                    ? store.FindByProperty(canonicalTypeId, batchInput.IdProperty!, input.Id, includeArchived: false)
+                    : store.TryGet(canonicalTypeId, input.Id, includeArchived: false);
+                if (record is not null)
                 {
-                    var filteredProperties = properties is null || properties.Length == 0
-                        ? hubSpotObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue)
-                        : hubSpotObject.Properties
-                            .Where(p => properties.Contains(p.Key))
-                            .ToDictionary(p => p.Key, p => p.Value.CurrentValue);
-
-                    results.Add(new SimplePublicObject
-                    {
-                        Id = hubSpotObject.Id.Value.ToString(),
-                        CreatedAt = hubSpotObject.CreatedAt,
-                        UpdatedAt = hubSpotObject.UpdatedAt,
-                        Properties = filteredProperties,
-                        Archived = hubSpotObject.Archived,
-                        ArchivedAt = hubSpotObject.ArchivedAt
-                    });
+                    results.Add(CrmRouteHelpers.ToSimplePublicObject(record, associationsGraph, effectiveProps, historyProps));
                 }
             }
 
             return Results.Ok(new BatchResponseSimplePublicObject
             {
                 Status = "COMPLETE",
+                StartedAt = started,
+                CompletedAt = timeProvider.GetUtcNow().UtcDateTime,
                 Results = results
             });
         });
 
-        // POST /crm/v3/objects/{objectType}/batch/update
         batchGroup.MapPost("/update", (
+            HttpContext context,
             [FromBody] BatchInputSimplePublicObjectBatchInput batchInput,
-            HubSpotObjectRepository repo) =>
+            CommandBus commandBus,
+            AssociationGraph associationsGraph,
+            TimeProvider timeProvider) =>
         {
             if (batchInput?.Inputs == null || batchInput.Inputs.Count == 0)
             {
                 return Results.BadRequest(new { message = "Invalid request body" });
             }
 
+            var attribution = ChangeAttribution.FromHttpContext(context);
+            var started = timeProvider.GetUtcNow().UtcDateTime;
             var results = new List<SimplePublicObject>();
 
             foreach (var input in batchInput.Inputs)
             {
-                var id = HubSpotObjectId.From(input.Id);
-                if (repo.TryRead(id, out var hubSpotObject))
+                var updated = commandBus.UpdateRecord(
+                    route,
+                    input.Id,
+                    CrmRouteHelpers.ToNullableDictionary(input.Properties),
+                    attribution);
+
+                if (updated.NotFound) continue;
+                if (!updated.IsSuccess)
                 {
-                    foreach (var (key, value) in input.Properties)
-                    {
-                        if (hubSpotObject!.Properties.TryGetValue(key, out var property))
-                        {
-                            property.NewValue = value;
-                        }
-                        else
-                        {
-                            var hubSpotProperty = new HubSpotObjectProperty(key, [])
-                            {
-                                NewValue = value
-                            };
-                            hubSpotObject.Properties.Add(key, hubSpotProperty);
-                        }
-                    }
-
-                    repo.Update(hubSpotObject!);
-                    repo.TryRead(hubSpotObject!.Id, out var updatedHubSpotObject);
-
-                    results.Add(new SimplePublicObject
-                    {
-                        Id = updatedHubSpotObject!.Id.Value.ToString(),
-                        CreatedAt = updatedHubSpotObject.CreatedAt,
-                        UpdatedAt = updatedHubSpotObject.UpdatedAt,
-                        Properties = updatedHubSpotObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue),
-                        Archived = updatedHubSpotObject.Archived,
-                        ArchivedAt = updatedHubSpotObject.ArchivedAt
-                    });
+                    return updated.ValidationError is not null
+                        ? CrmRouteHelpers.ToErrorResult(updated.ValidationError)
+                        : Results.BadRequest();
                 }
+
+                results.Add(CrmRouteHelpers.ToSimplePublicObject(updated.Value!, associationsGraph));
             }
 
             return Results.Ok(new BatchResponseSimplePublicObject
             {
                 Status = "COMPLETE",
+                StartedAt = started,
+                CompletedAt = timeProvider.GetUtcNow().UtcDateTime,
                 Results = results
             });
         });
 
-        // POST /crm/v3/objects/{objectType}/batch/archive
         batchGroup.MapPost("/archive", (
+            HttpContext context,
             [FromBody] BatchInputSimplePublicObjectId batchInput,
-            HubSpotObjectRepository repo) =>
+            CommandBus commandBus) =>
         {
             if (batchInput?.Inputs == null || batchInput.Inputs.Count == 0)
             {
                 return Results.BadRequest(new { message = "Invalid request body" });
             }
 
+            var attribution = ChangeAttribution.FromHttpContext(context);
             foreach (var input in batchInput.Inputs)
             {
-                var id = HubSpotObjectId.From(input.Id);
-                repo.Archive(id);
+                commandBus.ArchiveRecord(route, input.Id, attribution);
             }
 
             return Results.NoContent();
         });
 
-        // POST /crm/v3/objects/{objectType}/batch/upsert
         batchGroup.MapPost("/upsert", (
+            HttpContext context,
             [FromBody] BatchInputSimplePublicObjectBatchInputUpsert batchInput,
-            HubSpotObjectRepository repo) =>
+            CommandBus commandBus,
+            AssociationGraph associationsGraph,
+            TimeProvider timeProvider) =>
         {
             if (batchInput?.Inputs == null || batchInput.Inputs.Count == 0)
             {
                 return Results.BadRequest(new { message = "Invalid request body" });
             }
 
+            var attribution = ChangeAttribution.FromHttpContext(context);
+            var started = timeProvider.GetUtcNow().UtcDateTime;
             var results = new List<SimplePublicObject>();
 
             foreach (var input in batchInput.Inputs)
             {
-                HubSpotObject? hubSpotObject = null;
+                var upserted = commandBus.UpsertRecord(
+                    route,
+                    input.Id,
+                    input.IdProperty,
+                    CrmRouteHelpers.ToNullableDictionary(input.Properties),
+                    attribution);
 
-                // Try to find existing object by ID if provided
-                if (!string.IsNullOrEmpty(input.Id))
+                if (!upserted.IsSuccess)
                 {
-                    var id = HubSpotObjectId.From(input.Id);
-                    repo.TryRead(id, out hubSpotObject);
+                    return upserted.ValidationError is not null
+                        ? CrmRouteHelpers.ToErrorResult(upserted.ValidationError)
+                        : Results.BadRequest();
                 }
 
-                // If object exists, update it
-                if (hubSpotObject != null)
-                {
-                    foreach (var (key, value) in input.Properties)
-                    {
-                        if (hubSpotObject.Properties.TryGetValue(key, out var property))
-                        {
-                            property.NewValue = value;
-                        }
-                        else
-                        {
-                            var hubSpotProperty = new HubSpotObjectProperty(key, [])
-                            {
-                                NewValue = value
-                            };
-                            hubSpotObject.Properties.Add(key, hubSpotProperty);
-                        }
-                    }
-
-                    repo.Update(hubSpotObject);
-                    repo.TryRead(hubSpotObject.Id, out var updatedHubSpotObject);
-
-                    results.Add(new SimplePublicObject
-                    {
-                        Id = updatedHubSpotObject!.Id.Value.ToString(),
-                        CreatedAt = updatedHubSpotObject.CreatedAt,
-                        UpdatedAt = updatedHubSpotObject.UpdatedAt,
-                        Properties = updatedHubSpotObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue),
-                        Archived = updatedHubSpotObject.Archived,
-                        ArchivedAt = updatedHubSpotObject.ArchivedAt
-                    });
-                }
-                else
-                {
-                    // Create new object
-                    var newHubSpotObject = new NewHubSpotObject(
-                        input.Properties,
-                        new List<HubSpotAssociation>());
-                    hubSpotObject = repo.Create(newHubSpotObject);
-
-                    results.Add(new SimplePublicObject
-                    {
-                        Id = hubSpotObject.Id.Value.ToString(),
-                        CreatedAt = hubSpotObject.CreatedAt,
-                        UpdatedAt = hubSpotObject.UpdatedAt,
-                        Properties = hubSpotObject.Properties.ToDictionary(p => p.Key, p => p.Value.CurrentValue),
-                        Archived = hubSpotObject.Archived,
-                        ArchivedAt = hubSpotObject.ArchivedAt
-                    });
-                }
+                results.Add(CrmRouteHelpers.ToSimplePublicObject(upserted.Value!, associationsGraph));
             }
 
             return Results.Ok(new BatchResponseSimplePublicUpsertObject
