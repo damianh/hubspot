@@ -3095,6 +3095,138 @@ public class SimulatorReviewFixesTests
         }
     }
 
+    [Fact]
+    public async Task DynamicListEngine_concurrent_record_updates_and_list_evaluations_keep_membership_consistent()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var createListResponse = await http.PostAsJsonAsync(
+            "/crm/v3/lists",
+            new
+            {
+                name = "Concurrent Customers",
+                objectTypeId = "0-1",
+                processingType = "DYNAMIC",
+                filterBranch = new
+                {
+                    filterGroups = new[]
+                    {
+                        new
+                        {
+                            filters = new[]
+                            {
+                                new { propertyName = "lifecyclestage", @operator = "EQ", value = "customer" }
+                            }
+                        }
+                    }
+                }
+            },
+            TestContext.Current.CancellationToken);
+        createListResponse.IsSuccessStatusCode.ShouldBeTrue();
+
+        using var listDoc = JsonDocument.Parse(await createListResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        var listId = listDoc.RootElement.GetProperty("listId").GetString()!;
+
+        var created = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "list-race@example.com",
+            ["lifecyclestage"] = "lead"
+        });
+        created.IsSuccess.ShouldBeTrue();
+        var contactId = created.Value!.Id;
+
+        for (var iteration = 0; iteration < 30; iteration++)
+        {
+            using var barrier = new Barrier(3);
+            var t1 = Task.Run(() =>
+            {
+                barrier.SignalAndWait();
+                server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["lifecyclestage"] = "customer" });
+            }, TestContext.Current.CancellationToken);
+
+            var t2 = Task.Run(() =>
+            {
+                barrier.SignalAndWait();
+                server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["lifecyclestage"] = "lead" });
+            }, TestContext.Current.CancellationToken);
+
+            var t3 = Task.Run(async () =>
+            {
+                barrier.SignalAndWait();
+                using var patchResp = await http.PatchAsJsonAsync(
+                    $"/crm/v3/lists/{listId}",
+                    new
+                    {
+                        filterBranch = new
+                        {
+                            filterGroups = new[]
+                            {
+                                new
+                                {
+                                    filters = new[]
+                                    {
+                                        new { propertyName = "lifecyclestage", @operator = "EQ", value = "customer" }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    TestContext.Current.CancellationToken);
+                patchResp.IsSuccessStatusCode.ShouldBeTrue();
+            }, TestContext.Current.CancellationToken);
+
+            await Task.WhenAll(t1, t2, t3);
+
+            var finalContact = server.Records.TryGet("0-1", contactId);
+            finalContact.ShouldNotBeNull();
+            var expectedMember = string.Equals(finalContact.Properties["lifecyclestage"], "customer", StringComparison.Ordinal);
+
+            var membersJson = await http.GetStringAsync($"/crm/v3/lists/{listId}/memberships", TestContext.Current.CancellationToken);
+            using var membersDoc = JsonDocument.Parse(membersJson);
+            var memberIds = membersDoc.RootElement.GetProperty("results")
+                .EnumerateArray()
+                .Select(e => e.ValueKind == JsonValueKind.String ? e.GetString() : e.GetProperty("recordId").GetString())
+                .ToHashSet(StringComparer.Ordinal);
+
+            memberIds.Contains(contactId).ShouldBe(expectedMember);
+        }
+    }
+
+    [Fact]
+    public async Task AssociationGraph_FormatAssociationsForQuery_is_safe_under_concurrent_custom_type_mutations()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        var contact = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "assoc-race@example.com" }).Value!;
+        var company = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Assoc Co" }).Value!;
+        var customSpec = server.Associations.CreateCustomAssociationType("0-1", "0-2", "initial_label", "Initial Label");
+        server.Associations.Create("0-1", contact.Id, "0-2", company.Id, customSpec.TypeId, out _, customSpec.Category, customSpec.Label);
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var writer = Task.Run(() =>
+        {
+            for (var i = 0; i < 100 && !cts.IsCancellationRequested; i++)
+            {
+                var temp = server.Associations.CreateCustomAssociationType("0-1", "0-2", $"temp_{i}", $"Temp {i}");
+                server.Associations.UpdateCustomAssociationType(temp.TypeId, $"Updated {i}");
+                server.Associations.DeleteCustomAssociationType(temp.TypeId);
+            }
+        }, cts.Token);
+
+        var reader = Task.Run(() =>
+        {
+            for (var i = 0; i < 200 && !cts.IsCancellationRequested; i++)
+            {
+                var formatted = server.Associations.FormatAssociationsForQuery("0-1", contact.Id, ["companies"]);
+                formatted.ShouldNotBeNull();
+                formatted.ContainsKey("companies").ShouldBeTrue();
+            }
+        }, cts.Token);
+
+        await Task.WhenAll(writer, reader);
+    }
+
     private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)
     {
         try

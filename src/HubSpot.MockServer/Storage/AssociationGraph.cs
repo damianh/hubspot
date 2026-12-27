@@ -565,7 +565,7 @@ public sealed class AssociationGraph : ISnapshotParticipant
                 results = edges.Select(e => new
                 {
                     id = e.ToObjectId,
-                    type = FindTypeSpecInternal(e.TypeId)?.Name ?? e.Label ?? e.TypeId.ToString(CultureInfo.InvariantCulture)
+                    type = GetAssociationType(e.TypeId)?.Name ?? e.Label ?? e.TypeId.ToString(CultureInfo.InvariantCulture)
                 }).ToArray()
             };
         }

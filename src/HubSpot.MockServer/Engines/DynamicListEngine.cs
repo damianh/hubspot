@@ -15,6 +15,8 @@ internal sealed class DynamicListEngine(
     FilterCompiler filterCompiler,
     DomainEventBus eventBus) : IDomainEventSubscriber
 {
+    private readonly Lock _reconcileLock = new();
+
     public int Order => 20;
 
     public void OnEvent(DomainEvent domainEvent, EventDispatchContext context)
@@ -29,18 +31,6 @@ internal sealed class DynamicListEngine(
             return;
         }
 
-        var dynamicLists = listRepository
-            .GetAllLists()
-            .Where(l => string.Equals(l.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase) &&
-                        string.Equals(registry.ResolveOrFallback(l.ObjectTypeId ?? "0-1"), domainEvent.ObjectTypeId, StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        if (dynamicLists.Count == 0) return;
-
-        var record = domainEvent.EventType == "record.deleted"
-            ? null
-            : records.TryGet(domainEvent.ObjectTypeId, domainEvent.RecordId);
-
         string? mergedSecondaryId = null;
         if (domainEvent.EventType == "record.merged" &&
             domainEvent.Data is not null &&
@@ -50,51 +40,60 @@ internal sealed class DynamicListEngine(
             mergedSecondaryId = secondary;
         }
 
-        foreach (var list in dynamicLists)
+        List<(string EventType, string RecordId, string ListId, string? ListName)>? pendingEvents = null;
+
+        lock (_reconcileLock)
         {
-            if (list.Id is null) continue;
+            var dynamicLists = listRepository
+                .GetAllLists()
+                .Where(l => string.Equals(l.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase) &&
+                            string.Equals(registry.ResolveOrFallback(l.ObjectTypeId ?? "0-1"), domainEvent.ObjectTypeId, StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
-            var predicate = BuildPredicate(list);
-            var shouldBeMember = record is not null && predicate(record);
-            var currentMembers = listRepository.GetMemberships(list.Id).ToHashSet(StringComparer.Ordinal);
-            var isMember = currentMembers.Contains(domainEvent.RecordId);
+            if (dynamicLists.Count == 0) return;
 
-            if (mergedSecondaryId is not null && currentMembers.Contains(mergedSecondaryId))
+            var record = domainEvent.EventType == "record.deleted"
+                ? null
+                : records.TryGet(domainEvent.ObjectTypeId, domainEvent.RecordId);
+
+            foreach (var list in dynamicLists)
             {
-                listRepository.RemoveMemberships(list.Id, [mergedSecondaryId]);
-                eventBus.Publish(
-                    "list.membership.removed",
-                    ChangeAttribution.Workflow,
-                    domainEvent.ObjectTypeId,
-                    mergedSecondaryId,
-                    new Dictionary<string, string?> { ["listId"] = list.Id, ["listName"] = list.Name },
-                    correlationId: context.CorrelationId,
-                    causationId: domainEvent.EventId,
-                    depth: domainEvent.Depth + 1);
+                if (list.Id is null) continue;
+
+                var predicate = BuildPredicate(list);
+                var shouldBeMember = record is not null && predicate(record);
+                var currentMembers = listRepository.GetMemberships(list.Id).ToHashSet(StringComparer.Ordinal);
+                var isMember = currentMembers.Contains(domainEvent.RecordId);
+
+                if (mergedSecondaryId is not null && currentMembers.Contains(mergedSecondaryId))
+                {
+                    listRepository.RemoveMemberships(list.Id, [mergedSecondaryId]);
+                    (pendingEvents ??= []).Add(("list.membership.removed", mergedSecondaryId, list.Id, list.Name));
+                }
+
+                if (shouldBeMember && !isMember)
+                {
+                    listRepository.AddMemberships(list.Id, [domainEvent.RecordId]);
+                    (pendingEvents ??= []).Add(("list.membership.added", domainEvent.RecordId, list.Id, list.Name));
+                }
+                else if (!shouldBeMember && isMember)
+                {
+                    listRepository.RemoveMemberships(list.Id, [domainEvent.RecordId]);
+                    (pendingEvents ??= []).Add(("list.membership.removed", domainEvent.RecordId, list.Id, list.Name));
+                }
             }
+        }
 
-            if (shouldBeMember && !isMember)
+        if (pendingEvents is not null)
+        {
+            foreach (var (eventType, recordId, listId, listName) in pendingEvents)
             {
-                listRepository.AddMemberships(list.Id, [domainEvent.RecordId]);
                 eventBus.Publish(
-                    "list.membership.added",
+                    eventType,
                     ChangeAttribution.Workflow,
                     domainEvent.ObjectTypeId,
-                    domainEvent.RecordId,
-                    new Dictionary<string, string?> { ["listId"] = list.Id, ["listName"] = list.Name },
-                    correlationId: context.CorrelationId,
-                    causationId: domainEvent.EventId,
-                    depth: domainEvent.Depth + 1);
-            }
-            else if (!shouldBeMember && isMember)
-            {
-                listRepository.RemoveMemberships(list.Id, [domainEvent.RecordId]);
-                eventBus.Publish(
-                    "list.membership.removed",
-                    ChangeAttribution.Workflow,
-                    domainEvent.ObjectTypeId,
-                    domainEvent.RecordId,
-                    new Dictionary<string, string?> { ["listId"] = list.Id, ["listName"] = list.Name },
+                    recordId,
+                    new Dictionary<string, string?> { ["listId"] = listId, ["listName"] = listName },
                     correlationId: context.CorrelationId,
                     causationId: domainEvent.EventId,
                     depth: domainEvent.Depth + 1);
@@ -104,33 +103,36 @@ internal sealed class DynamicListEngine(
 
     public void EvaluateList(string listId)
     {
-        var list = listRepository.GetList(listId);
-        if (list is null || !string.Equals(list.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+        lock (_reconcileLock)
         {
-            return;
-        }
+            var list = listRepository.GetList(listId);
+            if (list is null || !string.Equals(list.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
 
-        var objectTypeId = registry.ResolveOrFallback(list.ObjectTypeId ?? "0-1");
-        var predicate = BuildPredicate(list);
+            var objectTypeId = registry.ResolveOrFallback(list.ObjectTypeId ?? "0-1");
+            var predicate = BuildPredicate(list);
 
-        var matchingIds = records
-            .GetAll(objectTypeId)
-            .Where(predicate)
-            .Select(r => r.Id)
-            .ToHashSet(StringComparer.Ordinal);
+            var matchingIds = records
+                .GetAll(objectTypeId)
+                .Where(predicate)
+                .Select(r => r.Id)
+                .ToHashSet(StringComparer.Ordinal);
 
-        var existingIds = listRepository.GetMemberships(listId).ToHashSet(StringComparer.Ordinal);
-        var toAdd = matchingIds.Except(existingIds).ToList();
-        var toRemove = existingIds.Except(matchingIds).ToList();
+            var existingIds = listRepository.GetMemberships(listId).ToHashSet(StringComparer.Ordinal);
+            var toAdd = matchingIds.Except(existingIds).ToList();
+            var toRemove = existingIds.Except(matchingIds).ToList();
 
-        if (toAdd.Count > 0)
-        {
-            listRepository.AddMemberships(listId, toAdd);
-        }
+            if (toAdd.Count > 0)
+            {
+                listRepository.AddMemberships(listId, toAdd);
+            }
 
-        if (toRemove.Count > 0)
-        {
-            listRepository.RemoveMemberships(listId, toRemove);
+            if (toRemove.Count > 0)
+            {
+                listRepository.RemoveMemberships(listId, toRemove);
+            }
         }
     }
 
@@ -157,20 +159,21 @@ internal sealed class DynamicListEngine(
 
     private Func<CrmRecord, bool> BuildPredicate(ListDefinition list)
     {
-        if (list.FilterBranch is null)
+        var filterBranch = list.FilterBranch;
+        if (filterBranch is null)
         {
             return _ => false;
         }
 
         var objectTypeId = registry.ResolveOrFallback(list.ObjectTypeId ?? "0-1");
         JsonElement root;
-        if (list.FilterBranch is JsonElement je)
+        if (filterBranch is JsonElement je)
         {
             root = je;
         }
         else
         {
-            root = JsonSerializer.SerializeToElement(list.FilterBranch);
+            root = JsonSerializer.SerializeToElement(filterBranch);
         }
 
         if (root.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
