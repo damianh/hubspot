@@ -124,11 +124,8 @@ public sealed class CalculatedPropertyEngine(
         var calcProps = OrderCalculatedPropertiesTopologically(registry.GetCalculatedProperties(objectTypeId));
         if (calcProps.Count == 0) return;
 
-        var record = records.TryGet(objectTypeId, recordId);
-        if (record is null) return;
-
-        var updates = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-        var enteredRuleKeys = new List<string>();
+        var activeProps = new List<PropertyMetadata>(calcProps.Count);
+        var enteredRuleKeys = new List<string>(calcProps.Count);
 
         try
         {
@@ -141,46 +138,80 @@ public sealed class CalculatedPropertyEngine(
                 }
 
                 enteredRuleKeys.Add(ruleKey);
-
-                string? computed = null;
-                if (prop.Rollup is not null)
-                {
-                    computed = EvaluateRollup(objectTypeId, recordId, prop.Rollup);
-                }
-                else if (!string.IsNullOrWhiteSpace(prop.CalculationFormula))
-                {
-                    computed = EvaluateFormula(prop.CalculationFormula, record);
-                }
-
-                record.Properties.TryGetValue(prop.Name, out var existing);
-                if (!string.Equals(existing, computed, StringComparison.Ordinal))
-                {
-                    updates[prop.Name] = computed;
-                    record.Properties[prop.Name] = computed;
-                }
+                activeProps.Add(prop);
             }
 
-            if (updates.Count == 0) return;
+            if (activeProps.Count == 0) return;
 
-            var result = records.Update(objectTypeId, recordId, updates, ChangeAttribution.Calculated);
-            if (result is null || result.Changes.Count == 0) return;
-
-            foreach (var change in result.Changes)
+            const int maxAttempts = 64;
+            for (var attempt = 0; attempt < maxAttempts; attempt++)
             {
-                eventBus.Publish(
-                    "record.propertyChanged",
-                    ChangeAttribution.Calculated,
-                    objectTypeId,
-                    recordId,
-                    new Dictionary<string, string?>
+                var record = records.TryGet(objectTypeId, recordId);
+                if (record is null) return;
+
+                var expectedVersion = record.Version;
+                var updates = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var prop in activeProps)
+                {
+                    string? computed = null;
+                    if (prop.Rollup is not null)
                     {
-                        ["propertyName"] = change.PropertyName,
-                        ["oldValue"] = change.OldValue,
-                        ["newValue"] = change.NewValue
-                    },
-                    correlationId: context.CorrelationId,
-                    causationId: causationId,
-                    depth: depth + 1);
+                        computed = EvaluateRollup(objectTypeId, recordId, prop.Rollup);
+                    }
+                    else if (!string.IsNullOrWhiteSpace(prop.CalculationFormula))
+                    {
+                        computed = EvaluateFormula(prop.CalculationFormula, record);
+                    }
+
+                    record.Properties.TryGetValue(prop.Name, out var existing);
+                    if (!string.Equals(existing, computed, StringComparison.Ordinal))
+                    {
+                        updates[prop.Name] = computed;
+                        record.Properties[prop.Name] = computed;
+                    }
+                }
+
+                if (updates.Count == 0) return;
+
+                if (!records.TryUpdateIfVersionMatches(
+                        objectTypeId,
+                        recordId,
+                        expectedVersion,
+                        updates,
+                        out var result,
+                        out var versionMismatch,
+                        ChangeAttribution.Calculated))
+                {
+                    if (versionMismatch)
+                    {
+                        continue;
+                    }
+
+                    return;
+                }
+
+                if (result is null || result.Changes.Count == 0) return;
+
+                foreach (var change in result.Changes)
+                {
+                    eventBus.Publish(
+                        "record.propertyChanged",
+                        ChangeAttribution.Calculated,
+                        objectTypeId,
+                        recordId,
+                        new Dictionary<string, string?>
+                        {
+                            ["propertyName"] = change.PropertyName,
+                            ["oldValue"] = change.OldValue,
+                            ["newValue"] = change.NewValue
+                        },
+                        correlationId: context.CorrelationId,
+                        causationId: causationId,
+                        depth: depth + 1);
+                }
+
+                return;
             }
         }
         finally

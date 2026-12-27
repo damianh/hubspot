@@ -148,48 +148,93 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
                 return false;
             }
 
-            var changes = new List<PropertyChange>();
-            var now = timeProvider.GetUtcNow();
-            if (now <= record.UpdatedAt)
-            {
-                now = record.UpdatedAt.AddTicks(1);
-            }
-
-            foreach (var (key, newValue) in properties)
-            {
-                record.Properties.TryGetValue(key, out var oldValue);
-                if (string.Equals(oldValue, newValue, StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                record.Properties[key] = newValue;
-                if (!record.PropertyHistory.TryGetValue(key, out var history))
-                {
-                    history = [];
-                    record.PropertyHistory[key] = history;
-                }
-
-                history.Add(new PropertyHistoryEntry(
-                    newValue ?? string.Empty,
-                    now,
-                    source.SourceType,
-                    source.SourceId,
-                    source.SourceLabel,
-                    source.UpdatedByUserId));
-
-                changes.Add(new PropertyChange(key, oldValue, newValue));
-            }
-
-            if (changes.Count > 0)
-            {
-                record.UpdatedAt = now;
-            }
-
+            var changes = ApplyPropertyChangesLocked(record, properties, source);
             validationError = null;
             result = new RecordUpdateResult(record.Clone(), changes);
             return true;
         }
+    }
+
+    internal bool TryUpdateIfVersionMatches(
+        string objectTypeId,
+        string recordId,
+        long expectedVersion,
+        IReadOnlyDictionary<string, string?> properties,
+        out RecordUpdateResult? result,
+        out bool versionMismatch,
+        ChangeAttribution? attribution = null)
+    {
+        var source = attribution ?? ChangeAttribution.Api;
+        lock (_lock)
+        {
+            if (!_partitions.TryGetValue(objectTypeId, out var partition) ||
+                !partition.TryGetValue(recordId, out var record) ||
+                record.Archived)
+            {
+                result = null;
+                versionMismatch = false;
+                return false;
+            }
+
+            if (record.Version != expectedVersion)
+            {
+                result = null;
+                versionMismatch = true;
+                return false;
+            }
+
+            var changes = ApplyPropertyChangesLocked(record, properties, source);
+            versionMismatch = false;
+            result = new RecordUpdateResult(record.Clone(), changes);
+            return true;
+        }
+    }
+
+    private List<PropertyChange> ApplyPropertyChangesLocked(
+        CrmRecord record,
+        IReadOnlyDictionary<string, string?> properties,
+        ChangeAttribution source)
+    {
+        var changes = new List<PropertyChange>();
+        var now = timeProvider.GetUtcNow();
+        if (now <= record.UpdatedAt)
+        {
+            now = record.UpdatedAt.AddTicks(1);
+        }
+
+        foreach (var (key, newValue) in properties)
+        {
+            record.Properties.TryGetValue(key, out var oldValue);
+            if (string.Equals(oldValue, newValue, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            record.Properties[key] = newValue;
+            if (!record.PropertyHistory.TryGetValue(key, out var history))
+            {
+                history = [];
+                record.PropertyHistory[key] = history;
+            }
+
+            history.Add(new PropertyHistoryEntry(
+                newValue ?? string.Empty,
+                now,
+                source.SourceType,
+                source.SourceId,
+                source.SourceLabel,
+                source.UpdatedByUserId));
+
+            changes.Add(new PropertyChange(key, oldValue, newValue));
+        }
+
+        if (changes.Count > 0)
+        {
+            record.UpdatedAt = now;
+            record.Version++;
+        }
+
+        return changes;
     }
 
     private static UniquePropertyConflict? FindUniqueConflictLocked(
@@ -370,6 +415,7 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
             record.Archived = true;
             record.ArchivedAt = now;
             record.UpdatedAt = now;
+            record.Version++;
             return true;
         }
     }
@@ -442,9 +488,11 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
             }
 
             primary.UpdatedAt = now;
+            primary.Version++;
             secondary.Archived = true;
             secondary.ArchivedAt = now;
             secondary.UpdatedAt = now;
+            secondary.Version++;
 
             return new RecordUpdateResult(primary.Clone(), changes);
         }

@@ -3044,6 +3044,57 @@ public class SimulatorReviewFixesTests
         }
     }
 
+    [Fact]
+    public async Task CalculatedPropertyEngine_concurrent_updates_never_leave_stale_calculated_value()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+
+        server.Registry.CreateProperty("0-1", "quantity", "Quantity", "number", "number");
+        server.Registry.CreateProperty(
+            "0-1",
+            "double_quantity",
+            "Double Quantity",
+            "number",
+            "calculation_equation",
+            calculated: true,
+            calculationFormula: "quantity * 2");
+
+        var created = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "calc-race@example.com",
+            ["quantity"] = "1"
+        });
+        created.IsSuccess.ShouldBeTrue();
+        var contactId = created.Value!.Id;
+
+        for (var iteration = 0; iteration < 30; iteration++)
+        {
+            var valA = (iteration * 2 + 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var valB = (iteration * 2 + 11).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+            using var barrier = new Barrier(2);
+            var t1 = Task.Run(() =>
+            {
+                barrier.SignalAndWait();
+                return server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["quantity"] = valA });
+            }, TestContext.Current.CancellationToken);
+
+            var t2 = Task.Run(() =>
+            {
+                barrier.SignalAndWait();
+                return server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["quantity"] = valB });
+            }, TestContext.Current.CancellationToken);
+
+            await Task.WhenAll(t1, t2);
+
+            var finalContact = server.Records.TryGet("0-1", contactId);
+            finalContact.ShouldNotBeNull();
+            var finalQty = int.Parse(finalContact.Properties["quantity"]!, System.Globalization.CultureInfo.InvariantCulture);
+            var finalDouble = int.Parse(finalContact.Properties["double_quantity"]!, System.Globalization.CultureInfo.InvariantCulture);
+            finalDouble.ShouldBe(finalQty * 2);
+        }
+    }
+
     private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)
     {
         try

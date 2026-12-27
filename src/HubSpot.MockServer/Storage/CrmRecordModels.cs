@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace DamianH.HubSpot.MockServer.Storage;
 
 public sealed record PropertyHistoryEntry(
@@ -20,6 +22,9 @@ public sealed class CrmRecord
     public Dictionary<string, string?> Properties { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, List<PropertyHistoryEntry>> PropertyHistory { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    [JsonIgnore]
+    internal long Version { get; set; }
+
     public CrmRecord Clone() => new()
     {
         Id = Id,
@@ -28,6 +33,7 @@ public sealed class CrmRecord
         UpdatedAt = UpdatedAt,
         Archived = Archived,
         ArchivedAt = ArchivedAt,
+        Version = Version,
         MergedObjectIds = [.. MergedObjectIds],
         Properties = new Dictionary<string, string?>(Properties, StringComparer.OrdinalIgnoreCase),
         PropertyHistory = PropertyHistory.ToDictionary(
