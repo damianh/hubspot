@@ -1,0 +1,35 @@
+{
+  "descriptionHash": "130733B2A4961FBB96E658B4CFA4AE45C7D0A2A75DD4DCD18CCCEB153EAD14438F3642EEFADB1CB60640BCD4BA57F52EFBE31450623E8145E38E05F920518FA9",
+  "descriptionLocation": "https://api.hubspot.com/public/api/spec/v2/specs/release/75327/version/2026-03",
+  "lockFileVersion": "1.0.0",
+  "kiotaVersion": "1.40.0",
+  "clientClassName": "HubSpotCMSBlogSettingsClient",
+  "typeAccessModifier": "Public",
+  "clientNamespaceName": "DamianH.HubSpot.KiotaClient.V202603.CMS.BlogSettings",
+  "language": "CSharp",
+  "usesBackingStore": false,
+  "excludeBackwardCompatible": false,
+  "includeAdditionalData": true,
+  "disableSSLValidation": false,
+  "serializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Text.TextSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Form.FormSerializationWriterFactory",
+    "Microsoft.Kiota.Serialization.Multipart.MultipartSerializationWriterFactory"
+  ],
+  "deserializers": [
+    "Microsoft.Kiota.Serialization.Json.JsonParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Text.TextParseNodeFactory",
+    "Microsoft.Kiota.Serialization.Form.FormParseNodeFactory"
+  ],
+  "structuredMimeTypes": [
+    "application/json",
+    "text/plain;q=0.9",
+    "application/x-www-form-urlencoded;q=0.2",
+    "multipart/form-data;q=0.1"
+  ],
+  "includePatterns": [],
+  "excludePatterns": [],
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
+}

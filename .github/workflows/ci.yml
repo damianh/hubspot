@@ -29,8 +29,11 @@ jobs:
     - name: Build
       run: dotnet build hubspot.slnx --no-restore --configuration Release -p:Version="$VERSION"
     
-    - name: Run HubSpot tests
-      run: dotnet run --project test/HubSpot.Tests/HubSpot.Tests.csproj --no-build --configuration Release -- -xml "$RUNNER_TEMP/hubspot-tests.xml"
+    - name: Run generator tests
+      run: dotnet run --project test/HubSpot.Generator.Tests/HubSpot.Generator.Tests.csproj --no-build --configuration Release -- -xml "$RUNNER_TEMP/generator-tests.xml"
+
+    - name: Run mock server tests
+      run: dotnet run --project test/HubSpot.MockServer.Tests/HubSpot.MockServer.Tests.csproj --no-build --configuration Release -- -xml "$RUNNER_TEMP/mockserver-tests.xml"
 
     - name: Run sample tests
       run: dotnet run --project sample/Sample/Sample.csproj --no-build --configuration Release -- -xml "$RUNNER_TEMP/sample-tests.xml"
@@ -41,7 +44,8 @@ jobs:
       with:
         name: test-reports
         path: |
-          ${{ runner.temp }}/hubspot-tests.xml
+          ${{ runner.temp }}/generator-tests.xml
+          ${{ runner.temp }}/mockserver-tests.xml
           ${{ runner.temp }}/sample-tests.xml
     
     - name: Build NuGet packages

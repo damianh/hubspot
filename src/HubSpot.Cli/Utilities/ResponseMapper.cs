@@ -1,4 +1,4 @@
-using DamianH.HubSpot.KiotaClient.CRM.CustomObjects.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.CustomObjects.Models;
 
 namespace DamianH.HubSpot.Cli.Utilities;
 

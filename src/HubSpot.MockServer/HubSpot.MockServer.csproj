@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -36,15 +36,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="ValueOf" Version="2.0.31" />
+    <PackageReference Include="ValueOf" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="HubSpot.Tests" />
+    <InternalsVisibleTo Include="HubSpot.MockServer.Tests" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\HubSpot.KiotaClient\HubSpot.KiotaClient.csproj" />
+    <ProjectReference Include="..\Clients\V202603\Marketing\DamianH.HubSpot.KiotaClient.V202603.Marketing.csproj" />
+    <ProjectReference Include="..\Clients\V3\Marketing\DamianH.HubSpot.KiotaClient.V3.Marketing.csproj" />
+    <ProjectReference Include="..\Clients\V3\Webhooks\DamianH.HubSpot.KiotaClient.V3.Webhooks.csproj" />
   </ItemGroup>
 
 </Project>

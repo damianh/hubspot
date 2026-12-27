@@ -1,6 +1,6 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.CRM.Schemas.V3;
-using SchemaModels = DamianH.HubSpot.KiotaClient.CRM.Schemas.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Schemas;
+using SchemaModels = DamianH.HubSpot.KiotaClient.V3.CRM.Schemas.Models;
 
 namespace DamianH.HubSpot.Cli.Commands.Crm;
 
@@ -36,7 +36,7 @@ internal static class SchemasCommand
 
             try
             {
-                var client = new HubSpotCRMSchemasV3Client(cli.Adapter);
+                var client = new HubSpotCRMSchemasClient(cli.Adapter);
                 var result = await client.CrmObjectSchemas.V3.Schemas.GetAsync(q =>
                 {
                     q.QueryParameters.Archived = archived;
@@ -80,7 +80,7 @@ internal static class SchemasCommand
 
             try
             {
-                var client = new HubSpotCRMSchemasV3Client(cli.Adapter);
+                var client = new HubSpotCRMSchemasClient(cli.Adapter);
                 var result = await client.CrmObjectSchemas.V3.Schemas[objectType].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)

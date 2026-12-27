@@ -27,7 +27,7 @@ API route groups are registered via partial `ApiRoutes` classes (e.g., `ApiRoute
 ## Usage
 
 ```csharp
-using DamianH.HubSpot.KiotaClient.CRM.Companies.V3;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Companies;
 using DamianH.HubSpot.MockServer;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
@@ -42,7 +42,7 @@ var adapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider()
 };
 
 // Instantiate the typed client for the API area you need
-var client = new HubSpotCRMCompaniesV3Client(adapter);
+var client = new HubSpotCRMCompaniesClient(adapter);
 
 // Use the client as you would against the real HubSpot API
 var company = await client.Crm.V3.Objects.Companies.PostAsync(new()
@@ -212,7 +212,7 @@ builder.Services.AddSingleton<MyRepository>();
 
 ## Testing
 
-The mock server is extensively tested in `HubSpot.Tests`:
+The mock server is extensively tested in `HubSpot.MockServer.Tests`:
 - Unit tests for repositories
 - Integration tests for API endpoints
 - Validation tests for generated Kiota clients
@@ -220,7 +220,7 @@ The mock server is extensively tested in `HubSpot.Tests`:
 
 Run tests:
 ```bash
-dotnet test ../../../test/HubSpot.Tests/HubSpot.Tests.csproj
+dotnet test ../../../test/HubSpot.MockServer.Tests/HubSpot.MockServer.Tests.csproj
 ```
 
 ## Performance Considerations

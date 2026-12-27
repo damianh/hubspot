@@ -1,5 +1,5 @@
-using DamianH.HubSpot.KiotaClient.CRM.Companies.V3;
-using DamianH.HubSpot.KiotaClient.CRM.Companies.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Companies;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Companies.Models;
 using DamianH.HubSpot.MockServer;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
@@ -13,7 +13,7 @@ namespace DamianH.HubSpot.Sample;
 public class GettingStartedSamples : IAsyncLifetime
 {
     private HubSpotMockServer _server = null!;
-    private HubSpotCRMCompaniesV3Client _client = null!;
+    private HubSpotCRMCompaniesClient _client = null!;
 
     public async ValueTask InitializeAsync()
     {
@@ -26,7 +26,7 @@ public class GettingStartedSamples : IAsyncLifetime
             BaseUrl = _server.Uri.ToString()
         };
 
-        _client = new HubSpotCRMCompaniesV3Client(adapter);
+        _client = new HubSpotCRMCompaniesClient(adapter);
     }
 
     public async ValueTask DisposeAsync()

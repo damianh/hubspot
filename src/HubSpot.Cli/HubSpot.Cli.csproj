@@ -22,12 +22,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.CommandLine" Version="2.0.14" />
-    <PackageReference Include="Microsoft.Kiota.Http.HttpClientLibrary" Version="2.2.0" />
+    <PackageReference Include="System.CommandLine" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\HubSpot.KiotaClient\HubSpot.KiotaClient.csproj" />
+    <ProjectReference Include="..\Clients\V3\CMS\DamianH.HubSpot.KiotaClient.V3.CMS.csproj" />
+    <ProjectReference Include="..\Clients\V3\CRM\DamianH.HubSpot.KiotaClient.V3.CRM.csproj" />
+    <ProjectReference Include="..\Clients\V3\Files\DamianH.HubSpot.KiotaClient.V3.Files.csproj" />
+    <ProjectReference Include="..\Clients\V3\Marketing\DamianH.HubSpot.KiotaClient.V3.Marketing.csproj" />
+    <ProjectReference Include="..\Clients\V3\Webhooks\DamianH.HubSpot.KiotaClient.V3.Webhooks.csproj" />
+    <ProjectReference Include="..\Clients\V4\CRM\DamianH.HubSpot.KiotaClient.V4.CRM.csproj" />
   </ItemGroup>
 
 </Project>

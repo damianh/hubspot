@@ -1,6 +1,6 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.CRM.Properties.V3;
-using PropertyModels = DamianH.HubSpot.KiotaClient.CRM.Properties.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Properties;
+using PropertyModels = DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models;
 
 namespace DamianH.HubSpot.Cli.Commands.Crm;
 
@@ -40,7 +40,7 @@ internal static class PropertiesCommand
 
             try
             {
-                var client = new HubSpotCRMPropertiesV3Client(cli.Adapter);
+                var client = new HubSpotCRMPropertiesClient(cli.Adapter);
                 var result = await client.Crm.V3.Properties[objectType].GetAsync(q =>
                 {
                     q.QueryParameters.Archived = archived;
@@ -87,7 +87,7 @@ internal static class PropertiesCommand
 
             try
             {
-                var client = new HubSpotCRMPropertiesV3Client(cli.Adapter);
+                var client = new HubSpotCRMPropertiesClient(cli.Adapter);
                 var result = await client.Crm.V3.Properties[objectType][propertyName].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -128,7 +128,7 @@ internal static class PropertiesCommand
 
             try
             {
-                var client = new HubSpotCRMPropertiesV3Client(cli.Adapter);
+                var client = new HubSpotCRMPropertiesClient(cli.Adapter);
                 var result = await client.Crm.V3.Properties[objectType].Groups.GetAsync(cancellationToken: cancellationToken);
 
                 if (result?.Results is null or { Count: 0 })

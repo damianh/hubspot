@@ -99,7 +99,7 @@ public static class HubSpotServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers a specific generated HubSpot Kiota API client (for example <c>HubSpotCRMContactsV3Client</c>)
+    /// Registers a specific generated HubSpot Kiota API client (for example <c>HubSpotCRMContactsClient</c>)
     /// backed by the default <see cref="IHubSpotClientFactory"/>.
     /// </summary>
     public static IServiceCollection AddHubSpotApiClient<TClient>(this IServiceCollection services)

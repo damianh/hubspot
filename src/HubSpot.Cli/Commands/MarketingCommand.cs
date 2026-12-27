@@ -1,12 +1,12 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.Marketing.CampaignsPublicApi.V3;
-using DamianH.HubSpot.KiotaClient.Marketing.MarketingEmails.V3;
-using DamianH.HubSpot.KiotaClient.Marketing.MarketingEvents.V3;
-using DamianH.HubSpot.KiotaClient.Marketing.TransactionalSingleSend.V3;
-using CampaignModels = DamianH.HubSpot.KiotaClient.Marketing.CampaignsPublicApi.V3.Models;
-using EmailModels = DamianH.HubSpot.KiotaClient.Marketing.MarketingEmails.V3.Models;
-using EventModels = DamianH.HubSpot.KiotaClient.Marketing.MarketingEvents.V3.Models;
-using TransactionalModels = DamianH.HubSpot.KiotaClient.Marketing.TransactionalSingleSend.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.Marketing.CampaignsPublicApi;
+using DamianH.HubSpot.KiotaClient.V3.Marketing.MarketingEmails;
+using DamianH.HubSpot.KiotaClient.V3.Marketing.MarketingEvents;
+using DamianH.HubSpot.KiotaClient.V3.Marketing.TransactionalSingleSend;
+using CampaignModels = DamianH.HubSpot.KiotaClient.V3.Marketing.CampaignsPublicApi.Models;
+using EmailModels = DamianH.HubSpot.KiotaClient.V3.Marketing.MarketingEmails.Models;
+using EventModels = DamianH.HubSpot.KiotaClient.V3.Marketing.MarketingEvents.Models;
+using TransactionalModels = DamianH.HubSpot.KiotaClient.V3.Marketing.TransactionalSingleSend.Models;
 
 namespace DamianH.HubSpot.Cli.Commands;
 
@@ -62,7 +62,7 @@ internal static class MarketingCommand
 
             try
             {
-                var client = new HubSpotMarketingCampaignsPublicApiV3Client(cli.Adapter);
+                var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
                 var result = await client.Marketing.V3.Campaigns.GetAsync(q =>
                 {
                     q.QueryParameters.Limit = limit;
@@ -133,7 +133,7 @@ internal static class MarketingCommand
 
             try
             {
-                var client = new HubSpotMarketingCampaignsPublicApiV3Client(cli.Adapter);
+                var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
                 var result = await client.Marketing.V3.Campaigns[campaignGuid].GetAsync(q =>
                 {
                     if (properties is { Length: > 0 })
@@ -180,7 +180,7 @@ internal static class MarketingCommand
 
             try
             {
-                var client = new HubSpotMarketingCampaignsPublicApiV3Client(cli.Adapter);
+                var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
                 await client.Marketing.V3.Campaigns[campaignGuid].DeleteAsync(cancellationToken: cancellationToken);
 
                 var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -234,7 +234,7 @@ internal static class MarketingCommand
 
             try
             {
-                var client = new HubSpotMarketingMarketingEmailsV3Client(cli.Adapter);
+                var client = new HubSpotMarketingMarketingEmailsClient(cli.Adapter);
                 var result = await client.Marketing.V3.Emails.GetAsync(q =>
                 {
                     q.QueryParameters.Limit = limit;
@@ -298,7 +298,7 @@ internal static class MarketingCommand
 
             try
             {
-                var client = new HubSpotMarketingMarketingEmailsV3Client(cli.Adapter);
+                var client = new HubSpotMarketingMarketingEmailsClient(cli.Adapter);
                 var result = await client.Marketing.V3.Emails[emailId].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -394,7 +394,7 @@ internal static class MarketingCommand
                     request.CustomProperties = cp;
                 }
 
-                var client = new HubSpotMarketingTransactionalSingleSendV3Client(cli.Adapter);
+                var client = new HubSpotMarketingTransactionalSingleSendClient(cli.Adapter);
                 var result = await client.Marketing.V3.Transactional.SingleEmail.Send.PostAsync(request, cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -446,7 +446,7 @@ internal static class MarketingCommand
 
             try
             {
-                var client = new HubSpotMarketingMarketingEventsV3Client(cli.Adapter);
+                var client = new HubSpotMarketingMarketingEventsClient(cli.Adapter);
                 var result = await client.Marketing.V3.MarketingEvents.Events.Search.GetAsync(q =>
                 {
                     q.QueryParameters.Q = query;
@@ -500,7 +500,7 @@ internal static class MarketingCommand
 
             try
             {
-                var client = new HubSpotMarketingMarketingEventsV3Client(cli.Adapter);
+                var client = new HubSpotMarketingMarketingEventsClient(cli.Adapter);
                 var result = await client.Marketing.V3.MarketingEvents.Events[externalEventId].GetAsync(q =>
                 {
                     q.QueryParameters.ExternalAccountId = externalAccountId;

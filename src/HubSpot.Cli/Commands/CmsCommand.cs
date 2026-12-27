@@ -1,10 +1,10 @@
 using System.CommandLine;
-using DamianH.HubSpot.KiotaClient.CMS.Domains.V3;
-using DamianH.HubSpot.KiotaClient.CMS.Posts.V3;
-using DamianH.HubSpot.KiotaClient.CMS.UrlRedirects.V3;
-using DomainModels = DamianH.HubSpot.KiotaClient.CMS.Domains.V3.Models;
-using PostModels = DamianH.HubSpot.KiotaClient.CMS.Posts.V3.Models;
-using RedirectModels = DamianH.HubSpot.KiotaClient.CMS.UrlRedirects.V3.Models;
+using DamianH.HubSpot.KiotaClient.V3.CMS.Domains;
+using DamianH.HubSpot.KiotaClient.V3.CMS.Posts;
+using DamianH.HubSpot.KiotaClient.V3.CMS.UrlRedirects;
+using DomainModels = DamianH.HubSpot.KiotaClient.V3.CMS.Domains.Models;
+using PostModels = DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models;
+using RedirectModels = DamianH.HubSpot.KiotaClient.V3.CMS.UrlRedirects.Models;
 
 namespace DamianH.HubSpot.Cli.Commands;
 
@@ -55,7 +55,7 @@ internal static class CmsCommand
 
             try
             {
-                var client = new HubSpotCMSPostsV3Client(cli.Adapter);
+                var client = new HubSpotCMSPostsClient(cli.Adapter);
                 var result = await client.Cms.V3.Blogs.Posts.GetAsync(q =>
                 {
                     q.QueryParameters.Limit = limit;
@@ -122,7 +122,7 @@ internal static class CmsCommand
 
             try
             {
-                var client = new HubSpotCMSPostsV3Client(cli.Adapter);
+                var client = new HubSpotCMSPostsClient(cli.Adapter);
                 var result = await client.Cms.V3.Blogs.Posts[postId].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -169,7 +169,7 @@ internal static class CmsCommand
 
             try
             {
-                var client = new HubSpotCMSDomainsV3Client(cli.Adapter);
+                var client = new HubSpotCMSDomainsClient(cli.Adapter);
                 var result = await client.Cms.V3.Domains.GetAsync(q =>
                 {
                     q.QueryParameters.Limit = limit;
@@ -223,7 +223,7 @@ internal static class CmsCommand
 
             try
             {
-                var client = new HubSpotCMSDomainsV3Client(cli.Adapter);
+                var client = new HubSpotCMSDomainsClient(cli.Adapter);
                 var result = await client.Cms.V3.Domains[domainId].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -270,7 +270,7 @@ internal static class CmsCommand
 
             try
             {
-                var client = new HubSpotCMSUrlRedirectsV3Client(cli.Adapter);
+                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
                 var result = await client.Cms.UrlRedirects.V3.GetAsync(q =>
                 {
                     q.QueryParameters.Limit = limit;
@@ -324,7 +324,7 @@ internal static class CmsCommand
 
             try
             {
-                var client = new HubSpotCMSUrlRedirectsV3Client(cli.Adapter);
+                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
                 var result = await client.Cms.V3.UrlRedirects[redirectId].GetAsync(cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -378,7 +378,7 @@ internal static class CmsCommand
                     RedirectStyle = redirectStyle,
                 };
 
-                var client = new HubSpotCMSUrlRedirectsV3Client(cli.Adapter);
+                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
                 var result = await client.Cms.UrlRedirects.V3.PostAsync(body, cancellationToken: cancellationToken);
 
                 if (result is null)
@@ -419,7 +419,7 @@ internal static class CmsCommand
 
             try
             {
-                var client = new HubSpotCMSUrlRedirectsV3Client(cli.Adapter);
+                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
                 await client.Cms.V3.UrlRedirects[redirectId].DeleteAsync(cancellationToken: cancellationToken);
 
                 cli.Formatter.WriteMessage($"URL redirect {redirectId} deleted", cli.Out);

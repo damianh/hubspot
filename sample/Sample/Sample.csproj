@@ -20,13 +20,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Kiota.Http.HttpClientLibrary" Version="2.2.0" />
-    <PackageReference Include="Shouldly" Version="4.3.0" />
-    <PackageReference Include="xunit.v3.mtp-v2" Version="4.0.2" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.v3.mtp-v2" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\HubSpot.KiotaClient\HubSpot.KiotaClient.csproj" />
+    <ProjectReference Include="..\..\src\Clients\V3\CRM\DamianH.HubSpot.KiotaClient.V3.CRM.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.MockServer\HubSpot.MockServer.csproj" />
   </ItemGroup>
 
