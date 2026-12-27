@@ -8,42 +8,42 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteComparativeTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteRangedTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllHistoryRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumOccurrencesRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeComparativeTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeRangedTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSetOccurrencesRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation"/>
+    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteComparativeTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteRangedTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllHistoryRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumOccurrencesRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeComparativeTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeRangedTimestampRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSetOccurrencesRefineBy"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class PruningRefineBy : IComposedTypeWrapper, IParsable
     {
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteComparativeTimestampRefineBy"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteComparativeTimestampRefineBy"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteComparativeTimestampRefineBy? PublicAbsoluteComparativeTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteComparativeTimestampRefineBy? PublicAbsoluteComparativeTimestampRefineBy { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteComparativeTimestampRefineBy PublicAbsoluteComparativeTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteComparativeTimestampRefineBy PublicAbsoluteComparativeTimestampRefineBy { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteRangedTimestampRefineBy"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteRangedTimestampRefineBy"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteRangedTimestampRefineBy? PublicAbsoluteRangedTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteRangedTimestampRefineBy? PublicAbsoluteRangedTimestampRefineBy { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteRangedTimestampRefineBy PublicAbsoluteRangedTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteRangedTimestampRefineBy PublicAbsoluteRangedTimestampRefineBy { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllHistoryRefineBy"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllHistoryRefineBy"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllHistoryRefineBy? PublicAllHistoryRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllHistoryRefineBy? PublicAllHistoryRefineBy { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllHistoryRefineBy PublicAllHistoryRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllHistoryRefineBy PublicAllHistoryRefineBy { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumOccurrencesRefineBy"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumOccurrencesRefineBy"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumOccurrencesRefineBy? PublicNumOccurrencesRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumOccurrencesRefineBy? PublicNumOccurrencesRefineBy { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumOccurrencesRefineBy PublicNumOccurrencesRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumOccurrencesRefineBy PublicNumOccurrencesRefineBy { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -53,29 +53,29 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation PublicRangedTimeOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeComparativeTimestampRefineBy"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeComparativeTimestampRefineBy"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeComparativeTimestampRefineBy? PublicRelativeComparativeTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeComparativeTimestampRefineBy? PublicRelativeComparativeTimestampRefineBy { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeComparativeTimestampRefineBy PublicRelativeComparativeTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeComparativeTimestampRefineBy PublicRelativeComparativeTimestampRefineBy { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeRangedTimestampRefineBy"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeRangedTimestampRefineBy"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeRangedTimestampRefineBy? PublicRelativeRangedTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeRangedTimestampRefineBy? PublicRelativeRangedTimestampRefineBy { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeRangedTimestampRefineBy PublicRelativeRangedTimestampRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeRangedTimestampRefineBy PublicRelativeRangedTimestampRefineBy { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSetOccurrencesRefineBy"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSetOccurrencesRefineBy"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSetOccurrencesRefineBy? PublicSetOccurrencesRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSetOccurrencesRefineBy? PublicSetOccurrencesRefineBy { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSetOccurrencesRefineBy PublicSetOccurrencesRefineBy { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSetOccurrencesRefineBy PublicSetOccurrencesRefineBy { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -97,19 +97,19 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             var result = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PruningRefineBy();
             if("PublicAbsoluteComparativeTimestampRefineBy".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicAbsoluteComparativeTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteComparativeTimestampRefineBy();
+                result.PublicAbsoluteComparativeTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteComparativeTimestampRefineBy();
             }
             else if("PublicAbsoluteRangedTimestampRefineBy".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicAbsoluteRangedTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteRangedTimestampRefineBy();
+                result.PublicAbsoluteRangedTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteRangedTimestampRefineBy();
             }
             else if("PublicAllHistoryRefineBy".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicAllHistoryRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllHistoryRefineBy();
+                result.PublicAllHistoryRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllHistoryRefineBy();
             }
             else if("PublicNumOccurrencesRefineBy".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicNumOccurrencesRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumOccurrencesRefineBy();
+                result.PublicNumOccurrencesRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumOccurrencesRefineBy();
             }
             else if("PublicRangedTimeOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -117,15 +117,15 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if("PublicRelativeComparativeTimestampRefineBy".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicRelativeComparativeTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeComparativeTimestampRefineBy();
+                result.PublicRelativeComparativeTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeComparativeTimestampRefineBy();
             }
             else if("PublicRelativeRangedTimestampRefineBy".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicRelativeRangedTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeRangedTimestampRefineBy();
+                result.PublicRelativeRangedTimestampRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeRangedTimestampRefineBy();
             }
             else if("PublicSetOccurrencesRefineBy".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicSetOccurrencesRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSetOccurrencesRefineBy();
+                result.PublicSetOccurrencesRefineBy = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSetOccurrencesRefineBy();
             }
             else if("PublicTimePointOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -186,19 +186,19 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             if(PublicAbsoluteComparativeTimestampRefineBy != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteComparativeTimestampRefineBy>(null, PublicAbsoluteComparativeTimestampRefineBy);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteComparativeTimestampRefineBy>(null, PublicAbsoluteComparativeTimestampRefineBy);
             }
             else if(PublicAbsoluteRangedTimestampRefineBy != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAbsoluteRangedTimestampRefineBy>(null, PublicAbsoluteRangedTimestampRefineBy);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAbsoluteRangedTimestampRefineBy>(null, PublicAbsoluteRangedTimestampRefineBy);
             }
             else if(PublicAllHistoryRefineBy != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllHistoryRefineBy>(null, PublicAllHistoryRefineBy);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllHistoryRefineBy>(null, PublicAllHistoryRefineBy);
             }
             else if(PublicNumOccurrencesRefineBy != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumOccurrencesRefineBy>(null, PublicNumOccurrencesRefineBy);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumOccurrencesRefineBy>(null, PublicNumOccurrencesRefineBy);
             }
             else if(PublicRangedTimeOperation != null)
             {
@@ -206,15 +206,15 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if(PublicRelativeComparativeTimestampRefineBy != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeComparativeTimestampRefineBy>(null, PublicRelativeComparativeTimestampRefineBy);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeComparativeTimestampRefineBy>(null, PublicRelativeComparativeTimestampRefineBy);
             }
             else if(PublicRelativeRangedTimestampRefineBy != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRelativeRangedTimestampRefineBy>(null, PublicRelativeRangedTimestampRefineBy);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRelativeRangedTimestampRefineBy>(null, PublicRelativeRangedTimestampRefineBy);
             }
             else if(PublicSetOccurrencesRefineBy != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSetOccurrencesRefineBy>(null, PublicSetOccurrencesRefineBy);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSetOccurrencesRefineBy>(null, PublicSetOccurrencesRefineBy);
             }
             else if(PublicTimePointOperation != null)
             {

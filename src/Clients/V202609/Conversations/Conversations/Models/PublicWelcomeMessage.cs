@@ -35,10 +35,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
         /// <summary>The client property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicClient? Client { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicClient? Client { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicClient Client { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicClient Client { get; set; }
 #endif
         /// <summary>The unique identifier for the conversation thread to which this welcome message belongs.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -69,10 +69,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
         /// <summary>An array of objects representing the recipients of this welcome message.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicRecipient>? Recipients { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicRecipient>? Recipients { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicRecipient> Recipients { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicRecipient> Recipients { get; set; }
 #endif
         /// <summary>The rich text content of the welcome message, which may include formatting.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -85,10 +85,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
         /// <summary>An array of objects representing the senders of this welcome message.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicSender>? Senders { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicSender>? Senders { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicSender> Senders { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicSender> Senders { get; set; }
 #endif
         /// <summary>The plain text content of the welcome message.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -131,14 +131,14 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
                 { "archived", n => { Archived = n.GetBoolValue(); } },
                 { "channelAccountId", n => { ChannelAccountId = n.GetStringValue(); } },
                 { "channelId", n => { ChannelId = n.GetStringValue(); } },
-                { "client", n => { Client = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicClient>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicClient.CreateFromDiscriminatorValue); } },
+                { "client", n => { Client = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicClient>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicClient.CreateFromDiscriminatorValue); } },
                 { "conversationsThreadId", n => { ConversationsThreadId = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "createdBy", n => { CreatedBy = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "recipients", n => { Recipients = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicRecipient>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicRecipient.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "recipients", n => { Recipients = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicRecipient>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicRecipient.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "richText", n => { RichText = n.GetStringValue(); } },
-                { "senders", n => { Senders = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicSender>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicSender.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "senders", n => { Senders = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicSender>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicSender.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "text", n => { Text = n.GetStringValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicWelcomeMessage_type>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
@@ -154,14 +154,14 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
             writer.WriteBoolValue("archived", Archived);
             writer.WriteStringValue("channelAccountId", ChannelAccountId);
             writer.WriteStringValue("channelId", ChannelId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicClient>("client", Client);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicClient>("client", Client);
             writer.WriteStringValue("conversationsThreadId", ConversationsThreadId);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("createdBy", CreatedBy);
             writer.WriteStringValue("id", Id);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicRecipient>("recipients", Recipients);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicRecipient>("recipients", Recipients);
             writer.WriteStringValue("richText", RichText);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicSender>("senders", Senders);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicSender>("senders", Senders);
             writer.WriteStringValue("text", Text);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicWelcomeMessage_type>("type", Type);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);

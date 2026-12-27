@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>Indicates the type of filter, which defaults to SURVEY_MONKEY_VALUE.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSurveyMonkeyValueFilter_filterType? FilterType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyValueFilter_filterType? FilterType { get; set; }
         /// <summary>Specifies the operator used in the filter.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -71,7 +71,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public PublicSurveyMonkeyValueFilter()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSurveyMonkeyValueFilter_filterType.SURVEY_MONKEY_VALUE;
+            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyValueFilter_filterType.SURVEY_MONKEY_VALUE;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -91,7 +91,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSurveyMonkeyValueFilter_filterType>(); } },
+                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyValueFilter_filterType>(); } },
                 { "operator", n => { Operator = n.GetStringValue(); } },
                 { "surveyAnswerColId", n => { SurveyAnswerColId = n.GetStringValue(); } },
                 { "surveyAnswerRowId", n => { SurveyAnswerRowId = n.GetStringValue(); } },
@@ -107,7 +107,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicSurveyMonkeyValueFilter_filterType>("filterType", FilterType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyValueFilter_filterType>("filterType", FilterType);
             writer.WriteStringValue("operator", Operator);
             writer.WriteStringValue("surveyAnswerColId", SurveyAnswerColId);
             writer.WriteStringValue("surveyAnswerRowId", SurveyAnswerRowId);

@@ -29,15 +29,15 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
         /// <summary>The results property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.LabelsBetweenObjectPair>? Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.LabelsBetweenObjectPair>? Results { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.LabelsBetweenObjectPair> Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.LabelsBetweenObjectPair> Results { get; set; }
 #endif
         /// <summary>The timestamp when the batch processing began, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
         /// <summary>The status of the batch processing request: &quot;PENDING&quot;, &quot;PROCESSING&quot;, &quot;CANCELLED&quot;, or &quot;COMPLETE&quot;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Status? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.BatchResponseLabelsBetweenObjectPair"/> and sets the default values.
         /// </summary>
@@ -66,9 +66,9 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
                 { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.BatchResponseLabelsBetweenObjectPair_links>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.BatchResponseLabelsBetweenObjectPair_links.CreateFromDiscriminatorValue); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
-                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.LabelsBetweenObjectPair>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.LabelsBetweenObjectPair>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Status>(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status>(); } },
             };
         }
         /// <summary>
@@ -81,9 +81,9 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.BatchResponseLabelsBetweenObjectPair_links>("links", Links);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.LabelsBetweenObjectPair>("results", Results);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.LabelsBetweenObjectPair>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

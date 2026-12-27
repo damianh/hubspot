@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEventFilterMetadata> FilterLines { get; set; }
 #endif
         /// <summary>A string indicating the type of filter. The default value is &apos;UNIFIED_EVENTS&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicUnifiedEventsFilterFilterBranchType? FilterType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType? FilterType { get; set; }
         /// <summary>An object that specifies the criteria for refining the data. It can be one of several types, such as PublicNumOccurrencesRefineBy or PublicRangedTimeOperation, among others.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public PublicUnifiedEventsFilter()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicUnifiedEventsFilterFilterBranchType.UNIFIED_EVENTS;
+            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType.UNIFIED_EVENTS;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -78,7 +78,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
                 { "coalescingRefineBy", n => { CoalescingRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
                 { "eventTypeId", n => { EventTypeId = n.GetStringValue(); } },
                 { "filterLines", n => { FilterLines = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEventFilterMetadata>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEventFilterMetadata.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicUnifiedEventsFilterFilterBranchType>(); } },
+                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType>(); } },
                 { "pruningRefineBy", n => { PruningRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
             };
         }
@@ -92,7 +92,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>("coalescingRefineBy", CoalescingRefineBy);
             writer.WriteStringValue("eventTypeId", EventTypeId);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEventFilterMetadata>("filterLines", FilterLines);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicUnifiedEventsFilterFilterBranchType>("filterType", FilterType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType>("filterType", FilterType);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>("pruningRefineBy", PruningRefineBy);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -59,20 +59,20 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroT
         /// <summary>
         /// Retrieve a company by its ID (`companyId`) or by a unique property (`idProperty`). You can specify what is returned using the `properties` query parameter.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectWithAssociations"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectWithAssociations"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Update a company by ID (`companyId`) or unique property value (`idProperty`). Provided property values will be overwritten. Read-only and non-existent properties will result in an error. Properties values can be cleared by passing an empty string.
@@ -83,11 +83,11 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroT
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -139,11 +139,11 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroT
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Companies.Crm.Objects.TwoZeroTwoSixZeroNine.Companies.Item.WithCompanyItemRequestBuilder.WithCompanyItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

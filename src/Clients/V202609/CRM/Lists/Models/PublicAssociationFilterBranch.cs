@@ -42,14 +42,14 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models
         public string FilterBranchOperator { get; set; }
 #endif
         /// <summary>A string indicating the type of filter branch, which is &apos;ASSOCIATION&apos; for this component.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.PublicAssociationFilterBranchType? FilterBranchType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicAssociationFilterBranchType? FilterBranchType { get; set; }
         /// <summary>An array of filters applied within this branch, each defining specific criteria for filtering associations.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.Filters>? Filters { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters>? Filters { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.Filters> Filters { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters> Filters { get; set; }
 #endif
         /// <summary>A string representing the type ID of the object involved in the association.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -73,7 +73,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models
         public PublicAssociationFilterBranch()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.PublicAssociationFilterBranchType.ASSOCIATION;
+            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicAssociationFilterBranchType.ASSOCIATION;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -96,9 +96,9 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models
                 { "associationCategory", n => { AssociationCategory = n.GetStringValue(); } },
                 { "associationTypeId", n => { AssociationTypeId = n.GetIntValue(); } },
                 { "filterBranchOperator", n => { FilterBranchOperator = n.GetStringValue(); } },
-                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.PublicAssociationFilterBranchType>(); } },
+                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicAssociationFilterBranchType>(); } },
                 { "filterBranches", n => { FilterBranches = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.FilterBranches.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.Filters>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.Filters.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "objectTypeId", n => { ObjectTypeId = n.GetStringValue(); } },
                 { "operator", n => { Operator = n.GetStringValue(); } },
             };
@@ -114,8 +114,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models
             writer.WriteIntValue("associationTypeId", AssociationTypeId);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.FilterBranches>("filterBranches", FilterBranches);
             writer.WriteStringValue("filterBranchOperator", FilterBranchOperator);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.PublicAssociationFilterBranchType>("filterBranchType", FilterBranchType);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Lists.Models.Filters>("filters", Filters);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicAssociationFilterBranchType>("filterBranchType", FilterBranchType);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters>("filters", Filters);
             writer.WriteStringValue("objectTypeId", ObjectTypeId);
             writer.WriteStringValue("operator", Operator);
             writer.WriteAdditionalData(AdditionalData);

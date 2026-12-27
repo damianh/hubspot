@@ -1,5 +1,6 @@
 using DamianH.HubSpot.KiotaClient.V3.Marketing.TransactionalSingleSend;
 using DamianH.HubSpot.KiotaClient.V3.Marketing.TransactionalSingleSend.Models;
+using DamianH.HubSpot.KiotaClient.V3.Marketing.Models;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
 

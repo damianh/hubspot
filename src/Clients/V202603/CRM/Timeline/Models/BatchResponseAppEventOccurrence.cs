@@ -19,10 +19,10 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models
         /// <summary>An array of StandardError objects detailing any errors that occurred during the batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.StandardError>? Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.StandardError>? Errors { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.StandardError> Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.StandardError> Errors { get; set; }
 #endif
         /// <summary>A map of link names to associated URIs that provide additional information about the batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -74,7 +74,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
-                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.StandardError.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.StandardError.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.BatchResponseAppEventOccurrence_links>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.BatchResponseAppEventOccurrence_links.CreateFromDiscriminatorValue); } },
                 { "numErrors", n => { NumErrors = n.GetIntValue(); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
@@ -91,7 +91,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.StandardError>("errors", Errors);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.StandardError>("errors", Errors);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Timeline.Models.BatchResponseAppEventOccurrence_links>("links", Links);
             writer.WriteIntValue("numErrors", NumErrors);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);

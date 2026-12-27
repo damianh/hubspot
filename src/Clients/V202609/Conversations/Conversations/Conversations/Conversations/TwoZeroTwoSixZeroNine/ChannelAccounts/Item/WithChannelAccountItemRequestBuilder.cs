@@ -36,20 +36,20 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Conver
         /// <summary>
         /// Retrieve details of a specific channel account in your HubSpot account using the unique channelAccountId. This endpoint is useful for accessing information about a particular channel account, including its archived status.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicChannelAccount"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicChannelAccount"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicChannelAccount?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Conversations.Conversations.TwoZeroTwoSixZeroNine.ChannelAccounts.Item.WithChannelAccountItemRequestBuilder.WithChannelAccountItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicChannelAccount?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Conversations.Conversations.TwoZeroTwoSixZeroNine.ChannelAccounts.Item.WithChannelAccountItemRequestBuilder.WithChannelAccountItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicChannelAccount> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Conversations.Conversations.TwoZeroTwoSixZeroNine.ChannelAccounts.Item.WithChannelAccountItemRequestBuilder.WithChannelAccountItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicChannelAccount> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Conversations.Conversations.TwoZeroTwoSixZeroNine.ChannelAccounts.Item.WithChannelAccountItemRequestBuilder.WithChannelAccountItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicChannelAccount>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicChannelAccount.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicChannelAccount>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicChannelAccount.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieve details of a specific channel account in your HubSpot account using the unique channelAccountId. This endpoint is useful for accessing information about a particular channel account, including its archived status.

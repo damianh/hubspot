@@ -45,10 +45,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         /// <summary>The options property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Option>? Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option>? Options { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Option> Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option> Options { get; set; }
 #endif
         /// <summary>CRM type for the field:</summary>
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.ApiType? Type { get; set; }
@@ -83,7 +83,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
                 { "isRequired", n => { IsRequired = n.GetBoolValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Option>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.ApiType>(); } },
             };
         }
@@ -99,7 +99,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             writer.WriteBoolValue("isRequired", IsRequired);
             writer.WriteStringValue("label", Label);
             writer.WriteStringValue("name", Name);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Option>("options", Options);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option>("options", Options);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.ApiType>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

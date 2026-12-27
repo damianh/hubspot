@@ -26,10 +26,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models
         /// <summary>An object containing context about the error condition, with additional properties as arrays of strings.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_context? Context { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_context? Context { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_context Context { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_context Context { get; set; }
 #endif
         /// <summary>An array of ErrorDetail objects that provide additional information about the error.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -50,10 +50,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models
         /// <summary>An object mapping link names to associated URIs containing documentation about the error or recommended remediation steps.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_links? Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_links? Links { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_links Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_links Links { get; set; }
 #endif
         /// <summary>A string containing a human-readable message describing the error.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -68,10 +68,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models
         /// <summary>An object providing more specific details about the error category.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_subCategory? SubCategory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_subCategory? SubCategory { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_subCategory SubCategory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_subCategory SubCategory { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError"/> and sets the default values.
@@ -99,13 +99,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "category", n => { Category = n.GetStringValue(); } },
-                { "context", n => { Context = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_context>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_context.CreateFromDiscriminatorValue); } },
+                { "context", n => { Context = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_context>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_context.CreateFromDiscriminatorValue); } },
                 { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.ErrorDetail>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.ErrorDetail.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_links.CreateFromDiscriminatorValue); } },
+                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_links.CreateFromDiscriminatorValue); } },
                 { "message", n => { Message = n.GetStringValue(); } },
                 { "status", n => { Status = n.GetIntValue(); } },
-                { "subCategory", n => { SubCategory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_subCategory>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_subCategory.CreateFromDiscriminatorValue); } },
+                { "subCategory", n => { SubCategory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_subCategory>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_subCategory.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -116,13 +116,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("category", Category);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_context>("context", Context);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_context>("context", Context);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.ErrorDetail>("errors", Errors);
             writer.WriteStringValue("id", Id);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_links>("links", Links);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_links>("links", Links);
             writer.WriteStringValue("message", Message);
             writer.WriteIntValue("status", Status);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.GoalTargets.Models.StandardError_subCategory>("subCategory", SubCategory);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.StandardError_subCategory>("subCategory", SubCategory);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

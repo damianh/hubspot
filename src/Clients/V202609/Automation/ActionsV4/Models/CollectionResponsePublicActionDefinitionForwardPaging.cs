@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models
         /// <summary>Paging information for forward-only pagination. Contains the next page reference when more results are available; omitted or empty on the last page.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.ForwardPaging? Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Automation.Models.ForwardPaging? Paging { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.ForwardPaging Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Automation.Models.ForwardPaging Paging { get; set; }
 #endif
         /// <summary>An array of public action definitions, each represented by a PublicActionDefinition object.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.ForwardPaging>(global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.ForwardPaging.CreateFromDiscriminatorValue); } },
+                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Automation.Models.ForwardPaging>(global::DamianH.HubSpot.KiotaClient.V202609.Automation.Models.ForwardPaging.CreateFromDiscriminatorValue); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.PublicActionDefinition>(global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.PublicActionDefinition.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -66,7 +66,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.ForwardPaging>("paging", Paging);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Automation.Models.ForwardPaging>("paging", Paging);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Automation.ActionsV4.Models.PublicActionDefinition>("results", Results);
             writer.WriteAdditionalData(AdditionalData);
         }

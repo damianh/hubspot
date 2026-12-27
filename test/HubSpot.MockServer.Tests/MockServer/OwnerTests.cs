@@ -1,5 +1,6 @@
 using DamianH.HubSpot.KiotaClient.V3.CRM.CrmOwners;
 using DamianH.HubSpot.KiotaClient.V3.CRM.CrmOwners.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
 

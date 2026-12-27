@@ -26,14 +26,14 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEventFilterMetadata> FilterLines { get; set; }
 #endif
         /// <summary>Indicates the type of filter, which defaults to INTEGRATION_EVENT.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIntegrationEventFilter_filterType? FilterType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIntegrationEventFilter_filterType? FilterType { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIntegrationEventFilter"/> and sets the default values.
         /// </summary>
         public PublicIntegrationEventFilter()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIntegrationEventFilter_filterType.INTEGRATION_EVENT;
+            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIntegrationEventFilter_filterType.INTEGRATION_EVENT;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             {
                 { "eventTypeId", n => { EventTypeId = n.GetIntValue(); } },
                 { "filterLines", n => { FilterLines = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEventFilterMetadata>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEventFilterMetadata.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIntegrationEventFilter_filterType>(); } },
+                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIntegrationEventFilter_filterType>(); } },
             };
         }
         /// <summary>
@@ -67,7 +67,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("eventTypeId", EventTypeId);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEventFilterMetadata>("filterLines", FilterLines);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIntegrationEventFilter_filterType>("filterType", FilterType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIntegrationEventFilter_filterType>("filterType", FilterType);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

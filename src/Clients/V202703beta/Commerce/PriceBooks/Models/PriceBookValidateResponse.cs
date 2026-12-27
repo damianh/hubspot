@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models
         /// <summary>An array of ErrorDetail objects providing information about any errors encountered during validation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.ErrorDetail>? Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail>? Errors { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.ErrorDetail> Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail> Errors { get; set; }
 #endif
         /// <summary>A boolean indicating whether the price book is valid.</summary>
         public bool? IsValid { get; set; }
@@ -49,7 +49,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.ErrorDetail>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.ErrorDetail.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "isValid", n => { IsValid = n.GetBoolValue(); } },
             };
         }
@@ -60,7 +60,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.ErrorDetail>("errors", Errors);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail>("errors", Errors);
             writer.WriteBoolValue("isValid", IsValid);
             writer.WriteAdditionalData(AdditionalData);
         }

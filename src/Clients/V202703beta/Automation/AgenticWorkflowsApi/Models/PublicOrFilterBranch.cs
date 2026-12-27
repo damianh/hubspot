@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public string FilterBranchOperator { get; set; }
 #endif
         /// <summary>A string indicating the type of filter branch, which is &apos;OR&apos; by default.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicOrFilterBranch_filterBranchType? FilterBranchType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicOrFilterBranch_filterBranchType? FilterBranchType { get; set; }
         /// <summary>An array of filters that can include different types such as &apos;PROPERTY&apos;, &apos;ASSOCIATION_IN_LIST&apos;, &apos;PAGE_VIEW&apos;, &apos;CTA&apos;, &apos;EVENT&apos;, &apos;FORM_SUBMISSION&apos;, &apos;FORM_SUBMISSION_ON_PAGE&apos;, &apos;INTEGRATION_EVENT&apos;, &apos;EMAIL_SUBSCRIPTION&apos;, &apos;COMMUNICATION_SUBSCRIPTION&apos;, &apos;SURVEY_MONKEY&apos;, &apos;SURVEY_MONKEY_VALUE&apos;, &apos;WEBINAR&apos;, &apos;EMAIL_EVENT&apos;, &apos;PRIVACY&apos;, &apos;ADS_SEARCH&apos;, &apos;ADS_TIME&apos;, &apos;IN_LIST&apos;, &apos;UNIFIED_EVENTS&apos;, and &apos;CONSTANT&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -47,7 +47,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public PublicOrFilterBranch()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicOrFilterBranch_filterBranchType.OR;
+            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicOrFilterBranch_filterBranchType.OR;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "filterBranchOperator", n => { FilterBranchOperator = n.GetStringValue(); } },
-                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicOrFilterBranch_filterBranchType>(); } },
+                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicOrFilterBranch_filterBranchType>(); } },
                 { "filterBranches", n => { FilterBranches = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.FilterBranches.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.Filters>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.Filters.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -82,7 +82,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.FilterBranches>("filterBranches", FilterBranches);
             writer.WriteStringValue("filterBranchOperator", FilterBranchOperator);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicOrFilterBranch_filterBranchType>("filterBranchType", FilterBranchType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicOrFilterBranch_filterBranchType>("filterBranchType", FilterBranchType);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.Filters>("filters", Filters);
             writer.WriteAdditionalData(AdditionalData);
         }

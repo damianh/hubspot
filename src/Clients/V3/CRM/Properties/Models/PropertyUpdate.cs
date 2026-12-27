@@ -63,7 +63,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models
         public string Label { get; set; }
 #endif
         /// <summary>Hint for how a number property is displayed and validated in HubSpot&apos;s UI. Can be: &quot;unformatted&quot;, &quot;formatted&quot;, &quot;currency&quot;, &quot;percentage&quot;, &quot;duration&quot;, or &quot;probability&quot;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
         /// <summary>A list of valid options for the property.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -75,7 +75,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models
         /// <summary>The showCurrencySymbol property</summary>
         public bool? ShowCurrencySymbol { get; set; }
         /// <summary>Hint for how the text is displayed and validated in HubSpot&apos;s UI. Can be: &quot;unformatted_single_line&quot;, &quot;multi_line&quot;, &quot;email&quot;, &quot;phone_number&quot;, &quot;domain_name&quot;, &quot;ip_address&quot;, &quot;physical_address&quot;, or &quot;postal_code&quot;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.TextDisplayHint? TextDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.TextDisplayHint? TextDisplayHint { get; set; }
         /// <summary>The data type of the property.</summary>
         public global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.TypeObject? Type { get; set; }
         /// <summary>
@@ -112,10 +112,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models
                 { "groupName", n => { GroupName = n.GetStringValue(); } },
                 { "hidden", n => { Hidden = n.GetBoolValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
-                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.NumberDisplayHint>(); } },
+                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.NumberDisplayHint>(); } },
                 { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.OptionInput>(global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.OptionInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "showCurrencySymbol", n => { ShowCurrencySymbol = n.GetBoolValue(); } },
-                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.TextDisplayHint>(); } },
+                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.TextDisplayHint>(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.TypeObject>(); } },
             };
         }
@@ -135,10 +135,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models
             writer.WriteStringValue("groupName", GroupName);
             writer.WriteBoolValue("hidden", Hidden);
             writer.WriteStringValue("label", Label);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.OptionInput>("options", Options);
             writer.WriteBoolValue("showCurrencySymbol", ShowCurrencySymbol);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Properties.Models.TypeObject>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

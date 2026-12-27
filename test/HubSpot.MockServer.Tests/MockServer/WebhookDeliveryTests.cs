@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 using DamianH.HubSpot.KiotaClient.V3.Webhooks.Webhooks;
 using DamianH.HubSpot.KiotaClient.V3.Webhooks.Webhooks.Models;
 using DamianH.HubSpot.MockServer;

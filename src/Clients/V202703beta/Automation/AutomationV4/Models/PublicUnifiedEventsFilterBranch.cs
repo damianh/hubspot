@@ -48,7 +48,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public string FilterBranchOperator { get; set; }
 #endif
         /// <summary>Indicates the type of filter, which defaults to UNIFIED_EVENTS.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicUnifiedEventsFilterFilterBranchType? FilterBranchType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType? FilterBranchType { get; set; }
         /// <summary>An array of filters applied to the events. Each filter can be one of several predefined filter types.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -58,7 +58,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Filters> Filters { get; set; }
 #endif
         /// <summary>Specifies the operator used in the unified events filter branch, with accepted values being HAS_COMPLETED or HAS_NOT_COMPLETED.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicUnifiedEventsFilterBranch_operator? Operator { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterBranch_operator? Operator { get; set; }
         /// <summary>Specifies the criteria for pruning ads time data, using one of several possible schemas such as PublicNumOccurrencesRefineBy or PublicRelativeRangedTimestampRefineBy.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -73,7 +73,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public PublicUnifiedEventsFilterBranch()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicUnifiedEventsFilterFilterBranchType.UNIFIED_EVENTS;
+            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType.UNIFIED_EVENTS;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -96,10 +96,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
                 { "coalescingRefineBy", n => { CoalescingRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
                 { "eventTypeId", n => { EventTypeId = n.GetStringValue(); } },
                 { "filterBranchOperator", n => { FilterBranchOperator = n.GetStringValue(); } },
-                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicUnifiedEventsFilterFilterBranchType>(); } },
+                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType>(); } },
                 { "filterBranches", n => { FilterBranches = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.FilterBranches.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Filters>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Filters.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "operator", n => { Operator = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicUnifiedEventsFilterBranch_operator>(); } },
+                { "operator", n => { Operator = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterBranch_operator>(); } },
                 { "pruningRefineBy", n => { PruningRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
             };
         }
@@ -114,9 +114,9 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             writer.WriteStringValue("eventTypeId", EventTypeId);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.FilterBranches>("filterBranches", FilterBranches);
             writer.WriteStringValue("filterBranchOperator", FilterBranchOperator);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicUnifiedEventsFilterFilterBranchType>("filterBranchType", FilterBranchType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterFilterBranchType>("filterBranchType", FilterBranchType);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Filters>("filters", Filters);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicUnifiedEventsFilterBranch_operator>("operator", Operator);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicUnifiedEventsFilterBranch_operator>("operator", Operator);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PruningRefineBy>("pruningRefineBy", PruningRefineBy);
             writer.WriteAdditionalData(AdditionalData);
         }

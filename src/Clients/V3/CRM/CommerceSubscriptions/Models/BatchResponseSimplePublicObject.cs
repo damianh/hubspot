@@ -20,10 +20,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models
         /// <summary>A map of link names to associated URIs, providing additional information or actions related to the batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.BatchResponseSimplePublicObject_links? Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchResponseSimplePublicObject_links? Links { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.BatchResponseSimplePublicObject_links Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchResponseSimplePublicObject_links Links { get; set; }
 #endif
         /// <summary>The timestamp when the batch request was initially made, in ISO 8601 format.</summary>
         public DateTimeOffset? RequestedAt { get; set; }
@@ -65,7 +65,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
-                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.BatchResponseSimplePublicObject_links>(global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.BatchResponseSimplePublicObject_links.CreateFromDiscriminatorValue); } },
+                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchResponseSimplePublicObject_links>(global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchResponseSimplePublicObject_links.CreateFromDiscriminatorValue); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.SimplePublicObject>(global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.SimplePublicObject.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
@@ -80,7 +80,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.BatchResponseSimplePublicObject_links>("links", Links);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchResponseSimplePublicObject_links>("links", Links);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CRM.CommerceSubscriptions.Models.SimplePublicObject>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);

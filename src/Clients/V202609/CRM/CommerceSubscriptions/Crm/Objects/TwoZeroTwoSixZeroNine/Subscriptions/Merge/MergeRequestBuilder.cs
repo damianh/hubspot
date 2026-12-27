@@ -42,11 +42,11 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Crm.Obje
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.SimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.SimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.SimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.SimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -61,11 +61,11 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Crm.Obje
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommerceSubscriptions.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicMergeInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

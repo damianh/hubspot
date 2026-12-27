@@ -40,18 +40,18 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
         /// <summary>Key-value pairs representing the properties of the object.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_properties? Properties { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_properties? Properties { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_properties Properties { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_properties Properties { get; set; }
 #endif
         /// <summary>Key-value pairs representing the properties of the object along with their history.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_propertiesWithHistory? PropertiesWithHistory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_propertiesWithHistory? PropertiesWithHistory { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_propertiesWithHistory PropertiesWithHistory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_propertiesWithHistory PropertiesWithHistory { get; set; }
 #endif
         /// <summary>The timestamp when the object was last updated, in ISO 8601 format.</summary>
         public DateTimeOffset? UpdatedAt { get; set; }
@@ -66,10 +66,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
         /// <summary>An array of warnings related to this object, each represented as an object containing a category, message, and context.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectWarning>? Warnings { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectWarning>? Warnings { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectWarning> Warnings { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectWarning> Warnings { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject"/> and sets the default values.
@@ -101,11 +101,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "objectWriteTraceId", n => { ObjectWriteTraceId = n.GetStringValue(); } },
-                { "properties", n => { Properties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_properties>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_properties.CreateFromDiscriminatorValue); } },
-                { "propertiesWithHistory", n => { PropertiesWithHistory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_propertiesWithHistory>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_propertiesWithHistory.CreateFromDiscriminatorValue); } },
+                { "properties", n => { Properties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_properties>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_properties.CreateFromDiscriminatorValue); } },
+                { "propertiesWithHistory", n => { PropertiesWithHistory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_propertiesWithHistory>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_propertiesWithHistory.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
                 { "url", n => { Url = n.GetStringValue(); } },
-                { "warnings", n => { Warnings = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectWarning>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectWarning.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "warnings", n => { Warnings = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectWarning>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectWarning.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -120,11 +120,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("objectWriteTraceId", ObjectWriteTraceId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_properties>("properties", Properties);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.SimplePublicObject_propertiesWithHistory>("propertiesWithHistory", PropertiesWithHistory);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_properties>("properties", Properties);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObject_propertiesWithHistory>("propertiesWithHistory", PropertiesWithHistory);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteStringValue("url", Url);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectWarning>("warnings", Warnings);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectWarning>("warnings", Warnings);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

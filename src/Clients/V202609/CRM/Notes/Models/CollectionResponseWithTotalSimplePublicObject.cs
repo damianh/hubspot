@@ -18,10 +18,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models
         /// <summary>Represents the pagination information for navigating through a list of results in the API. It provides details on how to access the previous or next set of results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.Paging? Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Paging? Paging { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.Paging Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Paging Paging { get; set; }
 #endif
         /// <summary>An array of SimplePublicObject items, each representing an individual object in the collection.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -58,7 +58,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.Paging>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.Paging.CreateFromDiscriminatorValue); } },
+                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Paging>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Paging.CreateFromDiscriminatorValue); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.SimplePublicObject>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.SimplePublicObject.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "total", n => { Total = n.GetIntValue(); } },
             };
@@ -70,7 +70,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.Paging>("paging", Paging);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Paging>("paging", Paging);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Notes.Models.SimplePublicObject>("results", Results);
             writer.WriteIntValue("total", Total);
             writer.WriteAdditionalData(AdditionalData);

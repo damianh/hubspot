@@ -4,8 +4,8 @@ using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts;
 using DamianH.HubSpot.MockServer;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
-using ContactModels = DamianH.HubSpot.KiotaClient.V3.CRM.Contacts.Models;
-using CompanyModels = DamianH.HubSpot.KiotaClient.V3.CRM.Companies.Models;
+using ContactModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using CompanyModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 
 namespace DamianH.HubSpot.Sample;
 

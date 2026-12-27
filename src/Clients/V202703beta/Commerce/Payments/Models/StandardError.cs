@@ -34,10 +34,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models
         /// <summary>An array of ErrorDetail objects providing further information about the error.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.ErrorDetail>? Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail>? Errors { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.ErrorDetail> Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail> Errors { get; set; }
 #endif
         /// <summary>A string that uniquely identifies this specific error instance.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -100,7 +100,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models
             {
                 { "category", n => { Category = n.GetStringValue(); } },
                 { "context", n => { Context = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.StandardError_context>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.StandardError_context.CreateFromDiscriminatorValue); } },
-                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.ErrorDetail>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.ErrorDetail.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.StandardError_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.StandardError_links.CreateFromDiscriminatorValue); } },
                 { "message", n => { Message = n.GetStringValue(); } },
@@ -117,7 +117,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("category", Category);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.StandardError_context>("context", Context);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.ErrorDetail>("errors", Errors);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.ErrorDetail>("errors", Errors);
             writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Payments.Models.StandardError_links>("links", Links);
             writer.WriteStringValue("message", Message);

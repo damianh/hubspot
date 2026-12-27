@@ -38,11 +38,11 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.PostalMail.Crm.V3.Objects.Postal_ma
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CRM.PostalMail.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CRM.PostalMail.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -54,11 +54,11 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.PostalMail.Crm.V3.Objects.Postal_ma
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CRM.PostalMail.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CRM.PostalMail.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.BatchInputSimplePublicObjectId body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

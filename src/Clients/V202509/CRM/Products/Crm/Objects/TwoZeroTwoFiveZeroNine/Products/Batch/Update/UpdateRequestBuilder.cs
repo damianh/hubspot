@@ -36,22 +36,22 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Crm.Objects.TwoZeroTw
         /// <summary>
         /// Update multiple products in a single request using their internal IDs or unique property values. This batch operation allows for efficient modifications of product records by specifying the properties to be updated. Ensure that the provided property values are correct, as read-only and non-existent properties will result in an error.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchResponseSimplePublicObject"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject"/></returns>
         /// <param name="body">Represents a batch input component used to handle multiple simple public objects in a single API request. This component is typically used when performing batch operations to create, update, or delete multiple records simultaneously.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchResponseSimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchResponseSimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchResponseSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchResponseSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Update multiple products in a single request using their internal IDs or unique property values. This batch operation allows for efficient modifications of product records by specifying the properties to be updated. Ensure that the provided property values are correct, as read-only and non-existent properties will result in an error.
@@ -61,11 +61,11 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Crm.Objects.TwoZeroTw
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Products.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchInputSimplePublicObjectBatchInput body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

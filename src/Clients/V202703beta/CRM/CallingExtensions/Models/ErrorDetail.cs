@@ -25,10 +25,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models
         /// <summary>Context about the error condition, represented as an object. It contains additional properties with arrays of strings to provide further details about the error.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models.ErrorDetail_context? Context { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context? Context { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models.ErrorDetail_context Context { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context Context { get; set; }
 #endif
         /// <summary>The name of the field or parameter in which the error was found. It is a string that helps identify where the error occurred.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -80,7 +80,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "code", n => { Code = n.GetStringValue(); } },
-                { "context", n => { Context = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models.ErrorDetail_context>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models.ErrorDetail_context.CreateFromDiscriminatorValue); } },
+                { "context", n => { Context = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context.CreateFromDiscriminatorValue); } },
                 { "in", n => { In = n.GetStringValue(); } },
                 { "message", n => { Message = n.GetStringValue(); } },
                 { "subCategory", n => { SubCategory = n.GetStringValue(); } },
@@ -94,7 +94,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("code", Code);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CallingExtensions.Models.ErrorDetail_context>("context", Context);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context>("context", Context);
             writer.WriteStringValue("in", In);
             writer.WriteStringValue("message", Message);
             writer.WriteStringValue("subCategory", SubCategory);

@@ -36,22 +36,22 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.
         /// <summary>
         /// Asynchronously send a transactional email. Returns the status of the email send with a statusId that can be used to continuously query for the status using the Email Send Status API.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.EmailSendStatusView"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.EmailSendStatusView"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.EmailSendStatusView?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.EmailSendStatusView?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.EmailSendStatusView> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.EmailSendStatusView> PostAsync(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.EmailSendStatusView>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.EmailSendStatusView.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.EmailSendStatusView>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.EmailSendStatusView.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Asynchronously send a transactional email. Returns the status of the email send with a statusId that can be used to continuously query for the status using the Email Send Status API.
@@ -61,11 +61,11 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.TransactionalSingleSend.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.PublicSingleSendRequestEgg body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

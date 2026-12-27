@@ -1,5 +1,6 @@
 using DamianH.HubSpot.KiotaClient.V3.CRM.Companies;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Companies.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 using V202603 = DamianH.HubSpot.KiotaClient.V202603.CRM.Companies;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
@@ -248,7 +249,7 @@ public class CrmCompaniesTests : IAsyncLifetime
 
         var input = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
         {
-            Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+            Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
             {
                 AdditionalData = new Dictionary<string, object>
                 {
@@ -278,7 +279,7 @@ public class CrmCompaniesTests : IAsyncLifetime
 
         var input = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
         {
-            Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+            Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
             {
                 AdditionalData = new Dictionary<string, object>
                 {
@@ -309,7 +310,7 @@ public class CrmCompaniesTests : IAsyncLifetime
 
         var input = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
         {
-            Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+            Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
             {
                 AdditionalData = new Dictionary<string, object>
                 {
@@ -345,7 +346,7 @@ public class CrmCompaniesTests : IAsyncLifetime
 
         var input = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
         {
-            Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+            Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
             {
                 AdditionalData = new Dictionary<string, object>
                 {
@@ -357,9 +358,9 @@ public class CrmCompaniesTests : IAsyncLifetime
         var created = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(input);
         var companyId = created!.Id!;
 
-        var updateInput = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInput
+        var updateInput = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInput
         {
-            Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInput_properties
+            Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInput_properties
             {
                 AdditionalData = new Dictionary<string, object>
                 {
@@ -384,7 +385,7 @@ public class CrmCompaniesTests : IAsyncLifetime
 
         var input = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
         {
-            Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+            Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
             {
                 AdditionalData = new Dictionary<string, object>
                 {
@@ -416,7 +417,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         {
             var input = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -454,7 +455,7 @@ public class CrmCompaniesTests : IAsyncLifetime
             [
                 new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputForCreate
                 {
-                    Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputForCreate_properties
+                    Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInputForCreate_properties
                     {
                         AdditionalData = new Dictionary<string, object>
                         {
@@ -464,7 +465,7 @@ public class CrmCompaniesTests : IAsyncLifetime
                 },
                 new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputForCreate
                 {
-                    Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputForCreate_properties
+                    Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInputForCreate_properties
                     {
                         AdditionalData = new Dictionary<string, object>
                         {
@@ -495,7 +496,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company1 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -507,7 +508,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company2 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -516,12 +517,12 @@ public class CrmCompaniesTests : IAsyncLifetime
                 }
             });
 
-        var batchReadInput = new KiotaClient.V202603.CRM.Companies.Models.BatchReadInputSimplePublicObjectId
+        var batchReadInput = new KiotaClient.V202603.CRM.Models.BatchReadInputSimplePublicObjectId
         {
             Inputs =
             [
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectId { Id = company1!.Id! },
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectId { Id = company2!.Id! }
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectId { Id = company1!.Id! },
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectId { Id = company2!.Id! }
             ],
             Properties = [PropertyNames.CrmCompany.Name]
         };
@@ -546,7 +547,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company1 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -558,7 +559,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company2 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -567,14 +568,14 @@ public class CrmCompaniesTests : IAsyncLifetime
                 }
             });
 
-        var batchUpdateInput = new KiotaClient.V202603.CRM.Companies.Models.BatchInputSimplePublicObjectBatchInput
+        var batchUpdateInput = new KiotaClient.V202603.CRM.Models.BatchInputSimplePublicObjectBatchInput
         {
             Inputs =
             [
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInput
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInput
                 {
                     Id = company1!.Id!,
-                    Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInput_properties
+                    Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInput_properties
                     {
                         AdditionalData = new Dictionary<string, object>
                         {
@@ -582,10 +583,10 @@ public class CrmCompaniesTests : IAsyncLifetime
                         }
                     }
                 },
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInput
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInput
                 {
                     Id = company2!.Id!,
-                    Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInput_properties
+                    Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInput_properties
                     {
                         AdditionalData = new Dictionary<string, object>
                         {
@@ -616,7 +617,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var existing = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -625,14 +626,14 @@ public class CrmCompaniesTests : IAsyncLifetime
                 }
             });
 
-        var batchUpsertInput = new KiotaClient.V202603.CRM.Companies.Models.BatchInputSimplePublicObjectBatchInputUpsert
+        var batchUpsertInput = new KiotaClient.V202603.CRM.Models.BatchInputSimplePublicObjectBatchInputUpsert
         {
             Inputs =
             [
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputUpsert
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInputUpsert
                 {
                     Id = existing!.Id!,
-                    Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputUpsert_properties
+                    Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInputUpsert_properties
                     {
                         AdditionalData = new Dictionary<string, object>
                         {
@@ -640,9 +641,9 @@ public class CrmCompaniesTests : IAsyncLifetime
                         }
                     }
                 },
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputUpsert
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInputUpsert
                 {
-                    Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectBatchInputUpsert_properties
+                    Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectBatchInputUpsert_properties
                     {
                         AdditionalData = new Dictionary<string, object>
                         {
@@ -671,7 +672,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company1 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -683,7 +684,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company2 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -692,12 +693,12 @@ public class CrmCompaniesTests : IAsyncLifetime
                 }
             });
 
-        var batchArchiveInput = new KiotaClient.V202603.CRM.Companies.Models.BatchInputSimplePublicObjectId
+        var batchArchiveInput = new KiotaClient.V202603.CRM.Models.BatchInputSimplePublicObjectId
         {
             Inputs =
             [
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectId { Id = company1!.Id! },
-                new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectId { Id = company2!.Id! }
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectId { Id = company1!.Id! },
+                new KiotaClient.V202603.CRM.Models.SimplePublicObjectId { Id = company2!.Id! }
             ]
         };
 
@@ -727,7 +728,7 @@ public class CrmCompaniesTests : IAsyncLifetime
             await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
                 new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
                 {
-                    Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                    Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                     {
                         AdditionalData = new Dictionary<string, object>
                         {
@@ -775,7 +776,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -788,7 +789,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -798,18 +799,18 @@ public class CrmCompaniesTests : IAsyncLifetime
                 }
             });
 
-        var searchRequest = new KiotaClient.V202603.CRM.Companies.Models.PublicObjectSearchRequest
+        var searchRequest = new KiotaClient.V202603.CRM.Models.PublicObjectSearchRequest
         {
             FilterGroups =
             [
-                new KiotaClient.V202603.CRM.Companies.Models.FilterGroup
+                new KiotaClient.V202603.CRM.Models.FilterGroup
                 {
                     Filters =
                     [
-                        new KiotaClient.V202603.CRM.Companies.Models.Filter
+                        new KiotaClient.V202603.CRM.Models.Filter
                         {
                             PropertyName = PropertyNames.CrmCompany.Name,
-                            Operator = KiotaClient.V202603.CRM.Companies.Models.Filter_operator.EQ,
+                            Operator = KiotaClient.V202603.CRM.Models.Filter_operator.EQ,
                             Value = "Search Target Company"
                         }
                     ]
@@ -837,7 +838,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company1 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -850,7 +851,7 @@ public class CrmCompaniesTests : IAsyncLifetime
         var company2 = await v202509Client.Crm.Objects.TwoZeroTwoSixZeroThree.Companies.PostAsync(
             new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate
             {
-                Properties = new KiotaClient.V202603.CRM.Companies.Models.SimplePublicObjectInputForCreate_properties
+                Properties = new KiotaClient.V202603.CRM.Models.SimplePublicObjectInputForCreate_properties
                 {
                     AdditionalData = new Dictionary<string, object>
                     {
@@ -859,7 +860,7 @@ public class CrmCompaniesTests : IAsyncLifetime
                 }
             });
 
-        var mergeRequest = new KiotaClient.V202603.CRM.Companies.Models.PublicMergeInput
+        var mergeRequest = new KiotaClient.V202603.CRM.Models.PublicMergeInput
         {
             ObjectIdToMerge = company1!.Id!,
             PrimaryObjectId = company2!.Id!

@@ -37,7 +37,7 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
         /// <summary>The timestamp when the batch processing began, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
         /// <summary>The status of the batch processing request: &quot;PENDING&quot;, &quot;PROCESSING&quot;, &quot;CANCELLED&quot;, or &quot;COMPLETE&quot;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Status? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.BatchResponsePublicAssociationMultiWithLabel"/> and sets the default values.
         /// </summary>
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicAssociationMultiWithLabel>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicAssociationMultiWithLabel.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Status>(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status>(); } },
             };
         }
         /// <summary>
@@ -83,7 +83,7 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicAssociationMultiWithLabel>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

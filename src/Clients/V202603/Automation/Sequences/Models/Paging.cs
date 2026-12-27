@@ -18,10 +18,10 @@ namespace DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models
         /// <summary>Specifies the paging information needed to retrieve the next set of results in a paginated API response</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.NextPage? Next { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.Automation.Models.NextPage? Next { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.NextPage Next { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.Automation.Models.NextPage Next { get; set; }
 #endif
         /// <summary>specifies the paging information needed to retrieve the previous set of results in a paginated API response</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -56,7 +56,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "next", n => { Next = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.NextPage>(global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.NextPage.CreateFromDiscriminatorValue); } },
+                { "next", n => { Next = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.Automation.Models.NextPage>(global::DamianH.HubSpot.KiotaClient.V202603.Automation.Models.NextPage.CreateFromDiscriminatorValue); } },
                 { "prev", n => { Prev = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.PreviousPage>(global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.PreviousPage.CreateFromDiscriminatorValue); } },
             };
         }
@@ -67,7 +67,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.NextPage>("next", Next);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.Automation.Models.NextPage>("next", Next);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.Automation.Sequences.Models.PreviousPage>("prev", Prev);
             writer.WriteAdditionalData(AdditionalData);
         }

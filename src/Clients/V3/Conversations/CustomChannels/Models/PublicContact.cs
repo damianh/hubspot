@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
         /// <summary>The contactProfile property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactProfile? ContactProfile { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.ContactProfile? ContactProfile { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactProfile ContactProfile { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.ContactProfile ContactProfile { get; set; }
 #endif
         /// <summary>The type property</summary>
         public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactAttachmentType? Type { get; set; }
@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "contactProfile", n => { ContactProfile = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactProfile>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactProfile.CreateFromDiscriminatorValue); } },
+                { "contactProfile", n => { ContactProfile = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.ContactProfile>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.ContactProfile.CreateFromDiscriminatorValue); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactAttachmentType>(); } },
             };
         }
@@ -61,7 +61,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactProfile>("contactProfile", ContactProfile);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.ContactProfile>("contactProfile", ContactProfile);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.ContactAttachmentType>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -19,10 +19,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models
         /// <summary>Links associated with batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.BatchResponseTag_links? Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BatchResponseTag_links? Links { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.BatchResponseTag_links Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BatchResponseTag_links Links { get; set; }
 #endif
         /// <summary>Time of batch operation request.</summary>
         public DateTimeOffset? RequestedAt { get; set; }
@@ -64,7 +64,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
-                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.BatchResponseTag_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.BatchResponseTag_links.CreateFromDiscriminatorValue); } },
+                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BatchResponseTag_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BatchResponseTag_links.CreateFromDiscriminatorValue); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.Tag>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.Tag.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
@@ -79,7 +79,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.BatchResponseTag_links>("links", Links);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BatchResponseTag_links>("links", Links);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Tags.Models.Tag>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);

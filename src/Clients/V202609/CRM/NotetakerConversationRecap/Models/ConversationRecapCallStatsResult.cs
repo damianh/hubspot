@@ -19,10 +19,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Mod
         /// <summary>Ye olde error</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError? Error { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError? Error { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError Error { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError Error { get; set; }
 #endif
         /// <summary>Whether a transcript for a conversation is found.</summary>
         public bool? HasTranscript { get; set; }
@@ -62,7 +62,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Mod
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "durationMs", n => { DurationMs = n.GetLongValue(); } },
-                { "error", n => { Error = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError.CreateFromDiscriminatorValue); } },
+                { "error", n => { Error = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError.CreateFromDiscriminatorValue); } },
                 { "hasTranscript", n => { HasTranscript = n.GetBoolValue(); } },
                 { "ownerTalkTimePercentage", n => { OwnerTalkTimePercentage = n.GetStringValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.Status>(); } },
@@ -76,7 +76,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Mod
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteLongValue("durationMs", DurationMs);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError>("error", Error);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError>("error", Error);
             writer.WriteBoolValue("hasTranscript", HasTranscript);
             writer.WriteStringValue("ownerTalkTimePercentage", OwnerTalkTimePercentage);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.Status>("status", Status);

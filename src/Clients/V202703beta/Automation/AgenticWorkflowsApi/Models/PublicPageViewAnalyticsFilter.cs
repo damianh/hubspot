@@ -26,7 +26,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         /// <summary>A boolean indicating whether tracking is enabled for the page view.</summary>
         public bool? EnableTracking { get; set; }
         /// <summary>A string indicating the type of filter, which is &apos;PAGE_VIEW&apos; by default.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPageViewAnalyticsFilter_filterType? FilterType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPageViewAnalyticsFilter_filterType? FilterType { get; set; }
         /// <summary>A string representing the operator used in the filter condition.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public PublicPageViewAnalyticsFilter()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPageViewAnalyticsFilter_filterType.PAGE_VIEW;
+            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPageViewAnalyticsFilter_filterType.PAGE_VIEW;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -79,7 +79,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             {
                 { "coalescingRefineBy", n => { CoalescingRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
                 { "enableTracking", n => { EnableTracking = n.GetBoolValue(); } },
-                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPageViewAnalyticsFilter_filterType>(); } },
+                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPageViewAnalyticsFilter_filterType>(); } },
                 { "operator", n => { Operator = n.GetStringValue(); } },
                 { "pageUrl", n => { PageUrl = n.GetStringValue(); } },
                 { "pruningRefineBy", n => { PruningRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
@@ -94,7 +94,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>("coalescingRefineBy", CoalescingRefineBy);
             writer.WriteBoolValue("enableTracking", EnableTracking);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPageViewAnalyticsFilter_filterType>("filterType", FilterType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPageViewAnalyticsFilter_filterType>("filterType", FilterType);
             writer.WriteStringValue("operator", Operator);
             writer.WriteStringValue("pageUrl", PageUrl);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>("pruningRefineBy", PruningRefineBy);

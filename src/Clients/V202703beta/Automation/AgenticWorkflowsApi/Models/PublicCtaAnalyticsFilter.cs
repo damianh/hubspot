@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public string CtaName { get; set; }
 #endif
         /// <summary>A string that indicates the type of filter. The default value is &apos;CTA&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCtaAnalyticsFilter_filterType? FilterType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCtaAnalyticsFilter_filterType? FilterType { get; set; }
         /// <summary>A string representing the operator used in the filter criteria.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public PublicCtaAnalyticsFilter()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCtaAnalyticsFilter_filterType.CTA;
+            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCtaAnalyticsFilter_filterType.CTA;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -77,7 +77,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             {
                 { "coalescingRefineBy", n => { CoalescingRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
                 { "ctaName", n => { CtaName = n.GetStringValue(); } },
-                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCtaAnalyticsFilter_filterType>(); } },
+                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCtaAnalyticsFilter_filterType>(); } },
                 { "operator", n => { Operator = n.GetStringValue(); } },
                 { "pruningRefineBy", n => { PruningRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
             };
@@ -91,7 +91,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>("coalescingRefineBy", CoalescingRefineBy);
             writer.WriteStringValue("ctaName", CtaName);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCtaAnalyticsFilter_filterType>("filterType", FilterType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCtaAnalyticsFilter_filterType>("filterType", FilterType);
             writer.WriteStringValue("operator", Operator);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>("pruningRefineBy", PruningRefineBy);
             writer.WriteAdditionalData(AdditionalData);

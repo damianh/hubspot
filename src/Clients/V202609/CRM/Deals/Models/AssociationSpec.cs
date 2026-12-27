@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Deals.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The category of the association, such as &quot;HUBSPOT_DEFINED&quot;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Deals.Models.AssociationCategory? AssociationCategory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.AssociationCategory? AssociationCategory { get; set; }
         /// <summary>The ID representing the specific type of association.</summary>
         public int? AssociationTypeId { get; set; }
         /// <summary>
@@ -44,7 +44,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Deals.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "associationCategory", n => { AssociationCategory = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Deals.Models.AssociationCategory>(); } },
+                { "associationCategory", n => { AssociationCategory = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.AssociationCategory>(); } },
                 { "associationTypeId", n => { AssociationTypeId = n.GetIntValue(); } },
             };
         }
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Deals.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Deals.Models.AssociationCategory>("associationCategory", AssociationCategory);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.AssociationCategory>("associationCategory", AssociationCategory);
             writer.WriteIntValue("associationTypeId", AssociationTypeId);
             writer.WriteAdditionalData(AdditionalData);
         }

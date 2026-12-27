@@ -6,6 +6,7 @@ using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Eventing;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

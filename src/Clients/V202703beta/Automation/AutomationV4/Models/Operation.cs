@@ -8,26 +8,26 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllPropertyTypesOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicBoolPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicCalendarDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeNumberPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativePropertyUpdatedOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeStringPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDateTimePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEnumerationPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMultiStringPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumberPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedNumberPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingDateRangePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingPropertyUpdatedOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicStringPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation"/>
+    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllPropertyTypesOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicBoolPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicCalendarDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeNumberPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativePropertyUpdatedOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeStringPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicDateTimePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEnumerationPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMultiStringPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumberPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedDatePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedNumberPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingDateRangePropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingPropertyUpdatedOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicStringPropertyOperation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class Operation : IComposedTypeWrapper, IParsable
     {
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllPropertyTypesOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllPropertyTypesOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllPropertyTypesOperation? PublicAllPropertyTypesOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllPropertyTypesOperation? PublicAllPropertyTypesOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllPropertyTypesOperation PublicAllPropertyTypesOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllPropertyTypesOperation PublicAllPropertyTypesOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicBoolPropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicBoolPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicBoolPropertyOperation? PublicBoolPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicBoolPropertyOperation? PublicBoolPropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicBoolPropertyOperation PublicBoolPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicBoolPropertyOperation PublicBoolPropertyOperation { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicCalendarDatePropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -37,37 +37,37 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicCalendarDatePropertyOperation PublicCalendarDatePropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeDatePropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeDatePropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeDatePropertyOperation? PublicComparativeDatePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeDatePropertyOperation? PublicComparativeDatePropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeDatePropertyOperation PublicComparativeDatePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeDatePropertyOperation PublicComparativeDatePropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeNumberPropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeNumberPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeNumberPropertyOperation? PublicComparativeNumberPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeNumberPropertyOperation? PublicComparativeNumberPropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeNumberPropertyOperation PublicComparativeNumberPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeNumberPropertyOperation PublicComparativeNumberPropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativePropertyUpdatedOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativePropertyUpdatedOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativePropertyUpdatedOperation? PublicComparativePropertyUpdatedOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativePropertyUpdatedOperation? PublicComparativePropertyUpdatedOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativePropertyUpdatedOperation PublicComparativePropertyUpdatedOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativePropertyUpdatedOperation PublicComparativePropertyUpdatedOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeStringPropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeStringPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeStringPropertyOperation? PublicComparativeStringPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeStringPropertyOperation? PublicComparativeStringPropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeStringPropertyOperation PublicComparativeStringPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeStringPropertyOperation PublicComparativeStringPropertyOperation { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDatePropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -77,13 +77,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDatePropertyOperation PublicDatePropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDateTimePropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicDateTimePropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDateTimePropertyOperation? PublicDateTimePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicDateTimePropertyOperation? PublicDateTimePropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDateTimePropertyOperation PublicDateTimePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicDateTimePropertyOperation PublicDateTimePropertyOperation { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEnumerationPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -93,37 +93,37 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicEnumerationPropertyOperation PublicEnumerationPropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMultiStringPropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMultiStringPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMultiStringPropertyOperation? PublicMultiStringPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMultiStringPropertyOperation? PublicMultiStringPropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMultiStringPropertyOperation PublicMultiStringPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMultiStringPropertyOperation PublicMultiStringPropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumberPropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumberPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumberPropertyOperation? PublicNumberPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumberPropertyOperation? PublicNumberPropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumberPropertyOperation PublicNumberPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumberPropertyOperation PublicNumberPropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedDatePropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedDatePropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedDatePropertyOperation? PublicRangedDatePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedDatePropertyOperation? PublicRangedDatePropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedDatePropertyOperation PublicRangedDatePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedDatePropertyOperation PublicRangedDatePropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedNumberPropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedNumberPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedNumberPropertyOperation? PublicRangedNumberPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedNumberPropertyOperation? PublicRangedNumberPropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedNumberPropertyOperation PublicRangedNumberPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedNumberPropertyOperation PublicRangedNumberPropertyOperation { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -133,29 +133,29 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation PublicRangedTimeOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingDateRangePropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingDateRangePropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingDateRangePropertyOperation? PublicRollingDateRangePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingDateRangePropertyOperation? PublicRollingDateRangePropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingDateRangePropertyOperation PublicRollingDateRangePropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingDateRangePropertyOperation PublicRollingDateRangePropertyOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingPropertyUpdatedOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingPropertyUpdatedOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingPropertyUpdatedOperation? PublicRollingPropertyUpdatedOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingPropertyUpdatedOperation? PublicRollingPropertyUpdatedOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingPropertyUpdatedOperation PublicRollingPropertyUpdatedOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingPropertyUpdatedOperation PublicRollingPropertyUpdatedOperation { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicStringPropertyOperation"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicStringPropertyOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicStringPropertyOperation? PublicStringPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicStringPropertyOperation? PublicStringPropertyOperation { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicStringPropertyOperation PublicStringPropertyOperation { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicStringPropertyOperation PublicStringPropertyOperation { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -177,11 +177,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             var result = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Operation();
             if("PublicAllPropertyTypesOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicAllPropertyTypesOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllPropertyTypesOperation();
+                result.PublicAllPropertyTypesOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllPropertyTypesOperation();
             }
             else if("PublicBoolPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicBoolPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicBoolPropertyOperation();
+                result.PublicBoolPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicBoolPropertyOperation();
             }
             else if("PublicCalendarDatePropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -189,19 +189,19 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if("PublicComparativeDatePropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicComparativeDatePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeDatePropertyOperation();
+                result.PublicComparativeDatePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeDatePropertyOperation();
             }
             else if("PublicComparativeNumberPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicComparativeNumberPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeNumberPropertyOperation();
+                result.PublicComparativeNumberPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeNumberPropertyOperation();
             }
             else if("PublicComparativePropertyUpdatedOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicComparativePropertyUpdatedOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativePropertyUpdatedOperation();
+                result.PublicComparativePropertyUpdatedOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativePropertyUpdatedOperation();
             }
             else if("PublicComparativeStringPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicComparativeStringPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeStringPropertyOperation();
+                result.PublicComparativeStringPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeStringPropertyOperation();
             }
             else if("PublicDatePropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -209,7 +209,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if("PublicDateTimePropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicDateTimePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDateTimePropertyOperation();
+                result.PublicDateTimePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicDateTimePropertyOperation();
             }
             else if("PublicEnumerationPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -217,19 +217,19 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if("PublicMultiStringPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicMultiStringPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMultiStringPropertyOperation();
+                result.PublicMultiStringPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMultiStringPropertyOperation();
             }
             else if("PublicNumberPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicNumberPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumberPropertyOperation();
+                result.PublicNumberPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumberPropertyOperation();
             }
             else if("PublicRangedDatePropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicRangedDatePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedDatePropertyOperation();
+                result.PublicRangedDatePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedDatePropertyOperation();
             }
             else if("PublicRangedNumberPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicRangedNumberPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedNumberPropertyOperation();
+                result.PublicRangedNumberPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedNumberPropertyOperation();
             }
             else if("PublicRangedTimeOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -237,15 +237,15 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if("PublicRollingDateRangePropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicRollingDateRangePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingDateRangePropertyOperation();
+                result.PublicRollingDateRangePropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingDateRangePropertyOperation();
             }
             else if("PublicRollingPropertyUpdatedOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicRollingPropertyUpdatedOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingPropertyUpdatedOperation();
+                result.PublicRollingPropertyUpdatedOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingPropertyUpdatedOperation();
             }
             else if("PublicStringPropertyOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicStringPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicStringPropertyOperation();
+                result.PublicStringPropertyOperation = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicStringPropertyOperation();
             }
             else if("PublicTimePointOperation".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -346,11 +346,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             if(PublicAllPropertyTypesOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicAllPropertyTypesOperation>(null, PublicAllPropertyTypesOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAllPropertyTypesOperation>(null, PublicAllPropertyTypesOperation);
             }
             else if(PublicBoolPropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicBoolPropertyOperation>(null, PublicBoolPropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicBoolPropertyOperation>(null, PublicBoolPropertyOperation);
             }
             else if(PublicCalendarDatePropertyOperation != null)
             {
@@ -358,19 +358,19 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if(PublicComparativeDatePropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeDatePropertyOperation>(null, PublicComparativeDatePropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeDatePropertyOperation>(null, PublicComparativeDatePropertyOperation);
             }
             else if(PublicComparativeNumberPropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeNumberPropertyOperation>(null, PublicComparativeNumberPropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeNumberPropertyOperation>(null, PublicComparativeNumberPropertyOperation);
             }
             else if(PublicComparativePropertyUpdatedOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativePropertyUpdatedOperation>(null, PublicComparativePropertyUpdatedOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativePropertyUpdatedOperation>(null, PublicComparativePropertyUpdatedOperation);
             }
             else if(PublicComparativeStringPropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicComparativeStringPropertyOperation>(null, PublicComparativeStringPropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicComparativeStringPropertyOperation>(null, PublicComparativeStringPropertyOperation);
             }
             else if(PublicDatePropertyOperation != null)
             {
@@ -378,7 +378,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if(PublicDateTimePropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDateTimePropertyOperation>(null, PublicDateTimePropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicDateTimePropertyOperation>(null, PublicDateTimePropertyOperation);
             }
             else if(PublicEnumerationPropertyOperation != null)
             {
@@ -386,19 +386,19 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if(PublicMultiStringPropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMultiStringPropertyOperation>(null, PublicMultiStringPropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMultiStringPropertyOperation>(null, PublicMultiStringPropertyOperation);
             }
             else if(PublicNumberPropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNumberPropertyOperation>(null, PublicNumberPropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNumberPropertyOperation>(null, PublicNumberPropertyOperation);
             }
             else if(PublicRangedDatePropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedDatePropertyOperation>(null, PublicRangedDatePropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedDatePropertyOperation>(null, PublicRangedDatePropertyOperation);
             }
             else if(PublicRangedNumberPropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedNumberPropertyOperation>(null, PublicRangedNumberPropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedNumberPropertyOperation>(null, PublicRangedNumberPropertyOperation);
             }
             else if(PublicRangedTimeOperation != null)
             {
@@ -406,15 +406,15 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if(PublicRollingDateRangePropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingDateRangePropertyOperation>(null, PublicRollingDateRangePropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingDateRangePropertyOperation>(null, PublicRollingDateRangePropertyOperation);
             }
             else if(PublicRollingPropertyUpdatedOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRollingPropertyUpdatedOperation>(null, PublicRollingPropertyUpdatedOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRollingPropertyUpdatedOperation>(null, PublicRollingPropertyUpdatedOperation);
             }
             else if(PublicStringPropertyOperation != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicStringPropertyOperation>(null, PublicStringPropertyOperation);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicStringPropertyOperation>(null, PublicStringPropertyOperation);
             }
             else if(PublicTimePointOperation != null)
             {

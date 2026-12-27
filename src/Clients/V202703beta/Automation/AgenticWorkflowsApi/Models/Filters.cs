@@ -8,18 +8,18 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsSearchFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsTimeFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAssociationInListFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCommunicationSubscriptionFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicConstantFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCtaAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailSubscriptionFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEventAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicFormSubmissionFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicFormSubmissionOnPageFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicInListFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicIntegrationEventFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPageViewAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPrivacyAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPropertyFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyValueFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicUnifiedEventsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicWebinarFilter"/>
+    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAdsSearchFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsTimeFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAssociationInListFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCommunicationSubscriptionFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicConstantFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCtaAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailSubscriptionFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEventAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicFormSubmissionFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicFormSubmissionOnPageFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicInListFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicIntegrationEventFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPageViewAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPrivacyAnalyticsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPropertyFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyValueFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicUnifiedEventsFilter"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicWebinarFilter"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class Filters : IComposedTypeWrapper, IParsable
     {
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsSearchFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAdsSearchFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsSearchFilter? PublicAdsSearchFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAdsSearchFilter? PublicAdsSearchFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsSearchFilter PublicAdsSearchFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAdsSearchFilter PublicAdsSearchFilter { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsTimeFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -37,21 +37,21 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAssociationInListFilter PublicAssociationInListFilter { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCommunicationSubscriptionFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCommunicationSubscriptionFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCommunicationSubscriptionFilter? PublicCommunicationSubscriptionFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCommunicationSubscriptionFilter? PublicCommunicationSubscriptionFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCommunicationSubscriptionFilter PublicCommunicationSubscriptionFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCommunicationSubscriptionFilter PublicCommunicationSubscriptionFilter { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicConstantFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicConstantFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicConstantFilter? PublicConstantFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicConstantFilter? PublicConstantFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicConstantFilter PublicConstantFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicConstantFilter PublicConstantFilter { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCtaAnalyticsFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -69,13 +69,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter PublicEmailEventFilter { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailSubscriptionFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailSubscriptionFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailSubscriptionFilter? PublicEmailSubscriptionFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailSubscriptionFilter? PublicEmailSubscriptionFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailSubscriptionFilter PublicEmailSubscriptionFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailSubscriptionFilter PublicEmailSubscriptionFilter { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEventAnalyticsFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -101,13 +101,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicFormSubmissionOnPageFilter PublicFormSubmissionOnPageFilter { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicInListFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicInListFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicInListFilter? PublicInListFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicInListFilter? PublicInListFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicInListFilter PublicInListFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicInListFilter PublicInListFilter { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicIntegrationEventFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -125,13 +125,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPageViewAnalyticsFilter PublicPageViewAnalyticsFilter { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPrivacyAnalyticsFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPrivacyAnalyticsFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPrivacyAnalyticsFilter? PublicPrivacyAnalyticsFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPrivacyAnalyticsFilter? PublicPrivacyAnalyticsFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPrivacyAnalyticsFilter PublicPrivacyAnalyticsFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPrivacyAnalyticsFilter PublicPrivacyAnalyticsFilter { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPropertyFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -141,13 +141,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPropertyFilter PublicPropertyFilter { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyFilter? PublicSurveyMonkeyFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyFilter? PublicSurveyMonkeyFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyFilter PublicSurveyMonkeyFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyFilter PublicSurveyMonkeyFilter { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyValueFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -165,13 +165,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicUnifiedEventsFilter PublicUnifiedEventsFilter { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicWebinarFilter"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicWebinarFilter"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicWebinarFilter? PublicWebinarFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicWebinarFilter? PublicWebinarFilter { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicWebinarFilter PublicWebinarFilter { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicWebinarFilter PublicWebinarFilter { get; set; }
 #endif
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -185,7 +185,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             var result = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.Filters();
             if("PublicAdsSearchFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicAdsSearchFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsSearchFilter();
+                result.PublicAdsSearchFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAdsSearchFilter();
             }
             else if("PublicAdsTimeFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -197,11 +197,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if("PublicCommunicationSubscriptionFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicCommunicationSubscriptionFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCommunicationSubscriptionFilter();
+                result.PublicCommunicationSubscriptionFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCommunicationSubscriptionFilter();
             }
             else if("PublicConstantFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicConstantFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicConstantFilter();
+                result.PublicConstantFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicConstantFilter();
             }
             else if("PublicCtaAnalyticsFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -213,7 +213,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if("PublicEmailSubscriptionFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicEmailSubscriptionFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailSubscriptionFilter();
+                result.PublicEmailSubscriptionFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailSubscriptionFilter();
             }
             else if("PublicEventAnalyticsFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -229,7 +229,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if("PublicInListFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicInListFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicInListFilter();
+                result.PublicInListFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicInListFilter();
             }
             else if("PublicIntegrationEventFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -241,7 +241,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if("PublicPrivacyAnalyticsFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicPrivacyAnalyticsFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPrivacyAnalyticsFilter();
+                result.PublicPrivacyAnalyticsFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPrivacyAnalyticsFilter();
             }
             else if("PublicPropertyFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -249,7 +249,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if("PublicSurveyMonkeyFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicSurveyMonkeyFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyFilter();
+                result.PublicSurveyMonkeyFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyFilter();
             }
             else if("PublicSurveyMonkeyValueFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -261,7 +261,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if("PublicWebinarFilter".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicWebinarFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicWebinarFilter();
+                result.PublicWebinarFilter = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicWebinarFilter();
             }
             return result;
         }
@@ -362,7 +362,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             if(PublicAdsSearchFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicAdsSearchFilter>(null, PublicAdsSearchFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicAdsSearchFilter>(null, PublicAdsSearchFilter);
             }
             else if(PublicAdsTimeFilter != null)
             {
@@ -374,11 +374,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if(PublicCommunicationSubscriptionFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicCommunicationSubscriptionFilter>(null, PublicCommunicationSubscriptionFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicCommunicationSubscriptionFilter>(null, PublicCommunicationSubscriptionFilter);
             }
             else if(PublicConstantFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicConstantFilter>(null, PublicConstantFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicConstantFilter>(null, PublicConstantFilter);
             }
             else if(PublicCtaAnalyticsFilter != null)
             {
@@ -390,7 +390,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if(PublicEmailSubscriptionFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailSubscriptionFilter>(null, PublicEmailSubscriptionFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailSubscriptionFilter>(null, PublicEmailSubscriptionFilter);
             }
             else if(PublicEventAnalyticsFilter != null)
             {
@@ -406,7 +406,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if(PublicInListFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicInListFilter>(null, PublicInListFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicInListFilter>(null, PublicInListFilter);
             }
             else if(PublicIntegrationEventFilter != null)
             {
@@ -418,7 +418,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if(PublicPrivacyAnalyticsFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicPrivacyAnalyticsFilter>(null, PublicPrivacyAnalyticsFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPrivacyAnalyticsFilter>(null, PublicPrivacyAnalyticsFilter);
             }
             else if(PublicPropertyFilter != null)
             {
@@ -426,7 +426,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if(PublicSurveyMonkeyFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicSurveyMonkeyFilter>(null, PublicSurveyMonkeyFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicSurveyMonkeyFilter>(null, PublicSurveyMonkeyFilter);
             }
             else if(PublicSurveyMonkeyValueFilter != null)
             {
@@ -438,7 +438,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             }
             else if(PublicWebinarFilter != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicWebinarFilter>(null, PublicWebinarFilter);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicWebinarFilter>(null, PublicWebinarFilter);
             }
         }
     }

@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Companies.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>For [labeled associations](https://developers.hubspot.com/docs/guides/api/crm/associations/associations-v4#associate-records-with-a-label), the category of the association.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Companies.Models.AssociationCategory? AssociationCategory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.AssociationCategory? AssociationCategory { get; set; }
         /// <summary>The [association type ID](https://developers.hubspot.com/docs/guides/api/crm/associations/associations-v4#association-type-id-values) (e.g., `4` for contact-to-company associations).</summary>
         public int? AssociationTypeId { get; set; }
         /// <summary>
@@ -44,7 +44,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Companies.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "associationCategory", n => { AssociationCategory = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Companies.Models.AssociationCategory>(); } },
+                { "associationCategory", n => { AssociationCategory = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.AssociationCategory>(); } },
                 { "associationTypeId", n => { AssociationTypeId = n.GetIntValue(); } },
             };
         }
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Companies.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Companies.Models.AssociationCategory>("associationCategory", AssociationCategory);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.AssociationCategory>("associationCategory", AssociationCategory);
             writer.WriteIntValue("associationTypeId", AssociationTypeId);
             writer.WriteAdditionalData(AdditionalData);
         }

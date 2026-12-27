@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
         /// <summary>The socialMetadata property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.SocialMetadata? SocialMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.SocialMetadata? SocialMetadata { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.SocialMetadata SocialMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.SocialMetadata SocialMetadata { get; set; }
 #endif
         /// <summary>The type property</summary>
         public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicSocialType? Type { get; set; }
@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "socialMetadata", n => { SocialMetadata = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.SocialMetadata>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.SocialMetadata.CreateFromDiscriminatorValue); } },
+                { "socialMetadata", n => { SocialMetadata = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.SocialMetadata>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.SocialMetadata.CreateFromDiscriminatorValue); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicSocialType>(); } },
             };
         }
@@ -61,7 +61,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.SocialMetadata>("socialMetadata", SocialMetadata);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.SocialMetadata>("socialMetadata", SocialMetadata);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicSocialType>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

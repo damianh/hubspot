@@ -63,19 +63,19 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models
         public string Label { get; set; }
 #endif
         /// <summary>A hint for displaying number properties. Valid values include &apos;unformatted&apos;, &apos;formatted&apos;, &apos;currency&apos;, &apos;percentage&apos;, &apos;duration&apos;, and &apos;probability&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
         /// <summary>A list of valid options for the property.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.OptionInput>? Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput>? Options { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.OptionInput> Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput> Options { get; set; }
 #endif
         /// <summary>A boolean indicating whether to display a currency symbol for number fields formatted as currency.</summary>
         public bool? ShowCurrencySymbol { get; set; }
         /// <summary>A hint for displaying text properties. Valid values include &apos;unformatted_single_line&apos;, &apos;multi_line&apos;, &apos;email&apos;, &apos;phone_number&apos;, &apos;domain_name&apos;, &apos;ip_address&apos;, &apos;physical_address&apos;, and &apos;postal_code&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.TextDisplayHint? TextDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.TextDisplayHint? TextDisplayHint { get; set; }
         /// <summary>The data type of the property.</summary>
         public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.TypeObject? Type { get; set; }
         /// <summary>
@@ -112,10 +112,10 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models
                 { "groupName", n => { GroupName = n.GetStringValue(); } },
                 { "hidden", n => { Hidden = n.GetBoolValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
-                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.NumberDisplayHint>(); } },
-                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.OptionInput>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.OptionInput.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.NumberDisplayHint>(); } },
+                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "showCurrencySymbol", n => { ShowCurrencySymbol = n.GetBoolValue(); } },
-                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.TextDisplayHint>(); } },
+                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.TextDisplayHint>(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.TypeObject>(); } },
             };
         }
@@ -135,10 +135,10 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models
             writer.WriteStringValue("groupName", GroupName);
             writer.WriteBoolValue("hidden", Hidden);
             writer.WriteStringValue("label", Label);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.OptionInput>("options", Options);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput>("options", Options);
             writer.WriteBoolValue("showCurrencySymbol", ShowCurrencySymbol);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Properties.Models.TypeObject>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

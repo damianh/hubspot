@@ -1,6 +1,7 @@
 Catalog: https://api.hubspot.com/public/api/spec/v1/specs
 Kiota: 1.40.0
 Expected clients: 464
+Shared models: 900 types replace 9399 per-area copies
 Succeeded:
   V1\Auth\Oauth: https://api.hubspot.com/public/api/spec/v2/specs/release/22117/version/1
   V1\CMS\MediaBridge: https://api.hubspot.com/public/api/spec/v2/specs/release/22129/version/1

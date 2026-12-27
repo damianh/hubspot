@@ -19,20 +19,20 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models
         /// <summary>URLs linking to documentation or resources associated with the batch update operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links? Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links? Links { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links Links { get; set; }
 #endif
         /// <summary>The date and time when the batch update operation was requested.</summary>
         public DateTimeOffset? RequestedAt { get; set; }
         /// <summary>An array of results from the batch update operation. Each item in the array is a PublicAssociationDefinitionConfigurationUpdateResult object.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.PublicAssociationDefinitionConfigurationUpdateResult>? Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicAssociationDefinitionConfigurationUpdateResult>? Results { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.PublicAssociationDefinitionConfigurationUpdateResult> Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicAssociationDefinitionConfigurationUpdateResult> Results { get; set; }
 #endif
         /// <summary>The date and time when the batch update operation started.</summary>
         public DateTimeOffset? StartedAt { get; set; }
@@ -64,9 +64,9 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
-                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links.CreateFromDiscriminatorValue); } },
+                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links.CreateFromDiscriminatorValue); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
-                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.PublicAssociationDefinitionConfigurationUpdateResult>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.PublicAssociationDefinitionConfigurationUpdateResult.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicAssociationDefinitionConfigurationUpdateResult>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicAssociationDefinitionConfigurationUpdateResult.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.Status>(); } },
             };
@@ -79,9 +79,9 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links>("links", Links);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.BatchResponsePublicAssociationDefinitionConfigurationUpdateResult_links>("links", Links);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.PublicAssociationDefinitionConfigurationUpdateResult>("results", Results);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicAssociationDefinitionConfigurationUpdateResult>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.AssociationsSchema.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);

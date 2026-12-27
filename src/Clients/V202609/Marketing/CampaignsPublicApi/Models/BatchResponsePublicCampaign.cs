@@ -37,7 +37,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Model
         /// <summary>The date and time when the batch operation started, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
         /// <summary>The current status of the batch operation. Valid values include &apos;PENDING&apos;, &apos;PROCESSING&apos;, &apos;CANCELED&apos;, and &apos;COMPLETE&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Models.Status? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.Status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Models.BatchResponsePublicCampaign"/> and sets the default values.
         /// </summary>
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Model
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Models.PublicCampaign>(global::DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Models.PublicCampaign.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Models.Status>(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.Status>(); } },
             };
         }
         /// <summary>
@@ -83,7 +83,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Model
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Models.PublicCampaign>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.CampaignsPublicApi.Models.Status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

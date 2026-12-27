@@ -36,10 +36,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models
         /// <summary>Model definition for a version user. Contains addition information about the user who created a version.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.VersionUser? User { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.VersionUser? User { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.VersionUser User { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.VersionUser User { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.VersionBlogPost"/> and sets the default values.
@@ -69,7 +69,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "object", n => { Object = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.BlogPost>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.BlogPost.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
-                { "user", n => { User = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.VersionUser>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.VersionUser.CreateFromDiscriminatorValue); } },
+                { "user", n => { User = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.VersionUser>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.VersionUser.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -82,7 +82,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models
             writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.BlogPost>("object", Object);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Posts.Models.VersionUser>("user", User);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.VersionUser>("user", User);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

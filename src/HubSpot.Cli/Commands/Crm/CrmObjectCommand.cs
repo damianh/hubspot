@@ -1,7 +1,7 @@
 using System.CommandLine;
 using DamianH.HubSpot.Cli.Utilities;
 using DamianH.HubSpot.KiotaClient.V3.CRM.CustomObjects;
-using DamianH.HubSpot.KiotaClient.V3.CRM.CustomObjects.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 
 namespace DamianH.HubSpot.Cli.Commands.Crm;
 

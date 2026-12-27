@@ -35,10 +35,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         /// <summary>The deliveryIdentifier property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier? DeliveryIdentifier { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier? DeliveryIdentifier { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier DeliveryIdentifier { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier DeliveryIdentifier { get; set; }
 #endif
         /// <summary>An integer representing the unique identifier of the generic channel.</summary>
         public int? GenericChannelId { get; set; }
@@ -74,7 +74,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
                 { "accountName", n => { AccountName = n.GetStringValue(); } },
                 { "accountToken", n => { AccountToken = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
-                { "deliveryIdentifier", n => { DeliveryIdentifier = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue); } },
+                { "deliveryIdentifier", n => { DeliveryIdentifier = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue); } },
                 { "genericChannelId", n => { GenericChannelId = n.GetIntValue(); } },
                 { "inboxId", n => { InboxId = n.GetIntValue(); } },
                 { "userId", n => { UserId = n.GetIntValue(); } },
@@ -90,7 +90,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
             writer.WriteStringValue("accountName", AccountName);
             writer.WriteStringValue("accountToken", AccountToken);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier>("deliveryIdentifier", DeliveryIdentifier);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>("deliveryIdentifier", DeliveryIdentifier);
             writer.WriteIntValue("genericChannelId", GenericChannelId);
             writer.WriteIntValue("inboxId", InboxId);
             writer.WriteIntValue("userId", UserId);

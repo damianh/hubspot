@@ -45,20 +45,20 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Crm.Extensions.Ca
         public ConnectionStatusesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/crm/extensions/calling/v3/connection-statuses{?userId*}", rawUrl)
         {
         }
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Crm.Extensions.Calling.V3.ConnectionStatuses.ConnectionStatusesRequestBuilder.ConnectionStatusesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Crm.Extensions.Calling.V3.ConnectionStatuses.ConnectionStatusesRequestBuilder.ConnectionStatusesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Crm.Extensions.Calling.V3.ConnectionStatuses.ConnectionStatusesRequestBuilder.ConnectionStatusesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Crm.Extensions.Calling.V3.ConnectionStatuses.ConnectionStatusesRequestBuilder.ConnectionStatusesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseUserCallingConnectionStatusResponseNoPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

@@ -26,7 +26,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         /// <summary>Indicates whether objects without a set value should be included in the operation.</summary>
         public bool? IncludeObjectsWithNoValueSet { get; set; }
         /// <summary>Specifies the type of operation, which defaults to &apos;TIME_POINT&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation_operationType? OperationType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTimePointOperation_operationType? OperationType { get; set; }
         /// <summary>Defines the operator used in the time point operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -65,7 +65,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public PublicTimePointOperation()
         {
             AdditionalData = new Dictionary<string, object>();
-            OperationType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation_operationType.TIME_POINT;
+            OperationType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTimePointOperation_operationType.TIME_POINT;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -87,7 +87,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             {
                 { "endpointBehavior", n => { EndpointBehavior = n.GetStringValue(); } },
                 { "includeObjectsWithNoValueSet", n => { IncludeObjectsWithNoValueSet = n.GetBoolValue(); } },
-                { "operationType", n => { OperationType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation_operationType>(); } },
+                { "operationType", n => { OperationType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTimePointOperation_operationType>(); } },
                 { "operator", n => { Operator = n.GetStringValue(); } },
                 { "propertyParser", n => { PropertyParser = n.GetStringValue(); } },
                 { "timePoint", n => { TimePoint = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.LowerBoundTimePoint>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.LowerBoundTimePoint.CreateFromDiscriminatorValue); } },
@@ -103,7 +103,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("endpointBehavior", EndpointBehavior);
             writer.WriteBoolValue("includeObjectsWithNoValueSet", IncludeObjectsWithNoValueSet);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTimePointOperation_operationType>("operationType", OperationType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTimePointOperation_operationType>("operationType", OperationType);
             writer.WriteStringValue("operator", Operator);
             writer.WriteStringValue("propertyParser", PropertyParser);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.LowerBoundTimePoint>("timePoint", TimePoint);

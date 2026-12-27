@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
         /// <summary>Indicates the sensitivity level of the data, such as &apos;non_sensitive&apos;, &apos;sensitive&apos;, or &apos;highly_sensitive&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.BatchReadInputPropertyNameDataSensitivity? DataSensitivity { get; set; }
         /// <summary>Indicates how date values should be displayed, with options such as &apos;absolute&apos;, &apos;absolute_with_relative&apos;, &apos;time_since&apos;, or &apos;time_until&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Property_dateDisplayHint? DateDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Property_dateDisplayHint? DateDisplayHint { get; set; }
         /// <summary>A description of the property that will be shown as help text in HubSpot.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -98,10 +98,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
         /// <summary>The modificationMetadata property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.PropertyModificationMetadata? ModificationMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PropertyModificationMetadata? ModificationMetadata { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.PropertyModificationMetadata ModificationMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PropertyModificationMetadata ModificationMetadata { get; set; }
 #endif
         /// <summary>The internal property name, which must be used when referencing the property via the API.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -112,14 +112,14 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
         public string Name { get; set; }
 #endif
         /// <summary>A hint for displaying number properties. Valid values include &apos;unformatted&apos;, &apos;formatted&apos;, &apos;currency&apos;, &apos;percentage&apos;, &apos;duration&apos;, and &apos;probability&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
         /// <summary>A list of valid options for the property. This field is required for enumerated properties, but will be empty for other property types.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Option>? Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Option>? Options { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Option> Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Option> Options { get; set; }
 #endif
         /// <summary>If this property is related to other object(s), they&apos;ll be listed here.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -140,7 +140,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
         /// <summary>Whether or not the property will display the currency symbol set in the account settings.</summary>
         public bool? ShowCurrencySymbol { get; set; }
         /// <summary>A hint for displaying text properties. Valid values include &apos;unformatted_single_line&apos;, &apos;multi_line&apos;, &apos;email&apos;, &apos;phone_number&apos;, &apos;domain_name&apos;, &apos;ip_address&apos;, &apos;physical_address&apos;, and &apos;postal_code&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.TextDisplayHint? TextDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.TextDisplayHint? TextDisplayHint { get; set; }
         /// <summary>The property data type.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -192,7 +192,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
                 { "createdUserId", n => { CreatedUserId = n.GetStringValue(); } },
                 { "currencyPropertyName", n => { CurrencyPropertyName = n.GetStringValue(); } },
                 { "dataSensitivity", n => { DataSensitivity = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.BatchReadInputPropertyNameDataSensitivity>(); } },
-                { "dateDisplayHint", n => { DateDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Property_dateDisplayHint>(); } },
+                { "dateDisplayHint", n => { DateDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Property_dateDisplayHint>(); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "displayOrder", n => { DisplayOrder = n.GetIntValue(); } },
                 { "externalOptions", n => { ExternalOptions = n.GetBoolValue(); } },
@@ -203,14 +203,14 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
                 { "hidden", n => { Hidden = n.GetBoolValue(); } },
                 { "hubspotDefined", n => { HubspotDefined = n.GetBoolValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
-                { "modificationMetadata", n => { ModificationMetadata = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.PropertyModificationMetadata>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.PropertyModificationMetadata.CreateFromDiscriminatorValue); } },
+                { "modificationMetadata", n => { ModificationMetadata = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PropertyModificationMetadata>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PropertyModificationMetadata.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.NumberDisplayHint>(); } },
-                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Option>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.NumberDisplayHint>(); } },
+                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Option>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "referencedObjectType", n => { ReferencedObjectType = n.GetStringValue(); } },
                 { "sensitiveDataCategories", n => { SensitiveDataCategories = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "showCurrencySymbol", n => { ShowCurrencySymbol = n.GetBoolValue(); } },
-                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.TextDisplayHint>(); } },
+                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.TextDisplayHint>(); } },
                 { "type", n => { Type = n.GetStringValue(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
                 { "updatedUserId", n => { UpdatedUserId = n.GetStringValue(); } },
@@ -231,7 +231,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
             writer.WriteStringValue("createdUserId", CreatedUserId);
             writer.WriteStringValue("currencyPropertyName", CurrencyPropertyName);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.BatchReadInputPropertyNameDataSensitivity>("dataSensitivity", DataSensitivity);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Property_dateDisplayHint>("dateDisplayHint", DateDisplayHint);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Property_dateDisplayHint>("dateDisplayHint", DateDisplayHint);
             writer.WriteStringValue("description", Description);
             writer.WriteIntValue("displayOrder", DisplayOrder);
             writer.WriteBoolValue("externalOptions", ExternalOptions);
@@ -242,14 +242,14 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models
             writer.WriteBoolValue("hidden", Hidden);
             writer.WriteBoolValue("hubspotDefined", HubspotDefined);
             writer.WriteStringValue("label", Label);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.PropertyModificationMetadata>("modificationMetadata", ModificationMetadata);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PropertyModificationMetadata>("modificationMetadata", ModificationMetadata);
             writer.WriteStringValue("name", Name);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.Option>("options", Options);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Option>("options", Options);
             writer.WriteStringValue("referencedObjectType", ReferencedObjectType);
             writer.WriteCollectionOfPrimitiveValues<string>("sensitiveDataCategories", SensitiveDataCategories);
             writer.WriteBoolValue("showCurrencySymbol", ShowCurrencySymbol);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Properties.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
             writer.WriteStringValue("type", Type);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteStringValue("updatedUserId", UpdatedUserId);

@@ -16,7 +16,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Appointments.Models
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The category of the association, indicating its origin or purpose. Valid values include &quot;HUBSPOT_DEFINED&quot;, &quot;USER_DEFINED&quot;, &quot;INTEGRATOR_DEFINED&quot;, and &quot;WORK&quot;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Appointments.Models.AssociationCategory? Category { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.AssociationCategory? Category { get; set; }
         /// <summary>The fromObjectTypeId property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Appointments.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "category", n => { Category = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Appointments.Models.AssociationCategory>(); } },
+                { "category", n => { Category = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.AssociationCategory>(); } },
                 { "fromObjectTypeId", n => { FromObjectTypeId = n.GetStringValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
                 { "toObjectTypeId", n => { ToObjectTypeId = n.GetStringValue(); } },
@@ -82,7 +82,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Appointments.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Appointments.Models.AssociationCategory>("category", Category);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.AssociationCategory>("category", Category);
             writer.WriteStringValue("fromObjectTypeId", FromObjectTypeId);
             writer.WriteStringValue("label", Label);
             writer.WriteStringValue("toObjectTypeId", ToObjectTypeId);

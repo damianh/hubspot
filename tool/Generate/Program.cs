@@ -258,6 +258,8 @@ internal static partial class Generator
                 throw new InvalidDataException("Generated client inventory does not exactly match the catalog.");
             }
 
+            var deduplicated = ModelDeduplicator.Run(staging, entries);
+            report.Insert(3, $"Shared models: {deduplicated.SharedTypes} types replace {deduplicated.RemovedFiles} per-area copies");
             await WriteProjectsAsync(staging, entries);
             await File.WriteAllLinesAsync(Path.Join(staging, GeneratedReportFile), report);
             CopyHandWrittenRootFiles(output, staging);

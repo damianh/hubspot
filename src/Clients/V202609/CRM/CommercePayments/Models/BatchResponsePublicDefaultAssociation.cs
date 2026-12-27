@@ -20,18 +20,18 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models
         /// <summary>An array of StandardError objects detailing any errors that occurred during the batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.StandardError>? Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError>? Errors { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.StandardError> Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError> Errors { get; set; }
 #endif
         /// <summary>An object containing relevant links related to the batch request.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.BatchResponsePublicDefaultAssociation_links? Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.BatchResponsePublicDefaultAssociation_links? Links { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.BatchResponsePublicDefaultAssociation_links Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.BatchResponsePublicDefaultAssociation_links Links { get; set; }
 #endif
         /// <summary>The number of errors</summary>
         public int? NumErrors { get; set; }
@@ -75,8 +75,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
-                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.StandardError.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.BatchResponsePublicDefaultAssociation_links>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.BatchResponsePublicDefaultAssociation_links.CreateFromDiscriminatorValue); } },
+                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.BatchResponsePublicDefaultAssociation_links>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.BatchResponsePublicDefaultAssociation_links.CreateFromDiscriminatorValue); } },
                 { "numErrors", n => { NumErrors = n.GetIntValue(); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.PublicDefaultAssociation>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.PublicDefaultAssociation.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -92,8 +92,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.StandardError>("errors", Errors);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.BatchResponsePublicDefaultAssociation_links>("links", Links);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError>("errors", Errors);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.BatchResponsePublicDefaultAssociation_links>("links", Links);
             writer.WriteIntValue("numErrors", NumErrors);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.CommercePayments.Models.PublicDefaultAssociation>("results", Results);

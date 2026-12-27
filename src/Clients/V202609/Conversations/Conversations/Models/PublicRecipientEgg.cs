@@ -25,18 +25,18 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
         /// <summary>The deliveryIdentifier property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier? DeliveryIdentifier { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier? DeliveryIdentifier { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier DeliveryIdentifier { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier DeliveryIdentifier { get; set; }
 #endif
         /// <summary>An array of delivery identifiers, each represented by a PublicDeliveryIdentifier object, used to specify the methods or channels through which the recipient can receive messages.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier>? DeliveryIdentifiers { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>? DeliveryIdentifiers { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier> DeliveryIdentifiers { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier> DeliveryIdentifiers { get; set; }
 #endif
         /// <summary>The name of the recipient, represented as a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -80,8 +80,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "actorId", n => { ActorId = n.GetStringValue(); } },
-                { "deliveryIdentifier", n => { DeliveryIdentifier = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue); } },
-                { "deliveryIdentifiers", n => { DeliveryIdentifiers = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "deliveryIdentifier", n => { DeliveryIdentifier = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue); } },
+                { "deliveryIdentifiers", n => { DeliveryIdentifiers = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "recipientField", n => { RecipientField = n.GetStringValue(); } },
             };
@@ -94,8 +94,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("actorId", ActorId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier>("deliveryIdentifier", DeliveryIdentifier);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Conversations.Models.PublicDeliveryIdentifier>("deliveryIdentifiers", DeliveryIdentifiers);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>("deliveryIdentifier", DeliveryIdentifier);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>("deliveryIdentifiers", DeliveryIdentifiers);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("recipientField", RecipientField);
             writer.WriteAdditionalData(AdditionalData);

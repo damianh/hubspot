@@ -27,7 +27,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.Tags.Models
         public string Id { get; set; }
 #endif
         /// <summary>Designated language of the object to add to a multi-language group.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Tags.Models.Language? Language { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Language? Language { get; set; }
         /// <summary>The name of the tag.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -76,7 +76,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.Tags.Models
                 { "created", n => { Created = n.GetDateTimeOffsetValue(); } },
                 { "deletedAt", n => { DeletedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Tags.Models.Language>(); } },
+                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Language>(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "slug", n => { Slug = n.GetStringValue(); } },
                 { "translatedFromId", n => { TranslatedFromId = n.GetLongValue(); } },
@@ -93,7 +93,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.Tags.Models
             writer.WriteDateTimeOffsetValue("created", Created);
             writer.WriteDateTimeOffsetValue("deletedAt", DeletedAt);
             writer.WriteStringValue("id", Id);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Tags.Models.Language>("language", Language);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Language>("language", Language);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("slug", Slug);
             writer.WriteLongValue("translatedFromId", TranslatedFromId);

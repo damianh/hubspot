@@ -26,10 +26,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models
         /// <summary>An object containing key-value pairs where each key is a property name and each value is the property&apos;s value. These properties define the characteristics of the CRM object being created.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.SimplePublicObjectInputForCreate_properties? Properties { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInputForCreate_properties? Properties { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.SimplePublicObjectInputForCreate_properties Properties { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInputForCreate_properties Properties { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.SimplePublicObjectInputForCreate"/> and sets the default values.
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "associations", n => { Associations = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.PublicAssociationsForObject>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.PublicAssociationsForObject.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "properties", n => { Properties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.SimplePublicObjectInputForCreate_properties>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.SimplePublicObjectInputForCreate_properties.CreateFromDiscriminatorValue); } },
+                { "properties", n => { Properties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInputForCreate_properties>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInputForCreate_properties.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.PublicAssociationsForObject>("associations", Associations);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Communications.Models.SimplePublicObjectInputForCreate_properties>("properties", Properties);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInputForCreate_properties>("properties", Properties);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

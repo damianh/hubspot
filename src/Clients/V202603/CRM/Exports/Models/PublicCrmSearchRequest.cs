@@ -17,18 +17,18 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models
         /// <summary>An array of filter groups, where each group contains multiple filters. This allows for complex filtering logic by combining multiple filters together.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.FilterGroup>? FilterGroups { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.FilterGroup>? FilterGroups { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.FilterGroup> FilterGroups { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.FilterGroup> FilterGroups { get; set; }
 #endif
         /// <summary>An array of filter objects used to specify the criteria for the search. Each filter defines a property, an operator, and a value to filter by.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.Filter>? Filters { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.Filter>? Filters { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.Filter> Filters { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.Filter> Filters { get; set; }
 #endif
         /// <summary>The search query string, to filter CRM records.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -71,8 +71,8 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "filterGroups", n => { FilterGroups = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.FilterGroup>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.FilterGroup.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.Filter>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.Filter.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "filterGroups", n => { FilterGroups = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.FilterGroup>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.FilterGroup.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.Filter>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.Filter.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "query", n => { Query = n.GetStringValue(); } },
                 { "sorts", n => { Sorts = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
             };
@@ -84,8 +84,8 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.FilterGroup>("filterGroups", FilterGroups);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Exports.Models.Filter>("filters", Filters);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.FilterGroup>("filterGroups", FilterGroups);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.Filter>("filters", Filters);
             writer.WriteStringValue("query", Query);
             writer.WriteCollectionOfPrimitiveValues<string>("sorts", Sorts);
             writer.WriteAdditionalData(AdditionalData);

@@ -17,6 +17,12 @@ are date-based snapshots; `V202703beta` and other preview versions are published
 Client class names omit the version (`HubSpotCRMCompaniesClient`); moving to another API version means changing the
 package and the `using` directive.
 
+Models that are identical in every area of a domain that defines them (`ErrorDetail`, `ForwardPaging`,
+`SimplePublicObject`, ...) live once in the domain's shared namespace,
+`DamianH.HubSpot.KiotaClient.{Version}.{Domain}.Models`; area-specific models stay in
+`DamianH.HubSpot.KiotaClient.{Version}.{Domain}.{Area}.Models`. A model name never exists in both, so importing both
+namespaces is unambiguous.
+
 Every package depends only on `Microsoft.Kiota.Bundle` (abstractions, HttpClient adapter and serializers).
 
 ## Install
@@ -60,7 +66,9 @@ Pair with `DamianH.HubSpot.MockServer` to test without calling the real HubSpot 
 
 Before generation, structurally identical inline `enum`/`oneOf`/`anyOf` schemas that HubSpot repeats within a
 specification are hoisted into one shared named type (for example `Status`, `Language`, or
-`PropertyExpression` in CMS Media Bridge), so each appears once instead of once per property.
+`PropertyExpression` in CMS Media Bridge), so each appears once instead of once per property. After generation, models
+whose copies are identical across a domain's areas (ignoring doc comments) are moved into the shared `Models`
+namespace.
 
 See the [repository](https://github.com/damianh/hubspot) for the full package list, versioning policy and
 regeneration instructions.

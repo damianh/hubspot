@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Mod
         /// <summary>Ye olde error</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError? Error { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError? Error { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError Error { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError Error { get; set; }
 #endif
         /// <summary>The current state of action item generation. SUCCEEDED — action items are available. NOT_FOUND — no action items have been generated for this engagement. IN_PROGRESS — generation is currently underway. FAILED — an error occurred while retrieving action items.</summary>
         public global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.Status? Status { get; set; }
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Mod
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "error", n => { Error = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError.CreateFromDiscriminatorValue); } },
+                { "error", n => { Error = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError.CreateFromDiscriminatorValue); } },
                 { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.Status>(); } },
                 { "value", n => { Value = n.GetStringValue(); } },
             };
@@ -69,7 +69,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Mod
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.StandardError>("error", Error);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.StandardError>("error", Error);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.NotetakerConversationRecap.Models.Status>("status", Status);
             writer.WriteStringValue("value", Value);
             writer.WriteAdditionalData(AdditionalData);

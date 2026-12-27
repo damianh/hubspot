@@ -59,20 +59,20 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Ob
         /// <summary>
         /// Read an object identified by `{objectId}` in the HubSpot CRM. By default, `{objectId}` refers to the internal object ID, but you can specify any unique property value using the `idProperty` query parameter. Customize the response by selecting specific properties with the `properties` query parameter. This endpoint is useful for retrieving detailed information about a specific CRM object, including its properties, history, associations, and archived status.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectWithAssociations"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Perform a partial update of an object identified by `{objectId}`. The `{objectId}` refers to the internal object ID by default, or optionally any unique property value as specified by the `idProperty` query parameter. Provided property values will be overwritten. Read-only and non-existent properties will be ignored. Property values can be cleared by passing an empty string.
@@ -83,11 +83,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Ob
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -139,11 +139,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Ob
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.FeedbackSubmissions.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.Feedback_submissions.Item.WithFeedbackSubmissionItemRequestBuilder.WithFeedbackSubmissionItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

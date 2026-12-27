@@ -75,7 +75,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Authors.Models
         public string Id { get; set; }
 #endif
         /// <summary>Designated language of the object to add to a multi-language group.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CMS.Authors.Models.Language? Language { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language? Language { get; set; }
         /// <summary>URL to the blog author&apos;s LinkedIn page.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -154,7 +154,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Authors.Models
                 { "facebook", n => { Facebook = n.GetStringValue(); } },
                 { "fullName", n => { FullName = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Authors.Models.Language>(); } },
+                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language>(); } },
                 { "linkedin", n => { Linkedin = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "slug", n => { Slug = n.GetStringValue(); } },
@@ -180,7 +180,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Authors.Models
             writer.WriteStringValue("facebook", Facebook);
             writer.WriteStringValue("fullName", FullName);
             writer.WriteStringValue("id", Id);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Authors.Models.Language>("language", Language);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language>("language", Language);
             writer.WriteStringValue("linkedin", Linkedin);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("slug", Slug);

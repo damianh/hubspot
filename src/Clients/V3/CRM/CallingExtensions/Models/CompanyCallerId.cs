@@ -27,10 +27,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models
         /// <summary>The objectCoordinates property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.ObjectCoordinates? ObjectCoordinates { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ObjectCoordinates? ObjectCoordinates { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.ObjectCoordinates ObjectCoordinates { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ObjectCoordinates ObjectCoordinates { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CompanyCallerId"/> and sets the default values.
@@ -60,7 +60,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models
             {
                 { "callerIdType", n => { CallerIdType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CompanyCallerId_callerIdType>(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "objectCoordinates", n => { ObjectCoordinates = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.ObjectCoordinates>(global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.ObjectCoordinates.CreateFromDiscriminatorValue); } },
+                { "objectCoordinates", n => { ObjectCoordinates = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ObjectCoordinates>(global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ObjectCoordinates.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -72,7 +72,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.CompanyCallerId_callerIdType>("callerIdType", CallerIdType);
             writer.WriteStringValue("name", Name);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.CallingExtensions.Models.ObjectCoordinates>("objectCoordinates", ObjectCoordinates);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ObjectCoordinates>("objectCoordinates", ObjectCoordinates);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -1,10 +1,13 @@
 using AccountClient = DamianH.HubSpot.KiotaClient.V202609.Account.AccountInfo.HubSpotAccountAccountInfoClient;
 using AssociationsClient = DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.HubSpotCRMAssociationsClient;
 using AssociationModels = DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models;
+using AssociationModelsShared = DamianH.HubSpot.KiotaClient.V202609.CRM.Models;
 using ContactsClient = DamianH.HubSpot.KiotaClient.V202609.CRM.Contacts.HubSpotCRMContactsClient;
 using ContactModels = DamianH.HubSpot.KiotaClient.V202609.CRM.Contacts.Models;
+using ContactModelsShared = DamianH.HubSpot.KiotaClient.V202609.CRM.Models;
 using DealSplitsClient = DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.HubSpotCRMDealSplitsClient;
 using DealSplitModels = DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models;
+using DealSplitModelsShared = DamianH.HubSpot.KiotaClient.V202609.CRM.Models;
 using MarketingEventsClient = DamianH.HubSpot.KiotaClient.V202609.Marketing.MarketingEvents.HubSpotMarketingMarketingEventsClient;
 using MarketingEventModels = DamianH.HubSpot.KiotaClient.V202609.Marketing.MarketingEvents.Models;
 using MarketingSingleSendClient = DamianH.HubSpot.KiotaClient.V202609.Marketing.Singlesend.HubSpotMarketingSinglesendClient;
@@ -123,7 +126,7 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
         var contacts = _contactsClient.Crm.Objects.TwoZeroTwoSixZeroNine.Contacts;
         var contact = await contacts.PostAsync(new ContactModels.SimplePublicObjectInputForCreate
         {
-            Properties = new ContactModels.SimplePublicObjectInputForCreate_properties
+            Properties = new ContactModelsShared.SimplePublicObjectInputForCreate_properties
             {
                 AdditionalData = new Dictionary<string, object> { ["email"] = "delete@example.com" }
             }
@@ -131,7 +134,7 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
         contact.ShouldNotBeNull();
         contact.Id.ShouldNotBeNull();
 
-        await contacts.GdprDelete.PostAsync(new ContactModels.PublicGdprDeleteInput { ObjectId = contact.Id });
+        await contacts.GdprDelete.PostAsync(new ContactModelsShared.PublicGdprDeleteInput { ObjectId = contact.Id });
 
         var archived = await contacts[contact.Id].GetAsync(config => config.QueryParameters.Archived = true);
         archived.ShouldNotBeNull();
@@ -143,8 +146,8 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
     {
         var batch = _associationsClient.Crm.Associations.TwoZeroTwoSixZeroNine["contacts"]["companies"].Batch;
         var associations = _associationsClient.Crm.Objects.TwoZeroTwoSixZeroNine["contacts"]["1"].Associations["companies"];
-        var from = new AssociationModels.PublicObjectId { Id = "1" };
-        var to = new AssociationModels.PublicObjectId { Id = "2" };
+        var from = new AssociationModelsShared.PublicObjectId { Id = "1" };
+        var to = new AssociationModelsShared.PublicObjectId { Id = "2" };
         await batch.Create.PostAsync(new AssociationModels.BatchInputPublicAssociationMultiPost
         {
             Inputs =
@@ -157,7 +160,7 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
                     [
                         new AssociationModels.AssociationSpec
                         {
-                            AssociationCategory = AssociationModels.Category.HUBSPOT_DEFINED,
+                            AssociationCategory = AssociationModelsShared.Category.HUBSPOT_DEFINED,
                             AssociationTypeId = 1
                         }
                     ]
@@ -185,7 +188,7 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
     public async Task Can_create_and_rename_association_label()
     {
         var labels = _associationsClient.Crm.Associations.TwoZeroTwoSixZeroNine["contacts"]["companies"].Labels;
-        var created = await labels.PostAsync(new AssociationModels.PublicAssociationDefinitionCreateRequest
+        var created = await labels.PostAsync(new AssociationModelsShared.PublicAssociationDefinitionCreateRequest
         {
             Name = "account_manager",
             Label = "Account manager"
@@ -195,9 +198,9 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
         var definition = created.Results.Single();
         definition.TypeId.ShouldNotBeNull();
         definition.Label.ShouldBe("Account manager");
-        definition.Category.ShouldBe(AssociationModels.Category.USER_DEFINED);
+        definition.Category.ShouldBe(AssociationModelsShared.Category.USER_DEFINED);
 
-        await labels.PutAsync(new AssociationModels.PublicAssociationDefinitionUpdateRequest
+        await labels.PutAsync(new AssociationModelsShared.PublicAssociationDefinitionUpdateRequest
         {
             AssociationTypeId = definition.TypeId,
             Label = "Account lead"
@@ -236,7 +239,7 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
 
         var read = await batch.Read.PostAsync(new DealSplitModels.BatchInputPublicObjectId
         {
-            Inputs = [new DealSplitModels.PublicObjectId { Id = "123" }]
+            Inputs = [new DealSplitModelsShared.PublicObjectId { Id = "123" }]
         });
         read.ShouldNotBeNull();
         read.Results.ShouldNotBeNull();
@@ -308,10 +311,10 @@ public sealed class V202609RouteAliasKiotaTests : IAsyncLifetime
     public async Task Can_send_single_email()
     {
         var result = await _marketingSingleSendClient.Marketing.EmailCampaigns.TwoZeroTwoSixZeroNine.SingleSend.PostAsync(
-            new DamianH.HubSpot.KiotaClient.V202609.Marketing.Singlesend.Models.PublicSingleSendRequestEgg
+            new DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.PublicSingleSendRequestEgg
             {
                 EmailId = 12345L,
-                Message = new DamianH.HubSpot.KiotaClient.V202609.Marketing.Singlesend.Models.PublicSingleSendEmail
+                Message = new DamianH.HubSpot.KiotaClient.V202609.Marketing.Models.PublicSingleSendEmail
                 {
                     To = "test@example.com"
                 }

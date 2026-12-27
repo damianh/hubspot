@@ -31,10 +31,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models
         /// <summary>A list of stylesheets attached to the blog post.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.BlogPost_attachedStylesheets>? AttachedStylesheets { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BlogPost_attachedStylesheets>? AttachedStylesheets { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.BlogPost_attachedStylesheets> AttachedStylesheets { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BlogPost_attachedStylesheets> AttachedStylesheets { get; set; }
 #endif
         /// <summary>The name of the author of the blog post.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -259,10 +259,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models
         /// <summary>Rules defining public access to the blog post.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.PublicAccessRule>? PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>? PublicAccessRules { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.PublicAccessRule> PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule> PublicAccessRules { get; set; }
 #endif
         /// <summary>A flag indicating whether public access rules are enabled for this post.</summary>
         public bool? PublicAccessRulesEnabled { get; set; }
@@ -401,7 +401,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models
                 { "abTestId", n => { AbTestId = n.GetStringValue(); } },
                 { "archivedAt", n => { ArchivedAt = n.GetLongValue(); } },
                 { "archivedInDashboard", n => { ArchivedInDashboard = n.GetBoolValue(); } },
-                { "attachedStylesheets", n => { AttachedStylesheets = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.BlogPost_attachedStylesheets>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.BlogPost_attachedStylesheets.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "attachedStylesheets", n => { AttachedStylesheets = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BlogPost_attachedStylesheets>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BlogPost_attachedStylesheets.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "authorName", n => { AuthorName = n.GetStringValue(); } },
                 { "blogAuthorId", n => { BlogAuthorId = n.GetStringValue(); } },
                 { "campaign", n => { Campaign = n.GetStringValue(); } },
@@ -440,7 +440,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models
                 { "password", n => { Password = n.GetStringValue(); } },
                 { "postBody", n => { PostBody = n.GetStringValue(); } },
                 { "postSummary", n => { PostSummary = n.GetStringValue(); } },
-                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "publicAccessRulesEnabled", n => { PublicAccessRulesEnabled = n.GetBoolValue(); } },
                 { "publishDate", n => { PublishDate = n.GetDateTimeOffsetValue(); } },
                 { "publishImmediately", n => { PublishImmediately = n.GetBoolValue(); } },
@@ -472,7 +472,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models
             writer.WriteStringValue("abTestId", AbTestId);
             writer.WriteLongValue("archivedAt", ArchivedAt);
             writer.WriteBoolValue("archivedInDashboard", ArchivedInDashboard);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.BlogPost_attachedStylesheets>("attachedStylesheets", AttachedStylesheets);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.BlogPost_attachedStylesheets>("attachedStylesheets", AttachedStylesheets);
             writer.WriteStringValue("authorName", AuthorName);
             writer.WriteStringValue("blogAuthorId", BlogAuthorId);
             writer.WriteStringValue("campaign", Campaign);
@@ -511,7 +511,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models
             writer.WriteStringValue("password", Password);
             writer.WriteStringValue("postBody", PostBody);
             writer.WriteStringValue("postSummary", PostSummary);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.ContentBlogs.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
             writer.WriteBoolValue("publicAccessRulesEnabled", PublicAccessRulesEnabled);
             writer.WriteDateTimeOffsetValue("publishDate", PublishDate);
             writer.WriteDateTimeOffsetValue("publishedAt", PublishedAt);

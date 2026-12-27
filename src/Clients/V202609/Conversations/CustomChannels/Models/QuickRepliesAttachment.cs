@@ -17,20 +17,20 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         /// <summary>An array of QuickReply objects, each representing a predefined option that a user can select.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.QuickReply>? QuickReplies { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.QuickReply>? QuickReplies { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.QuickReply> QuickReplies { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.QuickReply> QuickReplies { get; set; }
 #endif
         /// <summary>A string indicating the type of the component, which is &apos;QUICK_REPLIES&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicQuickRepliesType? Type { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicQuickRepliesType? Type { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.QuickRepliesAttachment"/> and sets the default values.
         /// </summary>
         public QuickRepliesAttachment()
         {
             AdditionalData = new Dictionary<string, object>();
-            Type = global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicQuickRepliesType.QUICK_REPLIES;
+            Type = global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicQuickRepliesType.QUICK_REPLIES;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -50,8 +50,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "quickReplies", n => { QuickReplies = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.QuickReply>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.QuickReply.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicQuickRepliesType>(); } },
+                { "quickReplies", n => { QuickReplies = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.QuickReply>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.QuickReply.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicQuickRepliesType>(); } },
             };
         }
         /// <summary>
@@ -61,8 +61,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.QuickReply>("quickReplies", QuickReplies);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicQuickRepliesType>("type", Type);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.QuickReply>("quickReplies", QuickReplies);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicQuickRepliesType>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

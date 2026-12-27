@@ -5,11 +5,11 @@ using DamianH.HubSpot.KiotaClient.V3.CRM.Notes;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Tasks;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
-using CallsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Calls.Models;
-using EmailsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Emails.Models;
-using MeetingsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Meetings.Models;
-using NotesModels = DamianH.HubSpot.KiotaClient.V3.CRM.Notes.Models;
-using TasksModels = DamianH.HubSpot.KiotaClient.V3.CRM.Tasks.Models;
+using CallsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using EmailsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using MeetingsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using NotesModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using TasksModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 
 namespace DamianH.HubSpot.MockServer;
 

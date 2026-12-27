@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models
         /// <summary>An array of PriceUpdateEntry objects, each representing the pricing details for a product, including the currency code and amount.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.PriceUpdateEntry>? Prices { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.PriceUpdateEntry>? Prices { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.PriceUpdateEntry> Prices { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.PriceUpdateEntry> Prices { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.PricingUpdateRequest"/> and sets the default values.
@@ -47,7 +47,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "prices", n => { Prices = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.PriceUpdateEntry>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.PriceUpdateEntry.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "prices", n => { Prices = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.PriceUpdateEntry>(global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.PriceUpdateEntry.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.PriceBooks.Models.PriceUpdateEntry>("prices", Prices);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Commerce.Models.PriceUpdateEntry>("prices", Prices);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

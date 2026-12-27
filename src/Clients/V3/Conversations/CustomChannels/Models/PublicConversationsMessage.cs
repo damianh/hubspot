@@ -111,10 +111,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
         /// <summary>The status property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageStatus? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicMessageStatus? Status { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageStatus Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicMessageStatus Status { get; set; }
 #endif
         /// <summary>The subject property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -133,7 +133,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
         public string Text { get; set; }
 #endif
         /// <summary>The truncationStatus property</summary>
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicConversationsMessage_truncationStatus? TruncationStatus { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicConversationsMessage_truncationStatus? TruncationStatus { get; set; }
         /// <summary>The type property</summary>
         public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicConversationsMessage_type? Type { get; set; }
         /// <summary>The updatedAt property</summary>
@@ -178,10 +178,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
                 { "recipients", n => { Recipients = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicRecipient>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicRecipient.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "richText", n => { RichText = n.GetStringValue(); } },
                 { "senders", n => { Senders = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicSender>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicSender.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "status", n => { Status = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageStatus>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageStatus.CreateFromDiscriminatorValue); } },
+                { "status", n => { Status = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicMessageStatus>(global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicMessageStatus.CreateFromDiscriminatorValue); } },
                 { "subject", n => { Subject = n.GetStringValue(); } },
                 { "text", n => { Text = n.GetStringValue(); } },
-                { "truncationStatus", n => { TruncationStatus = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicConversationsMessage_truncationStatus>(); } },
+                { "truncationStatus", n => { TruncationStatus = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicConversationsMessage_truncationStatus>(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicConversationsMessage_type>(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -207,16 +207,16 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicRecipient>("recipients", Recipients);
             writer.WriteStringValue("richText", RichText);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicSender>("senders", Senders);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageStatus>("status", Status);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicMessageStatus>("status", Status);
             writer.WriteStringValue("subject", Subject);
             writer.WriteStringValue("text", Text);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicConversationsMessage_truncationStatus>("truncationStatus", TruncationStatus);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicConversationsMessage_truncationStatus>("truncationStatus", TruncationStatus);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicConversationsMessage_type>("type", Type);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>
-        /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicContact"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicFile"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicLocation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageHeader"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicQuickReplies"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicSocialMetadataAttachment"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicUnsupportedContent"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicWhatsAppTemplateMetadata"/>
+        /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicContact"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicFile"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicLocation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageHeader"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicSocialMetadataAttachment"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicUnsupportedContent"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata"/>
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class PublicConversationsMessage_attachments : IComposedTypeWrapper, IParsable
@@ -253,13 +253,13 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicMessageHeader PublicMessageHeader { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicQuickReplies"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicQuickReplies? PublicQuickReplies { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies? PublicQuickReplies { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicQuickReplies PublicQuickReplies { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies PublicQuickReplies { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicSocialMetadataAttachment"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -277,13 +277,13 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicUnsupportedContent PublicUnsupportedContent { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicWhatsAppTemplateMetadata"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicWhatsAppTemplateMetadata? PublicWhatsAppTemplateMetadata { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata? PublicWhatsAppTemplateMetadata { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicWhatsAppTemplateMetadata PublicWhatsAppTemplateMetadata { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata PublicWhatsAppTemplateMetadata { get; set; }
 #endif
             /// <summary>
             /// Creates a new instance of the appropriate class based on discriminator value
@@ -313,7 +313,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
                 }
                 else if("PublicQuickReplies".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicQuickReplies = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicQuickReplies();
+                    result.PublicQuickReplies = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies();
                 }
                 else if("PublicSocialMetadataAttachment".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -325,7 +325,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
                 }
                 else if("PublicWhatsAppTemplateMetadata".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicWhatsAppTemplateMetadata = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicWhatsAppTemplateMetadata();
+                    result.PublicWhatsAppTemplateMetadata = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata();
                 }
                 return result;
             }
@@ -394,7 +394,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
                 }
                 else if(PublicQuickReplies != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicQuickReplies>(null, PublicQuickReplies);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies>(null, PublicQuickReplies);
                 }
                 else if(PublicSocialMetadataAttachment != null)
                 {
@@ -406,7 +406,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models
                 }
                 else if(PublicWhatsAppTemplateMetadata != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.CustomChannels.Models.PublicWhatsAppTemplateMetadata>(null, PublicWhatsAppTemplateMetadata);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata>(null, PublicWhatsAppTemplateMetadata);
                 }
             }
         }

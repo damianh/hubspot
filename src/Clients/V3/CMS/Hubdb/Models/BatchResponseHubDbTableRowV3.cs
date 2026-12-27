@@ -37,7 +37,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models
         /// <summary>The timestamp indicating when the batch processing began.</summary>
         public DateTimeOffset? StartedAt { get; set; }
         /// <summary>The current status of the batch operation, with possible values: CANCELED, COMPLETE, PENDING, PROCESSING.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models.Status? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.Status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models.BatchResponseHubDbTableRowV3"/> and sets the default values.
         /// </summary>
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models.HubDbTableRowV3>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models.HubDbTableRowV3.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models.Status>(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.Status>(); } },
             };
         }
         /// <summary>
@@ -83,7 +83,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models.HubDbTableRowV3>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Hubdb.Models.Status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

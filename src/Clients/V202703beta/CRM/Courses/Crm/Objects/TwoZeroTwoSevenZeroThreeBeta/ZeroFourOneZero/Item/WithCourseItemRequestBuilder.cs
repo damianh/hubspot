@@ -53,20 +53,20 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZer
         /// <summary>
         /// Read an object identified by `objectId`. By default, `objectId` refers to the internal object ID, but it can also refer to any unique property value specified by the `idProperty` query parameter. You can control the response content using the `properties` query parameter to specify which properties to include.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectWithAssociations"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Perform a partial update of an object identified by `{objectId}`. By default, `{objectId}` refers to the internal object ID, but it can also refer to any unique property value specified by the `idProperty` query parameter. The provided property values will overwrite existing ones. Read-only and non-existent properties will be ignored. To clear a property&apos;s value, pass an empty string.
@@ -77,11 +77,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZer
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -133,11 +133,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZer
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourOneZero.Item.WithCourseItemRequestBuilder.WithCourseItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

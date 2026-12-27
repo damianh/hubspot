@@ -53,20 +53,20 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZe
         /// <summary>
         /// Read an object identified by `{objectId}`. By default, `{objectId}` refers to the internal object ID, but it can also refer to any unique property value specified by the `idProperty` query parameter. You can control the returned data using the `properties` query parameter. This endpoint is useful for retrieving detailed information about a specific object, including its properties and associations.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectWithAssociations"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Perform a partial update of an object identified by `objectId`. The `objectId` refers to the internal object ID by default, or optionally any unique property value as specified by the `idProperty` query parameter. Provided property values will be overwritten, while read-only and non-existent properties will be ignored. Properties can be cleared by passing an empty string.
@@ -77,11 +77,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZe
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -133,11 +133,11 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZe
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Listings.Crm.Objects.TwoZeroTwoSevenZeroThreeBeta.ZeroFourTwoZero.Item.WithListingItemRequestBuilder.WithListingItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

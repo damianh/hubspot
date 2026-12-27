@@ -18,10 +18,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models
         /// <summary>Contains the Id of a Public Object</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.PublicObjectId? To { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId? To { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.PublicObjectId To { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId To { get; set; }
 #endif
         /// <summary>An array of association specifications, each defining the type of relationship between the objects.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -56,7 +56,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "to", n => { To = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.PublicObjectId.CreateFromDiscriminatorValue); } },
+                { "to", n => { To = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId.CreateFromDiscriminatorValue); } },
                 { "types", n => { Types = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.AssociationSpec>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.AssociationSpec.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -67,7 +67,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.PublicObjectId>("to", To);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId>("to", To);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Products.Models.AssociationSpec>("types", Types);
             writer.WriteAdditionalData(AdditionalData);
         }

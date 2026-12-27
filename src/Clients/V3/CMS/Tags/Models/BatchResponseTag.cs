@@ -38,7 +38,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models
         /// <summary>Time of batch operation start.</summary>
         public DateTimeOffset? StartedAt { get; set; }
         /// <summary>Status of batch operation.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models.Status? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.Status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models.BatchResponseTag"/> and sets the default values.
         /// </summary>
@@ -69,7 +69,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models.Tag>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models.Tag.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models.Status>(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.Status>(); } },
             };
         }
         /// <summary>
@@ -84,7 +84,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models.Tag>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Tags.Models.Status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

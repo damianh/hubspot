@@ -35,10 +35,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models
         /// <summary>The conditionalApprovalFilterBranch property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models.FilterBranches? ConditionalApprovalFilterBranch { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches? ConditionalApprovalFilterBranch { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models.FilterBranches ConditionalApprovalFilterBranch { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches ConditionalApprovalFilterBranch { get; set; }
 #endif
         /// <summary>The unique identifier for the pipeline stage that this approval rule applies to. It is a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -76,7 +76,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models
                 { "approvalComment", n => { ApprovalComment = n.GetStringValue(); } },
                 { "approvalMode", n => { ApprovalMode = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models.ApprovalMode>(); } },
                 { "approverUserIds", n => { ApproverUserIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
-                { "conditionalApprovalFilterBranch", n => { ConditionalApprovalFilterBranch = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models.FilterBranches.CreateFromDiscriminatorValue); } },
+                { "conditionalApprovalFilterBranch", n => { ConditionalApprovalFilterBranch = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches.CreateFromDiscriminatorValue); } },
                 { "pipelineStageId", n => { PipelineStageId = n.GetStringValue(); } },
             };
         }
@@ -90,7 +90,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models
             writer.WriteStringValue("approvalComment", ApprovalComment);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models.ApprovalMode>("approvalMode", ApprovalMode);
             writer.WriteCollectionOfPrimitiveValues<string>("approverUserIds", ApproverUserIds);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.PipelineGovernance.Models.FilterBranches>("conditionalApprovalFilterBranch", ConditionalApprovalFilterBranch);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches>("conditionalApprovalFilterBranch", ConditionalApprovalFilterBranch);
             writer.WriteStringValue("pipelineStageId", PipelineStageId);
             writer.WriteAdditionalData(AdditionalData);
         }

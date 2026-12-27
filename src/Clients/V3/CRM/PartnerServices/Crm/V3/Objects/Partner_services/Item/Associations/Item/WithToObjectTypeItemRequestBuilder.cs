@@ -49,20 +49,20 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Crm.V3.Objects.Part
         /// <summary>
         /// Retrieve a list of associations for a specific partner service, filtered by the type of associated object.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Models.CollectionResponseAssociatedIdForwardPaging"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseAssociatedIdForwardPaging"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Models.CollectionResponseAssociatedIdForwardPaging?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Crm.V3.Objects.Partner_services.Item.Associations.Item.WithToObjectTypeItemRequestBuilder.WithToObjectTypeItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseAssociatedIdForwardPaging?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Crm.V3.Objects.Partner_services.Item.Associations.Item.WithToObjectTypeItemRequestBuilder.WithToObjectTypeItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Models.CollectionResponseAssociatedIdForwardPaging> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Crm.V3.Objects.Partner_services.Item.Associations.Item.WithToObjectTypeItemRequestBuilder.WithToObjectTypeItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseAssociatedIdForwardPaging> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Crm.V3.Objects.Partner_services.Item.Associations.Item.WithToObjectTypeItemRequestBuilder.WithToObjectTypeItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Models.CollectionResponseAssociatedIdForwardPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.V3.CRM.PartnerServices.Models.CollectionResponseAssociatedIdForwardPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseAssociatedIdForwardPaging>(requestInfo, global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.CollectionResponseAssociatedIdForwardPaging.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieve a list of associations for a specific partner service, filtered by the type of associated object.

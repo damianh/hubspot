@@ -165,7 +165,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.SiteSearch.Cms.SiteSearch.TwoZ
 #endif
             #pragma warning disable CS1591
             [QueryParameter("language")]
-            public global::DamianH.HubSpot.KiotaClient.V202609.CMS.SiteSearch.Models.Language? LanguageAsLanguage { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Language? LanguageAsLanguage { get; set; }
             #pragma warning restore CS1591
             [Obsolete("This property is deprecated, use LengthAsGetLengthQueryParameterType instead")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

@@ -40,18 +40,18 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models
         /// <summary>A map of property names to their values, where each value is a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_properties? Properties { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_properties? Properties { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_properties Properties { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_properties Properties { get; set; }
 #endif
         /// <summary>A map of property names to arrays of historical values, each containing a value and its associated timestamp.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_propertiesWithHistory? PropertiesWithHistory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_propertiesWithHistory? PropertiesWithHistory { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_propertiesWithHistory PropertiesWithHistory { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_propertiesWithHistory PropertiesWithHistory { get; set; }
 #endif
         /// <summary>The date and time when this object was last updated, in ISO 8601 format.</summary>
         public DateTimeOffset? UpdatedAt { get; set; }
@@ -93,8 +93,8 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "objectWriteTraceId", n => { ObjectWriteTraceId = n.GetStringValue(); } },
-                { "properties", n => { Properties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_properties>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_properties.CreateFromDiscriminatorValue); } },
-                { "propertiesWithHistory", n => { PropertiesWithHistory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_propertiesWithHistory>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_propertiesWithHistory.CreateFromDiscriminatorValue); } },
+                { "properties", n => { Properties = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_properties>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_properties.CreateFromDiscriminatorValue); } },
+                { "propertiesWithHistory", n => { PropertiesWithHistory = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_propertiesWithHistory>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_propertiesWithHistory.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
                 { "url", n => { Url = n.GetStringValue(); } },
             };
@@ -111,8 +111,8 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("objectWriteTraceId", ObjectWriteTraceId);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_properties>("properties", Properties);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.DealSplits.Models.SimplePublicObject_propertiesWithHistory>("propertiesWithHistory", PropertiesWithHistory);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_properties>("properties", Properties);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicObject_propertiesWithHistory>("propertiesWithHistory", PropertiesWithHistory);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteStringValue("url", Url);
             writer.WriteAdditionalData(AdditionalData);

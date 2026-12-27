@@ -20,18 +20,18 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models
         /// <summary>An array of StandardError objects detailing any errors that occurred during the batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.StandardError>? Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.StandardError>? Errors { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.StandardError> Errors { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.StandardError> Errors { get; set; }
 #endif
         /// <summary>A map of link names to associated URIs, providing additional information or actions related to the batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.BatchResponsePublicDefaultAssociation_links? Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponsePublicDefaultAssociation_links? Links { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.BatchResponsePublicDefaultAssociation_links Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponsePublicDefaultAssociation_links Links { get; set; }
 #endif
         /// <summary>The total number of errors that occurred during the operation.</summary>
         public int? NumErrors { get; set; }
@@ -48,7 +48,7 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models
         /// <summary>The timestamp when the batch process began execution, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
         /// <summary>The status of the batch processing request. Can be: &quot;PENDING&quot;, &quot;PROCESSING&quot;, &quot;CANCELED&quot;, or &quot;COMPLETE&quot;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.Status? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.BatchResponsePublicDefaultAssociation"/> and sets the default values.
         /// </summary>
@@ -75,13 +75,13 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
-                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.StandardError.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.BatchResponsePublicDefaultAssociation_links>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.BatchResponsePublicDefaultAssociation_links.CreateFromDiscriminatorValue); } },
+                { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.StandardError>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.StandardError.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponsePublicDefaultAssociation_links>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponsePublicDefaultAssociation_links.CreateFromDiscriminatorValue); } },
                 { "numErrors", n => { NumErrors = n.GetIntValue(); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.PublicDefaultAssociation>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.PublicDefaultAssociation.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.Status>(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status>(); } },
             };
         }
         /// <summary>
@@ -92,13 +92,13 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.StandardError>("errors", Errors);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.BatchResponsePublicDefaultAssociation_links>("links", Links);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.StandardError>("errors", Errors);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponsePublicDefaultAssociation_links>("links", Links);
             writer.WriteIntValue("numErrors", NumErrors);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.PublicDefaultAssociation>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Tickets.Models.Status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

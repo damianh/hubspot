@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models
         /// <summary>Paging information for forward-only pagination. Contains the next page reference when more results are available; omitted or empty on the last page.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.ForwardPaging? Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ForwardPaging? Paging { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.ForwardPaging Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ForwardPaging Paging { get; set; }
 #endif
         /// <summary>The results property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.ForwardPaging>(global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.ForwardPaging.CreateFromDiscriminatorValue); } },
+                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ForwardPaging>(global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ForwardPaging.CreateFromDiscriminatorValue); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.PublicImportResponse>(global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.PublicImportResponse.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -66,7 +66,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.ForwardPaging>("paging", Paging);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CRM.Models.ForwardPaging>("paging", Paging);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CRM.Imports.Models.PublicImportResponse>("results", Results);
             writer.WriteAdditionalData(AdditionalData);
         }

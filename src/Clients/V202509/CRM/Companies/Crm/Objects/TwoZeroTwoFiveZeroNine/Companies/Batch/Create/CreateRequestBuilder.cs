@@ -36,22 +36,22 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Crm.Objects.TwoZeroT
         /// <summary>
         /// Create a batch of companies. The `inputs` array can contain a `properties` object to define property values for each company, along with an `associations` array to define [associations](https://developers.hubspot.com/docs/guides/api/crm/associations/associations-v4) with other CRM records.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchResponseSimplePublicObject"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject"/></returns>
         /// <param name="body">Represents a batch input for creating multiple simple public objects in a single request. This component is used to streamline the process of adding new objects to a HubSpot account by allowing multiple entries to be created at once.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchResponseSimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchInputSimplePublicObjectBatchInputForCreate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchInputSimplePublicObjectBatchInputForCreate body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchResponseSimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchInputSimplePublicObjectBatchInputForCreate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchInputSimplePublicObjectBatchInputForCreate body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchResponseSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Companies.Models.BatchResponseSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Create a batch of companies. The `inputs` array can contain a `properties` object to define property values for each company, along with an `associations` array to define [associations](https://developers.hubspot.com/docs/guides/api/crm/associations/associations-v4) with other CRM records.

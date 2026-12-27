@@ -61,10 +61,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models
         /// <summary>An array of options available for the field, each represented by an Option object.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Option>? Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option>? Options { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Option> Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option> Options { get; set; }
 #endif
         /// <summary>A URL that provides options for the field.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -120,7 +120,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models
                 { "helpText", n => { HelpText = n.GetStringValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Option>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "optionsUrl", n => { OptionsUrl = n.GetStringValue(); } },
                 { "referencedObjectType", n => { ReferencedObjectType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.FieldTypeDefinition_referencedObjectType>(); } },
                 { "schema", n => { Schema = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Items>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Items.CreateFromDiscriminatorValue); } },
@@ -142,7 +142,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models
             writer.WriteStringValue("helpText", HelpText);
             writer.WriteStringValue("label", Label);
             writer.WriteStringValue("name", Name);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Option>("options", Options);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.Option>("options", Options);
             writer.WriteStringValue("optionsUrl", OptionsUrl);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.FieldTypeDefinition_referencedObjectType>("referencedObjectType", ReferencedObjectType);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.ActionsV4.Models.Items>("schema", Schema);

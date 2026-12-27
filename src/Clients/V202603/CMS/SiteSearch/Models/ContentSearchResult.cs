@@ -77,7 +77,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.SiteSearch.Models
         /// <summary>A boolean indicating whether the content is private.</summary>
         public bool? IsPrivate { get; set; }
         /// <summary>The document&apos;s language.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CMS.SiteSearch.Models.Language? Language { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language? Language { get; set; }
         /// <summary>The date the content was published.</summary>
         public long? PublishedDate { get; set; }
         /// <summary>If a dynamic page, the row ID in the HubDB table.</summary>
@@ -155,7 +155,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.SiteSearch.Models
                 { "id", n => { Id = n.GetLongValue(); } },
                 { "inBeta", n => { InBeta = n.GetBoolValue(); } },
                 { "isPrivate", n => { IsPrivate = n.GetBoolValue(); } },
-                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.SiteSearch.Models.Language>(); } },
+                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language>(); } },
                 { "publishedDate", n => { PublishedDate = n.GetLongValue(); } },
                 { "rowId", n => { RowId = n.GetLongValue(); } },
                 { "score", n => { Score = n.GetDoubleValue(); } },
@@ -184,7 +184,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.SiteSearch.Models
             writer.WriteLongValue("id", Id);
             writer.WriteBoolValue("inBeta", InBeta);
             writer.WriteBoolValue("isPrivate", IsPrivate);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.SiteSearch.Models.Language>("language", Language);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language>("language", Language);
             writer.WriteLongValue("publishedDate", PublishedDate);
             writer.WriteLongValue("rowId", RowId);
             writer.WriteDoubleValue("score", Score);

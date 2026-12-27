@@ -42,11 +42,11 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchResponseBlogAuthor?> PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchResponseBlogAuthor?> PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchResponseBlogAuthor> PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchResponseBlogAuthor> PostAsync(global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -61,11 +61,11 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.BatchInputJsonNode body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V3.CMS.Authors.Cms.V3.Blogs.Authors.Batch.Update.UpdateRequestBuilder.UpdateRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

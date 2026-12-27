@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicContact"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicFile"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicLocation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicMessageHeader"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicQuickReplies"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicSocialMetadataAttachment"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicUnsupportedContent"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicWhatsAppTemplateMetadata"/>
+    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicContact"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicFile"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicLocation"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicMessageHeader"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicSocialMetadataAttachment"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicUnsupportedContent"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class PublicAttachments : IComposedTypeWrapper, IParsable
@@ -45,13 +45,13 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicMessageHeader PublicMessageHeader { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicQuickReplies"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicQuickReplies? PublicQuickReplies { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies? PublicQuickReplies { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicQuickReplies PublicQuickReplies { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies PublicQuickReplies { get; set; }
 #endif
         /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicSocialMetadataAttachment"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -69,13 +69,13 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicUnsupportedContent PublicUnsupportedContent { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicWhatsAppTemplateMetadata"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicWhatsAppTemplateMetadata? PublicWhatsAppTemplateMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata? PublicWhatsAppTemplateMetadata { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicWhatsAppTemplateMetadata PublicWhatsAppTemplateMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata PublicWhatsAppTemplateMetadata { get; set; }
 #endif
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -105,7 +105,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
             }
             else if("PublicQuickReplies".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicQuickReplies = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicQuickReplies();
+                result.PublicQuickReplies = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies();
             }
             else if("PublicSocialMetadataAttachment".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -117,7 +117,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
             }
             else if("PublicWhatsAppTemplateMetadata".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicWhatsAppTemplateMetadata = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicWhatsAppTemplateMetadata();
+                result.PublicWhatsAppTemplateMetadata = new global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata();
             }
             return result;
         }
@@ -186,7 +186,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
             }
             else if(PublicQuickReplies != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicQuickReplies>(null, PublicQuickReplies);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicQuickReplies>(null, PublicQuickReplies);
             }
             else if(PublicSocialMetadataAttachment != null)
             {
@@ -198,7 +198,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models
             }
             else if(PublicWhatsAppTemplateMetadata != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Conversations.Models.PublicWhatsAppTemplateMetadata>(null, PublicWhatsAppTemplateMetadata);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.Conversations.Models.PublicWhatsAppTemplateMetadata>(null, PublicWhatsAppTemplateMetadata);
             }
         }
     }

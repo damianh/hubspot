@@ -50,37 +50,37 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZero
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
             await RequestAdapter.SendNoContentAsync(requestInfo, default, cancellationToken).ConfigureAwait(false);
         }
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectWithAssociations"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectWithAssociations"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectWithAssociations?> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectWithAssociations> GetAsync(Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectWithAssociations>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObject"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObject"/></returns>
         /// <param name="body">Represents the input required to update a CRM object, containing an object with property names and their corresponding values.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObject?> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObject> PatchAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Move the postal mail object with the ID `{postalMailId}` to the recycling bin.
@@ -121,11 +121,11 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZero
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPatchRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.SimplePublicObjectInput body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.PostalMail.Crm.Objects.TwoZeroTwoFiveZeroNine.Postal_mail.Item.WithPostalMailItemRequestBuilder.WithPostalMailItemRequestBuilderPatchQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

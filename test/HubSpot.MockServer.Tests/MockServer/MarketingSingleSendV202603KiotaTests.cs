@@ -1,5 +1,5 @@
 using DamianH.HubSpot.KiotaClient.V202603.Marketing.Singlesend;
-using DamianH.HubSpot.KiotaClient.V202603.Marketing.Singlesend.Models;
+using DamianH.HubSpot.KiotaClient.V202603.Marketing.Models;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
 using Shouldly;

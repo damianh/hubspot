@@ -19,10 +19,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         /// <summary>The deliveryIdentifier property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier? DeliveryIdentifier { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier? DeliveryIdentifier { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier DeliveryIdentifier { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier DeliveryIdentifier { get; set; }
 #endif
         /// <summary>The unique identifier for the inbox associated with this channel account. It is a string.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -66,7 +66,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "authorized", n => { Authorized = n.GetBoolValue(); } },
-                { "deliveryIdentifier", n => { DeliveryIdentifier = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue); } },
+                { "deliveryIdentifier", n => { DeliveryIdentifier = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier.CreateFromDiscriminatorValue); } },
                 { "inboxId", n => { InboxId = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
             };
@@ -79,7 +79,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("authorized", Authorized);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicDeliveryIdentifier>("deliveryIdentifier", DeliveryIdentifier);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.PublicDeliveryIdentifier>("deliveryIdentifier", DeliveryIdentifier);
             writer.WriteStringValue("inboxId", InboxId);
             writer.WriteStringValue("name", Name);
             writer.WriteAdditionalData(AdditionalData);

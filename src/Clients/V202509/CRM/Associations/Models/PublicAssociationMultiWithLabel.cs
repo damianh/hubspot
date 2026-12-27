@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
         /// <summary>Contains the Id of a Public Object</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicObjectId? From { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.PublicObjectId? From { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicObjectId From { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.PublicObjectId From { get; set; }
 #endif
         /// <summary>Represents the pagination information for navigating through a list of results in the API. It provides details on how to access the previous or next set of results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -33,10 +33,10 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
         /// <summary>The to property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.MultiAssociatedObjectWithLabel>? To { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.MultiAssociatedObjectWithLabel>? To { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.MultiAssociatedObjectWithLabel> To { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.MultiAssociatedObjectWithLabel> To { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicAssociationMultiWithLabel"/> and sets the default values.
@@ -63,9 +63,9 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "from", n => { From = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicObjectId.CreateFromDiscriminatorValue); } },
+                { "from", n => { From = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.PublicObjectId.CreateFromDiscriminatorValue); } },
                 { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Paging_1>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Paging_1.CreateFromDiscriminatorValue); } },
-                { "to", n => { To = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.MultiAssociatedObjectWithLabel>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.MultiAssociatedObjectWithLabel.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "to", n => { To = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.MultiAssociatedObjectWithLabel>(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.MultiAssociatedObjectWithLabel.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -75,9 +75,9 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.PublicObjectId>("from", From);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.PublicObjectId>("from", From);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.Paging_1>("paging", Paging);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Associations.Models.MultiAssociatedObjectWithLabel>("to", To);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.MultiAssociatedObjectWithLabel>("to", To);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

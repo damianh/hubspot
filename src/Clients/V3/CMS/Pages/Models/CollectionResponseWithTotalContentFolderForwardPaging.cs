@@ -18,10 +18,10 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models
         /// <summary>Paging information for forward-only pagination. Contains the next page reference when more results are available; omitted or empty on the last page.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ForwardPaging? Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.ForwardPaging? Paging { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ForwardPaging Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.ForwardPaging Paging { get; set; }
 #endif
         /// <summary>Collection of content folders.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -58,7 +58,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ForwardPaging>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ForwardPaging.CreateFromDiscriminatorValue); } },
+                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.ForwardPaging>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.ForwardPaging.CreateFromDiscriminatorValue); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ContentFolder>(global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ContentFolder.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "total", n => { Total = n.GetIntValue(); } },
             };
@@ -70,7 +70,7 @@ namespace DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ForwardPaging>("paging", Paging);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V3.CMS.Models.ForwardPaging>("paging", Paging);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V3.CMS.Pages.Models.ContentFolder>("results", Results);
             writer.WriteIntValue("total", Total);
             writer.WriteAdditionalData(AdditionalData);

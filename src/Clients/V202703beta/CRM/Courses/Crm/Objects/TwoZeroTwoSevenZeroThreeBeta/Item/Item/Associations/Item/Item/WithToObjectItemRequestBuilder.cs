@@ -53,22 +53,22 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Crm.Objects.TwoZer
         /// <summary>
         /// Set association labels between two records in the CRM. This endpoint allows you to specify labels for the association between two objects identified by their respective IDs. It is useful for organizing and managing relationships between different CRM objects.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.LabelsBetweenObjectPair"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.LabelsBetweenObjectPair?> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair?> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.LabelsBetweenObjectPair> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPutRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.LabelsBetweenObjectPair>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Courses.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Delete all associations between two specified records in the CRM. This operation is useful for removing links between objects when they are no longer relevant or needed. It ensures that the associations between the specified object types and IDs are completely removed.

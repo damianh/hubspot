@@ -29,10 +29,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
         /// <summary>An array of results for the batch operation, each representing a set of labels between an object pair.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.LabelsBetweenObjectPair>? Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair>? Results { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.LabelsBetweenObjectPair> Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair> Results { get; set; }
 #endif
         /// <summary>The timestamp when the batch processing began, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
@@ -66,7 +66,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
                 { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.BatchResponseLabelsBetweenObjectPair_links>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.BatchResponseLabelsBetweenObjectPair_links.CreateFromDiscriminatorValue); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
-                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.LabelsBetweenObjectPair>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.Status>(); } },
             };
@@ -81,7 +81,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.BatchResponseLabelsBetweenObjectPair_links>("links", Links);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.LabelsBetweenObjectPair>("results", Results);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.LabelsBetweenObjectPair>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);

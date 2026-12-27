@@ -39,10 +39,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models
         /// <summary>Defines the filter criteria for the CRM object tag. It can be one of several filter branch types.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models.FilterBranches? FilterBranch { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches? FilterBranch { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models.FilterBranches FilterBranch { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches FilterBranch { get; set; }
 #endif
         /// <summary>An array of strings representing the pipeline IDs that this tag is associated with.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -110,7 +110,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models
                 { "createdBy", n => { CreatedBy = n.GetLongValue(); } },
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "displayOrder", n => { DisplayOrder = n.GetIntValue(); } },
-                { "filterBranch", n => { FilterBranch = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models.FilterBranches.CreateFromDiscriminatorValue); } },
+                { "filterBranch", n => { FilterBranch = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches.CreateFromDiscriminatorValue); } },
                 { "filterPipelineIds", n => { FilterPipelineIds = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "lastModifiedBy", n => { LastModifiedBy = n.GetLongValue(); } },
@@ -131,7 +131,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models
             writer.WriteLongValue("createdBy", CreatedBy);
             writer.WriteStringValue("description", Description);
             writer.WriteIntValue("displayOrder", DisplayOrder);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.ObjectTags.Models.FilterBranches>("filterBranch", FilterBranch);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.FilterBranches>("filterBranch", FilterBranch);
             writer.WriteCollectionOfPrimitiveValues<string>("filterPipelineIds", FilterPipelineIds);
             writer.WriteStringValue("id", Id);
             writer.WriteLongValue("lastModifiedBy", LastModifiedBy);

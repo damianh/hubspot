@@ -71,14 +71,14 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models
         public string Name { get; set; }
 #endif
         /// <summary>Controls how numeric properties are formatted in the HubSpot UI</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.NumberDisplayHint? NumberDisplayHint { get; set; }
         /// <summary>A list of available options for the property. This field is only required for enumerated properties.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.OptionInput>? Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput>? Options { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.OptionInput> Options { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput> Options { get; set; }
 #endif
         /// <summary>Controls how the property options will be sorted in the HubSpot UI.</summary>
         public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.ObjectTypePropertyCreate_optionSortStrategy? OptionSortStrategy { get; set; }
@@ -95,7 +95,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models
         /// <summary>Whether the property will display the currency symbol in the HubSpot UI.</summary>
         public bool? ShowCurrencySymbol { get; set; }
         /// <summary>Controls how text properties are formatted in the HubSpot UI</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.TextDisplayHint? TextDisplayHint { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.TextDisplayHint? TextDisplayHint { get; set; }
         /// <summary>The data type of the property.</summary>
         public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.ObjectTypePropertyCreate_type? Type { get; set; }
         /// <summary>
@@ -133,13 +133,13 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models
                 { "hidden", n => { Hidden = n.GetBoolValue(); } },
                 { "label", n => { Label = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.NumberDisplayHint>(); } },
+                { "numberDisplayHint", n => { NumberDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.NumberDisplayHint>(); } },
                 { "optionSortStrategy", n => { OptionSortStrategy = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.ObjectTypePropertyCreate_optionSortStrategy>(); } },
-                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.OptionInput>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.OptionInput.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "options", n => { Options = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "referencedObjectType", n => { ReferencedObjectType = n.GetStringValue(); } },
                 { "searchableInGlobalSearch", n => { SearchableInGlobalSearch = n.GetBoolValue(); } },
                 { "showCurrencySymbol", n => { ShowCurrencySymbol = n.GetBoolValue(); } },
-                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.TextDisplayHint>(); } },
+                { "textDisplayHint", n => { TextDisplayHint = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.TextDisplayHint>(); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.ObjectTypePropertyCreate_type>(); } },
             };
         }
@@ -160,13 +160,13 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models
             writer.WriteBoolValue("hidden", Hidden);
             writer.WriteStringValue("label", Label);
             writer.WriteStringValue("name", Name);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.OptionInput>("options", Options);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.NumberDisplayHint>("numberDisplayHint", NumberDisplayHint);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.OptionInput>("options", Options);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.ObjectTypePropertyCreate_optionSortStrategy>("optionSortStrategy", OptionSortStrategy);
             writer.WriteStringValue("referencedObjectType", ReferencedObjectType);
             writer.WriteBoolValue("searchableInGlobalSearch", SearchableInGlobalSearch);
             writer.WriteBoolValue("showCurrencySymbol", ShowCurrencySymbol);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.TextDisplayHint>("textDisplayHint", TextDisplayHint);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Schemas.Models.ObjectTypePropertyCreate_type>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models
         /// <summary>An array of deal split inputs</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models.PublicObjectId>? Inputs { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicObjectId>? Inputs { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models.PublicObjectId> Inputs { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicObjectId> Inputs { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models.BatchInputPublicObjectId"/> and sets the default values.
@@ -47,7 +47,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "inputs", n => { Inputs = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models.PublicObjectId.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "inputs", n => { Inputs = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicObjectId.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.DealSplits.Models.PublicObjectId>("inputs", Inputs);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicObjectId>("inputs", Inputs);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

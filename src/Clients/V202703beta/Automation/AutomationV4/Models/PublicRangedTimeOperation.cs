@@ -58,7 +58,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public string PropertyParser { get; set; }
 #endif
         /// <summary>Specifies the type of operation, which defaults to &apos;TIME_RANGED&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation_type? Type { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedTimeOperation_type? Type { get; set; }
         /// <summary>Indicates the behavior at the upper bound endpoint of the time range.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -81,7 +81,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public PublicRangedTimeOperation()
         {
             AdditionalData = new Dictionary<string, object>();
-            Type = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation_type.TIME_RANGED;
+            Type = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedTimeOperation_type.TIME_RANGED;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -107,7 +107,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
                 { "operationType", n => { OperationType = n.GetStringValue(); } },
                 { "operator", n => { Operator = n.GetStringValue(); } },
                 { "propertyParser", n => { PropertyParser = n.GetStringValue(); } },
-                { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation_type>(); } },
+                { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedTimeOperation_type>(); } },
                 { "upperBoundEndpointBehavior", n => { UpperBoundEndpointBehavior = n.GetStringValue(); } },
                 { "upperBoundTimePoint", n => { UpperBoundTimePoint = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.LowerBoundTimePoint>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.LowerBoundTimePoint.CreateFromDiscriminatorValue); } },
             };
@@ -125,7 +125,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             writer.WriteStringValue("operationType", OperationType);
             writer.WriteStringValue("operator", Operator);
             writer.WriteStringValue("propertyParser", PropertyParser);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicRangedTimeOperation_type>("type", Type);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicRangedTimeOperation_type>("type", Type);
             writer.WriteStringValue("upperBoundEndpointBehavior", UpperBoundEndpointBehavior);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.LowerBoundTimePoint>("upperBoundTimePoint", UpperBoundTimePoint);
             writer.WriteAdditionalData(AdditionalData);

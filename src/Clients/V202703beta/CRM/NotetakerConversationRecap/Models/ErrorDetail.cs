@@ -26,10 +26,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap
         /// <summary>An object providing context about the error condition. It contains additional properties that offer more details, such as missing scopes or other relevant information.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap.Models.ErrorDetail_context? Context { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context? Context { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap.Models.ErrorDetail_context Context { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context Context { get; set; }
 #endif
         /// <summary>The name of the field or parameter in which the error was found. It provides context about the location of the error.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -81,7 +81,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "code", n => { Code = n.GetStringValue(); } },
-                { "context", n => { Context = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap.Models.ErrorDetail_context>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap.Models.ErrorDetail_context.CreateFromDiscriminatorValue); } },
+                { "context", n => { Context = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context.CreateFromDiscriminatorValue); } },
                 { "in", n => { In = n.GetStringValue(); } },
                 { "message", n => { Message = n.GetStringValue(); } },
                 { "subCategory", n => { SubCategory = n.GetStringValue(); } },
@@ -95,7 +95,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("code", Code);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.NotetakerConversationRecap.Models.ErrorDetail_context>("context", Context);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.ErrorDetail_context>("context", Context);
             writer.WriteStringValue("in", In);
             writer.WriteStringValue("message", Message);
             writer.WriteStringValue("subCategory", SubCategory);

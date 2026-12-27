@@ -17,18 +17,18 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
         /// <summary>Contains the Id of a Public Object</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId? From { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId? From { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId From { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId From { get; set; }
 #endif
         /// <summary>An array of target objects to which the associations from the source object will be archived. Each target object is represented by a PublicObjectId.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId>? To { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId>? To { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId> To { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId> To { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicAssociationMultiArchive"/> and sets the default values.
@@ -55,8 +55,8 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "from", n => { From = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId.CreateFromDiscriminatorValue); } },
-                { "to", n => { To = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "from", n => { From = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId.CreateFromDiscriminatorValue); } },
+                { "to", n => { To = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -66,8 +66,8 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId>("from", From);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Associations.Models.PublicObjectId>("to", To);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId>("from", From);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.PublicObjectId>("to", To);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

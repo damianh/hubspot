@@ -37,7 +37,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models
         /// <summary>The date and time when the batch operation began, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
         /// <summary>The current status of the batch operation, indicating success or failure.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models.Status? Status { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Status? Status { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models.BatchResponseProperty"/> and sets the default values.
         /// </summary>
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models.Property>(global::DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models.Property.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
-                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models.Status>(); } },
+                { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Status>(); } },
             };
         }
         /// <summary>
@@ -83,7 +83,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models.Property>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.MediaBridge.Models.Status>("status", Status);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

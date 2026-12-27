@@ -18,10 +18,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models
         /// <summary>Specifies the paging information needed to retrieve the next set of results in a paginated API response</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models.NextPage? Next { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.NextPage? Next { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models.NextPage Next { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.NextPage Next { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models.ForwardPaging"/> and sets the default values.
@@ -48,7 +48,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "next", n => { Next = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models.NextPage>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models.NextPage.CreateFromDiscriminatorValue); } },
+                { "next", n => { Next = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.NextPage>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.NextPage.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -58,7 +58,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.CustomObjects.Models.NextPage>("next", Next);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.NextPage>("next", Next);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

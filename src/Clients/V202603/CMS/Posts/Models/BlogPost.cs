@@ -177,7 +177,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models
         /// <summary>Boolean to determine whether or not the Primary CSS Files should be applied.</summary>
         public bool? IncludeDefaultCustomCss { get; set; }
         /// <summary>Designated language of the object to add to a multi-language group.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.Language? Language { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language? Language { get; set; }
         /// <summary>A structure detailing the layout sections of the blog post.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -259,10 +259,10 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models
         /// <summary>Rules for require member registration to access private content.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.PublicAccessRule>? PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.PublicAccessRule>? PublicAccessRules { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.PublicAccessRule> PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.PublicAccessRule> PublicAccessRules { get; set; }
 #endif
         /// <summary>Boolean to determine whether or not to respect publicAccessRules.</summary>
         public bool? PublicAccessRulesEnabled { get; set; }
@@ -427,7 +427,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models
                 { "htmlTitle", n => { HtmlTitle = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "includeDefaultCustomCss", n => { IncludeDefaultCustomCss = n.GetBoolValue(); } },
-                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.Language>(); } },
+                { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language>(); } },
                 { "layoutSections", n => { LayoutSections = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.BlogPost_layoutSections>(global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.BlogPost_layoutSections.CreateFromDiscriminatorValue); } },
                 { "linkRelCanonicalUrl", n => { LinkRelCanonicalUrl = n.GetStringValue(); } },
                 { "mabExperimentId", n => { MabExperimentId = n.GetStringValue(); } },
@@ -440,7 +440,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models
                 { "password", n => { Password = n.GetStringValue(); } },
                 { "postBody", n => { PostBody = n.GetStringValue(); } },
                 { "postSummary", n => { PostSummary = n.GetStringValue(); } },
-                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "publicAccessRulesEnabled", n => { PublicAccessRulesEnabled = n.GetBoolValue(); } },
                 { "publishDate", n => { PublishDate = n.GetDateTimeOffsetValue(); } },
                 { "publishImmediately", n => { PublishImmediately = n.GetBoolValue(); } },
@@ -498,7 +498,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models
             writer.WriteStringValue("htmlTitle", HtmlTitle);
             writer.WriteStringValue("id", Id);
             writer.WriteBoolValue("includeDefaultCustomCss", IncludeDefaultCustomCss);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.Language>("language", Language);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.Language>("language", Language);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.BlogPost_layoutSections>("layoutSections", LayoutSections);
             writer.WriteStringValue("linkRelCanonicalUrl", LinkRelCanonicalUrl);
             writer.WriteStringValue("mabExperimentId", MabExperimentId);
@@ -511,7 +511,7 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models
             writer.WriteStringValue("password", Password);
             writer.WriteStringValue("postBody", PostBody);
             writer.WriteStringValue("postSummary", PostSummary);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Posts.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CMS.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
             writer.WriteBoolValue("publicAccessRulesEnabled", PublicAccessRulesEnabled);
             writer.WriteDateTimeOffsetValue("publishDate", PublishDate);
             writer.WriteDateTimeOffsetValue("publishedAt", PublishedAt);

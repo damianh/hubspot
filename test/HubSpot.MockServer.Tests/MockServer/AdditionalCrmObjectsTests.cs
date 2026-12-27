@@ -4,10 +4,10 @@ using DamianH.HubSpot.KiotaClient.V3.CRM.Quotes;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Tickets;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
-using CommunicationsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Communications.Models;
-using ProductsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Products.Models;
-using QuotesModels = DamianH.HubSpot.KiotaClient.V3.CRM.Quotes.Models;
-using TicketsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Tickets.Models;
+using CommunicationsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using ProductsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using QuotesModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
+using TicketsModels = DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 
 namespace DamianH.HubSpot.MockServer;
 

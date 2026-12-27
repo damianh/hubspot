@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models
         /// <summary>Represents the pagination information for navigating through a list of results in the API. It provides details on how to access the previous or next set of results.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.Paging? Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Paging? Paging { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.Paging Paging { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Paging Paging { get; set; }
 #endif
         /// <summary>An array containing the individual blog post versions. Each item in the array represents a specific version of a blog post.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.Paging>(global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.Paging.CreateFromDiscriminatorValue); } },
+                { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Paging>(global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Paging.CreateFromDiscriminatorValue); } },
                 { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.VersionBlogPost>(global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.VersionBlogPost.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "total", n => { Total = n.GetIntValue(); } },
             };
@@ -69,7 +69,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.Paging>("paging", Paging);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Models.Paging>("paging", Paging);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CMS.Posts.Models.VersionBlogPost>("results", Results);
             writer.WriteIntValue("total", Total);
             writer.WriteAdditionalData(AdditionalData);

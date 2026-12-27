@@ -32,14 +32,14 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models
         public string FilterBranchOperator { get; set; }
 #endif
         /// <summary>A string indicating the type of filter branch, which is &apos;NOT_ALL&apos; for this component.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.PublicNotAllFilterBranch_filterBranchType? FilterBranchType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicNotAllFilterBranch_filterBranchType? FilterBranchType { get; set; }
         /// <summary>An array of filters that can include various types of filters such as property filters, association filters, and more.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.Filters>? Filters { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters>? Filters { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.Filters> Filters { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters> Filters { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.PublicNotAllFilterBranch"/> and sets the default values.
@@ -47,7 +47,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models
         public PublicNotAllFilterBranch()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.PublicNotAllFilterBranch_filterBranchType.NOT_ALL;
+            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicNotAllFilterBranch_filterBranchType.NOT_ALL;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -68,9 +68,9 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "filterBranchOperator", n => { FilterBranchOperator = n.GetStringValue(); } },
-                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.PublicNotAllFilterBranch_filterBranchType>(); } },
+                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicNotAllFilterBranch_filterBranchType>(); } },
                 { "filterBranches", n => { FilterBranches = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.FilterBranches.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.Filters>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.Filters.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters>(global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -82,8 +82,8 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.FilterBranches>("filterBranches", FilterBranches);
             writer.WriteStringValue("filterBranchOperator", FilterBranchOperator);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.PublicNotAllFilterBranch_filterBranchType>("filterBranchType", FilterBranchType);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.PipelineGovernance.Models.Filters>("filters", Filters);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.PublicNotAllFilterBranch_filterBranchType>("filterBranchType", FilterBranchType);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.Filters>("filters", Filters);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

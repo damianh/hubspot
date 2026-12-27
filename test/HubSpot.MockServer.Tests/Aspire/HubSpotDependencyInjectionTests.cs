@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts.Models;
+using DamianH.HubSpot.KiotaClient.V3.CRM.Models;
 using DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection;
 using DamianH.HubSpot.MockServer;
 using Microsoft.Extensions.Configuration;

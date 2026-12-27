@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         /// <summary>The socialMetadata property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.SocialMetadata? SocialMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.SocialMetadata? SocialMetadata { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.SocialMetadata SocialMetadata { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.SocialMetadata SocialMetadata { get; set; }
 #endif
         /// <summary>A string indicating the type of attachment, which is &apos;SOCIAL_MEDIA_METADATA&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicSocialMetadataAttachmentType? Type { get; set; }
@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "socialMetadata", n => { SocialMetadata = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.SocialMetadata>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.SocialMetadata.CreateFromDiscriminatorValue); } },
+                { "socialMetadata", n => { SocialMetadata = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.SocialMetadata>(global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.SocialMetadata.CreateFromDiscriminatorValue); } },
                 { "type", n => { Type = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicSocialMetadataAttachmentType>(); } },
             };
         }
@@ -61,7 +61,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Model
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.SocialMetadata>("socialMetadata", SocialMetadata);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.Models.SocialMetadata>("socialMetadata", SocialMetadata);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Conversations.CustomChannels.Models.PublicSocialMetadataAttachmentType>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

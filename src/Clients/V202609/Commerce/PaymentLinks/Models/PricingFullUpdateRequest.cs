@@ -17,10 +17,10 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models
         /// <summary>An array of PriceUpdateEntry objects, each specifying the price details such as currency code and price amount for different quantities.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PriceUpdateEntry>? Prices { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.Models.PriceUpdateEntry>? Prices { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PriceUpdateEntry> Prices { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.Models.PriceUpdateEntry> Prices { get; set; }
 #endif
         /// <summary>The pricing model used for the line item. Valid values include &apos;FLAT&apos;, &apos;GRADUATED&apos;, &apos;STAIRSTEP&apos;, and &apos;VOLUME&apos;.</summary>
         public global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PricingModel? PricingModel { get; set; }
@@ -49,7 +49,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "prices", n => { Prices = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PriceUpdateEntry>(global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PriceUpdateEntry.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "prices", n => { Prices = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.Models.PriceUpdateEntry>(global::DamianH.HubSpot.KiotaClient.V202609.Commerce.Models.PriceUpdateEntry.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "pricingModel", n => { PricingModel = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PricingModel>(); } },
             };
         }
@@ -60,7 +60,7 @@ namespace DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PriceUpdateEntry>("prices", Prices);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.Models.PriceUpdateEntry>("prices", Prices);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202609.Commerce.PaymentLinks.Models.PricingModel>("pricingModel", PricingModel);
             writer.WriteAdditionalData(AdditionalData);
         }

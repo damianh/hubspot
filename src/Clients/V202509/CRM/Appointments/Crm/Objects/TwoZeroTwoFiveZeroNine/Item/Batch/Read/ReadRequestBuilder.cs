@@ -36,22 +36,22 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZe
         /// <summary>
         /// Retrieve records by record ID or include the `idProperty` parameter to retrieve records by a custom unique value property. 
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchResponseSimplePublicObject"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject"/></returns>
         /// <param name="body">Specifies the input for reading a batch of CRM objects, including arrays of object IDs, requested property names (with optional history), and an optional unique identifying property.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchResponseSimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject?> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchResponseSimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject> PostAsync(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchResponseSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchResponseSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchResponseSimplePublicObject.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieve records by record ID or include the `idProperty` parameter to retrieve records by a custom unique value property. 
@@ -61,11 +61,11 @@ namespace DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZe
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToPostRequestInformation(global::DamianH.HubSpot.KiotaClient.V202509.CRM.Models.BatchReadInputSimplePublicObjectId body, Action<RequestConfiguration<global::DamianH.HubSpot.KiotaClient.V202509.CRM.Appointments.Crm.Objects.TwoZeroTwoFiveZeroNine.Item.Batch.Read.ReadRequestBuilder.ReadRequestBuilderPostQueryParameters>> requestConfiguration = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));

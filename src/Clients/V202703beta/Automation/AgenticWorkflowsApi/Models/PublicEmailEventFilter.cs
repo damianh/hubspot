@@ -40,7 +40,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public string EmailId { get; set; }
 #endif
         /// <summary>A string indicating the type of filter. The default value is &apos;EMAIL_EVENT&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter_filterType? FilterType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailEventFilter_filterType? FilterType { get; set; }
         /// <summary>A string representing the level of the email event.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -50,7 +50,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public string Level { get; set; }
 #endif
         /// <summary>A string specifying the operation to be performed on the email event. Valid values include &apos;LINK_CLICKED&apos;, &apos;MARKED_SPAM&apos;, &apos;OPENED&apos;, &apos;OPENED_BUT_LINK_NOT_CLICKED&apos;, &apos;OPENED_BUT_NOT_REPLIED&apos;, &apos;REPLIED&apos;, &apos;UNSUBSCRIBED&apos;, &apos;BOUNCED&apos;, &apos;RECEIVED&apos;, &apos;RECEIVED_BUT_NOT_OPENED&apos;, &apos;SENT&apos;, &apos;SENT_BUT_LINK_NOT_CLICKED&apos;, and &apos;SENT_BUT_NOT_RECEIVED&apos;.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter_operator? Operator { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailEventFilter_operator? Operator { get; set; }
         /// <summary>An object that specifies the criteria for refining the data. It can be one of several types, such as PublicNumOccurrencesRefineBy or PublicRangedTimeOperation, among others.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -65,7 +65,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
         public PublicEmailEventFilter()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter_filterType.EMAIL_EVENT;
+            FilterType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailEventFilter_filterType.EMAIL_EVENT;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -88,9 +88,9 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
                 { "appId", n => { AppId = n.GetStringValue(); } },
                 { "clickUrl", n => { ClickUrl = n.GetStringValue(); } },
                 { "emailId", n => { EmailId = n.GetStringValue(); } },
-                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter_filterType>(); } },
+                { "filterType", n => { FilterType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailEventFilter_filterType>(); } },
                 { "level", n => { Level = n.GetStringValue(); } },
-                { "operator", n => { Operator = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter_operator>(); } },
+                { "operator", n => { Operator = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailEventFilter_operator>(); } },
                 { "pruningRefineBy", n => { PruningRefineBy = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy.CreateFromDiscriminatorValue); } },
             };
         }
@@ -104,9 +104,9 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi
             writer.WriteStringValue("appId", AppId);
             writer.WriteStringValue("clickUrl", ClickUrl);
             writer.WriteStringValue("emailId", EmailId);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter_filterType>("filterType", FilterType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailEventFilter_filterType>("filterType", FilterType);
             writer.WriteStringValue("level", Level);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PublicEmailEventFilter_operator>("operator", Operator);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicEmailEventFilter_operator>("operator", Operator);
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AgenticWorkflowsApi.Models.PruningRefineBy>("pruningRefineBy", PruningRefineBy);
             writer.WriteAdditionalData(AdditionalData);
         }

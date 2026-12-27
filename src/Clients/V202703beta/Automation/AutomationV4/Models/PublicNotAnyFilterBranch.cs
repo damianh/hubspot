@@ -32,7 +32,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public string FilterBranchOperator { get; set; }
 #endif
         /// <summary>Indicates the type of filter branch, defaulting to NOT_ANY.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNotAnyFilterBranch_filterBranchType? FilterBranchType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNotAnyFilterBranch_filterBranchType? FilterBranchType { get; set; }
         /// <summary>An array of filters that can include types like &apos;PublicPropertyFilter&apos;, &apos;PublicAssociationInListFilter&apos;, &apos;PublicPageViewAnalyticsFilter&apos;, &apos;PublicCtaAnalyticsFilter&apos;, &apos;PublicEventAnalyticsFilter&apos;, &apos;PublicFormSubmissionFilter&apos;, &apos;PublicFormSubmissionOnPageFilter&apos;, &apos;PublicIntegrationEventFilter&apos;, &apos;PublicEmailSubscriptionFilter&apos;, &apos;PublicCommunicationSubscriptionFilter&apos;, &apos;PublicSurveyMonkeyFilter&apos;, &apos;PublicSurveyMonkeyValueFilter&apos;, &apos;PublicWebinarFilter&apos;, &apos;PublicEmailEventFilter&apos;, &apos;PublicPrivacyAnalyticsFilter&apos;, &apos;PublicAdsSearchFilter&apos;, &apos;PublicAdsTimeFilter&apos;, &apos;PublicInListFilter&apos;, &apos;PublicUnifiedEventsFilter&apos;, and &apos;PublicConstantFilter&apos;.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -47,7 +47,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public PublicNotAnyFilterBranch()
         {
             AdditionalData = new Dictionary<string, object>();
-            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNotAnyFilterBranch_filterBranchType.NOT_ANY;
+            FilterBranchType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNotAnyFilterBranch_filterBranchType.NOT_ANY;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "filterBranchOperator", n => { FilterBranchOperator = n.GetStringValue(); } },
-                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNotAnyFilterBranch_filterBranchType>(); } },
+                { "filterBranchType", n => { FilterBranchType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNotAnyFilterBranch_filterBranchType>(); } },
                 { "filterBranches", n => { FilterBranches = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.FilterBranches>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.FilterBranches.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "filters", n => { Filters = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Filters>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Filters.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -82,7 +82,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.FilterBranches>("filterBranches", FilterBranches);
             writer.WriteStringValue("filterBranchOperator", FilterBranchOperator);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNotAnyFilterBranch_filterBranchType>("filterBranchType", FilterBranchType);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNotAnyFilterBranch_filterBranchType>("filterBranchType", FilterBranchType);
             writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.Filters>("filters", Filters);
             writer.WriteAdditionalData(AdditionalData);
         }

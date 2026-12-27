@@ -26,10 +26,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models
         /// <summary>An array of SimplePublicObjectWithAssociations, each representing a CRM object and its associated data.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.SimplePublicObjectWithAssociations>? Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations>? Results { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.SimplePublicObjectWithAssociations> Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations> Results { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.CollectionResponseSimplePublicObjectWithAssociationsForwardPaging"/> and sets the default values.
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "paging", n => { Paging = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.ForwardPaging>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.ForwardPaging.CreateFromDiscriminatorValue); } },
-                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.SimplePublicObjectWithAssociations>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations>(global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -68,7 +68,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.ForwardPaging>("paging", Paging);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Contracts.Models.SimplePublicObjectWithAssociations>("results", Results);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CRM.Models.SimplePublicObjectWithAssociations>("results", Results);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -26,13 +26,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         /// <summary>The PublicIndexOffset component represents a set of time offsets used in various time-related operations within the API. It is utilized to specify adjustments in time units such as years, months, days, etc., and can be used in contexts where time manipulation is required.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexOffset? Offset { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexOffset? Offset { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexOffset Offset { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexOffset Offset { get; set; }
 #endif
         /// <summary>Indicates the type of time point, which defaults to INDEXED.</summary>
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint_timeType? TimeType { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexedTimePoint_timeType? TimeType { get; set; }
         /// <summary>Specifies the source of the time zone information for the indexed time point.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -55,7 +55,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         public PublicIndexedTimePoint()
         {
             AdditionalData = new Dictionary<string, object>();
-            TimeType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint_timeType.INDEXED;
+            TimeType = global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexedTimePoint_timeType.INDEXED;
         }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -76,8 +76,8 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "indexReference", n => { IndexReference = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint.PublicIndexedTimePoint_indexReference>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint.PublicIndexedTimePoint_indexReference.CreateFromDiscriminatorValue); } },
-                { "offset", n => { Offset = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexOffset>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexOffset.CreateFromDiscriminatorValue); } },
-                { "timeType", n => { TimeType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint_timeType>(); } },
+                { "offset", n => { Offset = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexOffset>(global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexOffset.CreateFromDiscriminatorValue); } },
+                { "timeType", n => { TimeType = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexedTimePoint_timeType>(); } },
                 { "timezoneSource", n => { TimezoneSource = n.GetStringValue(); } },
                 { "zoneId", n => { ZoneId = n.GetStringValue(); } },
             };
@@ -90,65 +90,65 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint.PublicIndexedTimePoint_indexReference>("indexReference", IndexReference);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexOffset>("offset", Offset);
-            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint_timeType>("timeType", TimeType);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexOffset>("offset", Offset);
+            writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicIndexedTimePoint_timeType>("timeType", TimeType);
             writer.WriteStringValue("timezoneSource", TimezoneSource);
             writer.WriteStringValue("zoneId", ZoneId);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>
-        /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalQuarterReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalYearReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMonthReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNowReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicQuarterReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTodayReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicWeekReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicYearReference"/>
+        /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalQuarterReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalYearReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMonthReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNowReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicQuarterReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTodayReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicWeekReference"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicYearReference"/>
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class PublicIndexedTimePoint_indexReference : IComposedTypeWrapper, IParsable
         {
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalQuarterReference"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalQuarterReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalQuarterReference? PublicFiscalQuarterReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalQuarterReference? PublicFiscalQuarterReference { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalQuarterReference PublicFiscalQuarterReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalQuarterReference PublicFiscalQuarterReference { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalYearReference"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalYearReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalYearReference? PublicFiscalYearReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalYearReference? PublicFiscalYearReference { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalYearReference PublicFiscalYearReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalYearReference PublicFiscalYearReference { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMonthReference"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMonthReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMonthReference? PublicMonthReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMonthReference? PublicMonthReference { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMonthReference PublicMonthReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMonthReference PublicMonthReference { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNowReference"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNowReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNowReference? PublicNowReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNowReference? PublicNowReference { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNowReference PublicNowReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNowReference PublicNowReference { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicQuarterReference"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicQuarterReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicQuarterReference? PublicQuarterReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicQuarterReference? PublicQuarterReference { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicQuarterReference PublicQuarterReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicQuarterReference PublicQuarterReference { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTodayReference"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTodayReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTodayReference? PublicTodayReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTodayReference? PublicTodayReference { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTodayReference PublicTodayReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTodayReference PublicTodayReference { get; set; }
 #endif
             /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicWeekReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -158,13 +158,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 #else
             public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicWeekReference PublicWeekReference { get; set; }
 #endif
-            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicYearReference"/></summary>
+            /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicYearReference"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicYearReference? PublicYearReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicYearReference? PublicYearReference { get; set; }
 #nullable restore
 #else
-            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicYearReference PublicYearReference { get; set; }
+            public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicYearReference PublicYearReference { get; set; }
 #endif
             /// <summary>
             /// Creates a new instance of the appropriate class based on discriminator value
@@ -178,27 +178,27 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
                 var result = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint.PublicIndexedTimePoint_indexReference();
                 if("PublicFiscalQuarterReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicFiscalQuarterReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalQuarterReference();
+                    result.PublicFiscalQuarterReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalQuarterReference();
                 }
                 else if("PublicFiscalYearReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicFiscalYearReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalYearReference();
+                    result.PublicFiscalYearReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalYearReference();
                 }
                 else if("PublicMonthReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicMonthReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMonthReference();
+                    result.PublicMonthReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMonthReference();
                 }
                 else if("PublicNowReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicNowReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNowReference();
+                    result.PublicNowReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNowReference();
                 }
                 else if("PublicQuarterReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicQuarterReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicQuarterReference();
+                    result.PublicQuarterReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicQuarterReference();
                 }
                 else if("PublicTodayReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicTodayReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTodayReference();
+                    result.PublicTodayReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTodayReference();
                 }
                 else if("PublicWeekReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
@@ -206,7 +206,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
                 }
                 else if("PublicYearReference".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
                 {
-                    result.PublicYearReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicYearReference();
+                    result.PublicYearReference = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicYearReference();
                 }
                 return result;
             }
@@ -259,27 +259,27 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
                 if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
                 if(PublicFiscalQuarterReference != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalQuarterReference>(null, PublicFiscalQuarterReference);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalQuarterReference>(null, PublicFiscalQuarterReference);
                 }
                 else if(PublicFiscalYearReference != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicFiscalYearReference>(null, PublicFiscalYearReference);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicFiscalYearReference>(null, PublicFiscalYearReference);
                 }
                 else if(PublicMonthReference != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicMonthReference>(null, PublicMonthReference);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicMonthReference>(null, PublicMonthReference);
                 }
                 else if(PublicNowReference != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicNowReference>(null, PublicNowReference);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicNowReference>(null, PublicNowReference);
                 }
                 else if(PublicQuarterReference != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicQuarterReference>(null, PublicQuarterReference);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicQuarterReference>(null, PublicQuarterReference);
                 }
                 else if(PublicTodayReference != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicTodayReference>(null, PublicTodayReference);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicTodayReference>(null, PublicTodayReference);
                 }
                 else if(PublicWeekReference != null)
                 {
@@ -287,7 +287,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
                 }
                 else if(PublicYearReference != null)
                 {
-                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicYearReference>(null, PublicYearReference);
+                    writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicYearReference>(null, PublicYearReference);
                 }
             }
         }

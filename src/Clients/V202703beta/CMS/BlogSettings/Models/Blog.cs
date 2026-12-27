@@ -73,10 +73,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models
         /// <summary>An array of public access rules applied to the blog.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models.PublicAccessRule>? PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>? PublicAccessRules { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models.PublicAccessRule> PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule> PublicAccessRules { get; set; }
 #endif
         /// <summary>A boolean indicating whether public access rules are enabled for the blog.</summary>
         public bool? PublicAccessRulesEnabled { get; set; }
@@ -141,7 +141,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models
                 { "language", n => { Language = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models.Language>(); } },
                 { "listingPageId", n => { ListingPageId = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "publicAccessRulesEnabled", n => { PublicAccessRulesEnabled = n.GetBoolValue(); } },
                 { "publicTitle", n => { PublicTitle = n.GetStringValue(); } },
                 { "slug", n => { Slug = n.GetStringValue(); } },
@@ -166,7 +166,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models.Language>("language", Language);
             writer.WriteStringValue("listingPageId", ListingPageId);
             writer.WriteStringValue("name", Name);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.BlogSettings.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
             writer.WriteBoolValue("publicAccessRulesEnabled", PublicAccessRulesEnabled);
             writer.WriteStringValue("publicTitle", PublicTitle);
             writer.WriteStringValue("slug", Slug);

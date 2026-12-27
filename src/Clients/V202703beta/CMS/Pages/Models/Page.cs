@@ -235,10 +235,10 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models
         /// <summary>A collection of public access rules applied to the page.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models.PublicAccessRule>? PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>? PublicAccessRules { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models.PublicAccessRule> PublicAccessRules { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule> PublicAccessRules { get; set; }
 #endif
         /// <summary>A boolean indicating if public access rules are enabled for the page.</summary>
         public bool? PublicAccessRulesEnabled { get; set; }
@@ -403,7 +403,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models
                 { "pageExpiryRedirectUrl", n => { PageExpiryRedirectUrl = n.GetStringValue(); } },
                 { "pageRedirected", n => { PageRedirected = n.GetBoolValue(); } },
                 { "password", n => { Password = n.GetStringValue(); } },
-                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "publicAccessRules", n => { PublicAccessRules = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>(global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "publicAccessRulesEnabled", n => { PublicAccessRulesEnabled = n.GetBoolValue(); } },
                 { "publishDate", n => { PublishDate = n.GetDateTimeOffsetValue(); } },
                 { "publishImmediately", n => { PublishImmediately = n.GetBoolValue(); } },
@@ -469,7 +469,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models
             writer.WriteStringValue("pageExpiryRedirectUrl", PageExpiryRedirectUrl);
             writer.WriteBoolValue("pageRedirected", PageRedirected);
             writer.WriteStringValue("password", Password);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Pages.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202703beta.CMS.Models.PublicAccessRule>("publicAccessRules", PublicAccessRules);
             writer.WriteBoolValue("publicAccessRulesEnabled", PublicAccessRulesEnabled);
             writer.WriteDateTimeOffsetValue("publishDate", PublishDate);
             writer.WriteBoolValue("publishImmediately", PublishImmediately);

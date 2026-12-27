@@ -8,7 +8,7 @@ using System;
 namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDatePoint"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicPropertyReferencedTime"/>
+    /// Composed type wrapper for classes <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicDatePoint"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint"/>, <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPropertyReferencedTime"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class LowerBoundTimePoint : IComposedTypeWrapper, IParsable
@@ -29,13 +29,13 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
 #else
         public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicIndexedTimePoint PublicIndexedTimePoint { get; set; }
 #endif
-        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicPropertyReferencedTime"/></summary>
+        /// <summary>Composed type representation for type <see cref="global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPropertyReferencedTime"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicPropertyReferencedTime? PublicPropertyReferencedTime { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPropertyReferencedTime? PublicPropertyReferencedTime { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicPropertyReferencedTime PublicPropertyReferencedTime { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPropertyReferencedTime PublicPropertyReferencedTime { get; set; }
 #endif
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
@@ -57,7 +57,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if("PublicPropertyReferencedTime".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
-                result.PublicPropertyReferencedTime = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicPropertyReferencedTime();
+                result.PublicPropertyReferencedTime = new global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPropertyReferencedTime();
             }
             return result;
         }
@@ -98,7 +98,7 @@ namespace DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models
             }
             else if(PublicPropertyReferencedTime != null)
             {
-                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.AutomationV4.Models.PublicPropertyReferencedTime>(null, PublicPropertyReferencedTime);
+                writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202703beta.Automation.Models.PublicPropertyReferencedTime>(null, PublicPropertyReferencedTime);
             }
         }
     }

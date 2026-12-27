@@ -20,20 +20,20 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models
         /// <summary>A map of link names to associated URIs, providing additional information or actions related to the batch operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.BatchResponseSimplePublicUpsertObject_links? Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.BatchResponseSimplePublicUpsertObject_links? Links { get; set; }
 #nullable restore
 #else
-        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.BatchResponseSimplePublicUpsertObject_links Links { get; set; }
+        public global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.BatchResponseSimplePublicUpsertObject_links Links { get; set; }
 #endif
         /// <summary>The timestamp when the batch process was initiated, in ISO 8601 format.</summary>
         public DateTimeOffset? RequestedAt { get; set; }
         /// <summary>An array of SimplePublicUpsertObject items representing the results of the batch upsert operation.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.SimplePublicUpsertObject>? Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicUpsertObject>? Results { get; set; }
 #nullable restore
 #else
-        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.SimplePublicUpsertObject> Results { get; set; }
+        public List<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicUpsertObject> Results { get; set; }
 #endif
         /// <summary>The timestamp when the batch process began execution, in ISO 8601 format.</summary>
         public DateTimeOffset? StartedAt { get; set; }
@@ -65,9 +65,9 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completedAt", n => { CompletedAt = n.GetDateTimeOffsetValue(); } },
-                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.BatchResponseSimplePublicUpsertObject_links>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.BatchResponseSimplePublicUpsertObject_links.CreateFromDiscriminatorValue); } },
+                { "links", n => { Links = n.GetObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.BatchResponseSimplePublicUpsertObject_links>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.BatchResponseSimplePublicUpsertObject_links.CreateFromDiscriminatorValue); } },
                 { "requestedAt", n => { RequestedAt = n.GetDateTimeOffsetValue(); } },
-                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.SimplePublicUpsertObject>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.SimplePublicUpsertObject.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "results", n => { Results = n.GetCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicUpsertObject>(global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicUpsertObject.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.Status>(); } },
             };
@@ -80,9 +80,9 @@ namespace DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteDateTimeOffsetValue("completedAt", CompletedAt);
-            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.BatchResponseSimplePublicUpsertObject_links>("links", Links);
+            writer.WriteObjectValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.BatchResponseSimplePublicUpsertObject_links>("links", Links);
             writer.WriteDateTimeOffsetValue("requestedAt", RequestedAt);
-            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.SimplePublicUpsertObject>("results", Results);
+            writer.WriteCollectionOfObjectValues<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Models.SimplePublicUpsertObject>("results", Results);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
             writer.WriteEnumValue<global::DamianH.HubSpot.KiotaClient.V202603.CRM.Communications.Models.Status>("status", Status);
             writer.WriteAdditionalData(AdditionalData);

@@ -53,22 +53,22 @@ namespace DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Crm.Objects.TwoZe
         /// <summary>
         /// Set association labels between two records.
         /// </summary>
-        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.LabelsBetweenObjectPair"/></returns>
+        /// <returns>A <see cref="global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.LabelsBetweenObjectPair"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.LabelsBetweenObjectPair?> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.LabelsBetweenObjectPair?> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.LabelsBetweenObjectPair> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.LabelsBetweenObjectPair> PutAsync(List<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.AssociationSpec> body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPutRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.LabelsBetweenObjectPair>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.CRM.Associations.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.LabelsBetweenObjectPair>(requestInfo, global::DamianH.HubSpot.KiotaClient.V202609.CRM.Models.LabelsBetweenObjectPair.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// deletes all associations between two records.
