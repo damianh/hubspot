@@ -10,6 +10,17 @@
 {
     <div style="padding: 32px;" class="hs-muted">Loading record...</div>
 }
+else if (!string.IsNullOrEmpty(_loadError))
+{
+    <div class="hs-empty-state" style="margin: 32px auto; max-width: 480px;">
+        <h3>Unable to load record</h3>
+        <p>@_loadError</p>
+        <div class="hs-flex" style="justify-content: center; gap: 8px;">
+            <button type="button" class="hs-btn hs-btn-primary" @onclick="LoadRecordAsync">Retry</button>
+            <a class="hs-btn" href="/objects/@ObjectTypeId/views/all/list">Back to list</a>
+        </div>
+    </div>
+}
 else if (_record is null || _meta is null)
 {
     <div class="hs-empty-state" style="margin: 32px auto; max-width: 460px;">
@@ -470,6 +481,7 @@ else
     private int _loadGeneration;
     private int _propertiesRefreshGeneration;
     private int _assocModalGeneration;
+    private string? _loadError;
 
     protected override void OnInitialized()
     {
@@ -538,6 +550,7 @@ else
         }
 
         _loading = true;
+        _loadError = null;
         _dirtyValues.Clear();
         _meta = State.GetObjectType(objectTypeId);
         _record = null;
@@ -548,8 +561,18 @@ else
         {
             var meta = _meta;
             var propNames = meta?.Properties.Select(p => p.Name).ToList();
-            var record = await Api.GetObjectAsync(objectTypeId, recordId, propNames, withHistory: true);
+            var result = await Api.GetObjectResultAsync(objectTypeId, recordId, propNames, withHistory: true);
             if (_disposed || generation != _loadGeneration) return;
+
+            if (result.IsError)
+            {
+                _meta = meta;
+                _record = null;
+                _loadError = result.Error;
+                return;
+            }
+
+            var record = result.IsSuccess ? result.Record : null;
 
             var associationsByType = new Dictionary<string, List<LinkedAssocVm>>();
             var activities = new List<ActivityVm>();
@@ -658,14 +681,24 @@ else
         }
 
         var propNames = meta?.Properties.Select(p => p.Name).ToList();
-        var refreshed = await Api.GetObjectAsync(objectTypeId, recordId, propNames, withHistory: true);
+        var result = await Api.GetObjectResultAsync(objectTypeId, recordId, propNames, withHistory: true);
         if (_disposed ||
-            refreshed is null ||
             loadGeneration != _loadGeneration ||
             refreshGeneration != _propertiesRefreshGeneration ||
             _record is null ||
             !string.Equals(_meta?.ObjectTypeId ?? ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(_record.Id, recordId, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (result.IsError)
+        {
+            State.ShowToast(result.Error!, "danger", "Refresh Failed");
+            return;
+        }
+
+        if (result.Record is not { } refreshed)
         {
             return;
         }

@@ -409,7 +409,8 @@ public sealed class WebhookDeliveryService : BackgroundService, IDomainEventSubs
             return null;
         }
 
-        var timestampMs = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
+        // Use wall-clock UTC for transport signature timestamps so real v3 validators accept requests even when SimulatorClock is frozen.
+        var timestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
         var signature = WebhookSignatureV3.Compute(_options.WebhookClientSecret, "POST", targetUrl, bodyJson, timestampMs);
 
         var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)

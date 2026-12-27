@@ -173,6 +173,11 @@ internal sealed class DynamicListEngine(
             root = JsonSerializer.SerializeToElement(list.FilterBranch);
         }
 
+        if (root.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined)
+        {
+            return _ => false;
+        }
+
         // Format A: { filterGroups: [ { filters: [ ... ] } ] }
         if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("filterGroups", out var fgEl) && fgEl.ValueKind == JsonValueKind.Array)
         {

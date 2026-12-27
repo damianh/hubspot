@@ -44,7 +44,9 @@ internal static partial class ApiRoutes
                 Name = request.GetProperty("name").GetString(),
                 ObjectTypeId = request.TryGetProperty("objectTypeId", out var oti) ? oti.GetString() : "0-1",
                 ProcessingType = request.TryGetProperty("processingType", out var pt) ? pt.GetString() : "MANUAL",
-                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? fb.Clone() : null
+                FilterBranch = request.TryGetProperty("filterBranch", out var fb) && fb.ValueKind != System.Text.Json.JsonValueKind.Null
+                    ? fb.Clone()
+                    : null
             };
 
             if (string.Equals(list.ProcessingType, "DYNAMIC", StringComparison.OrdinalIgnoreCase))
@@ -108,7 +110,9 @@ internal static partial class ApiRoutes
             var updates = new ListDefinition
             {
                 Name = request.TryGetProperty("name", out var name) ? name.GetString() : null,
-                FilterBranch = request.TryGetProperty("filterBranch", out var fb) ? fb.Clone() : null
+                FilterBranch = request.TryGetProperty("filterBranch", out var fb) && fb.ValueKind != System.Text.Json.JsonValueKind.Null
+                    ? fb.Clone()
+                    : null
             };
 
             var existing = repo.GetList(listId);

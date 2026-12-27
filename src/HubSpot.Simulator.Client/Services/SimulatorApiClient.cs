@@ -88,6 +88,12 @@ public sealed class SimulatorApiClient(HttpClient http)
 
     public async Task<CrmRecordDto?> GetObjectAsync(string objectTypeId, string recordId, IEnumerable<string>? properties = null, bool withHistory = false)
     {
+        var result = await GetObjectResultAsync(objectTypeId, recordId, properties, withHistory);
+        return result.Record;
+    }
+
+    public async Task<CrmRecordResponse> GetObjectResultAsync(string objectTypeId, string recordId, IEnumerable<string>? properties = null, bool withHistory = false)
+    {
         var qs = new List<string>();
         var props = properties?.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().ToList() ?? [];
         if (props.Count > 0)
@@ -102,9 +108,33 @@ public sealed class SimulatorApiClient(HttpClient http)
         var url = $"/crm/v3/objects/{Uri.EscapeDataString(objectTypeId)}/{Uri.EscapeDataString(recordId)}";
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
 
-        var resp = await http.GetAsync(url);
-        if (!resp.IsSuccessStatusCode) return null;
-        return await resp.Content.ReadFromJsonAsync<CrmRecordDto>(JsonOptions);
+        try
+        {
+            var resp = await http.GetAsync(url);
+            if (!resp.IsSuccessStatusCode)
+            {
+                var err = await ExtractErrorAsync(resp);
+                return new CrmRecordResponse
+                {
+                    StatusCode = (int)resp.StatusCode,
+                    Error = $"HTTP {(int)resp.StatusCode}: {err}"
+                };
+            }
+
+            var record = await resp.Content.ReadFromJsonAsync<CrmRecordDto>(JsonOptions);
+            return new CrmRecordResponse
+            {
+                Record = record,
+                StatusCode = (int)resp.StatusCode
+            };
+        }
+        catch (HttpRequestException ex)
+        {
+            return new CrmRecordResponse
+            {
+                Error = ex.Message
+            };
+        }
     }
 
     public async Task<Dictionary<string, CrmRecordDto>> BatchReadObjectsAsync(

@@ -2594,6 +2594,221 @@ public class SimulatorReviewFixesTests
         reciprocalEdges[0].TypeId.ShouldBe(341);
     }
 
+    [Fact]
+    public async Task DynamicList_explicit_null_filterBranch_does_not_match_all_on_create_or_overwrite_on_patch()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        var vipId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "vip@example.com",
+            ["jobtitle"] = "VIP"
+        }).Value!.Id;
+        var otherId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "other@example.com",
+            ["jobtitle"] = "Regular"
+        }).Value!.Id;
+
+        // 1. POST with explicit "filterBranch": null must keep empty membership (not match-all)
+        var createNullResp = await http.PostAsJsonAsync("/crm/v3/lists", new
+        {
+            name = "Null Filter List",
+            objectTypeId = "0-1",
+            processingType = "DYNAMIC",
+            filterBranch = (object?)null
+        }, ct);
+        createNullResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var createdNull = await createNullResp.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var nullListId = createdNull.GetProperty("listId").GetString()!;
+
+        var nullMembersResp = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{nullListId}/memberships", ct);
+        nullMembersResp.GetProperty("results").GetArrayLength().ShouldBe(0);
+
+        // 2. PATCH with explicit "filterBranch": null must preserve the existing filter and membership
+        var createFilteredResp = await http.PostAsJsonAsync("/crm/v3/lists", new
+        {
+            name = "VIP Contacts",
+            objectTypeId = "0-1",
+            processingType = "DYNAMIC",
+            filterBranch = new
+            {
+                filterGroups = new[]
+                {
+                    new
+                    {
+                        filters = new[]
+                        {
+                            new { propertyName = "jobtitle", @operator = "EQ", value = "VIP" }
+                        }
+                    }
+                }
+            }
+        }, ct);
+        createFilteredResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var filteredListId = (await createFilteredResp.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("listId").GetString()!;
+
+        var patchNullResp = await http.PatchAsJsonAsync($"/crm/v3/lists/{filteredListId}", new
+        {
+            name = "VIP Contacts Renamed",
+            filterBranch = (object?)null
+        }, ct);
+        patchNullResp.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var membersAfterPatch = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{filteredListId}/memberships", ct);
+        var memberIds = membersAfterPatch.GetProperty("results").EnumerateArray()
+            .Select(e => e.ValueKind == JsonValueKind.String ? e.GetString()! : e.GetProperty("recordId").GetString()!)
+            .ToList();
+        memberIds.ShouldBe([vipId]);
+        memberIds.ShouldNotContain(otherId);
+    }
+
+    [Fact]
+    public async Task Timeline_event_with_objectType_alias_triggers_canonical_contact_workflow()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var server = await HubSpotMockServer.StartNew();
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        server.Workflows.CreateWorkflow(new WorkflowDefinition
+        {
+            Name = "On Contact Timeline Event",
+            ObjectTypeId = "0-1",
+            Enabled = true,
+            Trigger = new WorkflowTrigger { EventTypes = ["timeline.recorded"] },
+            Actions =
+            [
+                new WorkflowAction { Type = "SET_PROPERTY", PropertyName = "jobtitle", Value = "TimelineTriggered" }
+            ]
+        });
+
+        var contactId = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
+        {
+            ["email"] = "timeline-wf@example.com"
+        }).Value!.Id;
+
+        var resp = await http.PostAsJsonAsync("/crm/v3/timeline/events", new
+        {
+            eventTemplateId = "tpl-alias-test",
+            objectType = "contacts",
+            objectId = contactId,
+            tokens = new Dictionary<string, object> { ["detail"] = "clicked" }
+        }, ct);
+        resp.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var updated = server.Records.TryGet("0-1", contactId)!;
+        updated.Properties.GetValueOrDefault("jobtitle").ShouldBe("TimelineTriggered");
+    }
+
+    [Fact]
+    public async Task Frozen_historical_clock_uses_wall_clock_for_v3_signature_timestamps_while_preserving_virtual_log_timestamps()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var historicalTime = new DateTimeOffset(2020, 1, 15, 12, 0, 0, TimeSpan.Zero);
+
+        string? webhookTs = null;
+        string? webhookSig = null;
+        string? webhookBody = null;
+        var webhookReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        string? proxyTs = null;
+        string? proxySig = null;
+        string? proxyUri = null;
+
+        var receiverBuilder = WebApplication.CreateBuilder();
+        receiverBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var receiver = receiverBuilder.Build();
+        receiver.MapPost("/hook", async (HttpContext ctx) =>
+        {
+            webhookTs = ctx.Request.Headers["X-HubSpot-Request-Timestamp"].ToString();
+            webhookSig = ctx.Request.Headers["X-HubSpot-Signature-v3"].ToString();
+            using var reader = new StreamReader(ctx.Request.Body);
+            webhookBody = await reader.ReadToEndAsync(ct);
+            webhookReceived.TrySetResult();
+            return Results.Ok();
+        });
+        receiver.MapGet("/ext", (HttpContext ctx) =>
+        {
+            proxyTs = ctx.Request.Headers["X-HubSpot-Request-Timestamp"].ToString();
+            proxySig = ctx.Request.Headers["X-HubSpot-Signature-v3"].ToString();
+            proxyUri = $"{ctx.Request.Scheme}://{ctx.Request.Host}{ctx.Request.Path}{ctx.Request.QueryString}";
+            return Results.Ok(new { ok = true });
+        });
+        await receiver.StartAsync(ct);
+        var receiverBase = receiver.Urls.First();
+
+        const string secret = "frozen-clock-secret";
+        await using var server = await HubSpotMockServer.StartNew(opts =>
+        {
+            opts.WebhookClientSecret = secret;
+        });
+        server.Clock.Freeze(historicalTime);
+
+        using var http = new HttpClient { BaseAddress = server.Uri };
+
+        // 1. Outbound webhook delivery under frozen historical clock
+        var hookUrl = $"{receiverBase}/hook";
+        var settingsResp = await http.PutAsJsonAsync("/webhooks/v3/9001/settings", new
+        {
+            targetUrl = hookUrl,
+            throttling = new { maxConcurrentRequests = 10 }
+        }, ct);
+        settingsResp.EnsureSuccessStatusCode();
+
+        var subResp = await http.PostAsJsonAsync("/webhooks/v3/9001/subscriptions", new
+        {
+            eventType = "contact.creation",
+            active = true
+        }, ct);
+        subResp.EnsureSuccessStatusCode();
+
+        var beforeWall = DateTimeOffset.UtcNow.AddSeconds(-30);
+        server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "frozen@example.com" });
+
+        await webhookReceived.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        var afterWall = DateTimeOffset.UtcNow.AddSeconds(30);
+
+        webhookTs.ShouldNotBeNullOrWhiteSpace();
+        var webhookTsMs = long.Parse(webhookTs!, System.Globalization.CultureInfo.InvariantCulture);
+        var webhookSignedAt = DateTimeOffset.FromUnixTimeMilliseconds(webhookTsMs);
+        webhookSignedAt.ShouldBeGreaterThanOrEqualTo(beforeWall);
+        webhookSignedAt.ShouldBeLessThanOrEqualTo(afterWall);
+        WebhookSignatureV3.Verify(secret, "POST", hookUrl, webhookBody!, webhookTs!, webhookSig!).ShouldBeTrue();
+
+        var deliveryLog = server.Outbox.GetWebhookDeliveries(10).First();
+        deliveryLog.Timestamp.ShouldBe(historicalTime);
+
+        // 2. Proxied extension fetch under frozen historical clock
+        server.Extensions.RegisterApp(new UiExtensionApp
+        {
+            AppId = "frozen-ext-app",
+            Uid = "frozen-ext-app",
+            Name = "Frozen Ext App",
+            ClientSecret = secret,
+            PermittedFetchUrls = [receiverBase],
+            AllowLocalhostFetch = false
+        });
+
+        var proxyResp = await http.PostAsJsonAsync("/_sim/extensions/proxy", new
+        {
+            appId = "frozen-ext-app",
+            url = $"{receiverBase}/ext",
+            method = "GET"
+        }, ct);
+        proxyResp.EnsureSuccessStatusCode();
+
+        proxyTs.ShouldNotBeNullOrWhiteSpace();
+        var proxySignedAt = DateTimeOffset.FromUnixTimeMilliseconds(long.Parse(proxyTs!, System.Globalization.CultureInfo.InvariantCulture));
+        proxySignedAt.ShouldBeGreaterThanOrEqualTo(beforeWall);
+        proxySignedAt.ShouldBeLessThanOrEqualTo(DateTimeOffset.UtcNow.AddSeconds(30));
+        WebhookSignatureV3.Verify(secret, "GET", proxyUri!, string.Empty, proxyTs!, proxySig!).ShouldBeTrue();
+
+        var extLog = server.Extensions.GetLogs(10).First(l => l.AppId == "frozen-ext-app");
+        extLog.Timestamp.ShouldBe(historicalTime);
+    }
+
     private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)
     {
         try

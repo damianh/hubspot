@@ -69,7 +69,10 @@ public class SimulatorPhase6SimulatorHostTests
             "/lists",
             "/help-desk",
             "/automation/workflows",
-            "/settings"
+            "/apps/demo-app/home/home-card",
+            "/settings",
+            "/settings/objects/0-1",
+            "/settings/apps/demo-app/settings-card"
         };
 
         foreach (var path in spaPaths)
@@ -91,6 +94,38 @@ public class SimulatorPhase6SimulatorHostTests
         api1.StatusCode.ShouldBe(HttpStatusCode.OK);
         var api2 = await http.GetAsync("/crm/v3/objects/contacts", TestContext.Current.CancellationToken);
         api2.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+
+        await app.StopAsync(TestContext.Current.CancellationToken);
+    }
+
+    [Fact]
+    public async Task HostedSimulator_UnknownApiGetRoutes_Return404_InsteadOfSpaShell()
+    {
+        var clientWwwRoot = FindClientWwwRoot();
+        await using var app = SimulatorHostBuilder.BuildSimulatorApp(
+            ["--port", "0", "--seed", "empty"],
+            configureBuilder: b =>
+            {
+                b.Environment.WebRootPath = clientWwwRoot;
+                b.Environment.WebRootFileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(clientWwwRoot);
+            });
+
+        await app.StartAsync(TestContext.Current.CancellationToken);
+        using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
+
+        var missingApiPaths = new[]
+        {
+            "/_sim/does-not-exist",
+            "/crm/v999/missing",
+            "/settings/v3/missing",
+            "/automation/v4/missing"
+        };
+
+        foreach (var missingPath in missingApiPaths)
+        {
+            var resp = await http.GetAsync(missingPath, TestContext.Current.CancellationToken);
+            resp.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        }
 
         await app.StopAsync(TestContext.Current.CancellationToken);
     }

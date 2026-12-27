@@ -1,15 +1,22 @@
-@implements IDisposable
+@implements IAsyncDisposable
 @inject SimulatorApiClient Api
 @inject SimulatorState State
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 <div class="hs-backdrop" @onclick="() => State.ClosePreview()">
-    <div class="hs-drawer" @onclick:stopPropagation="true">
+    <div id="@DialogElementId"
+         class="hs-drawer"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="hs-sim-preview-drawer-title"
+         tabindex="-1"
+         @onclick:stopPropagation="true">
         <div class="hs-drawer-header">
-            <span>@(_meta?.SingularLabel ?? "Record") Preview</span>
+            <span id="hs-sim-preview-drawer-title">@(_meta?.SingularLabel ?? "Record") Preview</span>
             <div class="hs-flex">
                 <a class="hs-btn hs-btn-sm" href="/objects/@ObjectTypeId/@RecordId" @onclick="() => State.ClosePreview()">Open Record ↗</a>
-                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" @onclick="() => State.ClosePreview()">✕</button>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color:#fff;" aria-label="Close preview" @onclick="() => State.ClosePreview()">✕</button>
             </div>
         </div>
 
@@ -17,6 +24,14 @@
             @if (_loading)
             {
                 <div class="hs-muted">Loading preview...</div>
+            }
+            else if (!string.IsNullOrEmpty(_error))
+            {
+                <div class="hs-empty-state">
+                    <div style="font-weight: 600; margin-bottom: 6px;">Unable to load preview</div>
+                    <div class="hs-muted" style="margin-bottom: 12px;">@_error</div>
+                    <button type="button" class="hs-btn hs-btn-primary hs-btn-sm" @onclick="LoadPreviewAsync">Retry</button>
+                </div>
             }
             else if (_record is null)
             {
@@ -54,16 +69,40 @@
 </div>
 
 @code {
+    private const string DialogElementId = "hs-sim-preview-drawer-dialog";
+
     [Parameter, EditorRequired] public string ObjectTypeId { get; set; } = string.Empty;
     [Parameter, EditorRequired] public string RecordId { get; set; } = string.Empty;
 
     private ObjectTypeMeta? _meta;
     private CrmRecordDto? _record;
+    private string? _error;
     private bool _loading;
     private int _loadGeneration;
     private bool _disposed;
+    private bool _dialogActive;
+    private DotNetObjectReference<RecordPreviewDrawer>? _ref;
 
-    protected override async Task OnParametersSetAsync()
+    protected override Task OnParametersSetAsync() => LoadPreviewAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !_disposed)
+        {
+            _ref = DotNetObjectReference.Create(this);
+            _dialogActive = true;
+            await JS.InvokeVoidAsync("hubSpotSim.activateDialog", DialogElementId, _ref, nameof(OnEscapeClose));
+        }
+    }
+
+    [JSInvokable]
+    public Task OnEscapeClose()
+    {
+        State.ClosePreview();
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadPreviewAsync()
     {
         var generation = ++_loadGeneration;
         var objectTypeId = ObjectTypeId;
@@ -73,17 +112,19 @@
         _loading = true;
         _meta = meta;
         _record = null;
+        _error = null;
         StateHasChanged();
 
         var props = meta?.Properties.Select(p => p.Name).ToList();
-        var record = await Api.GetObjectAsync(objectTypeId, recordId, props);
+        var result = await Api.GetObjectResultAsync(objectTypeId, recordId, props);
         if (!_disposed &&
             generation == _loadGeneration &&
             string.Equals(ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(RecordId, recordId, StringComparison.Ordinal))
         {
             _meta = meta;
-            _record = record;
+            _record = result.IsSuccess ? result.Record : null;
+            _error = result.IsError ? result.Error : null;
             _loading = false;
         }
     }
@@ -101,7 +142,7 @@
         var meta = State.GetObjectType(objectTypeId);
         var props = meta?.Properties.Select(p => p.Name).ToList();
 
-        var record = await Api.GetObjectAsync(objectTypeId, recordId, props);
+        var result = await Api.GetObjectResultAsync(objectTypeId, recordId, props);
         if (_disposed ||
             generation != _loadGeneration ||
             !string.Equals(ObjectTypeId, objectTypeId, StringComparison.OrdinalIgnoreCase) ||
@@ -110,7 +151,13 @@
             return;
         }
 
-        if (record is not null && _record is not null)
+        if (result.IsError)
+        {
+            State.ShowToast(result.Error!, "danger", "Preview Refresh Failed");
+            return;
+        }
+
+        if (result.Record is { } record && _record is not null)
         {
             _meta = meta;
             _record.Properties.Clear();
@@ -127,10 +174,23 @@
         }
     }
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
         _disposed = true;
         _loadGeneration++;
+        if (_dialogActive)
+        {
+            _dialogActive = false;
+            try
+            {
+                await JS.InvokeVoidAsync("hubSpotSim.deactivateDialog", DialogElementId);
+            }
+            catch
+            {
+            }
+        }
+
+        _ref?.Dispose();
     }
 
     private static string GetInitials(string name)

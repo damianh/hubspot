@@ -1,5 +1,6 @@
 using DamianH.HubSpot.MockServer.Core;
 using DamianH.HubSpot.MockServer.Events;
+using DamianH.HubSpot.MockServer.Registry;
 using DamianH.HubSpot.MockServer.Repositories.Timeline;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -114,6 +115,7 @@ internal static partial class ApiRoutes
             TimelineRepository timelineRepo,
             SimulatorOutbox outbox,
             DomainEventBus eventBus,
+            ObjectTypeRegistry registry,
             [FromBody] TimelineEventRequest request) =>
         {
             var timelineEvent = timelineRepo.CreateEvent(
@@ -124,10 +126,16 @@ internal static partial class ApiRoutes
                 request.Timestamp
             );
 
+            var rawObjectType = !string.IsNullOrWhiteSpace(request.ObjectType)
+                ? request.ObjectType
+                : timelineRepo.GetEventTemplate(request.EventTemplateId)?.ObjectType;
+            var canonicalObjectTypeId = !string.IsNullOrWhiteSpace(rawObjectType)
+                ? registry.ResolveOrFallback(rawObjectType)
+                : null;
             var ev = eventBus.Publish(
                 "timeline.recorded",
                 ChangeAttribution.FromHttpContext(httpContext),
-                request.ObjectType,
+                canonicalObjectTypeId,
                 request.ObjectId,
                 new Dictionary<string, string?>
                 {

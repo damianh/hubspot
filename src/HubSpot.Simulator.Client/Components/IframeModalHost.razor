@@ -1,14 +1,21 @@
-@implements IDisposable
+@implements IAsyncDisposable
 @inject SimulatorState State
 @inject IJSRuntime JS
 
 @if (State.ActiveIframeModal is { } modal)
 {
     <div class="hs-backdrop center" @onclick="CloseAsync">
-        <div class="hs-modal" style="width: @(Math.Min(modal.Width + 32, 960))px; max-width: 94vw;" @onclick:stopPropagation="true">
+        <div id="@DialogElementId"
+             class="hs-modal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="hs-sim-iframe-modal-title"
+             tabindex="-1"
+             style="width: @(Math.Min(modal.Width + 32, 960))px; max-width: 94vw;"
+             @onclick:stopPropagation="true">
             <div class="hs-modal-header">
-                <span>@modal.Title</span>
-                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color: #fff;" @onclick="CloseAsync">✕</button>
+                <span id="hs-sim-iframe-modal-title">@modal.Title</span>
+                <button type="button" class="hs-btn hs-btn-ghost hs-btn-sm" style="color: #fff;" aria-label="Close modal" @onclick="CloseAsync">✕</button>
             </div>
             <div style="padding: 0; background: #fff;">
                 <iframe id="hs-sim-iframe-modal"
@@ -28,13 +35,36 @@
 }
 
 @code {
+    private const string DialogElementId = "hs-sim-iframe-modal-dialog";
     private DotNetObjectReference<IframeModalHost>? _ref;
+    private bool _dialogActive;
+    private bool _disposed;
 
     protected override async Task OnInitializedAsync()
     {
         State.OnChanged += HandleChanged;
         _ref = DotNetObjectReference.Create(this);
         await JS.InvokeVoidAsync("hubSpotExtHost.registerIframeCloseBridge", _ref);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var isOpen = State.ActiveIframeModal is not null;
+        if (isOpen && !_dialogActive)
+        {
+            _dialogActive = true;
+            await JS.InvokeVoidAsync("hubSpotSim.activateDialog", DialogElementId, _ref, nameof(OnEscapeClose));
+        }
+        else if (!isOpen && _dialogActive)
+        {
+            _dialogActive = false;
+            await JS.InvokeVoidAsync("hubSpotSim.deactivateDialog", DialogElementId);
+        }
     }
 
     [JSInvokable]
@@ -45,6 +75,9 @@
         return Task.CompletedTask;
     }
 
+    [JSInvokable]
+    public Task OnEscapeClose() => CloseAsync();
+
     private async Task CloseAsync()
     {
         await JS.InvokeVoidAsync("hubSpotExtHost.notifyIframeManualClose");
@@ -53,9 +86,22 @@
 
     private void HandleChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose()
+    public async ValueTask DisposeAsync()
     {
+        _disposed = true;
         State.OnChanged -= HandleChanged;
+        if (_dialogActive)
+        {
+            _dialogActive = false;
+            try
+            {
+                await JS.InvokeVoidAsync("hubSpotSim.deactivateDialog", DialogElementId);
+            }
+            catch
+            {
+            }
+        }
+
         _ref?.Dispose();
     }
 }

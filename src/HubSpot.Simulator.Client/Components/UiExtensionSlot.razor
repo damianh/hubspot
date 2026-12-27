@@ -256,8 +256,16 @@
 
             case "copyTextToClipboard":
                 var text = doc.TryGetProperty("text", out var txt) && txt.ValueKind == JsonValueKind.String ? txt.GetString() ?? "" : "";
-                await JS.InvokeVoidAsync("hubSpotSim.copyToClipboard", text);
-                return true;
+                try
+                {
+                    await JS.InvokeVoidAsync("hubSpotSim.copyToClipboard", text);
+                    return true;
+                }
+                catch (JSException ex)
+                {
+                    State.ShowToast(ex.Message, "danger", "Clipboard Copy Failed");
+                    return false;
+                }
 
             case "navigateTo":
                 var url = doc.TryGetProperty("url", out var u) && u.ValueKind == JsonValueKind.String ? u.GetString() : null;

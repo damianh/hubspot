@@ -64,7 +64,24 @@ public static class SimulatorHostBuilder
         app.UseBlazorFrameworkFiles();
         app.UseStaticFiles();
         app.MapHubSpotSimulator();
-        app.MapFallbackToFile("index.html");
+
+        // Restrict SPA fallback to Blazor UI route families so unknown API paths return 404 instead of index.html.
+        string[] uiFallbackPatterns =
+        [
+            "",
+            "objects/{**slug}",
+            "lists/{**slug}",
+            "help-desk/{**slug}",
+            "automation/workflows/{**slug}",
+            "apps/{**slug}",
+            "settings",
+            "settings/objects/{**slug}",
+            "settings/apps/{**slug}"
+        ];
+        foreach (var pattern in uiFallbackPatterns)
+        {
+            app.MapFallbackToFile(pattern, "index.html");
+        }
 
         return app;
     }

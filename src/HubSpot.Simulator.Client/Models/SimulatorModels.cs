@@ -122,6 +122,16 @@ public sealed class CrmListResponse
     [System.Text.Json.Serialization.JsonIgnore] public bool IsError => !string.IsNullOrEmpty(Error);
 }
 
+public sealed class CrmRecordResponse
+{
+    public CrmRecordDto? Record { get; set; }
+    public int? StatusCode { get; set; }
+    public string? Error { get; set; }
+    public bool IsNotFound => StatusCode == 404;
+    public bool IsError => !string.IsNullOrEmpty(Error) && !IsNotFound;
+    public bool IsSuccess => Record is not null && !IsError && !IsNotFound;
+}
+
 public sealed class PagingDto
 {
     public PagingNextDto? Next { get; set; }

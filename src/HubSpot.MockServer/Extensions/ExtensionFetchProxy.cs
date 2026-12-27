@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using DamianH.HubSpot.MockServer.Core;
@@ -327,7 +328,7 @@ public sealed class ExtensionFetchProxy
             var sw = Stopwatch.StartNew();
             try
             {
-                var timestamp = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
                 var sig = WebhookSignatureV3.Compute(secret, "GET", fullUri, string.Empty, timestamp);
 
                 using var httpReq = new HttpRequestMessage(HttpMethod.Get, fullUri);
@@ -482,7 +483,7 @@ public sealed class ExtensionFetchProxy
             msg.Content = new StringContent(signedBody, Encoding.UTF8, "application/json");
         }
 
-        var timestamp = _timeProvider.GetUtcNow().ToUnixTimeMilliseconds().ToString();
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture);
         var signature = WebhookSignatureV3.Compute(clientSecret, method.Method, fullUri, signedBody, timestamp);
 
         msg.Headers.TryAddWithoutValidation("X-HubSpot-Signature-v3", signature);
