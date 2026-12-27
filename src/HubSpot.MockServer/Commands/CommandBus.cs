@@ -117,28 +117,30 @@ public sealed class CommandBus(
     {
         using var _ = gate.EnterRead();
         var canonicalTypeId = registry.ResolveOrFallback(objectTypeOrAlias);
-        var existing = recordStore.TryGet(canonicalTypeId, recordId);
-        if (existing is null)
-        {
-            return CommandResult<CrmRecord>.Missing();
-        }
-
-        var validation = registry.ValidateWrite(
-            objectTypeOrAlias,
-            properties,
-            isCreate: false,
-            allowSystemWrite: allowSystemWrite,
-            existingProperties: existing.Properties);
-
-        if (!validation.IsValid)
-        {
-            return CommandResult<CrmRecord>.Invalid(validation);
-        }
-
         var source = attribution ?? ChangeAttribution.Api;
         var uniqueProperties = registry.GetUniquePropertyNames(canonicalTypeId);
-        if (!recordStore.TryUpdate(canonicalTypeId, recordId, properties, uniqueProperties, out var updateResult, out var conflict, source))
+
+        if (!recordStore.TryUpdate(
+                canonicalTypeId,
+                recordId,
+                properties,
+                uniqueProperties,
+                existingProperties => registry.ValidateWrite(
+                    objectTypeOrAlias,
+                    properties,
+                    isCreate: false,
+                    allowSystemWrite: allowSystemWrite,
+                    existingProperties: existingProperties),
+                out var updateResult,
+                out var conflict,
+                out var validationError,
+                source))
         {
+            if (validationError is not null)
+            {
+                return CommandResult<CrmRecord>.Invalid(validationError);
+            }
+
             return conflict is not null
                 ? CommandResult<CrmRecord>.Invalid(
                     WriteValidationResult.Conflict(conflict.PropertyName, conflict.Value, conflict.ExistingRecordId, canonicalTypeId))

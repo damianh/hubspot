@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using DamianH.HubSpot.MockServer.Core;
+using DamianH.HubSpot.MockServer.Registry;
 
 namespace DamianH.HubSpot.MockServer.Storage;
 
@@ -100,6 +101,18 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
         IReadOnlyCollection<string>? uniquePropertyNames,
         out RecordUpdateResult? result,
         out UniquePropertyConflict? conflict,
+        ChangeAttribution? attribution = null) =>
+        TryUpdate(objectTypeId, recordId, properties, uniquePropertyNames, null, out result, out conflict, out _, attribution);
+
+    public bool TryUpdate(
+        string objectTypeId,
+        string recordId,
+        IReadOnlyDictionary<string, string?> properties,
+        IReadOnlyCollection<string>? uniquePropertyNames,
+        Func<IReadOnlyDictionary<string, string?>, WriteValidationResult>? validate,
+        out RecordUpdateResult? result,
+        out UniquePropertyConflict? conflict,
+        out WriteValidationResult? validationError,
         ChangeAttribution? attribution = null)
     {
         var source = attribution ?? ChangeAttribution.Api;
@@ -111,13 +124,27 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
             {
                 result = null;
                 conflict = null;
+                validationError = null;
                 return false;
+            }
+
+            if (validate is not null)
+            {
+                var validation = validate(record.Properties);
+                if (!validation.IsValid)
+                {
+                    result = null;
+                    conflict = null;
+                    validationError = validation;
+                    return false;
+                }
             }
 
             conflict = FindUniqueConflictLocked(partition, properties, uniquePropertyNames, excludeRecordId: recordId);
             if (conflict is not null)
             {
                 result = null;
+                validationError = null;
                 return false;
             }
 
@@ -159,6 +186,7 @@ public sealed class CrmRecordStore(TimeProvider timeProvider) : ISnapshotPartici
                 record.UpdatedAt = now;
             }
 
+            validationError = null;
             result = new RecordUpdateResult(record.Clone(), changes);
             return true;
         }

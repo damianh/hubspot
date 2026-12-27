@@ -325,6 +325,42 @@ public class HubSpotDependencyInjectionTests
         seenAuthByHost["untrusted.example.test"].ShouldBeNull();
     }
 
+    [Theory]
+    [InlineData("https://status.example.net/health")]
+    [InlineData("//status.example.net/health")]
+    [InlineData("http://api.hubapi.com/health")]
+    [InlineData("https://api.hubapi.com:8443/health")]
+    [InlineData("https://user:pass@api.hubapi.com/health")]
+    public async Task AddHubSpotHealthCheck_RejectsCrossOriginHealthCheckPath_WithoutSendingBearerToken(string maliciousPath)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var requestsSent = 0;
+
+        var handler = new CapturingHttpMessageHandler(_ =>
+        {
+            Interlocked.Increment(ref requestsSent);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddHubSpotClient(options =>
+        {
+            options.BaseUrl = new Uri("https://api.hubapi.com");
+            options.AccessToken = "pat-secret-token";
+            options.HealthCheckPath = maliciousPath;
+        });
+        services.ConfigureHttpClientDefaults(b => b.ConfigurePrimaryHttpMessageHandler(() => handler));
+        services.AddHealthChecks().AddHubSpotHealthCheck(name: "hubspot-origin-check");
+
+        await using var sp = services.BuildServiceProvider();
+        var healthChecks = sp.GetRequiredService<HealthCheckService>();
+        var report = await healthChecks.CheckHealthAsync(ct);
+
+        report.Entries["hubspot-origin-check"].Status.ShouldBe(HealthStatus.Unhealthy);
+        requestsSent.ShouldBe(0);
+    }
+
     private sealed class CapturingHttpMessageHandler(Func<HttpRequestMessage, HttpResponseMessage> responder)
         : HttpMessageHandler
     {

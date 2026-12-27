@@ -27,8 +27,16 @@ public sealed class HubSpotHealthCheck(
     {
         try
         {
+            var baseUri = _options.BaseUrl;
+            if (string.IsNullOrWhiteSpace(_options.HealthCheckPath) ||
+                !Uri.TryCreate(baseUri, _options.HealthCheckPath, out var targetUri) ||
+                !IsSameOrigin(baseUri, targetUri))
+            {
+                return HealthCheckResult.Unhealthy(
+                    $"HubSpot health check path '{_options.HealthCheckPath}' resolves outside BaseUrl origin '{baseUri.GetLeftPart(UriPartial.Authority)}'.");
+            }
+
             using var client = _httpClientFactory.CreateClient(_httpClientName);
-            var targetUri = new Uri(_options.BaseUrl, _options.HealthCheckPath);
             using var request = new HttpRequestMessage(HttpMethod.Get, targetUri);
 
             if (!string.IsNullOrWhiteSpace(_options.AccessToken))
@@ -52,4 +60,12 @@ public sealed class HubSpotHealthCheck(
                 ex);
         }
     }
+
+    private static bool IsSameOrigin(Uri expected, Uri actual) =>
+        expected.IsAbsoluteUri &&
+        actual.IsAbsoluteUri &&
+        string.Equals(expected.Scheme, actual.Scheme, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(expected.IdnHost, actual.IdnHost, StringComparison.OrdinalIgnoreCase) &&
+        expected.Port == actual.Port &&
+        string.IsNullOrEmpty(actual.UserInfo);
 }

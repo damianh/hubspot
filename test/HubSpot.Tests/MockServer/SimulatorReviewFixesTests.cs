@@ -2985,6 +2985,65 @@ public class SimulatorReviewFixesTests
         }
     }
 
+    [Fact]
+    public async Task CommandBus_UpdateRecord_concurrent_pipeline_and_stage_patches_never_produce_invalid_combination()
+    {
+        await using var server = await HubSpotMockServer.StartNew();
+        var pipelineB = server.Registry.CreatePipeline("0-3", "Pipeline B", 1, [("Stage B1", 0, null)]);
+        var pipelineBId = pipelineB.Id;
+        var stageB1Id = pipelineB.Stages[0].Id;
+
+        for (var iteration = 0; iteration < 25; iteration++)
+        {
+            var created = server.Commands.CreateRecord("0-3", new Dictionary<string, string?>
+            {
+                ["dealname"] = $"Race Deal {iteration}",
+                ["pipeline"] = "default",
+                ["dealstage"] = "appointmentscheduled"
+            });
+            created.IsSuccess.ShouldBeTrue();
+            var dealId = created.Value!.Id;
+
+            using var barrier = new Barrier(2);
+            var movePipeline = Task.Run(() =>
+            {
+                barrier.SignalAndWait();
+                return server.Commands.UpdateRecord("0-3", dealId, new Dictionary<string, string?>
+                {
+                    ["pipeline"] = pipelineBId,
+                    ["dealstage"] = stageB1Id
+                });
+            }, TestContext.Current.CancellationToken);
+
+            var advanceStageInDefault = Task.Run(() =>
+            {
+                barrier.SignalAndWait();
+                return server.Commands.UpdateRecord("0-3", dealId, new Dictionary<string, string?>
+                {
+                    ["dealstage"] = "qualifiedtobuy"
+                });
+            }, TestContext.Current.CancellationToken);
+
+            await Task.WhenAll(movePipeline, advanceStageInDefault);
+
+            var finalDeal = server.Records.TryGet("0-3", dealId);
+            finalDeal.ShouldNotBeNull();
+            var finalPipeline = finalDeal.Properties["pipeline"];
+            var finalStage = finalDeal.Properties["dealstage"];
+
+            // Final state must never mix pipelineB with default pipeline's qualifiedtobuy stage
+            if (finalPipeline == pipelineBId)
+            {
+                finalStage.ShouldBe(stageB1Id);
+            }
+            else
+            {
+                finalPipeline.ShouldBe("default");
+                finalStage.ShouldBe("qualifiedtobuy");
+            }
+        }
+    }
+
     private static bool TryCreateFileSymbolicLink(string linkPath, string targetPath)
     {
         try
