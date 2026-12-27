@@ -58,14 +58,14 @@ internal static partial class ApiRoutes
     private static IResult DealSplitBatchResponse(DealToSplits[] results, DateTimeOffset startedAt, DateTimeOffset completedAt) =>
         Results.Ok(new { status = "COMPLETE", startedAt, completedAt, results });
 
-    private sealed record DealToSplits(string Id, SimplePublicObject[] Splits);
+    internal sealed record DealToSplits(string Id, SimplePublicObject[] Splits);
 
-    private sealed record BatchDealSplitRequest
+    internal sealed record BatchDealSplitRequest
     {
         public required DealSplitRequest[] Inputs { get; init; }
     }
 
-    private sealed record DealSplitRequest
+    internal sealed record DealSplitRequest
     {
         public required long Id { get; init; }
         public required DealSplitInput[] Splits { get; init; }

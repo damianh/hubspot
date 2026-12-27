@@ -206,11 +206,11 @@ internal static partial class ApiRoutes
     }
 
     // Request models
-    record BlogSettingsCreateRequest(string BlogId, string Name, string? Language = null);
-    record BlogSettingsUpdateRequest(string? Name, string? HtmlTitle, string? Domain);
-    record BlogSettingsAttachToLangGroupRequest(string Id, string PrimaryId);
-    record BlogSettingsDetachFromLangGroupRequest(string Id);
-    record BlogSettingsCreateLanguageVariationRequest(string PrimaryId, string BlogId, string Name, string Language);
-    record BlogSettingsSetNewLangPrimaryRequest(string Id);
-    record BlogSettingsUpdateLanguagesRequest(string Id, Dictionary<string, string> Translations);
+    internal record BlogSettingsCreateRequest(string BlogId, string Name, string? Language = null);
+    internal record BlogSettingsUpdateRequest(string? Name, string? HtmlTitle, string? Domain);
+    internal record BlogSettingsAttachToLangGroupRequest(string Id, string PrimaryId);
+    internal record BlogSettingsDetachFromLangGroupRequest(string Id);
+    internal record BlogSettingsCreateLanguageVariationRequest(string PrimaryId, string BlogId, string Name, string Language);
+    internal record BlogSettingsSetNewLangPrimaryRequest(string Id);
+    internal record BlogSettingsUpdateLanguagesRequest(string Id, Dictionary<string, string> Translations);
 }

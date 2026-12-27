@@ -175,21 +175,21 @@ internal static partial class ApiRoutes
             });
         }
 
-        private record CreatePipelineRequest(
+        internal record CreatePipelineRequest(
             string Label,
             int DisplayOrder = 0,
             CreateStageRequest[]? Stages = null);
 
-        private record UpdatePipelineRequest(
+        internal record UpdatePipelineRequest(
             string? Label = null,
             int? DisplayOrder = null);
 
-        private record CreateStageRequest(
+        internal record CreateStageRequest(
             string Label,
             int DisplayOrder = 0,
             Dictionary<string, string>? Metadata = null);
 
-        private record UpdateStageRequest(
+        internal record UpdateStageRequest(
             string? Label = null,
             int? DisplayOrder = null,
             Dictionary<string, string>? Metadata = null);

@@ -128,6 +128,6 @@ internal static partial class ApiRoutes
             });
         }
 
-        private record OwnerCreateRequest(string Email, string? FirstName, string? LastName, List<Team>? Teams);
+        internal record OwnerCreateRequest(string Email, string? FirstName, string? LastName, List<Team>? Teams);
     }
 }

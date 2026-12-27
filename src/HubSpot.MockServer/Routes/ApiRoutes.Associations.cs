@@ -637,25 +637,25 @@ internal static partial class ApiRoutes
             return Results.NoContent();
         }
 
-        private record BatchReadRequest
+        internal record BatchReadRequest
         {
             [JsonPropertyName("inputs")]
             public ObjectIdInput[] Inputs { get; init; } = [];
         }
 
-        private record ObjectIdInput
+        internal record ObjectIdInput
         {
             [JsonPropertyName("id")]
             public string Id { get; init; } = string.Empty;
         }
 
-        private record BatchCreateRequestV3
+        internal record BatchCreateRequestV3
         {
             [JsonPropertyName("inputs")]
             public AssociationInputV3[] Inputs { get; init; } = [];
         }
 
-        private record AssociationInputV3
+        internal record AssociationInputV3
         {
             [JsonPropertyName("from")]
             public ObjectIdInput From { get; init; } = new();
@@ -665,19 +665,19 @@ internal static partial class ApiRoutes
             public string Type { get; init; } = string.Empty;
         }
 
-        private record BatchArchiveRequestV3
+        internal record BatchArchiveRequestV3
         {
             [JsonPropertyName("inputs")]
             public AssociationInputV3[] Inputs { get; init; } = [];
         }
 
-        private record BatchCreateRequest
+        internal record BatchCreateRequest
         {
             [JsonPropertyName("inputs")]
             public AssociationInput[] Inputs { get; init; } = [];
         }
 
-        private record AssociationInput
+        internal record AssociationInput
         {
             [JsonPropertyName("from")]
             public ObjectIdInput From { get; init; } = new();
@@ -687,7 +687,7 @@ internal static partial class ApiRoutes
             public AssociationType[] Types { get; init; } = [];
         }
 
-        private record AssociationType
+        internal record AssociationType
         {
             [JsonPropertyName("associationCategory")]
             public string AssociationCategory { get; init; } = string.Empty;
@@ -695,19 +695,19 @@ internal static partial class ApiRoutes
             public int AssociationTypeId { get; init; }
         }
 
-        private record BatchArchiveRequest
+        internal record BatchArchiveRequest
         {
             [JsonPropertyName("inputs")]
             public AssociationInput[] Inputs { get; init; } = [];
         }
 
-        private record BatchAssociationArchiveRequest
+        internal record BatchAssociationArchiveRequest
         {
             [System.Text.Json.Serialization.JsonPropertyName("inputs")]
             public BatchAssociationArchiveInput[] Inputs { get; init; } = [];
         }
 
-        private record BatchAssociationArchiveInput
+        internal record BatchAssociationArchiveInput
         {
             [System.Text.Json.Serialization.JsonPropertyName("from")]
             public ArchiveObjectReference From { get; init; } = new();
@@ -716,17 +716,17 @@ internal static partial class ApiRoutes
             public ArchiveObjectReference[] To { get; init; } = [];
         }
 
-        private record ArchiveObjectReference
+        internal record ArchiveObjectReference
         {
             [System.Text.Json.Serialization.JsonPropertyName("id")]
             public string Id { get; init; } = string.Empty;
         }
 
-        private record BatchLabelsRequest(LabelInput[] Inputs);
-        private record LabelInput(ObjectIdInput From, ObjectIdInput To, string[] Labels);
-        private record CreateAssociationRequest(string AssociationTypeId, string AssociationCategory);
-        private record CreateAssociationTypeRequest(string? Name, string? Label);
-        private record UpdateAssociationTypeRequest(string Label);
-        private record UpdateAssociationLabelRequest(int? AssociationTypeId, string? Label);
+        internal record BatchLabelsRequest(LabelInput[] Inputs);
+        internal record LabelInput(ObjectIdInput From, ObjectIdInput To, string[] Labels);
+        internal record CreateAssociationRequest(string AssociationTypeId, string AssociationCategory);
+        internal record CreateAssociationTypeRequest(string? Name, string? Label);
+        internal record UpdateAssociationTypeRequest(string Label);
+        internal record UpdateAssociationLabelRequest(int? AssociationTypeId, string? Label);
     }
 }

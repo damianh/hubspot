@@ -404,7 +404,7 @@ internal static partial class ApiRoutes
             });
         }
 
-        private record CreatePropertyRequest(
+        internal record CreatePropertyRequest(
             string Name,
             string Label,
             string Type,
@@ -417,7 +417,7 @@ internal static partial class ApiRoutes
             RollupConfig? Rollup = null,
             bool? HasUniqueValue = null);
 
-        private record UpdatePropertyRequest(
+        internal record UpdatePropertyRequest(
             string? Label = null,
             string? Description = null,
             string? GroupName = null,
@@ -425,11 +425,11 @@ internal static partial class ApiRoutes
             string? CalculationFormula = null,
             bool? HasUniqueValue = null);
 
-        private record CreatePropertyGroupRequest(
+        internal record CreatePropertyGroupRequest(
             string Name,
             string Label,
             int DisplayOrder = 0);
 
-        private record ValidationRuleUpdate(string[]? RuleArguments, bool? ShouldApplyNormalization);
+        internal record ValidationRuleUpdate(string[]? RuleArguments, bool? ShouldApplyNormalization);
     }
 }

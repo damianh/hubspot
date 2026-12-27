@@ -156,7 +156,7 @@ internal static partial class ApiRoutes
         }
     }
 
-    private record UserProvisionRequest(
+    internal record UserProvisionRequest(
         string Email,
         string? FirstName,
         string? LastName,
@@ -164,7 +164,7 @@ internal static partial class ApiRoutes
         List<string>? PrimaryTeamId,
         List<string>? SecondaryTeamIds);
 
-    private record UserUpdateRequest(
+    internal record UserUpdateRequest(
         string? FirstName,
         string? LastName,
         List<string>? RoleIds,

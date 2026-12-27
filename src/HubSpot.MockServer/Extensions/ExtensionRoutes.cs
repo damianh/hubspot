@@ -173,7 +173,7 @@ internal static class ExtensionRoutes
             a.AllowLocalhostFetch,
             a.IsBuiltIn)).ToList();
 
-    private sealed record SanitizedUiExtensionApp(
+    internal sealed record SanitizedUiExtensionApp(
         string AppId,
         string Uid,
         string Name,
@@ -182,14 +182,14 @@ internal static class ExtensionRoutes
         bool AllowLocalhostFetch,
         bool IsBuiltIn);
 
-    private sealed record RegisterExtensionRequest(
+    internal sealed record RegisterExtensionRequest(
         UiExtensionApp? App,
         UiExtensionDefinition? Extension,
         List<UiExtensionDefinition>? Extensions);
 
-    private sealed record LoadDirectoryRequest(string Path);
+    internal sealed record LoadDirectoryRequest(string Path);
 
-    private sealed record ExtensionClientLogRequest(
+    internal sealed record ExtensionClientLogRequest(
         string AppId,
         string? ExtensionUid,
         string Level,

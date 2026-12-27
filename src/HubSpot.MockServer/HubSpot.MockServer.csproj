@@ -6,6 +6,8 @@
     <PackageId>DamianH.HubSpot.MockServer</PackageId>
     <Description>In-memory mock HubSpot server for testing without external dependencies</Description>
     <IsTrimmable>false</IsTrimmable>
+    <!-- Generate minimal API request delegates at compile time; building ~950 at runtime costs ~2s per server instance. -->
+    <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
     <NoWarn>$(NoWarn);CA2007</NoWarn>
     <!-- Mock/test server suppressions: these rules are not meaningful for in-memory test infrastructure -->
     <!-- CA1305: IFormatProvider — not needed for test data formatting -->

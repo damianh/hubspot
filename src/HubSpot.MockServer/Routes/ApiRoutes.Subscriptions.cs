@@ -132,7 +132,7 @@ internal static partial class ApiRoutes
             return definition == null ? Results.NotFound() : Results.Ok(definition);
         }
 
-        private record SubscribeRequest(string? EmailAddress, string? SubscriptionId, string? LegalBasisExplanation = null);
+        internal record SubscribeRequest(string? EmailAddress, string? SubscriptionId, string? LegalBasisExplanation = null);
 
         public static void RegisterSubscriptionsV4KiotaApi(WebApplication app)
         {

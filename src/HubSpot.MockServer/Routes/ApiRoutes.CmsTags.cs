@@ -221,17 +221,17 @@ internal static partial class ApiRoutes
     }
 
     // Request models for Tags API
-    record TagCreateRequest(string Name, string? Language = null);
-    record TagUpdateRequest(string Name);
-    record TagBatchCreateRequest(List<TagCreateRequest> Inputs);
-    record TagBatchReadRequest(List<TagIdInput> Inputs);
-    record TagBatchUpdateRequest(List<TagUpdateInput> Inputs);
-    record TagBatchArchiveRequest(List<TagIdInput> Inputs);
-    record TagIdInput(string Id);
-    record TagUpdateInput(string Id, string Name);
-    record AttachToLangGroupRequest(string Id, string PrimaryId);
-    record DetachFromLangGroupRequest(string Id);
-    record CreateLanguageVariationRequest(string PrimaryId, string Name, string Language);
-    record SetNewLangPrimaryRequest(string Id);
-    record UpdateLanguagesRequest(string Id, Dictionary<string, string> Translations);
+    internal record TagCreateRequest(string Name, string? Language = null);
+    internal record TagUpdateRequest(string Name);
+    internal record TagBatchCreateRequest(List<TagCreateRequest> Inputs);
+    internal record TagBatchReadRequest(List<TagIdInput> Inputs);
+    internal record TagBatchUpdateRequest(List<TagUpdateInput> Inputs);
+    internal record TagBatchArchiveRequest(List<TagIdInput> Inputs);
+    internal record TagIdInput(string Id);
+    internal record TagUpdateInput(string Id, string Name);
+    internal record AttachToLangGroupRequest(string Id, string PrimaryId);
+    internal record DetachFromLangGroupRequest(string Id);
+    internal record CreateLanguageVariationRequest(string PrimaryId, string Name, string Language);
+    internal record SetNewLangPrimaryRequest(string Id);
+    internal record UpdateLanguagesRequest(string Id, Dictionary<string, string> Translations);
 }

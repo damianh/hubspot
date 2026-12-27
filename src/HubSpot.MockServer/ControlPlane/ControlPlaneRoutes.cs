@@ -374,7 +374,7 @@ internal static class ControlPlaneRoutes
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
 
-    private sealed record ClockSetRequest(DateTimeOffset? Timestamp);
-    private sealed record ClockAdvanceRequest(double Seconds = 0, double Minutes = 0, double Hours = 0, double Days = 0);
-    private sealed record RateLimitUpdateRequest(bool? Enabled, int? BurstLimit, int? BurstWindowMs, int? DailyLimit);
+    internal sealed record ClockSetRequest(DateTimeOffset? Timestamp);
+    internal sealed record ClockAdvanceRequest(double Seconds = 0, double Minutes = 0, double Hours = 0, double Days = 0);
+    internal sealed record RateLimitUpdateRequest(bool? Enabled, int? BurstLimit, int? BurstWindowMs, int? DailyLimit);
 }
