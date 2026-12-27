@@ -1,17 +1,19 @@
 using System.Collections.Concurrent;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-return await Generator.RunAsync();
+return await Generator.RunAsync(args);
 
 internal static partial class Generator
 {
     internal const string CatalogUrl = "https://api.hubspot.com/public/api/spec/v1/specs";
     internal const string PackagePrefix = "DamianH.HubSpot.KiotaClient";
+    internal const string SpecsFolder = "specs";
+    internal const string CatalogFile = "catalog.json";
+    internal const string FingerprintFile = "fingerprint.txt";
 
     // Names for hoisted schemas whose property-name-derived name would be meaningless, keyed by "{Group}/{Name}".
     internal static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> HoistedNameOverrides =
@@ -20,59 +22,242 @@ internal static partial class Generator
             ["CMS/MediaBridge"] = new Dictionary<string, string>(StringComparer.Ordinal) { ["inputs"] = "PropertyExpression" },
         };
 
-    internal static async Task<int> RunAsync()
+    internal static async Task<int> RunAsync(string[] args)
     {
+        var offline = args.Contains("--offline", StringComparer.Ordinal);
+        var force = args.Contains("--force", StringComparer.Ordinal);
         var root = FindRepositoryRoot(AppContext.BaseDirectory);
+        var snapshot = Path.Join(root, SpecsFolder);
         using var client = new HttpClient();
-        var catalog = await client.GetFromJsonAsync<HubSpotApiCatalog>(CatalogUrl)
+        var catalog = JsonSerializer.Deserialize<HubSpotApiCatalog>(offline
+                ? await File.ReadAllTextAsync(Path.Join(snapshot, CatalogFile))
+                : await client.GetStringAsync(CatalogUrl))
             ?? throw new InvalidDataException("HubSpot returned a null API catalog.");
         var entries = GetEntries(catalog);
+        var catalogText = SnapshotCatalog(catalog);
         await RunAsyncCommand("dotnet", ["tool", "restore"], root);
-        var specs = Path.Join(Path.GetTempPath(), $"hubspot-specs-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(specs);
+        var fingerprint = ComputeFingerprint(root, await ReadKiotaVersionAsync(root));
+
+        Console.WriteLine(offline ? "Reading specifications from the snapshot" : "Downloading specifications");
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        var specs = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
+        var specErrors = new ConcurrentDictionary<string, Exception>(StringComparer.Ordinal);
+        await Parallel.ForEachAsync(entries, new ParallelOptions { MaxDegreeOfParallelism = 32 }, async (entry, _) =>
+        {
+            try
+            {
+                specs[entry.RelativePath] = offline
+                    ? NormalizeJson(await File.ReadAllTextAsync(SnapshotSpecPath(snapshot, entry)))
+                    : await DownloadSpecAsync(client, entry);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or JsonException or InvalidDataException)
+            {
+                specErrors[entry.RelativePath] = ex;
+            }
+        });
+
+        Console.WriteLine($"Read {specs.Count} specification(s) in {timer.Elapsed.TotalSeconds:F0}s");
+        var reuse = force
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : FindUnchangedDomains(root, entries, specs, fingerprint);
+        var regenerate = entries.Select(entry => entry.Domain).Distinct(StringComparer.Ordinal).Count(domain => !reuse.Contains(domain));
+        Console.WriteLine($"Reusing {reuse.Count} unchanged domain(s); regenerating {regenerate}");
+        if (regenerate == 0)
+        {
+            // Every generated file is a function of the unchanged specs, catalog inventory and generator.
+            await WriteSnapshotAsync(snapshot, catalogText, entries, specs, fingerprint);
+            Console.WriteLine($"Nothing to generate; finished in {timer.Elapsed.TotalSeconds:F0}s");
+            return 0;
+        }
+
+        var temp = Path.Join(Path.GetTempPath(), $"hubspot-specs-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(temp);
         try
         {
-            return await GenerateAsync(root, entries, async (entry, output) =>
+            var exitCode = await GenerateAsync(root, entries, async (entry, output) =>
             {
-                var specPath = Path.Join(specs, entry.NamespaceName + ".json");
-                var hoisted = await PrepareSpecAsync(client, entry, specPath);
+                if (specErrors.TryGetValue(entry.RelativePath, out var error))
+                {
+                    throw new InvalidDataException($"Specification unavailable: {error.Message}", error);
+                }
+
+                var specPath = Path.Join(temp, entry.NamespaceName + ".json");
+                var hoisted = await PrepareSpecAsync(entry, specs[entry.RelativePath], specPath);
                 Console.WriteLine($"  {entry.RelativePath}: hoisted {hoisted.Count} shared schema(s)");
                 await RunAsyncCommand("dotnet",
                     ["tool", "run", "kiota", "generate", "--openapi", specPath,
                      "--language", "csharp", "--output", output, "--class-name", entry.ClassName,
                      "--namespace-name", entry.NamespaceName], root);
                 await RewriteLockDescriptionLocationAsync(output, specPath, entry.OpenApi);
-            });
+            }, reuse);
+            Console.WriteLine($"Finished in {timer.Elapsed.TotalSeconds:F0}s");
+            if (exitCode == 0)
+            {
+                await WriteSnapshotAsync(snapshot, catalogText, entries, specs, fingerprint);
+            }
+
+            return exitCode;
         }
         finally
         {
-            Directory.Delete(specs, true);
+            Directory.Delete(temp, true);
         }
     }
 
     private static Task RunAsyncCommand(string command, string[] args, string root) =>
         SimpleExec.Command.RunAsync(command, args, workingDirectory: root);
 
-    internal static async Task<IReadOnlyList<HoistedSchema>> PrepareSpecAsync(HttpClient client, GenerationEntry entry, string specPath)
+    internal static async Task<string> DownloadSpecAsync(HttpClient client, GenerationEntry entry)
     {
-        string? text = null;
-        for (var attempt = 1; text is null; attempt++)
+        for (var attempt = 1; ; attempt++)
         {
             try
             {
-                text = await client.GetStringAsync(entry.OpenApi);
+                return NormalizeJson(await client.GetStringAsync(entry.OpenApi));
             }
             catch (HttpRequestException) when (attempt < 3)
             {
                 await Task.Delay(TimeSpan.FromSeconds(attempt * 2));
             }
         }
+    }
 
-        var spec = JsonNode.Parse(text) as JsonObject
+    internal static async Task<IReadOnlyList<HoistedSchema>> PrepareSpecAsync(GenerationEntry entry, string specText, string specPath)
+    {
+        var spec = JsonNode.Parse(specText) as JsonObject
             ?? throw new InvalidDataException($"OpenAPI document for {entry.RelativePath} is not a JSON object.");
         var hoisted = SpecTransformer.Transform(spec, HoistedNameOverrides.GetValueOrDefault(entry.Area));
         await File.WriteAllTextAsync(specPath, spec.ToJsonString());
         return hoisted;
+    }
+
+    // Indented, LF-terminated JSON so snapshot diffs are reviewable and comparisons ignore formatting and line endings.
+    internal static string NormalizeJson(string text) =>
+        (JsonNode.Parse(text) ?? throw new InvalidDataException("JSON document is null."))
+        .ToJsonString(SnapshotJsonOptions).ReplaceLineEndings("\n") + "\n";
+
+    private static readonly JsonSerializerOptions SnapshotJsonOptions = new()
+    {
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    // Only the fields generation uses, in a stable order, so the snapshot changes only when the client inventory does.
+    internal static string SnapshotCatalog(HubSpotApiCatalog catalog) => NormalizeJson(JsonSerializer.Serialize(new HubSpotApiCatalog
+    {
+        Results = catalog.Results!
+            .OrderBy(api => api.Group, StringComparer.Ordinal).ThenBy(api => api.Name, StringComparer.Ordinal)
+            .Select(api => new ApiResult
+            {
+                Group = api.Group,
+                Name = api.Name,
+                Versions = api.Versions!.OrderBy(version => version.Version, StringComparer.Ordinal).ToList(),
+            })
+            .ToList(),
+    }));
+
+    internal static string SnapshotSpecPath(string snapshot, GenerationEntry entry) =>
+        Path.Join(snapshot, entry.RelativePath + ".json");
+
+    internal static async Task<string> ReadKiotaVersionAsync(string root)
+    {
+        using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Join(root, ".config", "dotnet-tools.json")));
+        return manifest.RootElement.GetProperty("tools").GetProperty("microsoft.openapi.kiota")
+                   .GetProperty("version").GetString()
+               ?? throw new InvalidDataException("The Kiota tool manifest must specify a version.");
+    }
+
+    // Changes to the Kiota version or the generator's own sources invalidate every previously generated domain.
+    internal static string ComputeFingerprint(string root, string kiotaVersion)
+    {
+        using var sha = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        sha.AppendData(Encoding.UTF8.GetBytes($"kiota:{kiotaVersion}\n"));
+        var generator = Path.Join(root, "tool", "Generate");
+        if (Directory.Exists(generator))
+        {
+            foreach (var file in Directory.EnumerateFiles(generator)
+                         .Where(file => file.EndsWith(".cs", StringComparison.Ordinal) || file.EndsWith(".csproj", StringComparison.Ordinal))
+                         .Order(StringComparer.Ordinal))
+            {
+                sha.AppendData(Encoding.UTF8.GetBytes($"{Path.GetFileName(file)}\n{File.ReadAllText(file).ReplaceLineEndings("\n")}\n"));
+            }
+        }
+
+        return Convert.ToHexStringLower(sha.GetHashAndReset());
+    }
+
+    // A domain is reused verbatim when the generator is unchanged, its area set is unchanged, and every area's
+    // specification matches the committed snapshot. Otherwise every area of the domain is regenerated, because
+    // model de-duplication works across a domain's areas.
+    internal static HashSet<string> FindUnchangedDomains(
+        string root, IReadOnlyList<GenerationEntry> entries, IReadOnlyDictionary<string, string> specs, string fingerprint)
+    {
+        var unchanged = new HashSet<string>(StringComparer.Ordinal);
+        var snapshot = Path.Join(root, SpecsFolder);
+        var fingerprintFile = Path.Join(snapshot, FingerprintFile);
+        if (!File.Exists(fingerprintFile) || File.ReadAllText(fingerprintFile).Trim() != fingerprint)
+        {
+            return unchanged;
+        }
+
+        var output = Path.Join(root, "src", ClientsFolder);
+        foreach (var domain in entries.GroupBy(entry => entry.Domain, StringComparer.Ordinal))
+        {
+            var domainOutput = Path.Join(output, domain.Key);
+            if (!Directory.Exists(domainOutput))
+            {
+                continue;
+            }
+
+            var existingAreas = Directory.GetDirectories(domainOutput)
+                .Where(directory => File.Exists(Path.Join(directory, "kiota-lock.json")))
+                .Select(Path.GetFileName)
+                .ToHashSet(StringComparer.Ordinal);
+            if (existingAreas.SetEquals(domain.Select(entry => entry.Name)) &&
+                domain.All(entry =>
+                    specs.TryGetValue(entry.RelativePath, out var spec) &&
+                    File.Exists(SnapshotSpecPath(snapshot, entry)) &&
+                    File.ReadAllText(SnapshotSpecPath(snapshot, entry)).ReplaceLineEndings("\n") == spec))
+            {
+                unchanged.Add(domain.Key);
+            }
+        }
+
+        return unchanged;
+    }
+
+    internal static async Task WriteSnapshotAsync(
+        string snapshot, string catalogText, IReadOnlyList<GenerationEntry> entries,
+        IReadOnlyDictionary<string, string> specs, string fingerprint)
+    {
+        Directory.CreateDirectory(snapshot);
+        await WriteTextAsync(Path.Join(snapshot, CatalogFile), catalogText);
+        var expected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            var path = SnapshotSpecPath(snapshot, entry);
+            expected.Add(Path.GetFullPath(path));
+            await WriteTextAsync(path, specs[entry.RelativePath]);
+        }
+
+        foreach (var stale in Directory.EnumerateFiles(snapshot, "*.json", SearchOption.AllDirectories)
+                     .Where(path => Path.GetDirectoryName(Path.GetFullPath(path)) != Path.GetFullPath(snapshot) &&
+                                    !expected.Contains(Path.GetFullPath(path)))
+                     .ToList())
+        {
+            File.Delete(stale);
+        }
+
+        foreach (var directory in Directory.EnumerateDirectories(snapshot, "*", SearchOption.AllDirectories)
+                     .OrderByDescending(directory => directory.Length).ToList())
+        {
+            if (!Directory.EnumerateFileSystemEntries(directory).Any())
+            {
+                Directory.Delete(directory);
+            }
+        }
+
+        await WriteTextAsync(Path.Join(snapshot, FingerprintFile), fingerprint + "\n");
     }
 
     internal static async Task RewriteLockDescriptionLocationAsync(string output, string localSpec, string url)
@@ -156,7 +341,7 @@ internal static partial class Generator
             }
         }
 
-        return entries.OrderBy(entry => entry.RelativePath, StringComparer.Ordinal).ToList();
+        return entries.OrderBy(entry => entry.Id, StringComparer.Ordinal).ToList();
     }
 
     private static string Sanitize(string? value, bool removeHyphens, bool version = false)
@@ -191,17 +376,15 @@ internal static partial class Generator
     private static partial Regex VersionPattern();
 
     internal static async Task<int> GenerateAsync(
-        string root, IReadOnlyList<GenerationEntry> entries, Func<GenerationEntry, string, Task> generate)
+        string root, IReadOnlyList<GenerationEntry> entries, Func<GenerationEntry, string, Task> generate,
+        IReadOnlySet<string>? reuseDomains = null)
     {
         if (entries.Count == 0)
         {
             throw new InvalidDataException("Cannot generate an empty catalog.");
         }
 
-        using var manifest = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Join(root, ".config", "dotnet-tools.json")));
-        var kiotaVersion = manifest.RootElement.GetProperty("tools").GetProperty("microsoft.openapi.kiota")
-            .GetProperty("version").GetString()
-            ?? throw new InvalidDataException("The Kiota tool manifest must specify a version.");
+        var kiotaVersion = await ReadKiotaVersionAsync(root);
         var src = Path.Join(root, "src");
         var output = Path.Join(src, ClientsFolder);
         var staging = Path.Join(src, $"{ClientsFolder}.staging-{Guid.NewGuid():N}");
@@ -213,7 +396,18 @@ internal static partial class Generator
         Directory.CreateDirectory(staging);
         try
         {
-            await Parallel.ForEachAsync(entries, new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (entry, _) =>
+            var reused = entries.Where(entry => reuseDomains?.Contains(entry.Domain) == true).ToList();
+            foreach (var domain in reused.Select(entry => entry.Domain).Distinct(StringComparer.Ordinal))
+            {
+                Console.WriteLine($"Reusing unchanged {domain}");
+                CopyGeneratedDirectory(Path.Join(output, domain), Path.Join(staging, domain));
+            }
+            foreach (var entry in reused)
+            {
+                succeeded[entry.Id] = $"  {entry.Id}: {entry.OpenApi}";
+            }
+
+            await Parallel.ForEachAsync(entries.Except(reused), new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (entry, _) =>
             {
                 var destination = Path.Join(staging, entry.RelativePath);
                 Console.WriteLine($"Generating {entry.RelativePath}");
@@ -230,12 +424,12 @@ internal static partial class Generator
                         throw new InvalidDataException("Generated lock does not match the requested source, identity, or pinned Kiota version.");
                     }
 
-                    succeeded[entry.RelativePath] = $"  {entry.RelativePath}: {entry.OpenApi}";
+                    succeeded[entry.Id] = $"  {entry.Id}: {entry.OpenApi}";
                 }
                 catch (Exception ex) when (ex is SimpleExec.ExitCodeException or IOException or InvalidDataException or JsonException or KeyNotFoundException or InvalidOperationException or HttpRequestException)
                 {
-                    failures[entry.RelativePath] = $"  {entry.RelativePath}: {entry.OpenApi}{Environment.NewLine}    {ex.Message}";
-                    Console.Error.WriteLine(failures[entry.RelativePath]);
+                    failures[entry.Id] = $"  {entry.Id}: {entry.OpenApi}{Environment.NewLine}    {ex.Message}";
+                    Console.Error.WriteLine(failures[entry.Id]);
                 }
             });
 
@@ -258,8 +452,12 @@ internal static partial class Generator
                 throw new InvalidDataException("Generated client inventory does not exactly match the catalog.");
             }
 
-            var deduplicated = ModelDeduplicator.Run(staging, entries);
-            report.Insert(3, $"Shared models: {deduplicated.SharedTypes} types replace {deduplicated.RemovedFiles} per-area copies");
+            // Domains reused verbatim already contain their shared Models folder and are skipped by the deduplicator.
+            ModelDeduplicator.Run(staging, entries);
+            var sharedModels = entries.Select(entry => Path.Join(staging, entry.Domain, ModelDeduplicator.SharedFolder))
+                .Distinct(StringComparer.Ordinal).Where(Directory.Exists)
+                .Sum(directory => Directory.GetFiles(directory, "*.cs").Length);
+            report.Insert(3, $"Shared models: {sharedModels}");
             await WriteProjectsAsync(staging, entries);
             await File.WriteAllLinesAsync(Path.Join(staging, GeneratedReportFile), report);
             CopyHandWrittenRootFiles(output, staging);
@@ -330,7 +528,8 @@ internal static partial class Generator
     }
 
     private static IEnumerable<string> DomainProjects(IEnumerable<GenerationEntry> entries) =>
-        entries.Select(entry => entry.ProjectPath).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+        entries.Select(entry => entry.ProjectPath).Distinct(StringComparer.Ordinal)
+            .OrderBy(path => path.Replace('\\', '/'), StringComparer.Ordinal);
 
     internal static async Task WriteTraversalProjectAsync(string root, IReadOnlyList<GenerationEntry> entries)
     {
@@ -369,6 +568,24 @@ internal static partial class Generator
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         await File.WriteAllTextAsync(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+    }
+
+    // Copies a previously generated domain, skipping build output.
+    private static void CopyGeneratedDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.EnumerateFiles(source))
+        {
+            File.Copy(file, Path.Join(destination, Path.GetFileName(file)));
+        }
+        foreach (var directory in Directory.EnumerateDirectories(source))
+        {
+            var name = Path.GetFileName(directory);
+            if (name is not ("bin" or "obj"))
+            {
+                CopyGeneratedDirectory(directory, Path.Join(destination, name));
+            }
+        }
     }
 
     private static void PromoteStagingDirectory(string staging, string output, string backup)
@@ -438,6 +655,10 @@ internal static partial class Generator
         }
     }
 
+    private static bool FilesEqual(string left, string right) =>
+        File.Exists(right) && new FileInfo(left).Length == new FileInfo(right).Length &&
+        File.ReadAllBytes(left).AsSpan().SequenceEqual(File.ReadAllBytes(right));
+
     private static void MirrorDirectory(string source, string destination)
     {
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
@@ -449,7 +670,10 @@ internal static partial class Generator
             expectedFiles.Add(relative);
             var targetFile = Path.Join(destination, relative);
             Directory.CreateDirectory(Path.GetDirectoryName(targetFile)!);
-            File.Copy(sourceFile, targetFile, overwrite: true);
+            if (!FilesEqual(sourceFile, targetFile))
+            {
+                File.Copy(sourceFile, targetFile, overwrite: true);
+            }
         }
 
         foreach (var existingFile in Directory.EnumerateFiles(destination, "*", SearchOption.AllDirectories))
@@ -482,6 +706,9 @@ internal sealed record GenerationEntry(
     internal string PackageId => $"{Generator.PackagePrefix}.{Version}.{Group}";
     internal string ProjectPath => Path.Join(Version, Group, PackageId + ".csproj");
     internal string Area => $"{Group}/{Name}";
+    internal string Domain => Path.Join(Version, Group);
+    // Platform-independent identity for reports and ordering.
+    internal string Id => $"{Version}/{Group}/{Name}";
 }
 
 internal sealed class HubSpotApiCatalog

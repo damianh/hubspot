@@ -218,6 +218,23 @@ Alternatively, from the repository root, run `dotnet run --project tool/Generate
 Both PowerShell entry points resolve paths relative to the repository, not the
 caller's current directory.
 
+Generation is incremental. Every run downloads HubSpot's catalog and specifications and compares them with the
+committed snapshot in `specs/` (`specs/catalog.json`, one `specs/{Version}/{Domain}/{Area}.json` per client, and
+`specs/fingerprint.txt`, a hash of the pinned Kiota version and the generator's sources). A domain package is copied
+unchanged when its area set and every area's specification match the snapshot and the fingerprint is unchanged;
+otherwise every area of that domain is regenerated, because shared models are de-duplicated across a domain's areas.
+A successful run rewrites the snapshot, so spec changes appear as reviewable diffs.
+
+| Option | Effect |
+|---|---|
+| `--offline` | Use the committed `specs/` snapshot instead of downloading (reproducible; useful after changing the generator). |
+| `--force` | Regenerate every domain even if nothing changed. |
+
+The `regenerate-clients` workflow runs this daily and opens (or updates) a pull request on the
+`automation/regenerate-clients` branch when HubSpot changed anything. Pull requests created with the default
+`GITHUB_TOKEN` don't trigger CI; set a `REGENERATE_TOKEN` secret (fine-grained PAT or GitHub App token with contents
+and pull-request write access) so they do.
+
 The generator reads every API/version from HubSpot's live
 [OpenAPI catalog](https://api.hubspot.com/public/api/spec/v1/specs), including
 beta/developer-preview versions and the Test group. It uses the Kiota version

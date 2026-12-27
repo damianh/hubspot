@@ -103,7 +103,7 @@ public sealed class GeneratorTests
             .ShouldBe([Path.Join("V202603", "CRM", "Contacts", "kiota-lock.json")]);
         var report = await File.ReadAllTextAsync(Path.Join(workspace.Output, "generated-report.txt"));
         report.ShouldContain("Expected clients: 1");
-        report.ShouldContain($"V202603{Path.DirectorySeparatorChar}CRM{Path.DirectorySeparatorChar}Contacts: {SpecUrl}");
+        report.ShouldContain($"V202603/CRM/Contacts: {SpecUrl}");
         report.ShouldEndWith($"Failed:{Environment.NewLine}");
         File.Exists(workspace.FailureReport).ShouldBeFalse();
         (await File.ReadAllTextAsync(workspace.HandWritten)).ShouldBe("<Project />");
@@ -150,6 +150,19 @@ public sealed class GeneratorTests
     }
 
     [Fact]
+    public async Task GenerateAsync_OrdersProjectsIndependentlyOfPathSeparator()
+    {
+        using var workspace = new Workspace();
+        var catalog = Catalog("WebhooksJournal", "Journal", "3", SpecUrl);
+        catalog.Results!.Add(new() { Group = "Webhooks", Name = "Webhooks", Versions = [new() { Version = "3", OpenApi = SpecUrl }] });
+
+        (await Generator.GenerateAsync(workspace.Root, Generator.GetEntries(catalog), WriteLock)).ShouldBe(0);
+
+        var meta = await File.ReadAllTextAsync(Path.Join(workspace.Output, "V3", "DamianH.HubSpot.KiotaClient.V3.csproj"));
+        meta.IndexOf(@"Webhooks\", StringComparison.Ordinal).ShouldBeLessThan(meta.IndexOf(@"WebhooksJournal\", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task GenerateAsync_PartialFailureDoesNotPromoteSuccessfulClients()
     {
         using var workspace = new Workspace();
@@ -171,8 +184,8 @@ public sealed class GeneratorTests
             .ShouldBe(new[] { workspace.OldClient, workspace.HandWritten, workspace.FailureReport }.Order(StringComparer.Ordinal));
         (await File.ReadAllTextAsync(workspace.OldClient)).ShouldBe("existing client");
         var report = await File.ReadAllTextAsync(workspace.FailureReport);
-        report.ShouldContain($"Succeeded:{Environment.NewLine}  {entries[0].RelativePath}: {SpecUrl}");
-        report.ShouldContain($"Failed:{Environment.NewLine}  {entries[1].RelativePath}: {SpecUrl}");
+        report.ShouldContain($"Succeeded:{Environment.NewLine}  {entries[0].Id}: {SpecUrl}");
+        report.ShouldContain($"Failed:{Environment.NewLine}  {entries[1].Id}: {SpecUrl}");
         File.Exists(Path.Join(workspace.Root, "build", "Clients.proj")).ShouldBeFalse();
         workspace.TemporaryDirectories.ShouldBeEmpty();
     }
@@ -208,7 +221,7 @@ public sealed class GeneratorTests
         var report = await File.ReadAllTextAsync(workspace.FailureReport);
         foreach (var entry in entries)
         {
-            report.ShouldContain(entry.RelativePath);
+            report.ShouldContain(entry.Id);
         }
         report.ShouldContain("simulated generation failure");
         workspace.TemporaryDirectories.ShouldBeEmpty();
@@ -242,7 +255,7 @@ public sealed class GeneratorTests
         exitCode.ShouldBe(1);
         (await File.ReadAllTextAsync(workspace.OldClient)).ShouldBe("existing client");
         (await File.ReadAllTextAsync(workspace.FailureReport))
-            .ShouldContain(entries[0].RelativePath);
+            .ShouldContain(entries[0].Id);
     }
 
     [Fact]
@@ -283,6 +296,116 @@ public sealed class GeneratorTests
         File.ReadAllText(Path.Join(conflictDir, "keep.txt")).ShouldBe("keep");
         File.Exists(Path.Join(workspace.Output, "a-new.txt")).ShouldBeFalse();
         Directory.Exists(backup).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task GenerateAsync_ReusesUnchangedDomainsWithoutRegenerating()
+    {
+        using var workspace = new Workspace();
+        var catalog = Catalog("CRM", "Contacts", "3", SpecUrl);
+        catalog.Results!.Add(new() { Group = "CMS", Name = "Domains", Versions = [new() { Version = "3", OpenApi = SpecUrl }] });
+        var entries = Generator.GetEntries(catalog);
+        (await Generator.GenerateAsync(workspace.Root, entries, WriteLock)).ShouldBe(0);
+        var kept = Path.Join(workspace.Output, "V3", "CRM", "Contacts", "kept.cs");
+        File.WriteAllText(kept, "previously generated");
+        Directory.CreateDirectory(Path.Join(workspace.Output, "V3", "CRM", "obj"));
+        File.WriteAllText(Path.Join(workspace.Output, "V3", "CRM", "obj", "stale.cs"), "build output");
+
+        var generated = new ConcurrentBag<string>();
+        (await Generator.GenerateAsync(workspace.Root, entries, (entry, output) =>
+        {
+            generated.Add(entry.RelativePath);
+            return WriteLock(entry, output);
+        }, new HashSet<string> { Path.Join("V3", "CRM") })).ShouldBe(0);
+
+        generated.ShouldBe([Path.Join("V3", "CMS", "Domains")]);
+        File.ReadAllText(kept).ShouldBe("previously generated");
+        File.Exists(Path.Join(workspace.Output, "V3", "CRM", "obj", "stale.cs")).ShouldBeFalse();
+        (await File.ReadAllTextAsync(Path.Join(workspace.Output, "generated-report.txt")))
+            .ShouldContain($"V3/CRM/Contacts: {SpecUrl}");
+    }
+
+    [Fact]
+    public async Task FindUnchangedDomains_RequiresMatchingFingerprintAreasAndSpecs()
+    {
+        using var workspace = new Workspace();
+        var catalog = Catalog("CRM", "Contacts", "3", SpecUrl);
+        catalog.Results!.Add(new() { Group = "CRM", Name = "Deals", Versions = [new() { Version = "3", OpenApi = SpecUrl }] });
+        catalog.Results.Add(new() { Group = "CMS", Name = "Domains", Versions = [new() { Version = "3", OpenApi = SpecUrl }] });
+        var entries = Generator.GetEntries(catalog);
+        var specs = entries.ToDictionary(entry => entry.RelativePath, entry => Generator.NormalizeJson($$"""{"area":"{{entry.Name}}"}"""));
+        (await Generator.GenerateAsync(workspace.Root, entries, WriteLock)).ShouldBe(0);
+        await Generator.WriteSnapshotAsync(Path.Join(workspace.Root, "specs"), "{}\n", entries, specs, "fp1");
+
+        Generator.FindUnchangedDomains(workspace.Root, entries, specs, "fp1")
+            .Order(StringComparer.Ordinal).ShouldBe([Path.Join("V3", "CMS"), Path.Join("V3", "CRM")]);
+        Generator.FindUnchangedDomains(workspace.Root, entries, specs, "fp2").ShouldBeEmpty();
+
+        var changed = new Dictionary<string, string>(specs) { [Path.Join("V3", "CRM", "Deals")] = Generator.NormalizeJson("""{"area":"changed"}""") };
+        Generator.FindUnchangedDomains(workspace.Root, entries, changed, "fp1").ShouldBe([Path.Join("V3", "CMS")]);
+
+        var fewer = entries.Where(entry => entry.Name != "Deals").ToList();
+        Generator.FindUnchangedDomains(workspace.Root, fewer, specs, "fp1").ShouldBe([Path.Join("V3", "CMS")]);
+    }
+
+    [Fact]
+    public async Task WriteSnapshotAsync_WritesSpecsAndRemovesStaleOnes()
+    {
+        using var workspace = new Workspace();
+        var snapshot = Path.Join(workspace.Root, "specs");
+        var stale = Path.Join(snapshot, "V3", "CRM", "Removed.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(stale)!);
+        File.WriteAllText(stale, "{}");
+        var entries = Generator.GetEntries(Catalog("CMS", "Domains", "3", SpecUrl));
+
+        await Generator.WriteSnapshotAsync(snapshot, "{}\n", entries,
+            new Dictionary<string, string> { [entries[0].RelativePath] = "{\n  \"a\": 1\n}\n" }, "fp");
+
+        File.ReadAllText(Path.Join(snapshot, "V3", "CMS", "Domains.json")).ShouldBe("{\n  \"a\": 1\n}\n");
+        File.ReadAllText(Path.Join(snapshot, "fingerprint.txt")).ShouldBe("fp\n");
+        File.Exists(Path.Join(snapshot, "catalog.json")).ShouldBeTrue();
+        Directory.Exists(Path.Join(snapshot, "V3", "CRM")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void SnapshotCatalog_KeepsOnlyGenerationFieldsInStableOrder()
+    {
+        var catalog = JsonSerializer.Deserialize<HubSpotApiCatalog>("""
+            {"results":[
+              {"name":"Deals","group":"CRM","versions":[{"version":"3","openApi":"https://b","stage":"STABLE"},{"version":"2026-03","openApi":"https://a"}]},
+              {"name":"Domains","group":"CMS","versions":[{"version":"3","openApi":"https://c","requirements":{"cms":"PRO"}}]}
+            ]}
+            """)!;
+
+        var text = Generator.SnapshotCatalog(catalog);
+
+        text.ShouldNotContain("stage");
+        text.ShouldNotContain("requirements");
+        text.IndexOf("\"CMS\"", StringComparison.Ordinal).ShouldBeLessThan(text.IndexOf("\"CRM\"", StringComparison.Ordinal));
+        text.IndexOf("2026-03", StringComparison.Ordinal).ShouldBeLessThan(text.IndexOf("\"3\"", text.IndexOf("\"CRM\"", StringComparison.Ordinal), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void NormalizeJson_IgnoresFormattingAndLineEndings()
+    {
+        Generator.NormalizeJson("{\"a\":[1,2],\"b\":\"é\"}").ShouldBe(Generator.NormalizeJson("{\r\n  \"a\": [ 1, 2 ],\r\n  \"b\": \"\\u00e9\"\r\n}"));
+        Generator.NormalizeJson("{\"a\":1}").ShouldBe("{\n  \"a\": 1\n}\n");
+    }
+
+    [Fact]
+    public void ComputeFingerprint_ChangesWithKiotaVersionAndGeneratorSources()
+    {
+        using var workspace = new Workspace();
+        var generator = Path.Join(workspace.Root, "tool", "Generate");
+        Directory.CreateDirectory(generator);
+        File.WriteAllText(Path.Join(generator, "Program.cs"), "class A {}\r\n");
+        var original = Generator.ComputeFingerprint(workspace.Root, "1.40.0");
+
+        Generator.ComputeFingerprint(workspace.Root, "1.41.0").ShouldNotBe(original);
+        File.WriteAllText(Path.Join(generator, "Program.cs"), "class A {}\n");
+        Generator.ComputeFingerprint(workspace.Root, "1.40.0").ShouldBe(original);
+        File.WriteAllText(Path.Join(generator, "Program.cs"), "class B {}\n");
+        Generator.ComputeFingerprint(workspace.Root, "1.40.0").ShouldNotBe(original);
     }
 
     private static HubSpotApiCatalog Catalog(string group, string name, string version, string url) => new()

@@ -10,3 +10,6 @@
 *.css linguist-vendored=true
 *.html linguist-vendored=true
 *.json linguist-vendored=true
+
+# Snapshot of HubSpot's OpenAPI specifications used for generation (collapsed in pull request diffs)
+specs/** linguist-generated=true

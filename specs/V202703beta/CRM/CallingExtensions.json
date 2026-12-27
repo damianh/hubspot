@@ -1,0 +1,3218 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "CRM Calling Extensions",
+    "description": "Basepom for all HubSpot Projects",
+    "version": "2027-03-beta",
+    "x-hubspot-product-tier-requirements": {
+      "marketing": "FREE",
+      "sales": "FREE",
+      "service": "FREE",
+      "cms": "FREE",
+      "commerce": "FREE",
+      "crmHub": "FREE",
+      "dataHub": "FREE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.hubapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Advanced"
+    },
+    {
+      "name": "Basic"
+    },
+    {
+      "name": "Batch"
+    }
+  ],
+  "paths": {
+    "/crm/extensions/calling/2027-03-beta/call-object-mapping": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "summary": "Map Call Object",
+        "description": "Map a call object to a CRM object using the provided engagement ID and external call ID. This endpoint is useful for integrating third-party calling systems with HubSpot, allowing calls to be associated with CRM records.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/call-object-mapping",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallCrmObjectMappingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.contacts.highly_sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.schemas.contacts.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/connection-statuses": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve statuses",
+        "description": "Retrieve the connection statuses for calling extensions associated with specified user IDs. This endpoint provides information about whether users are connected to the calling service, which can be useful for monitoring and managing user connectivity.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/connection-statuses",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "description": "An array of user IDs for which to retrieve connection statuses. Each ID should be an integer.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseUserCallingConnectionStatusResponseNoPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.owners.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.pipelines.approval.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.pipelines.governance.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/connection-statuses/batch/read": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "summary": "Batch read statuses",
+        "description": "Retrieve the connection statuses for a batch of users in a single request. This endpoint is useful for efficiently checking the calling connection status of multiple users without making individual requests for each user.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/connection-statuses/batch/read",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputPublicObjectId"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseUserCallingConnectionStatusResponseNoPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.owners.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.pipelines.approval.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.pipelines.governance.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/connection-statuses/me": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve status",
+        "description": "Retrieve the calling connection status for the current user. This endpoint provides information on whether the user is connected to a calling provider, which can be useful for verifying connectivity before initiating calls.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/connection-statuses/me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCallingConnectionStatusResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.owners.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.pipelines.approval.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.pipelines.governance.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/dispositions": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "List dispositions",
+        "description": "Retrieve a list of call dispositions from the HubSpot account. This endpoint allows filtering and sorting of results based on creation and update timestamps. It supports pagination and can include archived records if specified.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/dispositions",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "A cursor token for pagination. Use the value from the previous response's paging.next.after field.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "A cursor token for pagination to retrieve results before a specific point.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdAfter",
+            "in": "query",
+            "description": "Filter results to include only those created after this timestamp.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "description": "Filter results by the exact creation timestamp.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdBefore",
+            "in": "query",
+            "description": "Filter results to include only those created before this timestamp.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "description": "Specify the locale for the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "An array of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "An array of field names to sort the results by.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "updatedAfter",
+            "in": "query",
+            "description": "Filter results to include only those updated after this timestamp.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "description": "Filter results by the exact update timestamp.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedBefore",
+            "in": "query",
+            "description": "Filter results to include only those updated before this timestamp.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponsePublicCallDisposition"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.calls.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.schemas.calls.read"
+            ]
+          }
+        ],
+        "x-hubspot-user-level-auth": {
+          "internalOnly": false
+        }
+      },
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Create disposition",
+        "description": "Create a new call disposition in your HubSpot account. This endpoint requires a JSON request body with the label of the disposition. The operation is successful if a 201 status code is returned, along with the URL of the newly created resource.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/dispositions",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicCallDispositionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCallDisposition"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/dispositions/{dispositionId}": {
+      "patch": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Update disposition",
+        "description": "Update an existing call disposition in your HubSpot account. This endpoint allows you to modify properties such as the label and display order of a call disposition. It is useful for maintaining accurate and up-to-date call disposition records.",
+        "operationId": "patch-/crm/extensions/calling/2027-03-beta/dispositions/{dispositionId}",
+        "parameters": [
+          {
+            "name": "dispositionId",
+            "in": "path",
+            "description": "The unique identifier of the call disposition to update.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicCallDispositionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicCallDisposition"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/inbound-call": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "summary": "Create inbound call",
+        "description": "Create an inbound call record in HubSpot using third-party call data. This endpoint allows you to log details of completed calls, including caller and recipient information, call status, and engagement properties. It is useful for integrating third-party calling systems with HubSpot to maintain a comprehensive call log.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/inbound-call",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletedThirdPartyCallRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletedThirdPartyCallResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.contacts.highly_sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.schemas.contacts.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/inbound-call-record": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "summary": "Record inbound call",
+        "description": "Record details of an inbound call using the HubSpot API. This endpoint allows you to submit information about a completed third-party call, including engagement properties and call status. It's useful for logging call interactions and maintaining accurate records within your CRM.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/inbound-call-record",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletedThirdPartyCallRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletedThirdPartyCallResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.contacts.highly_sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.schemas.contacts.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/recordings/ready": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "summary": "Mark Recording Ready",
+        "description": "Mark a call recording as ready by providing the engagement ID. This endpoint is useful for signaling that a recording is available for further processing or retrieval. It requires a valid engagement ID to be included in the request body.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/recordings/ready",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkRecordingAsReadyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.contacts.highly_sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.sensitive.write.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.schemas.contacts.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/settings/channel-connections/{portalId}": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve settings",
+        "description": "Retrieve the channel connection settings for a specific portal in your HubSpot account. This endpoint provides details about the connected channels, including their status and configuration. It is useful for managing and verifying the integration settings of calling channels associated with your portal.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/settings/channel-connections/{portalId}",
+        "parameters": [
+          {
+            "name": "portalId",
+            "in": "path",
+            "description": "The unique identifier of the portal for which to retrieve channel connection settings.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseConnectedChannelResponseNoPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.objects.contacts.highly_sensitive.read.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.sensitive.read.v2"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.schemas.contacts.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "crm.objects.contacts.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/transcripts": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "summary": "Create transcript",
+        "description": "Create a new transcript for a call or meeting event in your HubSpot account. This endpoint requires a JSON request body with the objectId, objectType, and transcriptUtterances. The operation is successful if it returns a 201 status code along with the location URL of the newly created transcript resource.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/transcripts",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscriptCreateRequestMarch2027"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptCreateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.extensions_calling_transcripts.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/transcripts/objects/{objectType}/{objectId}": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve transcript",
+        "description": "Retrieve the transcript associated with a specific CRM object in the HubSpot account. This endpoint is useful for accessing the transcript data of calls or meetings linked to CRM objects, identified by their type and ID.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/transcripts/objects/{objectType}/{objectId}",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "description": "The unique identifier of the CRM object for which the transcript is being retrieved.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "objectType",
+            "in": "path",
+            "description": "The type of the CRM object for which the transcript is being retrieved, such as 'CALL' or 'MEETING_EVENT'.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsyncActionResponseWithSingleResultTranscriptResponseMarch2027"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": []
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/transcripts/{transcriptId}": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve transcript",
+        "description": "Retrieve a specific transcript by its unique identifier. This endpoint allows you to access the details of a transcript, which may include information such as the transcript's creation date, associated object type, and the utterances within the transcript. This can be useful for reviewing call or meeting transcripts stored in your HubSpot account.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/transcripts/{transcriptId}",
+        "parameters": [
+          {
+            "name": "transcriptId",
+            "in": "path",
+            "description": "The unique identifier of the transcript to retrieve.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptResponseMarch2027"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.extensions_calling_transcripts.read"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Delete transcript",
+        "description": "Delete a specific transcript in your HubSpot account using its unique identifier. This operation will remove the transcript permanently, and it cannot be recovered once deleted.",
+        "operationId": "delete-/crm/extensions/calling/2027-03-beta/transcripts/{transcriptId}",
+        "parameters": [
+          {
+            "name": "transcriptId",
+            "in": "path",
+            "description": "The unique identifier of the transcript to delete.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "crm.extensions_calling_transcripts.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/{appId}/settings": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve settings",
+        "description": "Retrieve the settings for a specific calling app in HubSpot. This endpoint is useful for developers who need to access the configuration details of their calling app, such as its URL, dimensions, and feature support. The response includes information about the app's readiness and capabilities.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/{appId}/settings",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the calling app whose settings are to be retrieved. It is an integer.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Create settings",
+        "description": "Create or update the settings for a specific calling app in your HubSpot account. This endpoint allows you to configure various settings such as the app's name, URL, dimensions, and capabilities like inbound calling support. It requires the app ID to identify the specific app whose settings are being managed.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/{appId}/settings",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the calling app whose settings are being configured. It is an integer.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Delete settings",
+        "description": "Delete the settings for a specific calling extension application in your HubSpot account. This operation will remove the configuration associated with the specified appId, effectively disabling any custom settings that were previously applied.",
+        "operationId": "delete-/crm/extensions/calling/2027-03-beta/{appId}/settings",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the calling extension application whose settings are to be deleted. It is an integer value.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Update settings",
+        "description": "Update the settings for a specific calling app in your HubSpot account. This endpoint allows you to modify various settings such as the app's name, URL, dimensions, and capabilities like inbound calling support. It is useful for developers who need to adjust the configuration of their calling integrations.",
+        "operationId": "patch-/crm/extensions/calling/2027-03-beta/{appId}/settings",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the calling app whose settings are to be updated.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/{appId}/settings/channel-connection": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve settings",
+        "description": "Retrieve the channel connection settings for a specific app in your HubSpot account. This endpoint provides details about the connection status and configuration for the specified app, allowing developers to verify and manage integration settings.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/{appId}/settings/channel-connection",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which to retrieve channel connection settings. This should be an integer.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelConnectionSettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Create channel connection",
+        "description": "Create or update the channel connection settings for a specific app in HubSpot. This endpoint allows developers to configure the readiness and URL of the channel connection, which is essential for integrating third-party calling services with HubSpot. It is useful for managing and customizing the calling experience within the HubSpot platform.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/{appId}/settings/channel-connection",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the channel connection settings are being configured. It is an integer value.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelConnectionSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelConnectionSettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Delete channel connection",
+        "description": "Remove the channel connection settings for a specific app in your HubSpot account. This operation will delete the configuration associated with the app's channel connection, effectively disconnecting it.",
+        "operationId": "delete-/crm/extensions/calling/2027-03-beta/{appId}/settings/channel-connection",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the channel connection settings are to be deleted.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Update settings",
+        "description": "Update the channel connection settings for a specific app in HubSpot. This endpoint allows developers to modify the settings related to the channel connection of their app, ensuring it is ready and properly configured. The request must include the necessary settings details in the request body.",
+        "operationId": "patch-/crm/extensions/calling/2027-03-beta/{appId}/settings/channel-connection",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the channel connection settings are being updated.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelConnectionSettingsPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelConnectionSettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve webhooks",
+        "description": "Retrieve the event webhook settings for a specific app in your HubSpot account. This endpoint allows you to view the current webhook target URL and other related settings for the specified app ID.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which to retrieve webhook settings. It must be an integer.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallingEventWebhookTargetUrlResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Update webhook settings",
+        "description": "Update the event webhook settings for a specific app in your HubSpot account. This endpoint allows you to configure the target URL for receiving event notifications related to calling extensions. It is useful for integrating external systems with HubSpot's calling features by setting up webhooks to listen for specific events.",
+        "operationId": "put-/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the webhook settings are being updated.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallingEventWebhookTargetUrlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallingEventWebhookTargetUrlResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Create Webhook",
+        "description": "Create a new event webhook for a specific app in your HubSpot account. This endpoint allows you to set up a webhook URL to receive event notifications related to calling activities. It is essential for integrating external systems with HubSpot's calling features.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the webhook is being created. It must be an integer.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallingEventWebhookTargetUrlRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallingEventWebhookTargetUrlResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Delete",
+        "description": "Delete the event webhooks settings for a specific app in your HubSpot account. This operation will remove the webhook configuration associated with the given appId, effectively stopping any event notifications from being sent to the previously configured webhook URL.",
+        "operationId": "delete-/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the event webhooks settings are to be deleted.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks/subscriptions": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve subscriptions",
+        "description": "Retrieve the current event webhook subscriptions for a specific app in the HubSpot account. This endpoint allows developers to view all the event types that the app is subscribed to, which can include events such as ticket creation, call creation, and call updates.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks/subscriptions",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which to retrieve event webhook subscriptions.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallingEventWebhookAppSubscriptionsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks/subscriptions/{eventType}": {
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Subscribe to events",
+        "description": "Subscribe to specific event types for a given app in HubSpot's calling extension. This endpoint allows developers to set up webhook subscriptions for events such as ticket creation, call creation, and call updates. This is useful for integrating with external systems that need to react to these events in real-time.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks/subscriptions/{eventType}",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the event subscription is being created.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "path",
+            "description": "The type of event to subscribe to. Valid values are 'TICKET_CREATED', 'CALL_CREATED', and 'CALL_UPDATED'.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CALL_CREATED",
+                "CALL_UPDATED",
+                "TICKET_CREATED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallingEventWebhookSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Delete subscription",
+        "description": "Delete a specific event webhook subscription for a given app in the HubSpot CRM calling extension. This operation is useful for managing and cleaning up webhook subscriptions that are no longer needed or relevant.",
+        "operationId": "delete-/crm/extensions/calling/2027-03-beta/{appId}/settings/event-webhooks/subscriptions/{eventType}",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the webhook subscription is being deleted.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "path",
+            "description": "The type of event for which the webhook subscription is created. Valid values are 'TICKET_CREATED', 'CALL_CREATED', and 'CALL_UPDATED'.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CALL_CREATED",
+                "CALL_UPDATED",
+                "TICKET_CREATED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      }
+    },
+    "/crm/extensions/calling/2027-03-beta/{appId}/settings/recording": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Retrieve recording settings",
+        "description": "Retrieve the recording settings for a specific app in your HubSpot account. This endpoint allows you to access the URL used to retrieve authenticated recordings for the specified app. It is useful for developers who need to manage or audit call recordings associated with their applications.",
+        "operationId": "get-/crm/extensions/calling/2027-03-beta/{appId}/settings/recording",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which to retrieve recording settings. It must be an integer.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingSettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Update recording settings",
+        "description": "Update the recording settings for a specific app in your HubSpot account. This endpoint allows you to configure the URL used to retrieve authenticated recordings. It is essential for managing how recording data is accessed and utilized within your application.",
+        "operationId": "post-/crm/extensions/calling/2027-03-beta/{appId}/settings/recording",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the recording settings are being updated.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingSettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Basic"
+        ],
+        "summary": "Update recording settings",
+        "description": "Update the recording settings for a specific app in your HubSpot account. This endpoint allows you to modify the URL used to retrieve authenticated recordings. It is useful for maintaining up-to-date recording configurations for your app.",
+        "operationId": "patch-/crm/extensions/calling/2027-03-beta/{appId}/settings/recording",
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "path",
+            "description": "The unique identifier of the app for which the recording settings are being updated.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingSettingsPatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingSettingsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "developer_hapikey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AsyncActionResponseWithSingleResultTranscriptResponseMarch2027": {
+        "required": [
+          "requestedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "description": "The date and time when the processing of the request was completed, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of StandardError objects detailing any errors that occurred.",
+            "items": {
+              "$ref": "#/components/schemas/StandardError"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs that provide additional information or resources related to the request."
+          },
+          "numErrors": {
+            "type": "integer",
+            "description": "The number of errors encountered during the processing of the request.",
+            "format": "int32"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "The date and time when the request was made, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "result": {
+            "$ref": "#/components/schemas/TranscriptResponseMarch2027"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "The date and time when the processing of the request began, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "The current status of the asynchronous action. Valid values include 'PENDING', 'PROCESSING', 'CANCELED', and 'COMPLETE'.",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          }
+        }
+      },
+      "BatchInputPublicObjectId": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "description": "An array of PublicObjectId objects, each representing a unique identifier for a public object. This property is required.",
+            "items": {
+              "$ref": "#/components/schemas/PublicObjectId"
+            }
+          }
+        }
+      },
+      "CallCrmObjectMappingRequest": {
+        "required": [
+          "engagementId",
+          "externalCallId"
+        ],
+        "type": "object",
+        "properties": {
+          "engagementId": {
+            "type": "integer",
+            "description": "An integer representing the unique identifier for the engagement.",
+            "format": "int32"
+          },
+          "externalCallId": {
+            "type": "string",
+            "description": "A string representing the unique identifier for the external call."
+          }
+        }
+      },
+      "CallingEventWebhookAppSubscriptionsResponse": {
+        "required": [
+          "subscriptions"
+        ],
+        "type": "object",
+        "properties": {
+          "subscriptions": {
+            "type": "array",
+            "description": "An array of webhook subscription objects, each detailing a specific event type subscription such as 'TICKET_CREATED', 'CALL_CREATED', or 'CALL_UPDATED'.",
+            "items": {
+              "$ref": "#/components/schemas/CallingEventWebhookSubscriptionResponse"
+            }
+          }
+        }
+      },
+      "CallingEventWebhookSubscriptionResponse": {
+        "required": [
+          "createdAt",
+          "eventType"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the webhook subscription was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "eventType": {
+            "type": "string",
+            "description": "The type of event for which the webhook subscription is created. Valid values include 'TICKET_CREATED', 'CALL_CREATED', and 'CALL_UPDATED'.",
+            "enum": [
+              "CALL_CREATED",
+              "CALL_UPDATED",
+              "TICKET_CREATED"
+            ]
+          }
+        }
+      },
+      "CallingEventWebhookTargetUrlRequest": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The target URL where webhook events will be sent. This should be a valid string representing a URL."
+          }
+        }
+      },
+      "CallingEventWebhookTargetUrlResponse": {
+        "required": [
+          "createdAt",
+          "updatedAt",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the webhook target URL was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the webhook target URL was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the webhook target. It is a string."
+          }
+        }
+      },
+      "ChannelConnectionSettingsPatchRequest": {
+        "type": "object",
+        "properties": {
+          "isReady": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the channel connection is ready."
+          },
+          "url": {
+            "type": "string",
+            "description": "A string representing the URL associated with the channel connection."
+          }
+        }
+      },
+      "ChannelConnectionSettingsRequest": {
+        "required": [
+          "isReady",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "isReady": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the channel connection settings are ready for use."
+          },
+          "url": {
+            "type": "string",
+            "description": "A string representing the URL associated with the channel connection settings."
+          }
+        }
+      },
+      "ChannelConnectionSettingsResponse": {
+        "required": [
+          "createdAt",
+          "isReady",
+          "updatedAt",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the channel connection settings were created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "isReady": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the channel connection is ready."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the channel connection settings were last updated, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL associated with the channel connection settings."
+          }
+        }
+      },
+      "CollectionResponseConnectedChannelResponseNoPaging": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "description": "An array of connected channel responses, each represented by a ConnectedChannelResponse object.",
+            "items": {
+              "$ref": "#/components/schemas/ConnectedChannelResponse"
+            }
+          }
+        }
+      },
+      "CollectionResponsePublicCallDisposition": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of PublicCallDisposition objects, each representing a specific call disposition with its details.",
+            "items": {
+              "$ref": "#/components/schemas/PublicCallDisposition"
+            }
+          }
+        }
+      },
+      "CollectionResponseUserCallingConnectionStatusResponseNoPaging": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "description": "An array of UserCallingConnectionStatusResponse objects, each representing the connection status of a user. This property is required.",
+            "items": {
+              "$ref": "#/components/schemas/UserCallingConnectionStatusResponse"
+            }
+          }
+        }
+      },
+      "CompanyCallerId": {
+        "title": "COMPANY",
+        "required": [
+          "callerIdType",
+          "objectCoordinates"
+        ],
+        "type": "object",
+        "properties": {
+          "callerIdType": {
+            "type": "string",
+            "description": "A string representing the type of caller ID. The default value is 'COMPANY'.",
+            "default": "COMPANY",
+            "enum": [
+              "COMPANY"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "A string representing the name of the company."
+          },
+          "objectCoordinates": {
+            "$ref": "#/components/schemas/ObjectCoordinates"
+          }
+        },
+        "x-hubspot-sub-type-impl": true
+      },
+      "CompletedThirdPartyCallRequest": {
+        "required": [
+          "createEngagement",
+          "engagementProperties",
+          "externalCallId",
+          "finalCallStatus",
+          "fromNumber",
+          "potentialRecipientUserIds",
+          "toNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "callStartedTimestamp": {
+            "type": "string",
+            "description": "The date and time when the call started, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "createEngagement": {
+            "type": "boolean",
+            "description": "A boolean indicating whether an engagement should be created in the CRM for this call."
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "description": "The duration of the call in seconds, represented as an integer.",
+            "format": "int32"
+          },
+          "engagementProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of custom property names to their values, used to store additional engagement details."
+          },
+          "externalCallId": {
+            "type": "string",
+            "description": "A unique identifier for the call assigned by the third-party system."
+          },
+          "finalCallStatus": {
+            "type": "string",
+            "description": "The final status of the call. Valid values include 'QUEUED', 'RINGING', 'IN_PROGRESS', 'CANCELED', 'COMPLETED', 'BUSY', 'FAILED', 'NO_ANSWER', 'CONNECTING', 'CALLING_CRM_USER', 'MISSED', 'HOLD', and 'UNKNOWN'.",
+            "enum": [
+              "BUSY",
+              "CALLING_CRM_USER",
+              "CANCELED",
+              "COMPLETED",
+              "CONNECTING",
+              "FAILED",
+              "HOLD",
+              "IN_PROGRESS",
+              "MISSED",
+              "NO_ANSWER",
+              "QUEUED",
+              "RINGING",
+              "UNKNOWN"
+            ]
+          },
+          "fromNumber": {
+            "$ref": "#/components/schemas/FormattedPhoneNumber"
+          },
+          "potentialRecipientUserIds": {
+            "type": "array",
+            "description": "An array of user IDs that could potentially receive the call, represented as integers.",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "toNumber": {
+            "$ref": "#/components/schemas/FormattedPhoneNumber"
+          },
+          "userId": {
+            "type": "integer",
+            "description": "The unique identifier of the user associated with the call, represented as an integer.",
+            "format": "int32"
+          }
+        }
+      },
+      "CompletedThirdPartyCallResponse": {
+        "required": [
+          "callerIdMatches"
+        ],
+        "type": "object",
+        "properties": {
+          "callerIdMatches": {
+            "type": "array",
+            "description": "An array of caller ID matches, which can include either contact or company caller IDs. Each item in the array is an object that matches either the ContactCallerId or CompanyCallerId schema.",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ContactCallerId"
+                },
+                {
+                  "$ref": "#/components/schemas/CompanyCallerId"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "ConnectedChannelResponse": {
+        "required": [
+          "createdAt",
+          "isActive",
+          "phoneNumber",
+          "updatedAt",
+          "workspaceId"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the channel was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the channel is currently active."
+          },
+          "phoneNumber": {
+            "$ref": "#/components/schemas/FormattedPhoneNumber"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the channel was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "workspaceId": {
+            "type": "integer",
+            "description": "An integer representing the unique identifier of the workspace associated with the connected channel.",
+            "format": "int32"
+          }
+        }
+      },
+      "ContactCallerId": {
+        "title": "CONTACT",
+        "required": [
+          "callerIdType",
+          "objectCoordinates"
+        ],
+        "type": "object",
+        "properties": {
+          "callerIdType": {
+            "type": "string",
+            "description": "A string indicating the type of caller ID, with a default value of 'CONTACT'.",
+            "default": "CONTACT",
+            "enum": [
+              "CONTACT"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address of the contact, represented as a string."
+          },
+          "firstName": {
+            "type": "string",
+            "description": "The first name of the contact, represented as a string."
+          },
+          "lastName": {
+            "type": "string",
+            "description": "The last name of the contact, represented as a string."
+          },
+          "objectCoordinates": {
+            "$ref": "#/components/schemas/ObjectCoordinates"
+          }
+        },
+        "x-hubspot-sub-type-impl": true
+      },
+      "Error": {
+        "required": [
+          "category",
+          "correlationId",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "The error category."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, represented as an object with additional properties.",
+            "example": "{invalidPropertyName=[propertyValue], missingScopes=[scope1, scope2]}"
+          },
+          "correlationId": {
+            "type": "string",
+            "description": "A unique identifier for the request. Include this value with any error reports or support tickets.",
+            "format": "uuid",
+            "example": "aeb5f871-7f07-4993-9211-075dc63e7cbf"
+          },
+          "errors": {
+            "type": "array",
+            "description": "Further information about the error, represented as an array of ErrorDetail objects.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs containing documentation about the error or recommended remediation steps."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate.",
+            "example": "An error occurred"
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error."
+          }
+        },
+        "example": {
+          "message": "Invalid input (details will vary based on the error)",
+          "correlationId": "aeb5f871-7f07-4993-9211-075dc63e7cbf",
+          "category": "VALIDATION_ERROR",
+          "links": {
+            "knowledge-base": "https://www.hubspot.com/products/service/knowledge-base"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The status code associated with the error detail, represented as a string."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, represented as an object. It contains additional properties with arrays of strings to provide further details about the error.",
+            "example": "{missingScopes=[scope1, scope2]}"
+          },
+          "in": {
+            "type": "string",
+            "description": "The name of the field or parameter in which the error was found. It is a string that helps identify where the error occurred."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate. This is a required property."
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error, provided as a string."
+          }
+        }
+      },
+      "FormattedPhoneNumber": {
+        "required": [
+          "e164Number",
+          "phoneNumberType"
+        ],
+        "type": "object",
+        "properties": {
+          "e164Number": {
+            "type": "string",
+            "description": "A string representing the phone number in E.164 format, which includes the country code and national number."
+          },
+          "extension": {
+            "type": "string",
+            "description": "A string representing the phone number extension, if applicable."
+          },
+          "phoneNumberType": {
+            "type": "string",
+            "description": "A string indicating the type of phone number. Valid values include 'FIXED_LINE', 'MOBILE', 'FIXED_LINE_OR_MOBILE', 'TOLL_FREE', 'PREMIUM_RATE', 'SHARED_COST', 'VOIP', 'PERSONAL_NUMBER', 'PAGER', 'UAN', 'VOICEMAIL', and 'UNKNOWN'.",
+            "enum": [
+              "FIXED_LINE",
+              "FIXED_LINE_OR_MOBILE",
+              "MOBILE",
+              "PAGER",
+              "PERSONAL_NUMBER",
+              "PREMIUM_RATE",
+              "SHARED_COST",
+              "TOLL_FREE",
+              "UAN",
+              "UNKNOWN",
+              "VOICEMAIL",
+              "VOIP"
+            ]
+          }
+        }
+      },
+      "HubSpotCallingProvider": {
+        "title": "HUBSPOT",
+        "required": [
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A string representing the type of calling provider. The default and only valid value is 'HUBSPOT'.",
+            "default": "HUBSPOT",
+            "enum": [
+              "HUBSPOT"
+            ]
+          }
+        },
+        "x-hubspot-sub-type-impl": true
+      },
+      "MarkRecordingAsReadyRequest": {
+        "required": [
+          "engagementId"
+        ],
+        "type": "object",
+        "properties": {
+          "engagementId": {
+            "type": "integer",
+            "description": "The unique identifier of the engagement associated with the recording. It is an integer formatted as int64.",
+            "format": "int64"
+          }
+        }
+      },
+      "NextPage": {
+        "required": [
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "string",
+            "description": "A string token used as a cursor to fetch the next page of results."
+          },
+          "link": {
+            "type": "string",
+            "description": "A URL string that provides a direct link to the next page of results."
+          }
+        },
+        "description": "Specifies the paging information needed to retrieve the next set of results in a paginated API response"
+      },
+      "ObjectCoordinates": {
+        "required": [
+          "objectId",
+          "objectTypeId",
+          "portalId"
+        ],
+        "type": "object",
+        "properties": {
+          "objectId": {
+            "type": "integer",
+            "description": "An integer in int64 format representing the unique identifier for the object within its type and portal.",
+            "format": "int64"
+          },
+          "objectTypeId": {
+            "type": "string",
+            "description": "A string representing the type identifier of the object, used to specify the kind of object being referenced."
+          },
+          "portalId": {
+            "type": "integer",
+            "description": "An integer representing the unique identifier for the portal in which the object resides.",
+            "format": "int32"
+          }
+        }
+      },
+      "Paging": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "$ref": "#/components/schemas/NextPage"
+          },
+          "prev": {
+            "$ref": "#/components/schemas/PreviousPage"
+          }
+        }
+      },
+      "PreviousPage": {
+        "required": [
+          "before"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "description": "A string token that indicates the position in the dataset before the current page, used to retrieve the previous set of results."
+          },
+          "link": {
+            "type": "string",
+            "description": "A URL string that provides the direct link to access the previous page of results."
+          }
+        },
+        "description": "specifies the paging information needed to retrieve the previous set of results in a paginated API response"
+      },
+      "PublicCallDisposition": {
+        "required": [
+          "archived",
+          "createdAt",
+          "custom",
+          "displayOrder",
+          "id",
+          "label",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the call disposition is archived."
+          },
+          "archivedAt": {
+            "type": "string",
+            "description": "The date and time when the call disposition was archived, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the call disposition was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "integer",
+            "description": "The ID of the user who created the call disposition.",
+            "format": "int32"
+          },
+          "custom": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the call disposition is a custom entry."
+          },
+          "displayOrder": {
+            "type": "integer",
+            "description": "An integer indicating the order in which the call disposition should be displayed.",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the call disposition."
+          },
+          "label": {
+            "type": "string",
+            "description": "The name or label of the call disposition."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the call disposition was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "type": "integer",
+            "description": "The ID of the user who last updated the call disposition.",
+            "format": "int32"
+          }
+        }
+      },
+      "PublicCallDispositionCreate": {
+        "required": [
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "A string representing the label of the call disposition. This is a required field."
+          }
+        }
+      },
+      "PublicCallDispositionUpdate": {
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean",
+            "description": "A boolean value indicating whether the call disposition is archived."
+          },
+          "displayOrder": {
+            "type": "integer",
+            "description": "An integer indicating the order in which the call disposition should be displayed.",
+            "format": "int32"
+          },
+          "label": {
+            "type": "string",
+            "description": "A string representing the label of the call disposition."
+          }
+        }
+      },
+      "PublicObjectId": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A string representing the unique identifier for the public object."
+          }
+        },
+        "description": "Contains the Id of a Public Object"
+      },
+      "RecordingSettingsPatchRequest": {
+        "type": "object",
+        "properties": {
+          "urlToRetrieveAuthedRecording": {
+            "type": "string",
+            "description": "A string representing the URL used to retrieve an authenticated recording."
+          }
+        }
+      },
+      "RecordingSettingsRequest": {
+        "required": [
+          "urlToRetrieveAuthedRecording"
+        ],
+        "type": "object",
+        "properties": {
+          "urlToRetrieveAuthedRecording": {
+            "type": "string",
+            "description": "A string representing the URL from which an authenticated recording can be retrieved. This property is required."
+          }
+        }
+      },
+      "RecordingSettingsResponse": {
+        "required": [
+          "urlToRetrieveAuthedRecording"
+        ],
+        "type": "object",
+        "properties": {
+          "urlToRetrieveAuthedRecording": {
+            "type": "string",
+            "description": "A string representing the URL to retrieve an authenticated recording."
+          }
+        }
+      },
+      "SettingsPatchRequest": {
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "integer",
+            "description": "The height dimension for the setting, represented as an integer.",
+            "format": "int32"
+          },
+          "isReady": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the setting is ready."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the setting to be updated. It is a string value."
+          },
+          "supportsCustomObjects": {
+            "type": "boolean",
+            "description": "A boolean indicating if custom objects are supported by the setting."
+          },
+          "supportsInboundCalling": {
+            "type": "boolean",
+            "description": "A boolean indicating if inbound calling is supported by the setting."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL associated with the setting. It is a string value."
+          },
+          "usesCallingWindow": {
+            "type": "boolean",
+            "description": "A boolean indicating if a calling window is used by the setting."
+          },
+          "usesRemote": {
+            "type": "boolean",
+            "description": "A boolean indicating if remote usage is enabled for the setting."
+          },
+          "width": {
+            "type": "integer",
+            "description": "The width dimension for the setting, represented as an integer.",
+            "format": "int32"
+          }
+        }
+      },
+      "SettingsRequest": {
+        "required": [
+          "height",
+          "isReady",
+          "name",
+          "supportsCustomObjects",
+          "supportsInboundCalling",
+          "url",
+          "usesCallingWindow",
+          "usesRemote",
+          "width"
+        ],
+        "type": "object",
+        "properties": {
+          "height": {
+            "type": "integer",
+            "description": "The height of the calling window, represented as an integer.",
+            "format": "int32"
+          },
+          "isReady": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension is ready for use."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the calling extension. It is a string value."
+          },
+          "supportsCustomObjects": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension supports custom objects."
+          },
+          "supportsInboundCalling": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension supports inbound calling."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL associated with the calling extension. It is a string value."
+          },
+          "usesCallingWindow": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension uses a calling window."
+          },
+          "usesRemote": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension uses remote calling capabilities."
+          },
+          "width": {
+            "type": "integer",
+            "description": "The width of the calling window, represented as an integer.",
+            "format": "int32"
+          }
+        }
+      },
+      "SettingsResponse": {
+        "required": [
+          "createdAt",
+          "height",
+          "isReady",
+          "name",
+          "supportsCustomObjects",
+          "supportsInboundCalling",
+          "updatedAt",
+          "url",
+          "usesCallingWindow",
+          "usesRemote",
+          "width"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the calling extension was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "height": {
+            "type": "integer",
+            "description": "The height of the calling extension interface, represented as an integer.",
+            "format": "int32"
+          },
+          "isReady": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension is ready for use."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the calling extension. It is a string value."
+          },
+          "supportsCustomObjects": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension supports custom objects."
+          },
+          "supportsInboundCalling": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension supports inbound calling."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the calling extension was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL associated with the calling extension. It is a string value."
+          },
+          "usesCallingWindow": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension uses a calling window."
+          },
+          "usesRemote": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the calling extension uses remote capabilities."
+          },
+          "width": {
+            "type": "integer",
+            "description": "The width of the calling extension interface, represented as an integer.",
+            "format": "int32"
+          }
+        }
+      },
+      "Speaker": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The email address of the speaker, represented as a string."
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the speaker, represented as a string."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the speaker, represented as a string."
+          }
+        }
+      },
+      "StandardError": {
+        "required": [
+          "category",
+          "context",
+          "errors",
+          "links",
+          "message",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "A string representing the category of the error."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "An object containing additional context about the error condition, with each property being an array of strings."
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of ErrorDetail objects providing further information about the error.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "A string representing the unique identifier for the error."
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object mapping link names to associated URIs containing documentation about the error or recommended remediation steps."
+          },
+          "message": {
+            "type": "string",
+            "description": "A string containing a human-readable message describing the error."
+          },
+          "status": {
+            "type": "integer",
+            "description": "A string indicating the status of the error.",
+            "format": "int32"
+          },
+          "subCategory": {
+            "type": "object",
+            "properties": {},
+            "description": "An object providing more specific details about the error category."
+          }
+        },
+        "description": "Ye olde error"
+      },
+      "ThirdPartyCallingProvider": {
+        "title": "THIRD_PARTY",
+        "required": [
+          "appId",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "integer",
+            "description": "An integer representing the unique identifier of the third-party application.",
+            "format": "int32"
+          },
+          "appName": {
+            "type": "string",
+            "description": "A string representing the name of the third-party application."
+          },
+          "type": {
+            "type": "string",
+            "description": "A string that specifies the type of calling provider. The only valid value is 'THIRD_PARTY'.",
+            "default": "THIRD_PARTY",
+            "enum": [
+              "THIRD_PARTY"
+            ]
+          }
+        },
+        "x-hubspot-sub-type-impl": true
+      },
+      "TranscriptCreateRequestMarch2027": {
+        "required": [
+          "objectId",
+          "objectType",
+          "transcriptUtterances"
+        ],
+        "type": "object",
+        "properties": {
+          "objectId": {
+            "type": "string",
+            "description": "The unique identifier for the object associated with the transcript. This is a string value."
+          },
+          "objectType": {
+            "type": "string",
+            "description": "The type of object associated with the transcript. Valid values include 'CALL' and 'MEETING_EVENT'.",
+            "enum": [
+              "CALL",
+              "MEETING_EVENT"
+            ]
+          },
+          "transcriptUtterances": {
+            "type": "array",
+            "description": "An array of utterances that make up the transcript. Each utterance includes details such as text, speaker, and timing.",
+            "items": {
+              "$ref": "#/components/schemas/TranscriptCreateUtterance"
+            }
+          }
+        }
+      },
+      "TranscriptCreateResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the created transcript. It is a string."
+          }
+        }
+      },
+      "TranscriptCreateUtterance": {
+        "required": [
+          "endTimeMillis",
+          "speaker",
+          "startTimeMillis",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "endTimeMillis": {
+            "type": "integer",
+            "description": "The end time of the utterance in the recording, represented as a Unix timestamp in milliseconds.",
+            "format": "int64"
+          },
+          "languageCode": {
+            "type": "string",
+            "description": "The language code of the utterance, represented as a string."
+          },
+          "speaker": {
+            "$ref": "#/components/schemas/Speaker"
+          },
+          "startTimeMillis": {
+            "type": "integer",
+            "description": "The start time of the utterance in the recording, represented as a Unix timestamp in milliseconds.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The spoken text of the utterance. It is a string representing what was said."
+          }
+        }
+      },
+      "TranscriptResponseMarch2027": {
+        "required": [
+          "createdAt",
+          "id",
+          "objectId",
+          "objectType",
+          "transcriptSource",
+          "transcriptUtterances",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the transcript was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the transcript."
+          },
+          "objectId": {
+            "type": "string",
+            "description": "The unique identifier of the object (such as a call or meeting event) associated with the transcript."
+          },
+          "objectType": {
+            "type": "string",
+            "description": "The type of object associated with the transcript. Valid values include 'CALL' and 'MEETING_EVENT'.",
+            "enum": [
+              "CALL",
+              "MEETING_EVENT"
+            ]
+          },
+          "transcriptSource": {
+            "type": "string",
+            "description": "The source of the transcript. Valid values include 'HUBSPOT_GENERATED', 'INTEGRATOR_GENERATED', 'PUBLIC_API_PROVIDED', and 'MANUALLY_UPLOADED'.",
+            "enum": [
+              "HUBSPOT_GENERATED",
+              "INTEGRATOR_GENERATED",
+              "MANUALLY_UPLOADED",
+              "PUBLIC_API_PROVIDED"
+            ]
+          },
+          "transcriptUtterances": {
+            "type": "array",
+            "description": "An array of utterances that make up the transcript. Each utterance includes details such as text, speaker, and timing.",
+            "items": {
+              "$ref": "#/components/schemas/TranscriptUtterance"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the transcript was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          }
+        }
+      },
+      "TranscriptUtterance": {
+        "required": [
+          "endTimeMillis",
+          "id",
+          "startTimeMillis",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "endTimeMillis": {
+            "type": "integer",
+            "description": "The end time of the utterance in milliseconds, as an integer.",
+            "format": "int64"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the utterance, represented as a string."
+          },
+          "languageCode": {
+            "type": "string",
+            "description": "The language code of the utterance, represented as a string."
+          },
+          "speaker": {
+            "$ref": "#/components/schemas/Speaker"
+          },
+          "startTimeMillis": {
+            "type": "integer",
+            "description": "The start time of the utterance in milliseconds, as an integer.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The spoken text of the utterance."
+          }
+        }
+      },
+      "UserCallingConnectionStatusResponse": {
+        "required": [
+          "connected",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "connected": {
+            "type": "boolean",
+            "description": "A boolean value indicating whether the user is currently connected."
+          },
+          "provider": {
+            "description": "The calling provider responsible for the user's connection. This can be either a HubSpotCallingProvider or a ThirdPartyCallingProvider.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HubSpotCallingProvider"
+              },
+              {
+                "$ref": "#/components/schemas/ThirdPartyCallingProvider"
+              }
+            ]
+          },
+          "userId": {
+            "type": "string",
+            "description": "The unique identifier for the user, represented as a string."
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error occurred.",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "developer_hapikey": {
+        "type": "apiKey",
+        "name": "hapikey",
+        "in": "query"
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://app.hubspot.com/oauth/authorize",
+            "tokenUrl": "https://api.hubapi.com/oauth/v1/token",
+            "scopes": {
+              "crm.extensions_calling_transcripts.read": "",
+              "crm.extensions_calling_transcripts.write": "",
+              "crm.objects.calls.read": "",
+              "crm.objects.contacts.highly_sensitive.read.v2": "",
+              "crm.objects.contacts.highly_sensitive.write.v2": "",
+              "crm.objects.contacts.read": "",
+              "crm.objects.contacts.sensitive.read.v2": "",
+              "crm.objects.contacts.sensitive.write.v2": "",
+              "crm.objects.contacts.write": "",
+              "crm.objects.owners.read": "",
+              "crm.pipelines.approval.read": "",
+              "crm.pipelines.governance.write": "",
+              "crm.schemas.calls.read": "",
+              "crm.schemas.contacts.read": "",
+              "crm.schemas.contacts.write": ""
+            }
+          }
+        },
+        "x-hubspot-app-availability": {
+          "crm.objects.calls.read": {
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "crm.schemas.calls.read": {
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          }
+        }
+      }
+    }
+  },
+  "x-hubspot-product-tier-requirements": {
+    "marketing": "FREE",
+    "sales": "FREE",
+    "service": "FREE",
+    "cms": "FREE",
+    "commerce": "FREE",
+    "crmHub": "FREE",
+    "dataHub": "FREE"
+  }
+}

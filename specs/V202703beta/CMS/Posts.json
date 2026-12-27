@@ -1,0 +1,7942 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "CMS Posts",
+    "description": "vNext REST API for Public Blog services",
+    "version": "2027-03-beta",
+    "x-hubspot-product-tier-requirements": {
+      "marketing": "FREE",
+      "sales": "FREE",
+      "service": "FREE",
+      "cms": "FREE",
+      "commerce": "FREE",
+      "crmHub": "FREE",
+      "dataHub": "FREE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.hubapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Advanced"
+    },
+    {
+      "name": "Basic"
+    },
+    {
+      "name": "Batch"
+    }
+  ],
+  "paths": {
+    "/cms/blogs/2027-03-beta/posts": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "operationId": "get-/cms/blogs/2027-03-beta/posts_/cms/blogs/2027-03-beta/posts",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "createdAfter",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdBefore",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "updatedAfter",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedBefore",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseWithTotalBlogPostForwardPaging"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Basic"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts_/cms/blogs/2027-03-beta/posts",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/batch/archive": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/batch/archive_/cms/blogs/2027-03-beta/posts/batch/archive",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputString"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPost"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "multiple statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPostWithErrors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/batch/create": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/batch/create_/cms/blogs/2027-03-beta/posts/batch/create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputBlogPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPost"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "multiple statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPostWithErrors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/batch/read": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/batch/read_/cms/blogs/2027-03-beta/posts/batch/read",
+        "parameters": [
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputString"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPost"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "multiple statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPostWithErrors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/batch/update": {
+      "post": {
+        "tags": [
+          "Batch"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/batch/update_/cms/blogs/2027-03-beta/posts/batch/update",
+        "parameters": [
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchInputJsonNode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPost"
+                }
+              }
+            }
+          },
+          "207": {
+            "description": "multiple statuses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResponseBlogPostWithErrors"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/clone": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/clone_/cms/blogs/2027-03-beta/posts/clone",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentCloneRequestVNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/cursor": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "operationId": "get-/cms/blogs/2027-03-beta/posts/cursor_/cms/blogs/2027-03-beta/posts/cursor",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "createdAfter",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdBefore",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "updatedAfter",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedBefore",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPagedResultBlogPostLong"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/cursor/query": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "operationId": "get-/cms/blogs/2027-03-beta/posts/cursor/query_/cms/blogs/2027-03-beta/posts/cursor/query",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "createdAfter",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdBefore",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "updatedAfter",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedBefore",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPagedResultBlogPostLong"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/multi-language/attach-to-lang-group": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/multi-language/attach-to-lang-group_/cms/blogs/2027-03-beta/posts/multi-language/attach-to-lang-group",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachToLangPrimaryRequestVNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.settings.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/multi-language/create-language-variation": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/multi-language/create-language-variation_/cms/blogs/2027-03-beta/posts/multi-language/create-language-variation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPostLanguageCloneRequestVNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.settings.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/multi-language/detach-from-lang-group": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/multi-language/detach-from-lang-group_/cms/blogs/2027-03-beta/posts/multi-language/detach-from-lang-group",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DetachFromLangGroupRequestVNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.settings.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/multi-language/set-new-lang-primary": {
+      "put": {
+        "tags": [
+          "Basic"
+        ],
+        "operationId": "put-/cms/blogs/2027-03-beta/posts/multi-language/set-new-lang-primary_/cms/blogs/2027-03-beta/posts/multi-language/set-new-lang-primary",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetNewLanguagePrimaryRequestVNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.settings.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/multi-language/update-languages": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/multi-language/update-languages_/cms/blogs/2027-03-beta/posts/multi-language/update-languages",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLanguagesRequestVNext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.settings.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/schedule": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/schedule_/cms/blogs/2027-03-beta/posts/schedule",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPostScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}": {
+      "get": {
+        "tags": [
+          "Basic"
+        ],
+        "operationId": "get-/cms/blogs/2027-03-beta/posts/{objectId}_/cms/blogs/2027-03-beta/posts/{objectId}",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Basic"
+        ],
+        "operationId": "patch-/cms/blogs/2027-03-beta/posts/{objectId}_/cms/blogs/2027-03-beta/posts/{objectId}",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Whether to return only results that have been archived.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/draft": {
+      "get": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "get-/cms/blogs/2027-03-beta/posts/{objectId}/draft_/cms/blogs/2027-03-beta/posts/{objectId}/draft",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPostDraftResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "patch-/cms/blogs/2027-03-beta/posts/{objectId}/draft_/cms/blogs/2027-03-beta/posts/{objectId}/draft",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlogPost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/draft/push-live": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/{objectId}/draft/push-live_/cms/blogs/2027-03-beta/posts/{objectId}/draft/push-live",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/draft/reset": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/{objectId}/draft/reset_/cms/blogs/2027-03-beta/posts/{objectId}/draft/reset",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/draft/validate": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/{objectId}/draft/validate_/cms/blogs/2027-03-beta/posts/{objectId}/draft/validate",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/revisions": {
+      "get": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "get-/cms/blogs/2027-03-beta/posts/{objectId}/revisions_/cms/blogs/2027-03-beta/posts/{objectId}/revisions",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "The paging cursor token of the last successfully read resource will be returned as the `paging.next.after` JSON property of a paged response containing more results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseWithTotalBlogPostVersion"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}": {
+      "get": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "get-/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}_/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPostVersion"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}/restore": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}/restore_/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}/restore",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    },
+    "/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}/restore-to-draft": {
+      "post": {
+        "tags": [
+          "Advanced"
+        ],
+        "operationId": "post-/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}/restore-to-draft_/cms/blogs/2027-03-beta/posts/{objectId}/revisions/{revisionId}/restore-to-draft",
+        "parameters": [
+          {
+            "name": "objectId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionId",
+            "in": "path",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogPost"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "cms.blogs.blog_posts.publish"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Angle": {
+        "required": [
+          "units",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "string",
+            "enum": [
+              "DEGREES",
+              "GRADIANS",
+              "RADIANS",
+              "TURNS"
+            ]
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "AttachToLangPrimaryRequestVNext": {
+        "required": [
+          "id",
+          "language",
+          "primaryId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "aa",
+              "ab",
+              "ae",
+              "af",
+              "af-na",
+              "af-za",
+              "agq",
+              "agq-cm",
+              "ak",
+              "ak-gh",
+              "am",
+              "am-et",
+              "an",
+              "ann",
+              "ann-ng",
+              "ar",
+              "ar-001",
+              "ar-ae",
+              "ar-bh",
+              "ar-dj",
+              "ar-dz",
+              "ar-eg",
+              "ar-eh",
+              "ar-er",
+              "ar-il",
+              "ar-iq",
+              "ar-jo",
+              "ar-km",
+              "ar-kw",
+              "ar-lb",
+              "ar-ly",
+              "ar-ma",
+              "ar-mr",
+              "ar-om",
+              "ar-ps",
+              "ar-qa",
+              "ar-sa",
+              "ar-sd",
+              "ar-so",
+              "ar-ss",
+              "ar-sy",
+              "ar-td",
+              "ar-tn",
+              "ar-ye",
+              "as",
+              "as-in",
+              "asa",
+              "asa-tz",
+              "ast",
+              "ast-es",
+              "av",
+              "ay",
+              "az",
+              "az-az",
+              "ba",
+              "bal",
+              "bal-pk",
+              "bas",
+              "bas-cm",
+              "be",
+              "be-by",
+              "bem",
+              "bem-zm",
+              "bez",
+              "bez-tz",
+              "bg",
+              "bg-bg",
+              "bgc",
+              "bgc-in",
+              "bho",
+              "bho-in",
+              "bi",
+              "blo",
+              "blo-bj",
+              "bm",
+              "bm-ml",
+              "bn",
+              "bn-bd",
+              "bn-in",
+              "bo",
+              "bo-cn",
+              "bo-in",
+              "br",
+              "br-fr",
+              "brx",
+              "brx-in",
+              "bs",
+              "bs-ba",
+              "ca",
+              "ca-ad",
+              "ca-es",
+              "ca-fr",
+              "ca-it",
+              "ccp",
+              "ccp-bd",
+              "ccp-in",
+              "ce",
+              "ce-ru",
+              "ceb",
+              "ceb-ph",
+              "cgg",
+              "cgg-ug",
+              "ch",
+              "chr",
+              "chr-us",
+              "ckb",
+              "ckb-iq",
+              "ckb-ir",
+              "co",
+              "cr",
+              "cs",
+              "cs-cz",
+              "csw",
+              "csw-ca",
+              "cu",
+              "cu-ru",
+              "cv",
+              "cv-ru",
+              "cy",
+              "cy-gb",
+              "da",
+              "da-dk",
+              "da-gl",
+              "dav",
+              "dav-ke",
+              "de",
+              "de-at",
+              "de-be",
+              "de-ch",
+              "de-de",
+              "de-gr",
+              "de-it",
+              "de-li",
+              "de-lu",
+              "dje",
+              "dje-ne",
+              "doi",
+              "doi-in",
+              "dsb",
+              "dsb-de",
+              "dua",
+              "dua-cm",
+              "dv",
+              "dyo",
+              "dyo-sn",
+              "dz",
+              "dz-bt",
+              "ebu",
+              "ebu-ke",
+              "ee",
+              "ee-gh",
+              "ee-tg",
+              "el",
+              "el-cy",
+              "el-gr",
+              "en",
+              "en-001",
+              "en-150",
+              "en-ae",
+              "en-ag",
+              "en-ai",
+              "en-as",
+              "en-at",
+              "en-au",
+              "en-bb",
+              "en-be",
+              "en-bg",
+              "en-bi",
+              "en-bm",
+              "en-bs",
+              "en-bw",
+              "en-bz",
+              "en-ca",
+              "en-cc",
+              "en-ch",
+              "en-ck",
+              "en-cm",
+              "en-cn",
+              "en-cx",
+              "en-cy",
+              "en-cz",
+              "en-de",
+              "en-dg",
+              "en-dk",
+              "en-dm",
+              "en-ee",
+              "en-eg",
+              "en-er",
+              "en-es",
+              "en-fi",
+              "en-fj",
+              "en-fk",
+              "en-fm",
+              "en-fr",
+              "en-gb",
+              "en-gd",
+              "en-gg",
+              "en-gh",
+              "en-gi",
+              "en-gm",
+              "en-gs",
+              "en-gu",
+              "en-gy",
+              "en-hk",
+              "en-hu",
+              "en-id",
+              "en-ie",
+              "en-il",
+              "en-im",
+              "en-in",
+              "en-io",
+              "en-it",
+              "en-je",
+              "en-jm",
+              "en-ke",
+              "en-ki",
+              "en-kn",
+              "en-ky",
+              "en-lc",
+              "en-lr",
+              "en-ls",
+              "en-lu",
+              "en-mg",
+              "en-mh",
+              "en-mo",
+              "en-mp",
+              "en-ms",
+              "en-mt",
+              "en-mu",
+              "en-mv",
+              "en-mw",
+              "en-mx",
+              "en-my",
+              "en-na",
+              "en-nf",
+              "en-ng",
+              "en-nl",
+              "en-no",
+              "en-nr",
+              "en-nu",
+              "en-nz",
+              "en-pg",
+              "en-ph",
+              "en-pk",
+              "en-pl",
+              "en-pn",
+              "en-pr",
+              "en-pt",
+              "en-pw",
+              "en-ro",
+              "en-rw",
+              "en-sb",
+              "en-sc",
+              "en-sd",
+              "en-se",
+              "en-sg",
+              "en-sh",
+              "en-si",
+              "en-sk",
+              "en-sl",
+              "en-ss",
+              "en-sx",
+              "en-sz",
+              "en-tc",
+              "en-th",
+              "en-tk",
+              "en-tn",
+              "en-to",
+              "en-tt",
+              "en-tv",
+              "en-tz",
+              "en-ug",
+              "en-um",
+              "en-us",
+              "en-vc",
+              "en-vg",
+              "en-vi",
+              "en-vn",
+              "en-vu",
+              "en-ws",
+              "en-za",
+              "en-zm",
+              "en-zw",
+              "eo",
+              "eo-001",
+              "es",
+              "es-419",
+              "es-ar",
+              "es-bo",
+              "es-br",
+              "es-bz",
+              "es-cl",
+              "es-co",
+              "es-cr",
+              "es-cu",
+              "es-do",
+              "es-ea",
+              "es-ec",
+              "es-es",
+              "es-gq",
+              "es-gt",
+              "es-hn",
+              "es-ic",
+              "es-mx",
+              "es-ni",
+              "es-pa",
+              "es-pe",
+              "es-ph",
+              "es-pr",
+              "es-py",
+              "es-sv",
+              "es-us",
+              "es-uy",
+              "es-ve",
+              "et",
+              "et-ee",
+              "eu",
+              "eu-es",
+              "ewo",
+              "ewo-cm",
+              "fa",
+              "fa-af",
+              "fa-ir",
+              "ff",
+              "ff-bf",
+              "ff-cm",
+              "ff-gh",
+              "ff-gm",
+              "ff-gn",
+              "ff-gw",
+              "ff-lr",
+              "ff-mr",
+              "ff-ne",
+              "ff-ng",
+              "ff-sl",
+              "ff-sn",
+              "fi",
+              "fi-fi",
+              "fil",
+              "fil-ph",
+              "fj",
+              "fo",
+              "fo-dk",
+              "fo-fo",
+              "fr",
+              "fr-be",
+              "fr-bf",
+              "fr-bi",
+              "fr-bj",
+              "fr-bl",
+              "fr-ca",
+              "fr-cd",
+              "fr-cf",
+              "fr-cg",
+              "fr-ch",
+              "fr-ci",
+              "fr-cm",
+              "fr-dj",
+              "fr-dz",
+              "fr-fr",
+              "fr-ga",
+              "fr-gf",
+              "fr-gn",
+              "fr-gp",
+              "fr-gq",
+              "fr-ht",
+              "fr-km",
+              "fr-lu",
+              "fr-ma",
+              "fr-mc",
+              "fr-mf",
+              "fr-mg",
+              "fr-ml",
+              "fr-mq",
+              "fr-mr",
+              "fr-mu",
+              "fr-nc",
+              "fr-ne",
+              "fr-pf",
+              "fr-pm",
+              "fr-re",
+              "fr-rw",
+              "fr-sc",
+              "fr-sn",
+              "fr-sy",
+              "fr-td",
+              "fr-tg",
+              "fr-tn",
+              "fr-vu",
+              "fr-wf",
+              "fr-yt",
+              "frr",
+              "frr-de",
+              "fur",
+              "fur-it",
+              "fy",
+              "fy-nl",
+              "ga",
+              "ga-gb",
+              "ga-ie",
+              "gaa",
+              "gaa-gh",
+              "gd",
+              "gd-gb",
+              "gl",
+              "gl-es",
+              "gn",
+              "gsw",
+              "gsw-ch",
+              "gsw-fr",
+              "gsw-li",
+              "gu",
+              "gu-in",
+              "guz",
+              "guz-ke",
+              "gv",
+              "gv-im",
+              "ha",
+              "ha-gh",
+              "ha-ne",
+              "ha-ng",
+              "haw",
+              "haw-us",
+              "he",
+              "he-il",
+              "hi",
+              "hi-in",
+              "hmn",
+              "ho",
+              "hr",
+              "hr-ba",
+              "hr-hr",
+              "hsb",
+              "hsb-de",
+              "ht",
+              "ht-ht",
+              "hu",
+              "hu-hu",
+              "hy",
+              "hy-am",
+              "hz",
+              "ia",
+              "ia-001",
+              "id",
+              "id-id",
+              "ie",
+              "ie-ee",
+              "ig",
+              "ig-ng",
+              "ii",
+              "ii-cn",
+              "ik",
+              "io",
+              "is",
+              "is-is",
+              "it",
+              "it-ch",
+              "it-it",
+              "it-sm",
+              "it-va",
+              "iu",
+              "ja",
+              "ja-jp",
+              "jgo",
+              "jgo-cm",
+              "jmc",
+              "jmc-tz",
+              "jv",
+              "jv-id",
+              "ka",
+              "ka-ge",
+              "kab",
+              "kab-dz",
+              "kam",
+              "kam-ke",
+              "kar",
+              "kde",
+              "kde-tz",
+              "kea",
+              "kea-cv",
+              "kg",
+              "kgp",
+              "kgp-br",
+              "kh",
+              "khq",
+              "khq-ml",
+              "ki",
+              "ki-ke",
+              "kj",
+              "kk",
+              "kk-kz",
+              "kkj",
+              "kkj-cm",
+              "kl",
+              "kl-gl",
+              "kln",
+              "kln-ke",
+              "km",
+              "km-kh",
+              "kn",
+              "kn-in",
+              "ko",
+              "ko-cn",
+              "ko-kp",
+              "ko-kr",
+              "kok",
+              "kok-in",
+              "kr",
+              "ks",
+              "ks-in",
+              "ksb",
+              "ksb-tz",
+              "ksf",
+              "ksf-cm",
+              "ksh",
+              "ksh-de",
+              "ku",
+              "ku-tr",
+              "kv",
+              "kw",
+              "kw-gb",
+              "kxv",
+              "kxv-in",
+              "ky",
+              "ky-kg",
+              "la",
+              "lag",
+              "lag-tz",
+              "lb",
+              "lb-lu",
+              "lg",
+              "lg-ug",
+              "li",
+              "lij",
+              "lij-it",
+              "lkt",
+              "lkt-us",
+              "lmo",
+              "lmo-it",
+              "ln",
+              "ln-ao",
+              "ln-cd",
+              "ln-cf",
+              "ln-cg",
+              "lo",
+              "lo-la",
+              "lrc",
+              "lrc-iq",
+              "lrc-ir",
+              "lt",
+              "lt-lt",
+              "lu",
+              "lu-cd",
+              "luo",
+              "luo-ke",
+              "luy",
+              "luy-ke",
+              "lv",
+              "lv-lv",
+              "mai",
+              "mai-in",
+              "mas",
+              "mas-ke",
+              "mas-tz",
+              "mdf",
+              "mdf-ru",
+              "mer",
+              "mer-ke",
+              "mfe",
+              "mfe-mu",
+              "mg",
+              "mg-mg",
+              "mgh",
+              "mgh-mz",
+              "mgo",
+              "mgo-cm",
+              "mh",
+              "mi",
+              "mi-nz",
+              "mk",
+              "mk-mk",
+              "ml",
+              "ml-in",
+              "mn",
+              "mn-mn",
+              "mni",
+              "mni-in",
+              "mr",
+              "mr-in",
+              "ms",
+              "ms-bn",
+              "ms-id",
+              "ms-my",
+              "ms-sg",
+              "mt",
+              "mt-mt",
+              "mua",
+              "mua-cm",
+              "my",
+              "my-mm",
+              "mzn",
+              "mzn-ir",
+              "na",
+              "naq",
+              "naq-na",
+              "nb",
+              "nb-no",
+              "nb-sj",
+              "nd",
+              "nd-zw",
+              "nds",
+              "nds-de",
+              "nds-nl",
+              "ne",
+              "ne-in",
+              "ne-np",
+              "ng",
+              "nl",
+              "nl-aw",
+              "nl-be",
+              "nl-bq",
+              "nl-ch",
+              "nl-cw",
+              "nl-lu",
+              "nl-nl",
+              "nl-sr",
+              "nl-sx",
+              "nmg",
+              "nmg-cm",
+              "nn",
+              "nn-no",
+              "nnh",
+              "nnh-cm",
+              "no",
+              "no-no",
+              "nqo",
+              "nqo-gn",
+              "nr",
+              "nso",
+              "nso-za",
+              "nus",
+              "nus-ss",
+              "nv",
+              "ny",
+              "nyn",
+              "nyn-ug",
+              "oc",
+              "oc-es",
+              "oc-fr",
+              "oj",
+              "om",
+              "om-et",
+              "om-ke",
+              "or",
+              "or-in",
+              "os",
+              "os-ge",
+              "os-ru",
+              "pa",
+              "pa-in",
+              "pa-pk",
+              "pcm",
+              "pcm-ng",
+              "pi",
+              "pis",
+              "pis-sb",
+              "pl",
+              "pl-pl",
+              "prg",
+              "prg-001",
+              "ps",
+              "ps-af",
+              "ps-pk",
+              "pt",
+              "pt-ao",
+              "pt-br",
+              "pt-ch",
+              "pt-cv",
+              "pt-gq",
+              "pt-gw",
+              "pt-lu",
+              "pt-mo",
+              "pt-mz",
+              "pt-pt",
+              "pt-st",
+              "pt-tl",
+              "qu",
+              "qu-bo",
+              "qu-ec",
+              "qu-pe",
+              "raj",
+              "raj-in",
+              "rm",
+              "rm-ch",
+              "rn",
+              "rn-bi",
+              "ro",
+              "ro-md",
+              "ro-ro",
+              "rof",
+              "rof-tz",
+              "ru",
+              "ru-by",
+              "ru-kg",
+              "ru-kz",
+              "ru-md",
+              "ru-ru",
+              "ru-ua",
+              "rw",
+              "rw-rw",
+              "rwk",
+              "rwk-tz",
+              "sa",
+              "sa-in",
+              "sah",
+              "sah-ru",
+              "saq",
+              "saq-ke",
+              "sat",
+              "sat-in",
+              "sbp",
+              "sbp-tz",
+              "sc",
+              "sc-it",
+              "sd",
+              "sd-in",
+              "sd-pk",
+              "se",
+              "se-fi",
+              "se-no",
+              "se-se",
+              "seh",
+              "seh-mz",
+              "ses",
+              "ses-ml",
+              "sg",
+              "sg-cf",
+              "shi",
+              "shi-ma",
+              "si",
+              "si-lk",
+              "sk",
+              "sk-sk",
+              "sl",
+              "sl-si",
+              "sm",
+              "smn",
+              "smn-fi",
+              "sms",
+              "sms-fi",
+              "sn",
+              "sn-zw",
+              "so",
+              "so-dj",
+              "so-et",
+              "so-ke",
+              "so-so",
+              "sq",
+              "sq-al",
+              "sq-mk",
+              "sq-xk",
+              "sr",
+              "sr-ba",
+              "sr-cs",
+              "sr-me",
+              "sr-rs",
+              "sr-xk",
+              "ss",
+              "st",
+              "st-ls",
+              "st-za",
+              "su",
+              "su-id",
+              "sv",
+              "sv-ax",
+              "sv-fi",
+              "sv-se",
+              "sw",
+              "sw-cd",
+              "sw-ke",
+              "sw-tz",
+              "sw-ug",
+              "sy",
+              "syr",
+              "syr-iq",
+              "syr-sy",
+              "szl",
+              "szl-pl",
+              "ta",
+              "ta-in",
+              "ta-lk",
+              "ta-my",
+              "ta-sg",
+              "te",
+              "te-in",
+              "teo",
+              "teo-ke",
+              "teo-ug",
+              "tg",
+              "tg-tj",
+              "th",
+              "th-th",
+              "ti",
+              "ti-er",
+              "ti-et",
+              "tk",
+              "tk-tm",
+              "tl",
+              "tn",
+              "tn-bw",
+              "tn-za",
+              "to",
+              "to-to",
+              "tok",
+              "tok-001",
+              "tr",
+              "tr-cy",
+              "tr-tr",
+              "ts",
+              "tt",
+              "tt-ru",
+              "tw",
+              "twq",
+              "twq-ne",
+              "ty",
+              "tzm",
+              "tzm-ma",
+              "ug",
+              "ug-cn",
+              "uk",
+              "uk-ua",
+              "ur",
+              "ur-in",
+              "ur-pk",
+              "uz",
+              "uz-af",
+              "uz-uz",
+              "vai",
+              "vai-lr",
+              "ve",
+              "vec",
+              "vec-it",
+              "vi",
+              "vi-vn",
+              "vmw",
+              "vmw-mz",
+              "vo",
+              "vo-001",
+              "vun",
+              "vun-tz",
+              "wa",
+              "wae",
+              "wae-ch",
+              "wo",
+              "wo-sn",
+              "xh",
+              "xh-za",
+              "xnr",
+              "xnr-in",
+              "xog",
+              "xog-ug",
+              "yav",
+              "yav-cm",
+              "yi",
+              "yi-001",
+              "yi-ua",
+              "yo",
+              "yo-bj",
+              "yo-ng",
+              "yrl",
+              "yrl-br",
+              "yrl-co",
+              "yrl-ve",
+              "yue",
+              "yue-cn",
+              "yue-hk",
+              "yue-mo",
+              "za",
+              "za-cn",
+              "zgh",
+              "zgh-ma",
+              "zh",
+              "zh-cn",
+              "zh-hans",
+              "zh-hant",
+              "zh-hk",
+              "zh-mo",
+              "zh-my",
+              "zh-sg",
+              "zh-tw",
+              "zu",
+              "zu-za"
+            ]
+          },
+          "primaryId": {
+            "type": "string"
+          },
+          "primaryLanguage": {
+            "type": "string",
+            "enum": [
+              "aa",
+              "ab",
+              "ae",
+              "af",
+              "af-na",
+              "af-za",
+              "agq",
+              "agq-cm",
+              "ak",
+              "ak-gh",
+              "am",
+              "am-et",
+              "an",
+              "ann",
+              "ann-ng",
+              "ar",
+              "ar-001",
+              "ar-ae",
+              "ar-bh",
+              "ar-dj",
+              "ar-dz",
+              "ar-eg",
+              "ar-eh",
+              "ar-er",
+              "ar-il",
+              "ar-iq",
+              "ar-jo",
+              "ar-km",
+              "ar-kw",
+              "ar-lb",
+              "ar-ly",
+              "ar-ma",
+              "ar-mr",
+              "ar-om",
+              "ar-ps",
+              "ar-qa",
+              "ar-sa",
+              "ar-sd",
+              "ar-so",
+              "ar-ss",
+              "ar-sy",
+              "ar-td",
+              "ar-tn",
+              "ar-ye",
+              "as",
+              "as-in",
+              "asa",
+              "asa-tz",
+              "ast",
+              "ast-es",
+              "av",
+              "ay",
+              "az",
+              "az-az",
+              "ba",
+              "bal",
+              "bal-pk",
+              "bas",
+              "bas-cm",
+              "be",
+              "be-by",
+              "bem",
+              "bem-zm",
+              "bez",
+              "bez-tz",
+              "bg",
+              "bg-bg",
+              "bgc",
+              "bgc-in",
+              "bho",
+              "bho-in",
+              "bi",
+              "blo",
+              "blo-bj",
+              "bm",
+              "bm-ml",
+              "bn",
+              "bn-bd",
+              "bn-in",
+              "bo",
+              "bo-cn",
+              "bo-in",
+              "br",
+              "br-fr",
+              "brx",
+              "brx-in",
+              "bs",
+              "bs-ba",
+              "ca",
+              "ca-ad",
+              "ca-es",
+              "ca-fr",
+              "ca-it",
+              "ccp",
+              "ccp-bd",
+              "ccp-in",
+              "ce",
+              "ce-ru",
+              "ceb",
+              "ceb-ph",
+              "cgg",
+              "cgg-ug",
+              "ch",
+              "chr",
+              "chr-us",
+              "ckb",
+              "ckb-iq",
+              "ckb-ir",
+              "co",
+              "cr",
+              "cs",
+              "cs-cz",
+              "csw",
+              "csw-ca",
+              "cu",
+              "cu-ru",
+              "cv",
+              "cv-ru",
+              "cy",
+              "cy-gb",
+              "da",
+              "da-dk",
+              "da-gl",
+              "dav",
+              "dav-ke",
+              "de",
+              "de-at",
+              "de-be",
+              "de-ch",
+              "de-de",
+              "de-gr",
+              "de-it",
+              "de-li",
+              "de-lu",
+              "dje",
+              "dje-ne",
+              "doi",
+              "doi-in",
+              "dsb",
+              "dsb-de",
+              "dua",
+              "dua-cm",
+              "dv",
+              "dyo",
+              "dyo-sn",
+              "dz",
+              "dz-bt",
+              "ebu",
+              "ebu-ke",
+              "ee",
+              "ee-gh",
+              "ee-tg",
+              "el",
+              "el-cy",
+              "el-gr",
+              "en",
+              "en-001",
+              "en-150",
+              "en-ae",
+              "en-ag",
+              "en-ai",
+              "en-as",
+              "en-at",
+              "en-au",
+              "en-bb",
+              "en-be",
+              "en-bg",
+              "en-bi",
+              "en-bm",
+              "en-bs",
+              "en-bw",
+              "en-bz",
+              "en-ca",
+              "en-cc",
+              "en-ch",
+              "en-ck",
+              "en-cm",
+              "en-cn",
+              "en-cx",
+              "en-cy",
+              "en-cz",
+              "en-de",
+              "en-dg",
+              "en-dk",
+              "en-dm",
+              "en-ee",
+              "en-eg",
+              "en-er",
+              "en-es",
+              "en-fi",
+              "en-fj",
+              "en-fk",
+              "en-fm",
+              "en-fr",
+              "en-gb",
+              "en-gd",
+              "en-gg",
+              "en-gh",
+              "en-gi",
+              "en-gm",
+              "en-gs",
+              "en-gu",
+              "en-gy",
+              "en-hk",
+              "en-hu",
+              "en-id",
+              "en-ie",
+              "en-il",
+              "en-im",
+              "en-in",
+              "en-io",
+              "en-it",
+              "en-je",
+              "en-jm",
+              "en-ke",
+              "en-ki",
+              "en-kn",
+              "en-ky",
+              "en-lc",
+              "en-lr",
+              "en-ls",
+              "en-lu",
+              "en-mg",
+              "en-mh",
+              "en-mo",
+              "en-mp",
+              "en-ms",
+              "en-mt",
+              "en-mu",
+              "en-mv",
+              "en-mw",
+              "en-mx",
+              "en-my",
+              "en-na",
+              "en-nf",
+              "en-ng",
+              "en-nl",
+              "en-no",
+              "en-nr",
+              "en-nu",
+              "en-nz",
+              "en-pg",
+              "en-ph",
+              "en-pk",
+              "en-pl",
+              "en-pn",
+              "en-pr",
+              "en-pt",
+              "en-pw",
+              "en-ro",
+              "en-rw",
+              "en-sb",
+              "en-sc",
+              "en-sd",
+              "en-se",
+              "en-sg",
+              "en-sh",
+              "en-si",
+              "en-sk",
+              "en-sl",
+              "en-ss",
+              "en-sx",
+              "en-sz",
+              "en-tc",
+              "en-th",
+              "en-tk",
+              "en-tn",
+              "en-to",
+              "en-tt",
+              "en-tv",
+              "en-tz",
+              "en-ug",
+              "en-um",
+              "en-us",
+              "en-vc",
+              "en-vg",
+              "en-vi",
+              "en-vn",
+              "en-vu",
+              "en-ws",
+              "en-za",
+              "en-zm",
+              "en-zw",
+              "eo",
+              "eo-001",
+              "es",
+              "es-419",
+              "es-ar",
+              "es-bo",
+              "es-br",
+              "es-bz",
+              "es-cl",
+              "es-co",
+              "es-cr",
+              "es-cu",
+              "es-do",
+              "es-ea",
+              "es-ec",
+              "es-es",
+              "es-gq",
+              "es-gt",
+              "es-hn",
+              "es-ic",
+              "es-mx",
+              "es-ni",
+              "es-pa",
+              "es-pe",
+              "es-ph",
+              "es-pr",
+              "es-py",
+              "es-sv",
+              "es-us",
+              "es-uy",
+              "es-ve",
+              "et",
+              "et-ee",
+              "eu",
+              "eu-es",
+              "ewo",
+              "ewo-cm",
+              "fa",
+              "fa-af",
+              "fa-ir",
+              "ff",
+              "ff-bf",
+              "ff-cm",
+              "ff-gh",
+              "ff-gm",
+              "ff-gn",
+              "ff-gw",
+              "ff-lr",
+              "ff-mr",
+              "ff-ne",
+              "ff-ng",
+              "ff-sl",
+              "ff-sn",
+              "fi",
+              "fi-fi",
+              "fil",
+              "fil-ph",
+              "fj",
+              "fo",
+              "fo-dk",
+              "fo-fo",
+              "fr",
+              "fr-be",
+              "fr-bf",
+              "fr-bi",
+              "fr-bj",
+              "fr-bl",
+              "fr-ca",
+              "fr-cd",
+              "fr-cf",
+              "fr-cg",
+              "fr-ch",
+              "fr-ci",
+              "fr-cm",
+              "fr-dj",
+              "fr-dz",
+              "fr-fr",
+              "fr-ga",
+              "fr-gf",
+              "fr-gn",
+              "fr-gp",
+              "fr-gq",
+              "fr-ht",
+              "fr-km",
+              "fr-lu",
+              "fr-ma",
+              "fr-mc",
+              "fr-mf",
+              "fr-mg",
+              "fr-ml",
+              "fr-mq",
+              "fr-mr",
+              "fr-mu",
+              "fr-nc",
+              "fr-ne",
+              "fr-pf",
+              "fr-pm",
+              "fr-re",
+              "fr-rw",
+              "fr-sc",
+              "fr-sn",
+              "fr-sy",
+              "fr-td",
+              "fr-tg",
+              "fr-tn",
+              "fr-vu",
+              "fr-wf",
+              "fr-yt",
+              "frr",
+              "frr-de",
+              "fur",
+              "fur-it",
+              "fy",
+              "fy-nl",
+              "ga",
+              "ga-gb",
+              "ga-ie",
+              "gaa",
+              "gaa-gh",
+              "gd",
+              "gd-gb",
+              "gl",
+              "gl-es",
+              "gn",
+              "gsw",
+              "gsw-ch",
+              "gsw-fr",
+              "gsw-li",
+              "gu",
+              "gu-in",
+              "guz",
+              "guz-ke",
+              "gv",
+              "gv-im",
+              "ha",
+              "ha-gh",
+              "ha-ne",
+              "ha-ng",
+              "haw",
+              "haw-us",
+              "he",
+              "he-il",
+              "hi",
+              "hi-in",
+              "hmn",
+              "ho",
+              "hr",
+              "hr-ba",
+              "hr-hr",
+              "hsb",
+              "hsb-de",
+              "ht",
+              "ht-ht",
+              "hu",
+              "hu-hu",
+              "hy",
+              "hy-am",
+              "hz",
+              "ia",
+              "ia-001",
+              "id",
+              "id-id",
+              "ie",
+              "ie-ee",
+              "ig",
+              "ig-ng",
+              "ii",
+              "ii-cn",
+              "ik",
+              "io",
+              "is",
+              "is-is",
+              "it",
+              "it-ch",
+              "it-it",
+              "it-sm",
+              "it-va",
+              "iu",
+              "ja",
+              "ja-jp",
+              "jgo",
+              "jgo-cm",
+              "jmc",
+              "jmc-tz",
+              "jv",
+              "jv-id",
+              "ka",
+              "ka-ge",
+              "kab",
+              "kab-dz",
+              "kam",
+              "kam-ke",
+              "kar",
+              "kde",
+              "kde-tz",
+              "kea",
+              "kea-cv",
+              "kg",
+              "kgp",
+              "kgp-br",
+              "kh",
+              "khq",
+              "khq-ml",
+              "ki",
+              "ki-ke",
+              "kj",
+              "kk",
+              "kk-kz",
+              "kkj",
+              "kkj-cm",
+              "kl",
+              "kl-gl",
+              "kln",
+              "kln-ke",
+              "km",
+              "km-kh",
+              "kn",
+              "kn-in",
+              "ko",
+              "ko-cn",
+              "ko-kp",
+              "ko-kr",
+              "kok",
+              "kok-in",
+              "kr",
+              "ks",
+              "ks-in",
+              "ksb",
+              "ksb-tz",
+              "ksf",
+              "ksf-cm",
+              "ksh",
+              "ksh-de",
+              "ku",
+              "ku-tr",
+              "kv",
+              "kw",
+              "kw-gb",
+              "kxv",
+              "kxv-in",
+              "ky",
+              "ky-kg",
+              "la",
+              "lag",
+              "lag-tz",
+              "lb",
+              "lb-lu",
+              "lg",
+              "lg-ug",
+              "li",
+              "lij",
+              "lij-it",
+              "lkt",
+              "lkt-us",
+              "lmo",
+              "lmo-it",
+              "ln",
+              "ln-ao",
+              "ln-cd",
+              "ln-cf",
+              "ln-cg",
+              "lo",
+              "lo-la",
+              "lrc",
+              "lrc-iq",
+              "lrc-ir",
+              "lt",
+              "lt-lt",
+              "lu",
+              "lu-cd",
+              "luo",
+              "luo-ke",
+              "luy",
+              "luy-ke",
+              "lv",
+              "lv-lv",
+              "mai",
+              "mai-in",
+              "mas",
+              "mas-ke",
+              "mas-tz",
+              "mdf",
+              "mdf-ru",
+              "mer",
+              "mer-ke",
+              "mfe",
+              "mfe-mu",
+              "mg",
+              "mg-mg",
+              "mgh",
+              "mgh-mz",
+              "mgo",
+              "mgo-cm",
+              "mh",
+              "mi",
+              "mi-nz",
+              "mk",
+              "mk-mk",
+              "ml",
+              "ml-in",
+              "mn",
+              "mn-mn",
+              "mni",
+              "mni-in",
+              "mr",
+              "mr-in",
+              "ms",
+              "ms-bn",
+              "ms-id",
+              "ms-my",
+              "ms-sg",
+              "mt",
+              "mt-mt",
+              "mua",
+              "mua-cm",
+              "my",
+              "my-mm",
+              "mzn",
+              "mzn-ir",
+              "na",
+              "naq",
+              "naq-na",
+              "nb",
+              "nb-no",
+              "nb-sj",
+              "nd",
+              "nd-zw",
+              "nds",
+              "nds-de",
+              "nds-nl",
+              "ne",
+              "ne-in",
+              "ne-np",
+              "ng",
+              "nl",
+              "nl-aw",
+              "nl-be",
+              "nl-bq",
+              "nl-ch",
+              "nl-cw",
+              "nl-lu",
+              "nl-nl",
+              "nl-sr",
+              "nl-sx",
+              "nmg",
+              "nmg-cm",
+              "nn",
+              "nn-no",
+              "nnh",
+              "nnh-cm",
+              "no",
+              "no-no",
+              "nqo",
+              "nqo-gn",
+              "nr",
+              "nso",
+              "nso-za",
+              "nus",
+              "nus-ss",
+              "nv",
+              "ny",
+              "nyn",
+              "nyn-ug",
+              "oc",
+              "oc-es",
+              "oc-fr",
+              "oj",
+              "om",
+              "om-et",
+              "om-ke",
+              "or",
+              "or-in",
+              "os",
+              "os-ge",
+              "os-ru",
+              "pa",
+              "pa-in",
+              "pa-pk",
+              "pcm",
+              "pcm-ng",
+              "pi",
+              "pis",
+              "pis-sb",
+              "pl",
+              "pl-pl",
+              "prg",
+              "prg-001",
+              "ps",
+              "ps-af",
+              "ps-pk",
+              "pt",
+              "pt-ao",
+              "pt-br",
+              "pt-ch",
+              "pt-cv",
+              "pt-gq",
+              "pt-gw",
+              "pt-lu",
+              "pt-mo",
+              "pt-mz",
+              "pt-pt",
+              "pt-st",
+              "pt-tl",
+              "qu",
+              "qu-bo",
+              "qu-ec",
+              "qu-pe",
+              "raj",
+              "raj-in",
+              "rm",
+              "rm-ch",
+              "rn",
+              "rn-bi",
+              "ro",
+              "ro-md",
+              "ro-ro",
+              "rof",
+              "rof-tz",
+              "ru",
+              "ru-by",
+              "ru-kg",
+              "ru-kz",
+              "ru-md",
+              "ru-ru",
+              "ru-ua",
+              "rw",
+              "rw-rw",
+              "rwk",
+              "rwk-tz",
+              "sa",
+              "sa-in",
+              "sah",
+              "sah-ru",
+              "saq",
+              "saq-ke",
+              "sat",
+              "sat-in",
+              "sbp",
+              "sbp-tz",
+              "sc",
+              "sc-it",
+              "sd",
+              "sd-in",
+              "sd-pk",
+              "se",
+              "se-fi",
+              "se-no",
+              "se-se",
+              "seh",
+              "seh-mz",
+              "ses",
+              "ses-ml",
+              "sg",
+              "sg-cf",
+              "shi",
+              "shi-ma",
+              "si",
+              "si-lk",
+              "sk",
+              "sk-sk",
+              "sl",
+              "sl-si",
+              "sm",
+              "smn",
+              "smn-fi",
+              "sms",
+              "sms-fi",
+              "sn",
+              "sn-zw",
+              "so",
+              "so-dj",
+              "so-et",
+              "so-ke",
+              "so-so",
+              "sq",
+              "sq-al",
+              "sq-mk",
+              "sq-xk",
+              "sr",
+              "sr-ba",
+              "sr-cs",
+              "sr-me",
+              "sr-rs",
+              "sr-xk",
+              "ss",
+              "st",
+              "st-ls",
+              "st-za",
+              "su",
+              "su-id",
+              "sv",
+              "sv-ax",
+              "sv-fi",
+              "sv-se",
+              "sw",
+              "sw-cd",
+              "sw-ke",
+              "sw-tz",
+              "sw-ug",
+              "sy",
+              "syr",
+              "syr-iq",
+              "syr-sy",
+              "szl",
+              "szl-pl",
+              "ta",
+              "ta-in",
+              "ta-lk",
+              "ta-my",
+              "ta-sg",
+              "te",
+              "te-in",
+              "teo",
+              "teo-ke",
+              "teo-ug",
+              "tg",
+              "tg-tj",
+              "th",
+              "th-th",
+              "ti",
+              "ti-er",
+              "ti-et",
+              "tk",
+              "tk-tm",
+              "tl",
+              "tn",
+              "tn-bw",
+              "tn-za",
+              "to",
+              "to-to",
+              "tok",
+              "tok-001",
+              "tr",
+              "tr-cy",
+              "tr-tr",
+              "ts",
+              "tt",
+              "tt-ru",
+              "tw",
+              "twq",
+              "twq-ne",
+              "ty",
+              "tzm",
+              "tzm-ma",
+              "ug",
+              "ug-cn",
+              "uk",
+              "uk-ua",
+              "ur",
+              "ur-in",
+              "ur-pk",
+              "uz",
+              "uz-af",
+              "uz-uz",
+              "vai",
+              "vai-lr",
+              "ve",
+              "vec",
+              "vec-it",
+              "vi",
+              "vi-vn",
+              "vmw",
+              "vmw-mz",
+              "vo",
+              "vo-001",
+              "vun",
+              "vun-tz",
+              "wa",
+              "wae",
+              "wae-ch",
+              "wo",
+              "wo-sn",
+              "xh",
+              "xh-za",
+              "xnr",
+              "xnr-in",
+              "xog",
+              "xog-ug",
+              "yav",
+              "yav-cm",
+              "yi",
+              "yi-001",
+              "yi-ua",
+              "yo",
+              "yo-bj",
+              "yo-ng",
+              "yrl",
+              "yrl-br",
+              "yrl-co",
+              "yrl-ve",
+              "yue",
+              "yue-cn",
+              "yue-hk",
+              "yue-mo",
+              "za",
+              "za-cn",
+              "zgh",
+              "zgh-ma",
+              "zh",
+              "zh-cn",
+              "zh-hans",
+              "zh-hant",
+              "zh-hk",
+              "zh-mo",
+              "zh-my",
+              "zh-sg",
+              "zh-tw",
+              "zu",
+              "zu-za"
+            ]
+          }
+        }
+      },
+      "BackgroundImage": {
+        "required": [
+          "backgroundPosition",
+          "backgroundSize",
+          "imageUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "backgroundPosition": {
+            "type": "string"
+          },
+          "backgroundSize": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "BatchInputBlogPost": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogPost"
+            }
+          }
+        }
+      },
+      "BatchInputJsonNode": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      },
+      "BatchInputString": {
+        "required": [
+          "inputs"
+        ],
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "BatchResponseBlogPost": {
+        "required": [
+          "completedAt",
+          "results",
+          "startedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogPost"
+            }
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          }
+        }
+      },
+      "BatchResponseBlogPostWithErrors": {
+        "required": [
+          "completedAt",
+          "results",
+          "startedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandardError"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "numErrors": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogPost"
+            }
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          }
+        }
+      },
+      "BlogPost": {
+        "required": [
+          "abStatus",
+          "abTestId",
+          "archivedAt",
+          "archivedInDashboard",
+          "attachedStylesheets",
+          "authorName",
+          "blogAuthorId",
+          "campaign",
+          "categoryId",
+          "contentGroupId",
+          "contentTypeCategory",
+          "created",
+          "createdById",
+          "currentState",
+          "currentlyPublished",
+          "domain",
+          "dynamicPageDataSourceId",
+          "dynamicPageDataSourceType",
+          "dynamicPageHubDbTableId",
+          "enableDomainStylesheets",
+          "enableGoogleAmpOutputOverride",
+          "enableLayoutStylesheets",
+          "featuredImage",
+          "featuredImageAltText",
+          "folderId",
+          "footerHtml",
+          "headHtml",
+          "htmlTitle",
+          "id",
+          "includeDefaultCustomCss",
+          "language",
+          "layoutSections",
+          "linkRelCanonicalUrl",
+          "mabExperimentId",
+          "metaDescription",
+          "name",
+          "pageExpiryDate",
+          "pageExpiryEnabled",
+          "pageExpiryRedirectId",
+          "pageExpiryRedirectUrl",
+          "password",
+          "postBody",
+          "postSummary",
+          "publicAccessRules",
+          "publicAccessRulesEnabled",
+          "publishDate",
+          "publishImmediately",
+          "publishedAt",
+          "rssBody",
+          "rssSummary",
+          "slug",
+          "state",
+          "tagIds",
+          "themeSettingsValues",
+          "translatedFromId",
+          "translations",
+          "updated",
+          "updatedById",
+          "url",
+          "useFeaturedImage",
+          "widgetContainers",
+          "widgets"
+        ],
+        "type": "object",
+        "properties": {
+          "abStatus": {
+            "type": "string",
+            "enum": [
+              "automated_loser_variant",
+              "automated_master",
+              "automated_variant",
+              "loser_variant",
+              "mab_master",
+              "mab_variant",
+              "master",
+              "variant"
+            ]
+          },
+          "abTestId": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "archivedInDashboard": {
+            "type": "boolean"
+          },
+          "attachedStylesheets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "blogAuthorId": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contentGroupId": {
+            "type": "string"
+          },
+          "contentTypeCategory": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "2",
+              "20",
+              "21",
+              "22",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9"
+            ]
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "currentState": {
+            "type": "string",
+            "enum": [
+              "AGENT_GENERATED",
+              "AUTOMATED",
+              "AUTOMATED_AB",
+              "AUTOMATED_AB_VARIANT",
+              "AUTOMATED_DRAFT",
+              "AUTOMATED_DRAFT_AB",
+              "AUTOMATED_DRAFT_ABVARIANT",
+              "AUTOMATED_FOR_FORM",
+              "AUTOMATED_FOR_FORM_BUFFER",
+              "AUTOMATED_FOR_FORM_DRAFT",
+              "AUTOMATED_FOR_FORM_LEGACY",
+              "AUTOMATED_LOSER_ABVARIANT",
+              "AUTOMATED_SENDING",
+              "BLOG_EMAIL_DRAFT",
+              "BLOG_EMAIL_PUBLISHED",
+              "DRAFT",
+              "DRAFT_AB",
+              "DRAFT_AB_VARIANT",
+              "ERROR",
+              "LOSER_AB_VARIANT",
+              "PAGE_STUB",
+              "PRE_PROCESSING",
+              "PROCESSING",
+              "PUBLISHED",
+              "PUBLISHED_AB",
+              "PUBLISHED_AB_VARIANT",
+              "PUBLISHED_OR_SCHEDULED",
+              "RSS_TO_EMAIL_DRAFT",
+              "RSS_TO_EMAIL_PUBLISHED",
+              "SCHEDULED",
+              "SCHEDULED_AB",
+              "SCHEDULED_OR_PUBLISHED"
+            ]
+          },
+          "currentlyPublished": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "dynamicPageDataSourceId": {
+            "type": "string"
+          },
+          "dynamicPageDataSourceType": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dynamicPageHubDbTableId": {
+            "type": "string"
+          },
+          "enableDomainStylesheets": {
+            "type": "boolean"
+          },
+          "enableGoogleAmpOutputOverride": {
+            "type": "boolean"
+          },
+          "enableLayoutStylesheets": {
+            "type": "boolean"
+          },
+          "featuredImage": {
+            "type": "string"
+          },
+          "featuredImageAltText": {
+            "type": "string"
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "footerHtml": {
+            "type": "string"
+          },
+          "headHtml": {
+            "type": "string"
+          },
+          "htmlTitle": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "includeDefaultCustomCss": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "aa",
+              "ab",
+              "ae",
+              "af",
+              "af-na",
+              "af-za",
+              "agq",
+              "agq-cm",
+              "ak",
+              "ak-gh",
+              "am",
+              "am-et",
+              "an",
+              "ann",
+              "ann-ng",
+              "ar",
+              "ar-001",
+              "ar-ae",
+              "ar-bh",
+              "ar-dj",
+              "ar-dz",
+              "ar-eg",
+              "ar-eh",
+              "ar-er",
+              "ar-il",
+              "ar-iq",
+              "ar-jo",
+              "ar-km",
+              "ar-kw",
+              "ar-lb",
+              "ar-ly",
+              "ar-ma",
+              "ar-mr",
+              "ar-om",
+              "ar-ps",
+              "ar-qa",
+              "ar-sa",
+              "ar-sd",
+              "ar-so",
+              "ar-ss",
+              "ar-sy",
+              "ar-td",
+              "ar-tn",
+              "ar-ye",
+              "as",
+              "as-in",
+              "asa",
+              "asa-tz",
+              "ast",
+              "ast-es",
+              "av",
+              "ay",
+              "az",
+              "az-az",
+              "ba",
+              "bal",
+              "bal-pk",
+              "bas",
+              "bas-cm",
+              "be",
+              "be-by",
+              "bem",
+              "bem-zm",
+              "bez",
+              "bez-tz",
+              "bg",
+              "bg-bg",
+              "bgc",
+              "bgc-in",
+              "bho",
+              "bho-in",
+              "bi",
+              "blo",
+              "blo-bj",
+              "bm",
+              "bm-ml",
+              "bn",
+              "bn-bd",
+              "bn-in",
+              "bo",
+              "bo-cn",
+              "bo-in",
+              "br",
+              "br-fr",
+              "brx",
+              "brx-in",
+              "bs",
+              "bs-ba",
+              "ca",
+              "ca-ad",
+              "ca-es",
+              "ca-fr",
+              "ca-it",
+              "ccp",
+              "ccp-bd",
+              "ccp-in",
+              "ce",
+              "ce-ru",
+              "ceb",
+              "ceb-ph",
+              "cgg",
+              "cgg-ug",
+              "ch",
+              "chr",
+              "chr-us",
+              "ckb",
+              "ckb-iq",
+              "ckb-ir",
+              "co",
+              "cr",
+              "cs",
+              "cs-cz",
+              "csw",
+              "csw-ca",
+              "cu",
+              "cu-ru",
+              "cv",
+              "cv-ru",
+              "cy",
+              "cy-gb",
+              "da",
+              "da-dk",
+              "da-gl",
+              "dav",
+              "dav-ke",
+              "de",
+              "de-at",
+              "de-be",
+              "de-ch",
+              "de-de",
+              "de-gr",
+              "de-it",
+              "de-li",
+              "de-lu",
+              "dje",
+              "dje-ne",
+              "doi",
+              "doi-in",
+              "dsb",
+              "dsb-de",
+              "dua",
+              "dua-cm",
+              "dv",
+              "dyo",
+              "dyo-sn",
+              "dz",
+              "dz-bt",
+              "ebu",
+              "ebu-ke",
+              "ee",
+              "ee-gh",
+              "ee-tg",
+              "el",
+              "el-cy",
+              "el-gr",
+              "en",
+              "en-001",
+              "en-150",
+              "en-ae",
+              "en-ag",
+              "en-ai",
+              "en-as",
+              "en-at",
+              "en-au",
+              "en-bb",
+              "en-be",
+              "en-bg",
+              "en-bi",
+              "en-bm",
+              "en-bs",
+              "en-bw",
+              "en-bz",
+              "en-ca",
+              "en-cc",
+              "en-ch",
+              "en-ck",
+              "en-cm",
+              "en-cn",
+              "en-cx",
+              "en-cy",
+              "en-cz",
+              "en-de",
+              "en-dg",
+              "en-dk",
+              "en-dm",
+              "en-ee",
+              "en-eg",
+              "en-er",
+              "en-es",
+              "en-fi",
+              "en-fj",
+              "en-fk",
+              "en-fm",
+              "en-fr",
+              "en-gb",
+              "en-gd",
+              "en-gg",
+              "en-gh",
+              "en-gi",
+              "en-gm",
+              "en-gs",
+              "en-gu",
+              "en-gy",
+              "en-hk",
+              "en-hu",
+              "en-id",
+              "en-ie",
+              "en-il",
+              "en-im",
+              "en-in",
+              "en-io",
+              "en-it",
+              "en-je",
+              "en-jm",
+              "en-ke",
+              "en-ki",
+              "en-kn",
+              "en-ky",
+              "en-lc",
+              "en-lr",
+              "en-ls",
+              "en-lu",
+              "en-mg",
+              "en-mh",
+              "en-mo",
+              "en-mp",
+              "en-ms",
+              "en-mt",
+              "en-mu",
+              "en-mv",
+              "en-mw",
+              "en-mx",
+              "en-my",
+              "en-na",
+              "en-nf",
+              "en-ng",
+              "en-nl",
+              "en-no",
+              "en-nr",
+              "en-nu",
+              "en-nz",
+              "en-pg",
+              "en-ph",
+              "en-pk",
+              "en-pl",
+              "en-pn",
+              "en-pr",
+              "en-pt",
+              "en-pw",
+              "en-ro",
+              "en-rw",
+              "en-sb",
+              "en-sc",
+              "en-sd",
+              "en-se",
+              "en-sg",
+              "en-sh",
+              "en-si",
+              "en-sk",
+              "en-sl",
+              "en-ss",
+              "en-sx",
+              "en-sz",
+              "en-tc",
+              "en-th",
+              "en-tk",
+              "en-tn",
+              "en-to",
+              "en-tt",
+              "en-tv",
+              "en-tz",
+              "en-ug",
+              "en-um",
+              "en-us",
+              "en-vc",
+              "en-vg",
+              "en-vi",
+              "en-vn",
+              "en-vu",
+              "en-ws",
+              "en-za",
+              "en-zm",
+              "en-zw",
+              "eo",
+              "eo-001",
+              "es",
+              "es-419",
+              "es-ar",
+              "es-bo",
+              "es-br",
+              "es-bz",
+              "es-cl",
+              "es-co",
+              "es-cr",
+              "es-cu",
+              "es-do",
+              "es-ea",
+              "es-ec",
+              "es-es",
+              "es-gq",
+              "es-gt",
+              "es-hn",
+              "es-ic",
+              "es-mx",
+              "es-ni",
+              "es-pa",
+              "es-pe",
+              "es-ph",
+              "es-pr",
+              "es-py",
+              "es-sv",
+              "es-us",
+              "es-uy",
+              "es-ve",
+              "et",
+              "et-ee",
+              "eu",
+              "eu-es",
+              "ewo",
+              "ewo-cm",
+              "fa",
+              "fa-af",
+              "fa-ir",
+              "ff",
+              "ff-bf",
+              "ff-cm",
+              "ff-gh",
+              "ff-gm",
+              "ff-gn",
+              "ff-gw",
+              "ff-lr",
+              "ff-mr",
+              "ff-ne",
+              "ff-ng",
+              "ff-sl",
+              "ff-sn",
+              "fi",
+              "fi-fi",
+              "fil",
+              "fil-ph",
+              "fj",
+              "fo",
+              "fo-dk",
+              "fo-fo",
+              "fr",
+              "fr-be",
+              "fr-bf",
+              "fr-bi",
+              "fr-bj",
+              "fr-bl",
+              "fr-ca",
+              "fr-cd",
+              "fr-cf",
+              "fr-cg",
+              "fr-ch",
+              "fr-ci",
+              "fr-cm",
+              "fr-dj",
+              "fr-dz",
+              "fr-fr",
+              "fr-ga",
+              "fr-gf",
+              "fr-gn",
+              "fr-gp",
+              "fr-gq",
+              "fr-ht",
+              "fr-km",
+              "fr-lu",
+              "fr-ma",
+              "fr-mc",
+              "fr-mf",
+              "fr-mg",
+              "fr-ml",
+              "fr-mq",
+              "fr-mr",
+              "fr-mu",
+              "fr-nc",
+              "fr-ne",
+              "fr-pf",
+              "fr-pm",
+              "fr-re",
+              "fr-rw",
+              "fr-sc",
+              "fr-sn",
+              "fr-sy",
+              "fr-td",
+              "fr-tg",
+              "fr-tn",
+              "fr-vu",
+              "fr-wf",
+              "fr-yt",
+              "frr",
+              "frr-de",
+              "fur",
+              "fur-it",
+              "fy",
+              "fy-nl",
+              "ga",
+              "ga-gb",
+              "ga-ie",
+              "gaa",
+              "gaa-gh",
+              "gd",
+              "gd-gb",
+              "gl",
+              "gl-es",
+              "gn",
+              "gsw",
+              "gsw-ch",
+              "gsw-fr",
+              "gsw-li",
+              "gu",
+              "gu-in",
+              "guz",
+              "guz-ke",
+              "gv",
+              "gv-im",
+              "ha",
+              "ha-gh",
+              "ha-ne",
+              "ha-ng",
+              "haw",
+              "haw-us",
+              "he",
+              "he-il",
+              "hi",
+              "hi-in",
+              "hmn",
+              "ho",
+              "hr",
+              "hr-ba",
+              "hr-hr",
+              "hsb",
+              "hsb-de",
+              "ht",
+              "ht-ht",
+              "hu",
+              "hu-hu",
+              "hy",
+              "hy-am",
+              "hz",
+              "ia",
+              "ia-001",
+              "id",
+              "id-id",
+              "ie",
+              "ie-ee",
+              "ig",
+              "ig-ng",
+              "ii",
+              "ii-cn",
+              "ik",
+              "io",
+              "is",
+              "is-is",
+              "it",
+              "it-ch",
+              "it-it",
+              "it-sm",
+              "it-va",
+              "iu",
+              "ja",
+              "ja-jp",
+              "jgo",
+              "jgo-cm",
+              "jmc",
+              "jmc-tz",
+              "jv",
+              "jv-id",
+              "ka",
+              "ka-ge",
+              "kab",
+              "kab-dz",
+              "kam",
+              "kam-ke",
+              "kar",
+              "kde",
+              "kde-tz",
+              "kea",
+              "kea-cv",
+              "kg",
+              "kgp",
+              "kgp-br",
+              "kh",
+              "khq",
+              "khq-ml",
+              "ki",
+              "ki-ke",
+              "kj",
+              "kk",
+              "kk-kz",
+              "kkj",
+              "kkj-cm",
+              "kl",
+              "kl-gl",
+              "kln",
+              "kln-ke",
+              "km",
+              "km-kh",
+              "kn",
+              "kn-in",
+              "ko",
+              "ko-cn",
+              "ko-kp",
+              "ko-kr",
+              "kok",
+              "kok-in",
+              "kr",
+              "ks",
+              "ks-in",
+              "ksb",
+              "ksb-tz",
+              "ksf",
+              "ksf-cm",
+              "ksh",
+              "ksh-de",
+              "ku",
+              "ku-tr",
+              "kv",
+              "kw",
+              "kw-gb",
+              "kxv",
+              "kxv-in",
+              "ky",
+              "ky-kg",
+              "la",
+              "lag",
+              "lag-tz",
+              "lb",
+              "lb-lu",
+              "lg",
+              "lg-ug",
+              "li",
+              "lij",
+              "lij-it",
+              "lkt",
+              "lkt-us",
+              "lmo",
+              "lmo-it",
+              "ln",
+              "ln-ao",
+              "ln-cd",
+              "ln-cf",
+              "ln-cg",
+              "lo",
+              "lo-la",
+              "lrc",
+              "lrc-iq",
+              "lrc-ir",
+              "lt",
+              "lt-lt",
+              "lu",
+              "lu-cd",
+              "luo",
+              "luo-ke",
+              "luy",
+              "luy-ke",
+              "lv",
+              "lv-lv",
+              "mai",
+              "mai-in",
+              "mas",
+              "mas-ke",
+              "mas-tz",
+              "mdf",
+              "mdf-ru",
+              "mer",
+              "mer-ke",
+              "mfe",
+              "mfe-mu",
+              "mg",
+              "mg-mg",
+              "mgh",
+              "mgh-mz",
+              "mgo",
+              "mgo-cm",
+              "mh",
+              "mi",
+              "mi-nz",
+              "mk",
+              "mk-mk",
+              "ml",
+              "ml-in",
+              "mn",
+              "mn-mn",
+              "mni",
+              "mni-in",
+              "mr",
+              "mr-in",
+              "ms",
+              "ms-bn",
+              "ms-id",
+              "ms-my",
+              "ms-sg",
+              "mt",
+              "mt-mt",
+              "mua",
+              "mua-cm",
+              "my",
+              "my-mm",
+              "mzn",
+              "mzn-ir",
+              "na",
+              "naq",
+              "naq-na",
+              "nb",
+              "nb-no",
+              "nb-sj",
+              "nd",
+              "nd-zw",
+              "nds",
+              "nds-de",
+              "nds-nl",
+              "ne",
+              "ne-in",
+              "ne-np",
+              "ng",
+              "nl",
+              "nl-aw",
+              "nl-be",
+              "nl-bq",
+              "nl-ch",
+              "nl-cw",
+              "nl-lu",
+              "nl-nl",
+              "nl-sr",
+              "nl-sx",
+              "nmg",
+              "nmg-cm",
+              "nn",
+              "nn-no",
+              "nnh",
+              "nnh-cm",
+              "no",
+              "no-no",
+              "nqo",
+              "nqo-gn",
+              "nr",
+              "nso",
+              "nso-za",
+              "nus",
+              "nus-ss",
+              "nv",
+              "ny",
+              "nyn",
+              "nyn-ug",
+              "oc",
+              "oc-es",
+              "oc-fr",
+              "oj",
+              "om",
+              "om-et",
+              "om-ke",
+              "or",
+              "or-in",
+              "os",
+              "os-ge",
+              "os-ru",
+              "pa",
+              "pa-in",
+              "pa-pk",
+              "pcm",
+              "pcm-ng",
+              "pi",
+              "pis",
+              "pis-sb",
+              "pl",
+              "pl-pl",
+              "prg",
+              "prg-001",
+              "ps",
+              "ps-af",
+              "ps-pk",
+              "pt",
+              "pt-ao",
+              "pt-br",
+              "pt-ch",
+              "pt-cv",
+              "pt-gq",
+              "pt-gw",
+              "pt-lu",
+              "pt-mo",
+              "pt-mz",
+              "pt-pt",
+              "pt-st",
+              "pt-tl",
+              "qu",
+              "qu-bo",
+              "qu-ec",
+              "qu-pe",
+              "raj",
+              "raj-in",
+              "rm",
+              "rm-ch",
+              "rn",
+              "rn-bi",
+              "ro",
+              "ro-md",
+              "ro-ro",
+              "rof",
+              "rof-tz",
+              "ru",
+              "ru-by",
+              "ru-kg",
+              "ru-kz",
+              "ru-md",
+              "ru-ru",
+              "ru-ua",
+              "rw",
+              "rw-rw",
+              "rwk",
+              "rwk-tz",
+              "sa",
+              "sa-in",
+              "sah",
+              "sah-ru",
+              "saq",
+              "saq-ke",
+              "sat",
+              "sat-in",
+              "sbp",
+              "sbp-tz",
+              "sc",
+              "sc-it",
+              "sd",
+              "sd-in",
+              "sd-pk",
+              "se",
+              "se-fi",
+              "se-no",
+              "se-se",
+              "seh",
+              "seh-mz",
+              "ses",
+              "ses-ml",
+              "sg",
+              "sg-cf",
+              "shi",
+              "shi-ma",
+              "si",
+              "si-lk",
+              "sk",
+              "sk-sk",
+              "sl",
+              "sl-si",
+              "sm",
+              "smn",
+              "smn-fi",
+              "sms",
+              "sms-fi",
+              "sn",
+              "sn-zw",
+              "so",
+              "so-dj",
+              "so-et",
+              "so-ke",
+              "so-so",
+              "sq",
+              "sq-al",
+              "sq-mk",
+              "sq-xk",
+              "sr",
+              "sr-ba",
+              "sr-cs",
+              "sr-me",
+              "sr-rs",
+              "sr-xk",
+              "ss",
+              "st",
+              "st-ls",
+              "st-za",
+              "su",
+              "su-id",
+              "sv",
+              "sv-ax",
+              "sv-fi",
+              "sv-se",
+              "sw",
+              "sw-cd",
+              "sw-ke",
+              "sw-tz",
+              "sw-ug",
+              "sy",
+              "syr",
+              "syr-iq",
+              "syr-sy",
+              "szl",
+              "szl-pl",
+              "ta",
+              "ta-in",
+              "ta-lk",
+              "ta-my",
+              "ta-sg",
+              "te",
+              "te-in",
+              "teo",
+              "teo-ke",
+              "teo-ug",
+              "tg",
+              "tg-tj",
+              "th",
+              "th-th",
+              "ti",
+              "ti-er",
+              "ti-et",
+              "tk",
+              "tk-tm",
+              "tl",
+              "tn",
+              "tn-bw",
+              "tn-za",
+              "to",
+              "to-to",
+              "tok",
+              "tok-001",
+              "tr",
+              "tr-cy",
+              "tr-tr",
+              "ts",
+              "tt",
+              "tt-ru",
+              "tw",
+              "twq",
+              "twq-ne",
+              "ty",
+              "tzm",
+              "tzm-ma",
+              "ug",
+              "ug-cn",
+              "uk",
+              "uk-ua",
+              "ur",
+              "ur-in",
+              "ur-pk",
+              "uz",
+              "uz-af",
+              "uz-uz",
+              "vai",
+              "vai-lr",
+              "ve",
+              "vec",
+              "vec-it",
+              "vi",
+              "vi-vn",
+              "vmw",
+              "vmw-mz",
+              "vo",
+              "vo-001",
+              "vun",
+              "vun-tz",
+              "wa",
+              "wae",
+              "wae-ch",
+              "wo",
+              "wo-sn",
+              "xh",
+              "xh-za",
+              "xnr",
+              "xnr-in",
+              "xog",
+              "xog-ug",
+              "yav",
+              "yav-cm",
+              "yi",
+              "yi-001",
+              "yi-ua",
+              "yo",
+              "yo-bj",
+              "yo-ng",
+              "yrl",
+              "yrl-br",
+              "yrl-co",
+              "yrl-ve",
+              "yue",
+              "yue-cn",
+              "yue-hk",
+              "yue-mo",
+              "za",
+              "za-cn",
+              "zgh",
+              "zgh-ma",
+              "zh",
+              "zh-cn",
+              "zh-hans",
+              "zh-hant",
+              "zh-hk",
+              "zh-mo",
+              "zh-my",
+              "zh-sg",
+              "zh-tw",
+              "zu",
+              "zu-za"
+            ]
+          },
+          "layoutSections": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LayoutSection"
+            }
+          },
+          "linkRelCanonicalUrl": {
+            "type": "string"
+          },
+          "mabExperimentId": {
+            "type": "string"
+          },
+          "metaDescription": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pageExpiryDate": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageExpiryEnabled": {
+            "type": "boolean"
+          },
+          "pageExpiryRedirectId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageExpiryRedirectUrl": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "postBody": {
+            "type": "string"
+          },
+          "postSummary": {
+            "type": "string"
+          },
+          "publicAccessRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAccessRule"
+            }
+          },
+          "publicAccessRulesEnabled": {
+            "type": "boolean"
+          },
+          "publishDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishImmediately": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rssBody": {
+            "type": "string"
+          },
+          "rssSummary": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 25,
+            "type": "string"
+          },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "themeSettingsValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "translatedFromId": {
+            "type": "string"
+          },
+          "translations": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ContentLanguageVariation"
+            }
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedById": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "useFeaturedImage": {
+            "type": "boolean"
+          },
+          "widgetContainers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "widgets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      },
+      "BlogPostDraftResponse": {
+        "required": [
+          "abStatus",
+          "abTestId",
+          "archivedInDashboard",
+          "attachedStylesheets",
+          "authorName",
+          "blogAuthorId",
+          "campaign",
+          "categoryId",
+          "contentGroupId",
+          "contentTypeCategory",
+          "created",
+          "createdById",
+          "currentState",
+          "currentlyPublished",
+          "domain",
+          "dynamicPageDataSourceId",
+          "dynamicPageDataSourceType",
+          "dynamicPageHubDbTableId",
+          "enableDomainStylesheets",
+          "enableGoogleAmpOutputOverride",
+          "enableLayoutStylesheets",
+          "featuredImage",
+          "featuredImageAltText",
+          "folderId",
+          "footerHtml",
+          "hasChanges",
+          "headHtml",
+          "htmlTitle",
+          "id",
+          "includeDefaultCustomCss",
+          "language",
+          "layoutSections",
+          "linkRelCanonicalUrl",
+          "mabExperimentId",
+          "metaDescription",
+          "name",
+          "pageExpiryEnabled",
+          "pageExpiryRedirectId",
+          "pageExpiryRedirectUrl",
+          "password",
+          "postBody",
+          "postSummary",
+          "publicAccessRules",
+          "publicAccessRulesEnabled",
+          "publishImmediately",
+          "publishedAt",
+          "rssBody",
+          "rssSummary",
+          "slug",
+          "state",
+          "tagIds",
+          "themeSettingsValues",
+          "translatedFromId",
+          "translations",
+          "updated",
+          "updatedById",
+          "url",
+          "useFeaturedImage",
+          "widgetContainers",
+          "widgets"
+        ],
+        "type": "object",
+        "properties": {
+          "abStatus": {
+            "type": "string",
+            "enum": [
+              "automated_loser_variant",
+              "automated_master",
+              "automated_variant",
+              "loser_variant",
+              "mab_master",
+              "mab_variant",
+              "master",
+              "variant"
+            ]
+          },
+          "abTestId": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "archivedInDashboard": {
+            "type": "boolean"
+          },
+          "attachedStylesheets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "blogAuthorId": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contentGroupId": {
+            "type": "string"
+          },
+          "contentTypeCategory": {
+            "type": "string",
+            "enum": [
+              "0",
+              "1",
+              "10",
+              "11",
+              "12",
+              "13",
+              "14",
+              "15",
+              "16",
+              "17",
+              "18",
+              "19",
+              "2",
+              "20",
+              "21",
+              "22",
+              "3",
+              "4",
+              "5",
+              "6",
+              "7",
+              "8",
+              "9"
+            ]
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "currentState": {
+            "type": "string",
+            "enum": [
+              "AGENT_GENERATED",
+              "AUTOMATED",
+              "AUTOMATED_AB",
+              "AUTOMATED_AB_VARIANT",
+              "AUTOMATED_DRAFT",
+              "AUTOMATED_DRAFT_AB",
+              "AUTOMATED_DRAFT_ABVARIANT",
+              "AUTOMATED_FOR_FORM",
+              "AUTOMATED_FOR_FORM_BUFFER",
+              "AUTOMATED_FOR_FORM_DRAFT",
+              "AUTOMATED_FOR_FORM_LEGACY",
+              "AUTOMATED_LOSER_ABVARIANT",
+              "AUTOMATED_SENDING",
+              "BLOG_EMAIL_DRAFT",
+              "BLOG_EMAIL_PUBLISHED",
+              "DRAFT",
+              "DRAFT_AB",
+              "DRAFT_AB_VARIANT",
+              "ERROR",
+              "LOSER_AB_VARIANT",
+              "PAGE_STUB",
+              "PRE_PROCESSING",
+              "PROCESSING",
+              "PUBLISHED",
+              "PUBLISHED_AB",
+              "PUBLISHED_AB_VARIANT",
+              "PUBLISHED_OR_SCHEDULED",
+              "RSS_TO_EMAIL_DRAFT",
+              "RSS_TO_EMAIL_PUBLISHED",
+              "SCHEDULED",
+              "SCHEDULED_AB",
+              "SCHEDULED_OR_PUBLISHED"
+            ]
+          },
+          "currentlyPublished": {
+            "type": "boolean"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "dynamicPageDataSourceId": {
+            "type": "string"
+          },
+          "dynamicPageDataSourceType": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dynamicPageHubDbTableId": {
+            "type": "string"
+          },
+          "enableDomainStylesheets": {
+            "type": "boolean"
+          },
+          "enableGoogleAmpOutputOverride": {
+            "type": "boolean"
+          },
+          "enableLayoutStylesheets": {
+            "type": "boolean"
+          },
+          "featuredImage": {
+            "type": "string"
+          },
+          "featuredImageAltText": {
+            "type": "string"
+          },
+          "folderId": {
+            "type": "string"
+          },
+          "footerHtml": {
+            "type": "string"
+          },
+          "hasChanges": {
+            "type": "boolean"
+          },
+          "headHtml": {
+            "type": "string"
+          },
+          "htmlTitle": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "includeDefaultCustomCss": {
+            "type": "boolean"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "aa",
+              "ab",
+              "ae",
+              "af",
+              "af-na",
+              "af-za",
+              "agq",
+              "agq-cm",
+              "ak",
+              "ak-gh",
+              "am",
+              "am-et",
+              "an",
+              "ann",
+              "ann-ng",
+              "ar",
+              "ar-001",
+              "ar-ae",
+              "ar-bh",
+              "ar-dj",
+              "ar-dz",
+              "ar-eg",
+              "ar-eh",
+              "ar-er",
+              "ar-il",
+              "ar-iq",
+              "ar-jo",
+              "ar-km",
+              "ar-kw",
+              "ar-lb",
+              "ar-ly",
+              "ar-ma",
+              "ar-mr",
+              "ar-om",
+              "ar-ps",
+              "ar-qa",
+              "ar-sa",
+              "ar-sd",
+              "ar-so",
+              "ar-ss",
+              "ar-sy",
+              "ar-td",
+              "ar-tn",
+              "ar-ye",
+              "as",
+              "as-in",
+              "asa",
+              "asa-tz",
+              "ast",
+              "ast-es",
+              "av",
+              "ay",
+              "az",
+              "az-az",
+              "ba",
+              "bal",
+              "bal-pk",
+              "bas",
+              "bas-cm",
+              "be",
+              "be-by",
+              "bem",
+              "bem-zm",
+              "bez",
+              "bez-tz",
+              "bg",
+              "bg-bg",
+              "bgc",
+              "bgc-in",
+              "bho",
+              "bho-in",
+              "bi",
+              "blo",
+              "blo-bj",
+              "bm",
+              "bm-ml",
+              "bn",
+              "bn-bd",
+              "bn-in",
+              "bo",
+              "bo-cn",
+              "bo-in",
+              "br",
+              "br-fr",
+              "brx",
+              "brx-in",
+              "bs",
+              "bs-ba",
+              "ca",
+              "ca-ad",
+              "ca-es",
+              "ca-fr",
+              "ca-it",
+              "ccp",
+              "ccp-bd",
+              "ccp-in",
+              "ce",
+              "ce-ru",
+              "ceb",
+              "ceb-ph",
+              "cgg",
+              "cgg-ug",
+              "ch",
+              "chr",
+              "chr-us",
+              "ckb",
+              "ckb-iq",
+              "ckb-ir",
+              "co",
+              "cr",
+              "cs",
+              "cs-cz",
+              "csw",
+              "csw-ca",
+              "cu",
+              "cu-ru",
+              "cv",
+              "cv-ru",
+              "cy",
+              "cy-gb",
+              "da",
+              "da-dk",
+              "da-gl",
+              "dav",
+              "dav-ke",
+              "de",
+              "de-at",
+              "de-be",
+              "de-ch",
+              "de-de",
+              "de-gr",
+              "de-it",
+              "de-li",
+              "de-lu",
+              "dje",
+              "dje-ne",
+              "doi",
+              "doi-in",
+              "dsb",
+              "dsb-de",
+              "dua",
+              "dua-cm",
+              "dv",
+              "dyo",
+              "dyo-sn",
+              "dz",
+              "dz-bt",
+              "ebu",
+              "ebu-ke",
+              "ee",
+              "ee-gh",
+              "ee-tg",
+              "el",
+              "el-cy",
+              "el-gr",
+              "en",
+              "en-001",
+              "en-150",
+              "en-ae",
+              "en-ag",
+              "en-ai",
+              "en-as",
+              "en-at",
+              "en-au",
+              "en-bb",
+              "en-be",
+              "en-bg",
+              "en-bi",
+              "en-bm",
+              "en-bs",
+              "en-bw",
+              "en-bz",
+              "en-ca",
+              "en-cc",
+              "en-ch",
+              "en-ck",
+              "en-cm",
+              "en-cn",
+              "en-cx",
+              "en-cy",
+              "en-cz",
+              "en-de",
+              "en-dg",
+              "en-dk",
+              "en-dm",
+              "en-ee",
+              "en-eg",
+              "en-er",
+              "en-es",
+              "en-fi",
+              "en-fj",
+              "en-fk",
+              "en-fm",
+              "en-fr",
+              "en-gb",
+              "en-gd",
+              "en-gg",
+              "en-gh",
+              "en-gi",
+              "en-gm",
+              "en-gs",
+              "en-gu",
+              "en-gy",
+              "en-hk",
+              "en-hu",
+              "en-id",
+              "en-ie",
+              "en-il",
+              "en-im",
+              "en-in",
+              "en-io",
+              "en-it",
+              "en-je",
+              "en-jm",
+              "en-ke",
+              "en-ki",
+              "en-kn",
+              "en-ky",
+              "en-lc",
+              "en-lr",
+              "en-ls",
+              "en-lu",
+              "en-mg",
+              "en-mh",
+              "en-mo",
+              "en-mp",
+              "en-ms",
+              "en-mt",
+              "en-mu",
+              "en-mv",
+              "en-mw",
+              "en-mx",
+              "en-my",
+              "en-na",
+              "en-nf",
+              "en-ng",
+              "en-nl",
+              "en-no",
+              "en-nr",
+              "en-nu",
+              "en-nz",
+              "en-pg",
+              "en-ph",
+              "en-pk",
+              "en-pl",
+              "en-pn",
+              "en-pr",
+              "en-pt",
+              "en-pw",
+              "en-ro",
+              "en-rw",
+              "en-sb",
+              "en-sc",
+              "en-sd",
+              "en-se",
+              "en-sg",
+              "en-sh",
+              "en-si",
+              "en-sk",
+              "en-sl",
+              "en-ss",
+              "en-sx",
+              "en-sz",
+              "en-tc",
+              "en-th",
+              "en-tk",
+              "en-tn",
+              "en-to",
+              "en-tt",
+              "en-tv",
+              "en-tz",
+              "en-ug",
+              "en-um",
+              "en-us",
+              "en-vc",
+              "en-vg",
+              "en-vi",
+              "en-vn",
+              "en-vu",
+              "en-ws",
+              "en-za",
+              "en-zm",
+              "en-zw",
+              "eo",
+              "eo-001",
+              "es",
+              "es-419",
+              "es-ar",
+              "es-bo",
+              "es-br",
+              "es-bz",
+              "es-cl",
+              "es-co",
+              "es-cr",
+              "es-cu",
+              "es-do",
+              "es-ea",
+              "es-ec",
+              "es-es",
+              "es-gq",
+              "es-gt",
+              "es-hn",
+              "es-ic",
+              "es-mx",
+              "es-ni",
+              "es-pa",
+              "es-pe",
+              "es-ph",
+              "es-pr",
+              "es-py",
+              "es-sv",
+              "es-us",
+              "es-uy",
+              "es-ve",
+              "et",
+              "et-ee",
+              "eu",
+              "eu-es",
+              "ewo",
+              "ewo-cm",
+              "fa",
+              "fa-af",
+              "fa-ir",
+              "ff",
+              "ff-bf",
+              "ff-cm",
+              "ff-gh",
+              "ff-gm",
+              "ff-gn",
+              "ff-gw",
+              "ff-lr",
+              "ff-mr",
+              "ff-ne",
+              "ff-ng",
+              "ff-sl",
+              "ff-sn",
+              "fi",
+              "fi-fi",
+              "fil",
+              "fil-ph",
+              "fj",
+              "fo",
+              "fo-dk",
+              "fo-fo",
+              "fr",
+              "fr-be",
+              "fr-bf",
+              "fr-bi",
+              "fr-bj",
+              "fr-bl",
+              "fr-ca",
+              "fr-cd",
+              "fr-cf",
+              "fr-cg",
+              "fr-ch",
+              "fr-ci",
+              "fr-cm",
+              "fr-dj",
+              "fr-dz",
+              "fr-fr",
+              "fr-ga",
+              "fr-gf",
+              "fr-gn",
+              "fr-gp",
+              "fr-gq",
+              "fr-ht",
+              "fr-km",
+              "fr-lu",
+              "fr-ma",
+              "fr-mc",
+              "fr-mf",
+              "fr-mg",
+              "fr-ml",
+              "fr-mq",
+              "fr-mr",
+              "fr-mu",
+              "fr-nc",
+              "fr-ne",
+              "fr-pf",
+              "fr-pm",
+              "fr-re",
+              "fr-rw",
+              "fr-sc",
+              "fr-sn",
+              "fr-sy",
+              "fr-td",
+              "fr-tg",
+              "fr-tn",
+              "fr-vu",
+              "fr-wf",
+              "fr-yt",
+              "frr",
+              "frr-de",
+              "fur",
+              "fur-it",
+              "fy",
+              "fy-nl",
+              "ga",
+              "ga-gb",
+              "ga-ie",
+              "gaa",
+              "gaa-gh",
+              "gd",
+              "gd-gb",
+              "gl",
+              "gl-es",
+              "gn",
+              "gsw",
+              "gsw-ch",
+              "gsw-fr",
+              "gsw-li",
+              "gu",
+              "gu-in",
+              "guz",
+              "guz-ke",
+              "gv",
+              "gv-im",
+              "ha",
+              "ha-gh",
+              "ha-ne",
+              "ha-ng",
+              "haw",
+              "haw-us",
+              "he",
+              "he-il",
+              "hi",
+              "hi-in",
+              "hmn",
+              "ho",
+              "hr",
+              "hr-ba",
+              "hr-hr",
+              "hsb",
+              "hsb-de",
+              "ht",
+              "ht-ht",
+              "hu",
+              "hu-hu",
+              "hy",
+              "hy-am",
+              "hz",
+              "ia",
+              "ia-001",
+              "id",
+              "id-id",
+              "ie",
+              "ie-ee",
+              "ig",
+              "ig-ng",
+              "ii",
+              "ii-cn",
+              "ik",
+              "io",
+              "is",
+              "is-is",
+              "it",
+              "it-ch",
+              "it-it",
+              "it-sm",
+              "it-va",
+              "iu",
+              "ja",
+              "ja-jp",
+              "jgo",
+              "jgo-cm",
+              "jmc",
+              "jmc-tz",
+              "jv",
+              "jv-id",
+              "ka",
+              "ka-ge",
+              "kab",
+              "kab-dz",
+              "kam",
+              "kam-ke",
+              "kar",
+              "kde",
+              "kde-tz",
+              "kea",
+              "kea-cv",
+              "kg",
+              "kgp",
+              "kgp-br",
+              "kh",
+              "khq",
+              "khq-ml",
+              "ki",
+              "ki-ke",
+              "kj",
+              "kk",
+              "kk-kz",
+              "kkj",
+              "kkj-cm",
+              "kl",
+              "kl-gl",
+              "kln",
+              "kln-ke",
+              "km",
+              "km-kh",
+              "kn",
+              "kn-in",
+              "ko",
+              "ko-cn",
+              "ko-kp",
+              "ko-kr",
+              "kok",
+              "kok-in",
+              "kr",
+              "ks",
+              "ks-in",
+              "ksb",
+              "ksb-tz",
+              "ksf",
+              "ksf-cm",
+              "ksh",
+              "ksh-de",
+              "ku",
+              "ku-tr",
+              "kv",
+              "kw",
+              "kw-gb",
+              "kxv",
+              "kxv-in",
+              "ky",
+              "ky-kg",
+              "la",
+              "lag",
+              "lag-tz",
+              "lb",
+              "lb-lu",
+              "lg",
+              "lg-ug",
+              "li",
+              "lij",
+              "lij-it",
+              "lkt",
+              "lkt-us",
+              "lmo",
+              "lmo-it",
+              "ln",
+              "ln-ao",
+              "ln-cd",
+              "ln-cf",
+              "ln-cg",
+              "lo",
+              "lo-la",
+              "lrc",
+              "lrc-iq",
+              "lrc-ir",
+              "lt",
+              "lt-lt",
+              "lu",
+              "lu-cd",
+              "luo",
+              "luo-ke",
+              "luy",
+              "luy-ke",
+              "lv",
+              "lv-lv",
+              "mai",
+              "mai-in",
+              "mas",
+              "mas-ke",
+              "mas-tz",
+              "mdf",
+              "mdf-ru",
+              "mer",
+              "mer-ke",
+              "mfe",
+              "mfe-mu",
+              "mg",
+              "mg-mg",
+              "mgh",
+              "mgh-mz",
+              "mgo",
+              "mgo-cm",
+              "mh",
+              "mi",
+              "mi-nz",
+              "mk",
+              "mk-mk",
+              "ml",
+              "ml-in",
+              "mn",
+              "mn-mn",
+              "mni",
+              "mni-in",
+              "mr",
+              "mr-in",
+              "ms",
+              "ms-bn",
+              "ms-id",
+              "ms-my",
+              "ms-sg",
+              "mt",
+              "mt-mt",
+              "mua",
+              "mua-cm",
+              "my",
+              "my-mm",
+              "mzn",
+              "mzn-ir",
+              "na",
+              "naq",
+              "naq-na",
+              "nb",
+              "nb-no",
+              "nb-sj",
+              "nd",
+              "nd-zw",
+              "nds",
+              "nds-de",
+              "nds-nl",
+              "ne",
+              "ne-in",
+              "ne-np",
+              "ng",
+              "nl",
+              "nl-aw",
+              "nl-be",
+              "nl-bq",
+              "nl-ch",
+              "nl-cw",
+              "nl-lu",
+              "nl-nl",
+              "nl-sr",
+              "nl-sx",
+              "nmg",
+              "nmg-cm",
+              "nn",
+              "nn-no",
+              "nnh",
+              "nnh-cm",
+              "no",
+              "no-no",
+              "nqo",
+              "nqo-gn",
+              "nr",
+              "nso",
+              "nso-za",
+              "nus",
+              "nus-ss",
+              "nv",
+              "ny",
+              "nyn",
+              "nyn-ug",
+              "oc",
+              "oc-es",
+              "oc-fr",
+              "oj",
+              "om",
+              "om-et",
+              "om-ke",
+              "or",
+              "or-in",
+              "os",
+              "os-ge",
+              "os-ru",
+              "pa",
+              "pa-in",
+              "pa-pk",
+              "pcm",
+              "pcm-ng",
+              "pi",
+              "pis",
+              "pis-sb",
+              "pl",
+              "pl-pl",
+              "prg",
+              "prg-001",
+              "ps",
+              "ps-af",
+              "ps-pk",
+              "pt",
+              "pt-ao",
+              "pt-br",
+              "pt-ch",
+              "pt-cv",
+              "pt-gq",
+              "pt-gw",
+              "pt-lu",
+              "pt-mo",
+              "pt-mz",
+              "pt-pt",
+              "pt-st",
+              "pt-tl",
+              "qu",
+              "qu-bo",
+              "qu-ec",
+              "qu-pe",
+              "raj",
+              "raj-in",
+              "rm",
+              "rm-ch",
+              "rn",
+              "rn-bi",
+              "ro",
+              "ro-md",
+              "ro-ro",
+              "rof",
+              "rof-tz",
+              "ru",
+              "ru-by",
+              "ru-kg",
+              "ru-kz",
+              "ru-md",
+              "ru-ru",
+              "ru-ua",
+              "rw",
+              "rw-rw",
+              "rwk",
+              "rwk-tz",
+              "sa",
+              "sa-in",
+              "sah",
+              "sah-ru",
+              "saq",
+              "saq-ke",
+              "sat",
+              "sat-in",
+              "sbp",
+              "sbp-tz",
+              "sc",
+              "sc-it",
+              "sd",
+              "sd-in",
+              "sd-pk",
+              "se",
+              "se-fi",
+              "se-no",
+              "se-se",
+              "seh",
+              "seh-mz",
+              "ses",
+              "ses-ml",
+              "sg",
+              "sg-cf",
+              "shi",
+              "shi-ma",
+              "si",
+              "si-lk",
+              "sk",
+              "sk-sk",
+              "sl",
+              "sl-si",
+              "sm",
+              "smn",
+              "smn-fi",
+              "sms",
+              "sms-fi",
+              "sn",
+              "sn-zw",
+              "so",
+              "so-dj",
+              "so-et",
+              "so-ke",
+              "so-so",
+              "sq",
+              "sq-al",
+              "sq-mk",
+              "sq-xk",
+              "sr",
+              "sr-ba",
+              "sr-cs",
+              "sr-me",
+              "sr-rs",
+              "sr-xk",
+              "ss",
+              "st",
+              "st-ls",
+              "st-za",
+              "su",
+              "su-id",
+              "sv",
+              "sv-ax",
+              "sv-fi",
+              "sv-se",
+              "sw",
+              "sw-cd",
+              "sw-ke",
+              "sw-tz",
+              "sw-ug",
+              "sy",
+              "syr",
+              "syr-iq",
+              "syr-sy",
+              "szl",
+              "szl-pl",
+              "ta",
+              "ta-in",
+              "ta-lk",
+              "ta-my",
+              "ta-sg",
+              "te",
+              "te-in",
+              "teo",
+              "teo-ke",
+              "teo-ug",
+              "tg",
+              "tg-tj",
+              "th",
+              "th-th",
+              "ti",
+              "ti-er",
+              "ti-et",
+              "tk",
+              "tk-tm",
+              "tl",
+              "tn",
+              "tn-bw",
+              "tn-za",
+              "to",
+              "to-to",
+              "tok",
+              "tok-001",
+              "tr",
+              "tr-cy",
+              "tr-tr",
+              "ts",
+              "tt",
+              "tt-ru",
+              "tw",
+              "twq",
+              "twq-ne",
+              "ty",
+              "tzm",
+              "tzm-ma",
+              "ug",
+              "ug-cn",
+              "uk",
+              "uk-ua",
+              "ur",
+              "ur-in",
+              "ur-pk",
+              "uz",
+              "uz-af",
+              "uz-uz",
+              "vai",
+              "vai-lr",
+              "ve",
+              "vec",
+              "vec-it",
+              "vi",
+              "vi-vn",
+              "vmw",
+              "vmw-mz",
+              "vo",
+              "vo-001",
+              "vun",
+              "vun-tz",
+              "wa",
+              "wae",
+              "wae-ch",
+              "wo",
+              "wo-sn",
+              "xh",
+              "xh-za",
+              "xnr",
+              "xnr-in",
+              "xog",
+              "xog-ug",
+              "yav",
+              "yav-cm",
+              "yi",
+              "yi-001",
+              "yi-ua",
+              "yo",
+              "yo-bj",
+              "yo-ng",
+              "yrl",
+              "yrl-br",
+              "yrl-co",
+              "yrl-ve",
+              "yue",
+              "yue-cn",
+              "yue-hk",
+              "yue-mo",
+              "za",
+              "za-cn",
+              "zgh",
+              "zgh-ma",
+              "zh",
+              "zh-cn",
+              "zh-hans",
+              "zh-hant",
+              "zh-hk",
+              "zh-mo",
+              "zh-my",
+              "zh-sg",
+              "zh-tw",
+              "zu",
+              "zu-za"
+            ]
+          },
+          "layoutSections": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LayoutSection"
+            }
+          },
+          "linkRelCanonicalUrl": {
+            "type": "string"
+          },
+          "mabExperimentId": {
+            "type": "string"
+          },
+          "metaDescription": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pageExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pageExpiryEnabled": {
+            "type": "boolean"
+          },
+          "pageExpiryRedirectId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageExpiryRedirectUrl": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "postBody": {
+            "type": "string"
+          },
+          "postSummary": {
+            "type": "string"
+          },
+          "publicAccessRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAccessRule"
+            }
+          },
+          "publicAccessRulesEnabled": {
+            "type": "boolean"
+          },
+          "publishAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishImmediately": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rssBody": {
+            "type": "string"
+          },
+          "rssSummary": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 25,
+            "type": "string"
+          },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "themeSettingsValues": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "translatedFromId": {
+            "type": "string"
+          },
+          "translations": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ContentLanguageVariation"
+            }
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedById": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "useFeaturedImage": {
+            "type": "boolean"
+          },
+          "widgetContainers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "widgets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      },
+      "BlogPostLanguageCloneRequestVNext": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "usePublished": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BlogPostScheduleRequest": {
+        "required": [
+          "action",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "CANCEL",
+              "SCHEDULE"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "publishDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BlogPostVersion": {
+        "required": [
+          "id",
+          "object",
+          "updatedAt",
+          "user"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/components/schemas/BlogPost"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/VersionUser"
+          }
+        }
+      },
+      "BreakpointStyles": {
+        "required": [
+          "hidden",
+          "margin",
+          "padding"
+        ],
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          },
+          "margin": {
+            "$ref": "#/components/schemas/Margin"
+          },
+          "padding": {
+            "$ref": "#/components/schemas/Padding"
+          }
+        }
+      },
+      "CollectionResponseWithTotalBlogPostForwardPaging": {
+        "required": [
+          "results",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/ForwardPaging"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlogPost"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CollectionResponseWithTotalBlogPostVersion": {
+        "required": [
+          "results",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionBlogPost"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ColorStop": {
+        "required": [
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "color": {
+            "$ref": "#/components/schemas/RGBAColor"
+          }
+        }
+      },
+      "ContentCloneRequestVNext": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "cloneName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "ContentLanguageVariation": {
+        "required": [
+          "archivedInDashboard",
+          "authorName",
+          "campaign",
+          "campaignName",
+          "created",
+          "id",
+          "name",
+          "password",
+          "publicAccessRules",
+          "publicAccessRulesEnabled",
+          "publishDate",
+          "slug",
+          "state",
+          "updated"
+        ],
+        "type": "object",
+        "properties": {
+          "archivedInDashboard": {
+            "type": "boolean"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "campaign": {
+            "type": "string"
+          },
+          "campaignName": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "name": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "publicAccessRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAccessRule"
+            }
+          },
+          "publicAccessRulesEnabled": {
+            "type": "boolean"
+          },
+          "publishDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "tagIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CursorPagedResultBlogPostLong": {
+        "type": "object",
+        "properties": {}
+      },
+      "DetachFromLangGroupRequestVNext": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "category",
+          "correlationId",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "The error category"
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition",
+            "example": "{invalidPropertyName=[propertyValue], missingScopes=[scope1, scope2]}"
+          },
+          "correlationId": {
+            "type": "string",
+            "description": "A unique identifier for the request. Include this value with any error reports or support tickets",
+            "format": "uuid",
+            "example": "aeb5f871-7f07-4993-9211-075dc63e7cbf"
+          },
+          "errors": {
+            "type": "array",
+            "description": "further information about the error",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs containing documentation about the error or recommended remediation steps"
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate",
+            "example": "An error occurred"
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error"
+          }
+        },
+        "description": "Represents an error response returned by the API when an operation fails. This component is used in various endpoints to provide detailed information about the error encountered.",
+        "example": {
+          "message": "Invalid input (details will vary based on the error)",
+          "correlationId": "aeb5f871-7f07-4993-9211-075dc63e7cbf",
+          "category": "VALIDATION_ERROR",
+          "links": {
+            "knowledge-base": "https://www.hubspot.com/products/service/knowledge-base"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The status code associated with the error detail"
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition",
+            "example": "{missingScopes=[scope1, scope2]}"
+          },
+          "in": {
+            "type": "string",
+            "description": "The name of the field or parameter in which the error was found."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate"
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error"
+          }
+        },
+        "description": "Represents detailed information about an error that occurred in the API. This component is used to provide additional context and specifics about errors, typically as part of an error response."
+      },
+      "ForwardPaging": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "$ref": "#/components/schemas/NextPage"
+          }
+        },
+        "description": "Paging information for forward-only pagination. Contains the next page reference when more results are available; omitted or empty on the last page."
+      },
+      "Gradient": {
+        "required": [
+          "angle",
+          "colors",
+          "sideOrCorner"
+        ],
+        "type": "object",
+        "properties": {
+          "angle": {
+            "$ref": "#/components/schemas/Angle"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColorStop"
+            }
+          },
+          "sideOrCorner": {
+            "$ref": "#/components/schemas/SideOrCorner"
+          }
+        }
+      },
+      "LayoutSection": {
+        "required": [
+          "cells",
+          "cssClass",
+          "cssId",
+          "cssStyle",
+          "label",
+          "name",
+          "params",
+          "rowMetaData",
+          "rows",
+          "styles",
+          "type",
+          "w",
+          "x"
+        ],
+        "type": "object",
+        "properties": {
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LayoutSection"
+            }
+          },
+          "cssClass": {
+            "type": "string"
+          },
+          "cssId": {
+            "type": "string"
+          },
+          "cssStyle": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "rowMetaData": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RowMetaData"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/components/schemas/LayoutSection"
+              }
+            }
+          },
+          "styles": {
+            "$ref": "#/components/schemas/Styles"
+          },
+          "type": {
+            "type": "string"
+          },
+          "w": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "x": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Margin": {
+        "required": [
+          "bottom",
+          "top"
+        ],
+        "type": "object",
+        "properties": {
+          "bottom": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "top": {
+            "$ref": "#/components/schemas/Size"
+          }
+        }
+      },
+      "NextPage": {
+        "required": [
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "string",
+            "description": "A paging cursor token for retrieving subsequent pages."
+          },
+          "link": {
+            "type": "string",
+            "description": "A URL that can be used to retrieve the next page results."
+          }
+        },
+        "description": "Specifies the paging information needed to retrieve the next set of results in a paginated API response"
+      },
+      "Padding": {
+        "required": [
+          "bottom",
+          "left",
+          "right",
+          "top"
+        ],
+        "type": "object",
+        "properties": {
+          "bottom": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "left": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "right": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "top": {
+            "$ref": "#/components/schemas/Size"
+          }
+        }
+      },
+      "Paging": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "$ref": "#/components/schemas/NextPage"
+          },
+          "prev": {
+            "$ref": "#/components/schemas/PreviousPage"
+          }
+        },
+        "description": "Represents the pagination information for navigating through a list of results in the API. It provides details on how to access the previous or next set of results."
+      },
+      "PreviousPage": {
+        "required": [
+          "before"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "description": "A paging cursor token for retrieving previous pages."
+          },
+          "link": {
+            "type": "string",
+            "description": "A URL that can be used to retrieve the previous pages' results."
+          }
+        },
+        "description": "specifies the paging information needed to retrieve the previous set of results in a paginated API response"
+      },
+      "PublicAccessRule": {
+        "type": "object",
+        "properties": {}
+      },
+      "RGBAColor": {
+        "required": [
+          "a",
+          "b",
+          "g",
+          "r"
+        ],
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "g": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "r": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "RowMetaData": {
+        "required": [
+          "cssClass",
+          "styles"
+        ],
+        "type": "object",
+        "properties": {
+          "cssClass": {
+            "type": "string"
+          },
+          "styles": {
+            "$ref": "#/components/schemas/Styles"
+          }
+        }
+      },
+      "SetNewLanguagePrimaryRequestVNext": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "SideOrCorner": {
+        "required": [
+          "horizontalSide",
+          "verticalSide"
+        ],
+        "type": "object",
+        "properties": {
+          "horizontalSide": {
+            "type": "string",
+            "enum": [
+              "CENTER",
+              "LEFT",
+              "RIGHT"
+            ]
+          },
+          "verticalSide": {
+            "type": "string",
+            "enum": [
+              "BOTTOM",
+              "MIDDLE",
+              "TOP"
+            ]
+          }
+        }
+      },
+      "Size": {
+        "required": [
+          "units",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "string",
+            "enum": [
+              "CH",
+              "CM",
+              "EM",
+              "EX",
+              "IN",
+              "LH",
+              "MM",
+              "PC",
+              "PERCENTAGE",
+              "PT",
+              "PX",
+              "Q",
+              "REM",
+              "VH",
+              "VMAX",
+              "VMIN",
+              "VW"
+            ]
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      },
+      "StandardError": {
+        "type": "object",
+        "properties": {},
+        "description": "Ye olde error"
+      },
+      "Styles": {
+        "required": [
+          "backgroundColor",
+          "backgroundGradient",
+          "backgroundImage",
+          "flexboxPositioning",
+          "forceFullWidthSection",
+          "maxWidthSectionCentering",
+          "verticalAlignment"
+        ],
+        "type": "object",
+        "properties": {
+          "backgroundColor": {
+            "$ref": "#/components/schemas/RGBAColor"
+          },
+          "backgroundGradient": {
+            "$ref": "#/components/schemas/Gradient"
+          },
+          "backgroundImage": {
+            "$ref": "#/components/schemas/BackgroundImage"
+          },
+          "breakpointStyles": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/BreakpointStyles"
+            }
+          },
+          "flexboxPositioning": {
+            "type": "string",
+            "enum": [
+              "BOTTOM_CENTER",
+              "BOTTOM_LEFT",
+              "BOTTOM_RIGHT",
+              "MIDDLE_CENTER",
+              "MIDDLE_LEFT",
+              "MIDDLE_RIGHT",
+              "TOP_CENTER",
+              "TOP_LEFT",
+              "TOP_RIGHT"
+            ]
+          },
+          "forceFullWidthSection": {
+            "type": "boolean"
+          },
+          "maxWidthSectionCentering": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "verticalAlignment": {
+            "type": "string",
+            "enum": [
+              "BOTTOM",
+              "MIDDLE",
+              "TOP"
+            ]
+          }
+        }
+      },
+      "UpdateLanguagesRequestVNext": {
+        "required": [
+          "languages",
+          "primaryId"
+        ],
+        "type": "object",
+        "properties": {
+          "languages": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "aa",
+                "ab",
+                "ae",
+                "af",
+                "af-na",
+                "af-za",
+                "agq",
+                "agq-cm",
+                "ak",
+                "ak-gh",
+                "am",
+                "am-et",
+                "an",
+                "ann",
+                "ann-ng",
+                "ar",
+                "ar-001",
+                "ar-ae",
+                "ar-bh",
+                "ar-dj",
+                "ar-dz",
+                "ar-eg",
+                "ar-eh",
+                "ar-er",
+                "ar-il",
+                "ar-iq",
+                "ar-jo",
+                "ar-km",
+                "ar-kw",
+                "ar-lb",
+                "ar-ly",
+                "ar-ma",
+                "ar-mr",
+                "ar-om",
+                "ar-ps",
+                "ar-qa",
+                "ar-sa",
+                "ar-sd",
+                "ar-so",
+                "ar-ss",
+                "ar-sy",
+                "ar-td",
+                "ar-tn",
+                "ar-ye",
+                "as",
+                "asa",
+                "asa-tz",
+                "ast",
+                "ast-es",
+                "as-in",
+                "av",
+                "ay",
+                "az",
+                "az-az",
+                "ba",
+                "bal",
+                "bal-pk",
+                "bas",
+                "bas-cm",
+                "be",
+                "bem",
+                "bem-zm",
+                "bez",
+                "bez-tz",
+                "be-by",
+                "bg",
+                "bgc",
+                "bgc-in",
+                "bg-bg",
+                "bi",
+                "bho",
+                "bho-in",
+                "blo",
+                "blo-bj",
+                "bm",
+                "bm-ml",
+                "bn",
+                "bn-bd",
+                "bn-in",
+                "bo",
+                "bo-cn",
+                "bo-in",
+                "br",
+                "brx",
+                "brx-in",
+                "br-fr",
+                "bs",
+                "bs-ba",
+                "ca",
+                "ca-ad",
+                "ca-es",
+                "ca-fr",
+                "ca-it",
+                "ccp",
+                "ccp-bd",
+                "ccp-in",
+                "ce",
+                "ceb",
+                "ceb-ph",
+                "ce-ru",
+                "ch",
+                "cgg",
+                "cgg-ug",
+                "chr",
+                "chr-us",
+                "ckb",
+                "ckb-iq",
+                "ckb-ir",
+                "co",
+                "cr",
+                "cs",
+                "cs-cz",
+                "csw",
+                "csw-ca",
+                "cu",
+                "cu-ru",
+                "cv",
+                "cv-ru",
+                "cy",
+                "cy-gb",
+                "da",
+                "dav",
+                "dav-ke",
+                "da-dk",
+                "da-gl",
+                "de",
+                "de-at",
+                "de-be",
+                "de-ch",
+                "de-de",
+                "de-gr",
+                "de-it",
+                "de-li",
+                "de-lu",
+                "dje",
+                "dje-ne",
+                "doi",
+                "doi-in",
+                "dsb",
+                "dsb-de",
+                "dua",
+                "dua-cm",
+                "dyo",
+                "dyo-sn",
+                "dv",
+                "dz",
+                "dz-bt",
+                "ebu",
+                "ebu-ke",
+                "ee",
+                "ee-gh",
+                "ee-tg",
+                "el",
+                "el-cy",
+                "el-gr",
+                "en",
+                "en-001",
+                "en-150",
+                "en-ae",
+                "en-ag",
+                "en-ai",
+                "en-as",
+                "en-at",
+                "en-au",
+                "en-bb",
+                "en-be",
+                "en-bg",
+                "en-bi",
+                "en-bm",
+                "en-bs",
+                "en-bw",
+                "en-bz",
+                "en-ca",
+                "en-cc",
+                "en-ch",
+                "en-ck",
+                "en-cm",
+                "en-cn",
+                "en-cx",
+                "en-cy",
+                "en-cz",
+                "en-de",
+                "en-dg",
+                "en-dk",
+                "en-dm",
+                "en-ee",
+                "en-eg",
+                "en-er",
+                "en-es",
+                "en-fi",
+                "en-fj",
+                "en-fk",
+                "en-fm",
+                "en-fr",
+                "en-gb",
+                "en-gd",
+                "en-gg",
+                "en-gh",
+                "en-gi",
+                "en-gm",
+                "en-gs",
+                "en-gu",
+                "en-gy",
+                "en-hk",
+                "en-hu",
+                "en-id",
+                "en-ie",
+                "en-il",
+                "en-im",
+                "en-in",
+                "en-io",
+                "en-it",
+                "en-je",
+                "en-jm",
+                "en-ke",
+                "en-ki",
+                "en-kn",
+                "en-ky",
+                "en-lc",
+                "en-lr",
+                "en-ls",
+                "en-lu",
+                "en-mg",
+                "en-mh",
+                "en-mo",
+                "en-mp",
+                "en-ms",
+                "en-mt",
+                "en-mu",
+                "en-mv",
+                "en-mw",
+                "en-mx",
+                "en-my",
+                "en-na",
+                "en-nf",
+                "en-ng",
+                "en-nl",
+                "en-no",
+                "en-nr",
+                "en-nu",
+                "en-nz",
+                "en-pg",
+                "en-ph",
+                "en-pk",
+                "en-pl",
+                "en-pn",
+                "en-pr",
+                "en-pt",
+                "en-pw",
+                "en-ro",
+                "en-rw",
+                "en-sb",
+                "en-sc",
+                "en-sd",
+                "en-se",
+                "en-sg",
+                "en-sh",
+                "en-si",
+                "en-sk",
+                "en-sl",
+                "en-ss",
+                "en-sx",
+                "en-sz",
+                "en-tc",
+                "en-th",
+                "en-tk",
+                "en-tn",
+                "en-to",
+                "en-tt",
+                "en-tv",
+                "en-tz",
+                "en-ug",
+                "en-um",
+                "en-us",
+                "en-vc",
+                "en-vg",
+                "en-vi",
+                "en-vn",
+                "en-vu",
+                "en-ws",
+                "en-za",
+                "en-zm",
+                "en-zw",
+                "eo",
+                "eo-001",
+                "es",
+                "es-419",
+                "es-ar",
+                "es-bo",
+                "es-br",
+                "es-bz",
+                "es-cl",
+                "es-co",
+                "es-cr",
+                "es-cu",
+                "es-do",
+                "es-ea",
+                "es-ec",
+                "es-es",
+                "es-gq",
+                "es-gt",
+                "es-hn",
+                "es-ic",
+                "es-mx",
+                "es-ni",
+                "es-pa",
+                "es-pe",
+                "es-ph",
+                "es-pr",
+                "es-py",
+                "es-sv",
+                "es-us",
+                "es-uy",
+                "es-ve",
+                "et",
+                "et-ee",
+                "eu",
+                "eu-es",
+                "ewo",
+                "ewo-cm",
+                "fa",
+                "fa-af",
+                "fa-ir",
+                "ff",
+                "ff-bf",
+                "ff-cm",
+                "ff-gh",
+                "ff-gm",
+                "ff-gn",
+                "ff-gw",
+                "ff-lr",
+                "ff-mr",
+                "ff-ne",
+                "ff-ng",
+                "ff-sl",
+                "ff-sn",
+                "fi",
+                "fil",
+                "fil-ph",
+                "fi-fi",
+                "fj",
+                "fo",
+                "fo-dk",
+                "fo-fo",
+                "fr",
+                "frr",
+                "frr-de",
+                "fr-be",
+                "fr-bf",
+                "fr-bi",
+                "fr-bj",
+                "fr-bl",
+                "fr-ca",
+                "fr-cd",
+                "fr-cf",
+                "fr-cg",
+                "fr-ch",
+                "fr-ci",
+                "fr-cm",
+                "fr-dj",
+                "fr-dz",
+                "fr-fr",
+                "fr-ga",
+                "fr-gf",
+                "fr-gn",
+                "fr-gp",
+                "fr-gq",
+                "fr-ht",
+                "fr-km",
+                "fr-lu",
+                "fr-ma",
+                "fr-mc",
+                "fr-mf",
+                "fr-mg",
+                "fr-ml",
+                "fr-mq",
+                "fr-mr",
+                "fr-mu",
+                "fr-nc",
+                "fr-ne",
+                "fr-pf",
+                "fr-pm",
+                "fr-re",
+                "fr-rw",
+                "fr-sc",
+                "fr-sn",
+                "fr-sy",
+                "fr-td",
+                "fr-tg",
+                "fr-tn",
+                "fr-vu",
+                "fr-wf",
+                "fr-yt",
+                "fur",
+                "fur-it",
+                "fy",
+                "fy-nl",
+                "ga",
+                "ga-gb",
+                "ga-ie",
+                "gaa",
+                "gaa-gh",
+                "gd",
+                "gd-gb",
+                "gl",
+                "gl-es",
+                "gn",
+                "gsw",
+                "gsw-ch",
+                "gsw-fr",
+                "gsw-li",
+                "gu",
+                "guz",
+                "guz-ke",
+                "gu-in",
+                "gv",
+                "gv-im",
+                "ha",
+                "haw",
+                "haw-us",
+                "ha-gh",
+                "ha-ne",
+                "ha-ng",
+                "he",
+                "he-il",
+                "hi",
+                "hi-in",
+                "hmn",
+                "ho",
+                "hr",
+                "hr-ba",
+                "hr-hr",
+                "ht",
+                "ht-ht",
+                "hsb",
+                "hsb-de",
+                "hu",
+                "hu-hu",
+                "hy",
+                "hy-am",
+                "hz",
+                "ia",
+                "ia-001",
+                "id",
+                "ie",
+                "ie-ee",
+                "ig",
+                "ig-ng",
+                "ii",
+                "ii-cn",
+                "ik",
+                "io",
+                "id-id",
+                "is",
+                "is-is",
+                "it",
+                "it-ch",
+                "it-it",
+                "it-sm",
+                "it-va",
+                "iu",
+                "ja",
+                "ja-jp",
+                "jgo",
+                "jgo-cm",
+                "yi",
+                "yi-001",
+                "jmc",
+                "jmc-tz",
+                "jv",
+                "jv-id",
+                "ka",
+                "kab",
+                "kab-dz",
+                "kam",
+                "kam-ke",
+                "kar",
+                "ka-ge",
+                "kde",
+                "kde-tz",
+                "kea",
+                "kea-cv",
+                "kgp",
+                "kgp-br",
+                "kg",
+                "kh",
+                "khq",
+                "khq-ml",
+                "ki",
+                "ki-ke",
+                "kj",
+                "kk",
+                "kkj",
+                "kkj-cm",
+                "kk-kz",
+                "kl",
+                "kln",
+                "kln-ke",
+                "kl-gl",
+                "km",
+                "km-kh",
+                "kn",
+                "kn-in",
+                "ko",
+                "ko-cn",
+                "kok",
+                "kok-in",
+                "ko-kp",
+                "ko-kr",
+                "kr",
+                "ks",
+                "ksb",
+                "ksb-tz",
+                "ksf",
+                "ksf-cm",
+                "ksh",
+                "ksh-de",
+                "ks-in",
+                "ku",
+                "ku-tr",
+                "kv",
+                "kw",
+                "kw-gb",
+                "kxv",
+                "kxv-in",
+                "ky",
+                "ky-kg",
+                "lag",
+                "lag-tz",
+                "la",
+                "lb",
+                "lb-lu",
+                "lg",
+                "lg-ug",
+                "lkt",
+                "lkt-us",
+                "li",
+                "lij",
+                "lij-it",
+                "lmo",
+                "lmo-it",
+                "ln",
+                "ln-ao",
+                "ln-cd",
+                "ln-cf",
+                "ln-cg",
+                "lo",
+                "lo-la",
+                "lrc",
+                "lrc-iq",
+                "lrc-ir",
+                "lt",
+                "lt-lt",
+                "lu",
+                "luo",
+                "luo-ke",
+                "luy",
+                "luy-ke",
+                "lu-cd",
+                "lv",
+                "lv-lv",
+                "mai",
+                "mai-in",
+                "mas",
+                "mas-ke",
+                "mas-tz",
+                "mdf",
+                "mdf-ru",
+                "mer",
+                "mer-ke",
+                "mfe",
+                "mfe-mu",
+                "mg",
+                "mgh",
+                "mgh-mz",
+                "mgo",
+                "mgo-cm",
+                "mg-mg",
+                "mh",
+                "mi",
+                "mi-nz",
+                "mk",
+                "mk-mk",
+                "ml",
+                "ml-in",
+                "mn",
+                "mni",
+                "mni-in",
+                "mn-mn",
+                "mr",
+                "mr-in",
+                "ms",
+                "ms-bn",
+                "ms-id",
+                "ms-my",
+                "ms-sg",
+                "mt",
+                "mt-mt",
+                "mua",
+                "mua-cm",
+                "my",
+                "my-mm",
+                "mzn",
+                "mzn-ir",
+                "naq",
+                "naq-na",
+                "na",
+                "nb",
+                "nb-no",
+                "nb-sj",
+                "nd",
+                "nds",
+                "nds-de",
+                "nds-nl",
+                "nd-zw",
+                "ne",
+                "ne-in",
+                "ne-np",
+                "ng",
+                "nl",
+                "nl-aw",
+                "nl-be",
+                "nl-bq",
+                "nl-ch",
+                "nl-cw",
+                "nl-lu",
+                "nl-nl",
+                "nl-sr",
+                "nl-sx",
+                "nmg",
+                "nmg-cm",
+                "nn",
+                "nnh",
+                "nnh-cm",
+                "nn-no",
+                "nqo",
+                "nqo-gn",
+                "nr",
+                "nso",
+                "nso-za",
+                "nv",
+                "ny",
+                "no",
+                "no-no",
+                "nus",
+                "nus-ss",
+                "nyn",
+                "nyn-ug",
+                "oc",
+                "oc-es",
+                "oc-fr",
+                "oj",
+                "om",
+                "om-et",
+                "om-ke",
+                "or",
+                "or-in",
+                "os",
+                "os-ge",
+                "os-ru",
+                "pa",
+                "pa-in",
+                "pa-pk",
+                "pcm",
+                "pcm-ng",
+                "pis",
+                "pis-sb",
+                "pi",
+                "pl",
+                "pl-pl",
+                "prg",
+                "prg-001",
+                "ps",
+                "ps-af",
+                "ps-pk",
+                "pt",
+                "pt-ao",
+                "pt-br",
+                "pt-ch",
+                "pt-cv",
+                "pt-gq",
+                "pt-gw",
+                "pt-lu",
+                "pt-mo",
+                "pt-mz",
+                "pt-pt",
+                "pt-st",
+                "pt-tl",
+                "qu",
+                "qu-bo",
+                "qu-ec",
+                "qu-pe",
+                "raj",
+                "raj-in",
+                "rm",
+                "rm-ch",
+                "rn",
+                "rn-bi",
+                "ro",
+                "rof",
+                "rof-tz",
+                "ro-md",
+                "ro-ro",
+                "ru",
+                "ru-by",
+                "ru-kg",
+                "ru-kz",
+                "ru-md",
+                "ru-ru",
+                "ru-ua",
+                "rw",
+                "rwk",
+                "rwk-tz",
+                "rw-rw",
+                "sa",
+                "sah",
+                "sah-ru",
+                "saq",
+                "saq-ke",
+                "sat",
+                "sat-in",
+                "sa-in",
+                "sbp",
+                "sbp-tz",
+                "sc",
+                "sc-it",
+                "sd",
+                "sd-in",
+                "sd-pk",
+                "se",
+                "seh",
+                "seh-mz",
+                "ses",
+                "ses-ml",
+                "se-fi",
+                "se-no",
+                "se-se",
+                "sg",
+                "sg-cf",
+                "shi",
+                "shi-ma",
+                "si",
+                "si-lk",
+                "sk",
+                "sk-sk",
+                "sl",
+                "sl-si",
+                "sm",
+                "smn",
+                "smn-fi",
+                "sms",
+                "sms-fi",
+                "sn",
+                "sn-zw",
+                "so",
+                "so-dj",
+                "so-et",
+                "so-ke",
+                "so-so",
+                "sq",
+                "sq-al",
+                "sq-mk",
+                "sq-xk",
+                "sr",
+                "sr-ba",
+                "sr-cs",
+                "sr-me",
+                "sr-rs",
+                "sr-xk",
+                "ss",
+                "st",
+                "st-ls",
+                "st-za",
+                "su",
+                "su-id",
+                "sv",
+                "sv-ax",
+                "sv-fi",
+                "sv-se",
+                "sw",
+                "sw-cd",
+                "sw-ke",
+                "sw-tz",
+                "sw-ug",
+                "sy",
+                "syr",
+                "syr-iq",
+                "syr-sy",
+                "szl",
+                "szl-pl",
+                "ta",
+                "ta-in",
+                "ta-lk",
+                "ta-my",
+                "ta-sg",
+                "te",
+                "teo",
+                "teo-ke",
+                "teo-ug",
+                "te-in",
+                "tg",
+                "tg-tj",
+                "th",
+                "th-th",
+                "ti",
+                "ti-er",
+                "ti-et",
+                "tk",
+                "tk-tm",
+                "tl",
+                "tn",
+                "tn-bw",
+                "tn-za",
+                "to",
+                "tok",
+                "tok-001",
+                "to-to",
+                "ts",
+                "tr",
+                "tr-cy",
+                "tr-tr",
+                "tt",
+                "tt-ru",
+                "tw",
+                "ty",
+                "twq",
+                "twq-ne",
+                "tzm",
+                "tzm-ma",
+                "ug",
+                "ug-cn",
+                "uk",
+                "uk-ua",
+                "ur",
+                "ur-in",
+                "ur-pk",
+                "uz",
+                "uz-af",
+                "uz-uz",
+                "vai",
+                "vai-lr",
+                "ve",
+                "vec",
+                "vec-it",
+                "vi",
+                "vi-vn",
+                "vmw",
+                "vmw-mz",
+                "vo",
+                "vo-001",
+                "vun",
+                "vun-tz",
+                "wa",
+                "wae",
+                "wae-ch",
+                "wo",
+                "wo-sn",
+                "xh",
+                "xh-za",
+                "xnr",
+                "xnr-in",
+                "xog",
+                "xog-ug",
+                "yav",
+                "yav-cm",
+                "yi-ua",
+                "yo",
+                "yo-bj",
+                "yo-ng",
+                "yrl",
+                "yrl-br",
+                "yrl-co",
+                "yrl-ve",
+                "yue",
+                "yue-cn",
+                "yue-hk",
+                "yue-mo",
+                "zgh",
+                "zgh-ma",
+                "za",
+                "za-cn",
+                "zh",
+                "zh-cn",
+                "zh-hans",
+                "zh-hant",
+                "zh-hk",
+                "zh-mo",
+                "zh-my",
+                "zh-sg",
+                "zh-tw",
+                "zu",
+                "zu-za"
+              ]
+            }
+          },
+          "primaryId": {
+            "type": "string"
+          }
+        }
+      },
+      "VersionBlogPost": {
+        "required": [
+          "id",
+          "object",
+          "updatedAt",
+          "user"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "$ref": "#/components/schemas/BlogPost"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user": {
+            "$ref": "#/components/schemas/VersionUser"
+          }
+        }
+      },
+      "VersionUser": {
+        "required": [
+          "email",
+          "fullName",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error occurred.",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "developer_hapikey": {
+        "type": "apiKey",
+        "name": "hapikey",
+        "in": "query"
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://app.hubspot.com/oauth/authorize",
+            "tokenUrl": "https://api.hubapi.com/oauth/v1/token",
+            "scopes": {
+              "cms.blogs.authors.read": "",
+              "cms.blogs.authors.write": "",
+              "cms.blogs.blog_posts.publish": "",
+              "cms.blogs.blog_posts.read": "",
+              "cms.blogs.blog_posts.write": "",
+              "cms.blogs.settings.write": "",
+              "cms.blogs.tags.read": "",
+              "cms.blogs.tags.write": ""
+            }
+          }
+        },
+        "x-hubspot-app-availability": {
+          "cms.blogs.authors.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "cms.blogs.authors.write": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "cms.blogs.blog_posts.publish": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "cms.blogs.blog_posts.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "cms.blogs.blog_posts.write": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "cms.blogs.settings.write": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "cms.blogs.tags.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "cms.blogs.tags.write": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          }
+        }
+      }
+    }
+  },
+  "x-hubspot-product-tier-requirements": {
+    "marketing": "FREE",
+    "sales": "FREE",
+    "service": "FREE",
+    "cms": "FREE",
+    "commerce": "FREE",
+    "crmHub": "FREE",
+    "dataHub": "FREE"
+  }
+}

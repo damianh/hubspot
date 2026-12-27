@@ -1,0 +1,2813 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Files Files",
+    "description": "Basepom for all HubSpot Projects",
+    "version": "2026-03",
+    "x-hubspot-product-tier-requirements": {
+      "marketing": "FREE",
+      "sales": "FREE",
+      "service": "FREE",
+      "cms": "FREE",
+      "commerce": "FREE",
+      "crmHub": "FREE",
+      "dataHub": "FREE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.hubapi.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Files"
+    },
+    {
+      "name": "Folders"
+    }
+  ],
+  "paths": {
+    "/files/2026-03/files": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Create File",
+        "description": "Upload a new file to the HubSpot file manager. This endpoint allows you to specify the file, its name, and the folder where it should be stored. It supports additional options like character set hints and custom options for file handling.",
+        "operationId": "post-/files/2026-03/files_upload",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "charsetHunch": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "fileName": {
+                    "type": "string"
+                  },
+                  "folderId": {
+                    "type": "string"
+                  },
+                  "folderPath": {
+                    "type": "string"
+                  },
+                  "options": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/files/import-from-url/async": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Import file",
+        "description": "Import a file asynchronously from a specified URL into the HubSpot file manager. This endpoint is useful for adding files from external sources without manually uploading them. The operation is processed asynchronously, and a task locator is returned to check the status of the import.",
+        "operationId": "post-/files/2026-03/files/import-from-url/async_importFromUrl",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportFromUrlInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportFromUrlTaskLocator"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/files/import-from-url/async/tasks/{taskId}/status": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Retrieve status",
+        "description": "Retrieve the status of an asynchronous file import task by its task ID. This endpoint is useful for checking the progress or completion of a file import operation initiated from a URL.",
+        "operationId": "get-/files/2026-03/files/import-from-url/async/tasks/{taskId}/status_checkImport",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "description": "The unique identifier of the asynchronous file import task whose status is being retrieved.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileActionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/files/search": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Search files",
+        "description": "Search for files in the HubSpot File Manager using various filters and criteria. This endpoint allows you to retrieve files based on properties such as creation date, size, type, and more. It supports pagination and sorting to help manage large sets of results efficiently.",
+        "operationId": "get-/files/2026-03/files/search_doSearch",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "A cursor token for pagination. Use the value from the previous response's paging.next.after field.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "allowsAnonymousAccess",
+            "in": "query",
+            "description": "Filter files based on whether they allow anonymous access.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "A cursor token to retrieve the previous page of results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "description": "Filter files created at this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAtGte",
+            "in": "query",
+            "description": "Filter files created on or after this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAtLte",
+            "in": "query",
+            "description": "Filter files created on or before this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "encoding",
+            "in": "query",
+            "description": "Filter files by encoding type.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expiresAt",
+            "in": "query",
+            "description": "Filter files by expiration date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "expiresAtGte",
+            "in": "query",
+            "description": "Filter files expiring on or after this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "expiresAtLte",
+            "in": "query",
+            "description": "Filter files expiring on or before this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "extension",
+            "in": "query",
+            "description": "Filter files by file extension.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileMd5",
+            "in": "query",
+            "description": "Filter files by their MD5 hash.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "description": "Filter files by height.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "heightGte",
+            "in": "query",
+            "description": "Filter files with a height greater than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "heightLte",
+            "in": "query",
+            "description": "Filter files with a height less than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "idGte",
+            "in": "query",
+            "description": "Filter files with an ID greater than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "idLte",
+            "in": "query",
+            "description": "Filter files with an ID less than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "A list of file IDs to filter the results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "name": "isUsableInContent",
+            "in": "query",
+            "description": "Filter files based on whether they are usable in content.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Filter files by name.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentFolderIds",
+            "in": "query",
+            "description": "A list of parent folder IDs to filter the results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Filter files by their path.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A list of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Filter files by size.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "sizeGte",
+            "in": "query",
+            "description": "Filter files with a size greater than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "sizeLte",
+            "in": "query",
+            "description": "Filter files with a size less than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "A list of fields to sort the results by.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Filter files by MIME type.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "description": "Filter files updated at this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAtGte",
+            "in": "query",
+            "description": "Filter files updated on or after this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAtLte",
+            "in": "query",
+            "description": "Filter files updated on or before this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "description": "Filter files by URL.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "description": "Filter files by width.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "widthGte",
+            "in": "query",
+            "description": "Filter files with a width greater than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "widthLte",
+            "in": "query",
+            "description": "Filter files with a width less than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/files/stat/{path}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Retrieve file stats",
+        "description": "Retrieve detailed statistics for a specific file or folder in your HubSpot account. This endpoint provides information about the file or folder located at the specified path, including any properties you choose to include in the response. It is useful for obtaining metadata and other relevant details about files and folders stored in your account.",
+        "operationId": "get-/files/2026-03/files/stat/{path}_getMetadata",
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "description": "The path of the file or folder to retrieve statistics for.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": ".+",
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A comma-separated list of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileStat"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/files/{fileId}": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Retrieve file",
+        "description": "Retrieve details of a specific file in your HubSpot account using its unique file ID. This endpoint allows you to access file metadata and other properties. It is useful for obtaining information about a file stored in the HubSpot file manager.",
+        "operationId": "get-/files/2026-03/files/{fileId}_getById",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "The unique identifier of the file to retrieve. It must be a string of digits.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A comma-separated list of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Update file",
+        "description": "Update an existing file in your HubSpot account using the specified file ID. This endpoint allows you to modify the file's content and properties such as charset and options. It is useful for managing and maintaining up-to-date file information within your account.",
+        "operationId": "put-/files/2026-03/files/{fileId}_replace",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "The unique identifier of the file to update.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "charsetHunch": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "options": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Delete file",
+        "description": "Delete a specific file from your HubSpot account using its unique identifier. This operation will permanently remove the file and cannot be undone. Ensure that the file is no longer needed before proceeding with this action.",
+        "operationId": "delete-/files/2026-03/files/{fileId}_archive",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "The unique identifier of the file to delete.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.delete"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Update file",
+        "description": "Update the details of an existing file in your HubSpot account using its unique identifier. This operation allows you to modify file attributes such as name, parent folder, usability in content, access permissions, and expiration settings. Ensure that you provide the necessary file ID to apply the updates correctly.",
+        "operationId": "patch-/files/2026-03/files/{fileId}_updateProperties",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "The unique identifier of the file to update.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FileUpdateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/File"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/files/{fileId}/gdpr-delete": {
+      "delete": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Delete file",
+        "description": "Permanently delete a file from the HubSpot file manager in compliance with GDPR regulations. This operation ensures that the specified file is completely removed and cannot be recovered. Use this endpoint when you need to ensure data privacy and compliance by removing files that are no longer needed or should not be retained.",
+        "operationId": "delete-/files/2026-03/files/{fileId}/gdpr-delete_delete",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "The unique identifier of the file to be deleted.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.delete"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/files/{fileId}/signed-url": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Retrieve signed URL",
+        "description": "Retrieve a signed URL for a specific file in your HubSpot account. This endpoint allows you to specify the size of the file, the expiration time for the URL, and whether the image should be upscaled. It is useful for securely sharing files with controlled access.",
+        "operationId": "get-/files/2026-03/files/{fileId}/signed-url_getSignedUrl",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "description": "The unique identifier of the file for which the signed URL is being requested.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          },
+          {
+            "name": "expirationSeconds",
+            "in": "query",
+            "description": "The number of seconds until the signed URL expires. This controls how long the URL will remain valid.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "The desired size of the file. Valid values are 'thumb', 'icon', 'medium', and 'preview'.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "icon",
+                "medium",
+                "preview",
+                "thumb"
+              ]
+            }
+          },
+          {
+            "name": "upscale",
+            "in": "query",
+            "description": "A boolean indicating whether the image should be upscaled if the requested size is larger than the original.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedUrl"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/folders": {
+      "post": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Create folder",
+        "description": "Create a new folder in the HubSpot file manager. This endpoint allows you to organize files by creating folders with specified names and optional parent folder IDs. It is useful for managing and structuring files within your HubSpot account.",
+        "operationId": "post-/files/2026-03/folders_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "successful operation",
+            "headers": {
+              "Location": {
+                "description": "URL of the newly created resource",
+                "style": "simple",
+                "explode": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/folders/search": {
+      "get": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Search folders",
+        "description": "Search for folders within the HubSpot file manager. This endpoint allows you to filter and sort folders based on various criteria such as creation date, update date, and folder properties. It supports pagination and sorting to help you efficiently navigate through large sets of folder data.",
+        "operationId": "get-/files/2026-03/folders/search_doSearch",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "description": "A cursor token for pagination. Use the value from the previous response's paging.next.after field.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "A cursor token for pagination to retrieve results before a specific point.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdAt",
+            "in": "query",
+            "description": "Filter to folders created at this specific date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAtGte",
+            "in": "query",
+            "description": "Filter to folders created on or after this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAtLte",
+            "in": "query",
+            "description": "Filter to folders created on or before this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "idGte",
+            "in": "query",
+            "description": "Filter to folders with IDs greater than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "idLte",
+            "in": "query",
+            "description": "Filter to folders with IDs less than or equal to this value.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "description": "A list of folder IDs to filter the results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The maximum number of results to display per page.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Filter to folders with this specific name.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "parentFolderIds",
+            "in": "query",
+            "description": "A list of parent folder IDs to filter the results.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Filter to folders with this specific path.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A list of folder properties to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "A list of properties to sort the results by.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "updatedAt",
+            "in": "query",
+            "description": "Filter to folders updated at this specific date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAtGte",
+            "in": "query",
+            "description": "Filter to folders updated on or after this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAtLte",
+            "in": "query",
+            "description": "Filter to folders updated on or before this date and time.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponseFolder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/folders/update/async": {
+      "post": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Update folders",
+        "description": "Initiate an asynchronous update of folders in your HubSpot account. This endpoint allows you to modify folder details such as name and parent folder ID. The operation is processed asynchronously, and you can check the status of the update task using the task ID returned in the response.",
+        "operationId": "post-/files/2026-03/folders/update/async_updatePropertiesRecursively",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderUpdateInputWithId"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderUpdateTaskLocator"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/folders/update/async/tasks/{taskId}/status": {
+      "get": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Retrieve status",
+        "description": "Retrieve the status of an asynchronous folder update task in HubSpot. This endpoint allows you to check the progress of a folder update operation by providing the task ID. It returns details about the task's status, including whether it is pending, processing, canceled, or complete.",
+        "operationId": "get-/files/2026-03/folders/update/async/tasks/{taskId}/status_checkUpdateStatus",
+        "parameters": [
+          {
+            "name": "taskId",
+            "in": "path",
+            "description": "The unique identifier of the task whose status is being retrieved.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FolderActionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/folders/{folderId}": {
+      "get": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Retrieve folder",
+        "description": "Retrieve details of a specific folder in the file manager using its unique folder ID. This endpoint allows you to access folder properties and metadata, which can be useful for managing and organizing your file storage structure.",
+        "operationId": "get-/files/2026-03/folders/{folderId}_getById",
+        "parameters": [
+          {
+            "name": "folderId",
+            "in": "path",
+            "description": "The unique identifier of the folder to retrieve.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A comma-separated list of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Delete folder",
+        "description": "Delete a folder in your HubSpot account using the specified folder ID. This operation will permanently remove the folder and its contents from the file manager. Ensure that the folder is no longer needed before deletion, as this action cannot be undone.",
+        "operationId": "delete-/files/2026-03/folders/{folderId}_archive",
+        "parameters": [
+          {
+            "name": "folderId",
+            "in": "path",
+            "description": "The unique identifier of the folder to delete.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.delete"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Update folder",
+        "description": "Update the details of a specific folder in your HubSpot account using its unique folder ID. This endpoint allows you to modify folder properties such as the name and parent folder ID. It is useful for organizing and managing your file structure effectively.",
+        "operationId": "patch-/files/2026-03/folders/{folderId}_updateProperties",
+        "parameters": [
+          {
+            "name": "folderId",
+            "in": "path",
+            "description": "The unique identifier of the folder to update.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": "\\d+",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderUpdateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.write"
+            ]
+          }
+        ]
+      }
+    },
+    "/files/2026-03/folders/{folderPath}": {
+      "get": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Retrieve folder",
+        "description": "Retrieve details of a specific folder in your HubSpot account using its path. This endpoint allows you to access folder information, which can be useful for organizing and managing files within your account.",
+        "operationId": "get-/files/2026-03/folders/{folderPath}_getByPath",
+        "parameters": [
+          {
+            "name": "folderPath",
+            "in": "path",
+            "description": "The path of the folder to retrieve. This identifies the specific folder within the file manager.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": ".+",
+              "type": "string"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "query",
+            "description": "A comma-separated list of property names to include in the response.",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folder"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.read"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.ui_hidden.read"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Folders"
+        ],
+        "summary": "Delete folder",
+        "description": "Delete a folder in your HubSpot account using its path. This operation will permanently remove the folder and its contents, if any, from the file manager. Ensure you have the necessary permissions to perform this action.",
+        "operationId": "delete-/files/2026-03/folders/{folderPath}_archiveByPath",
+        "parameters": [
+          {
+            "name": "folderPath",
+            "in": "path",
+            "description": "The path of the folder to delete. This identifies the specific folder in the file manager.",
+            "required": true,
+            "style": "simple",
+            "explode": false,
+            "schema": {
+              "pattern": ".+",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content",
+            "content": {}
+          },
+          "default": {
+            "description": "",
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "files.ui_hidden.write"
+            ]
+          },
+          {
+            "oauth2": [
+              "files"
+            ]
+          },
+          {
+            "oauth2": [
+              "files.delete"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CollectionResponseFile": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of File objects representing the files in the collection.",
+            "items": {
+              "$ref": "#/components/schemas/File"
+            }
+          }
+        }
+      },
+      "CollectionResponseFolder": {
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "properties": {
+          "paging": {
+            "$ref": "#/components/schemas/Paging"
+          },
+          "results": {
+            "type": "array",
+            "description": "An array of folder objects, each representing a folder within the file manager. Each folder includes details such as its ID, name, path, and timestamps for creation and updates.",
+            "items": {
+              "$ref": "#/components/schemas/Folder"
+            }
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "category",
+          "correlationId",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "The error category."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, represented as an object with additional properties as arrays of strings.",
+            "example": "{invalidPropertyName=[propertyValue], missingScopes=[scope1, scope2]}"
+          },
+          "correlationId": {
+            "type": "string",
+            "description": "A unique identifier for the request. Include this value with any error reports or support tickets.",
+            "format": "uuid",
+            "example": "aeb5f871-7f07-4993-9211-075dc63e7cbf"
+          },
+          "errors": {
+            "type": "array",
+            "description": "Further information about the error, represented as an array of ErrorDetail objects.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A map of link names to associated URIs containing documentation about the error or recommended remediation steps."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate.",
+            "example": "An error occurred"
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error."
+          }
+        },
+        "description": "Represents an error response returned by the API when an operation fails. This component is used in various endpoints to provide detailed information about the error encountered.",
+        "example": {
+          "message": "Invalid input (details will vary based on the error)",
+          "correlationId": "aeb5f871-7f07-4993-9211-075dc63e7cbf",
+          "category": "VALIDATION_ERROR",
+          "links": {
+            "knowledge-base": "https://www.hubspot.com/products/service/knowledge-base"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The status code associated with the error detail."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Context about the error condition, represented as an object with additional properties as arrays of strings.",
+            "example": "{missingScopes=[scope1, scope2]}"
+          },
+          "in": {
+            "type": "string",
+            "description": "The name of the field or parameter in which the error was found."
+          },
+          "message": {
+            "type": "string",
+            "description": "A human readable message describing the error along with remediation steps where appropriate."
+          },
+          "subCategory": {
+            "type": "string",
+            "description": "A specific category that contains more specific detail about the error."
+          }
+        },
+        "description": "Represents detailed information about an error that occurred in the API. This component is used to provide additional context and specifics about errors, typically as part of an error response."
+      },
+      "File": {
+        "required": [
+          "archived",
+          "createdAt",
+          "id",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "description": "The access level of the file, with valid values including 'PUBLIC_INDEXABLE', 'PUBLIC_NOT_INDEXABLE', 'HIDDEN_INDEXABLE', 'HIDDEN_NOT_INDEXABLE', 'HIDDEN_PRIVATE', 'PRIVATE', 'HIDDEN_SENSITIVE', and 'SENSITIVE'.",
+            "enum": [
+              "HIDDEN_INDEXABLE",
+              "HIDDEN_NOT_INDEXABLE",
+              "HIDDEN_PRIVATE",
+              "HIDDEN_SENSITIVE",
+              "PRIVATE",
+              "PUBLIC_INDEXABLE",
+              "PUBLIC_NOT_INDEXABLE",
+              "SENSITIVE"
+            ]
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the file is archived."
+          },
+          "archivedAt": {
+            "type": "string",
+            "description": "The date and time when the file was archived, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when the file was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "defaultHostingUrl": {
+            "type": "string",
+            "description": "The default URL where the file is hosted."
+          },
+          "encoding": {
+            "type": "string",
+            "description": "The encoding type of the file."
+          },
+          "expiresAt": {
+            "type": "integer",
+            "description": "A Unix timestamp in milliseconds indicating when the file will expire.",
+            "format": "int64"
+          },
+          "extension": {
+            "type": "string",
+            "description": "The file extension, indicating the file type."
+          },
+          "fileMd5": {
+            "type": "string",
+            "description": "The MD5 hash of the file, used for verifying file integrity."
+          },
+          "height": {
+            "type": "integer",
+            "description": "The height of the file, applicable for image files.",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the file."
+          },
+          "isUsableInContent": {
+            "type": "boolean",
+            "description": "Indicates whether the file can be used in content, such as in emails or web pages."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the file."
+          },
+          "parentFolderId": {
+            "type": "string",
+            "description": "The unique identifier of the parent folder containing the file."
+          },
+          "path": {
+            "type": "string",
+            "description": "The path to the file within the file manager."
+          },
+          "size": {
+            "type": "integer",
+            "description": "The size of the file in bytes.",
+            "format": "int64"
+          },
+          "sourceGroup": {
+            "type": "string",
+            "description": "The source group of the file, with valid values including 'UNKNOWN', 'CONTENT', 'FORMS', 'CONVERSATIONS', and 'UI_EXTENSIONS'.",
+            "enum": [
+              "CONTENT",
+              "CONVERSATIONS",
+              "FORMS",
+              "UI_EXTENSIONS",
+              "UNKNOWN"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "description": "The MIME type of the file."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when the file was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL to access the file."
+          },
+          "width": {
+            "type": "integer",
+            "description": "The width of the file, applicable for image files.",
+            "format": "int32"
+          }
+        }
+      },
+      "FileActionResponse": {
+        "required": [
+          "completedAt",
+          "startedAt",
+          "status",
+          "taskId"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "description": "A string in date-time format indicating when the file action was completed.",
+            "format": "date-time"
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of StandardError objects providing detailed information about each error that occurred.",
+            "items": {
+              "$ref": "#/components/schemas/StandardError"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object containing a map of link names to associated URIs, which may provide additional information or documentation related to the file action."
+          },
+          "numErrors": {
+            "type": "integer",
+            "description": "An integer representing the number of errors encountered during the file action.",
+            "format": "int32"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "A string in date-time format indicating when the file action was requested.",
+            "format": "date-time"
+          },
+          "result": {
+            "$ref": "#/components/schemas/File"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "A string in date-time format indicating when the file action began processing.",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "A string indicating the current status of the file action. Valid values include 'PENDING', 'PROCESSING', 'CANCELED', and 'COMPLETE'.",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          },
+          "taskId": {
+            "type": "string",
+            "description": "A string representing the unique identifier for the task associated with the file action."
+          }
+        }
+      },
+      "FileStat": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/File"
+          },
+          "folder": {
+            "$ref": "#/components/schemas/Folder"
+          }
+        }
+      },
+      "FileUpdateInput": {
+        "required": [
+          "clearExpires"
+        ],
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "description": "The access level of the file, represented as a string. Valid values include 'PUBLIC_INDEXABLE', 'PUBLIC_NOT_INDEXABLE', 'HIDDEN_INDEXABLE', 'HIDDEN_NOT_INDEXABLE', 'HIDDEN_PRIVATE', 'PRIVATE', 'HIDDEN_SENSITIVE', and 'SENSITIVE'.",
+            "enum": [
+              "HIDDEN_INDEXABLE",
+              "HIDDEN_NOT_INDEXABLE",
+              "HIDDEN_PRIVATE",
+              "HIDDEN_SENSITIVE",
+              "PRIVATE",
+              "PUBLIC_INDEXABLE",
+              "PUBLIC_NOT_INDEXABLE",
+              "SENSITIVE"
+            ]
+          },
+          "clearExpires": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the expiration date should be cleared."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "The expiration date and time of the file, represented in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "isUsableInContent": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the file can be used in content."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the file, represented as a string."
+          },
+          "parentFolderId": {
+            "type": "string",
+            "description": "The identifier of the parent folder where the file is located, represented as a string."
+          },
+          "parentFolderPath": {
+            "type": "string",
+            "description": "The path of the parent folder where the file is located, represented as a string."
+          }
+        }
+      },
+      "Folder": {
+        "required": [
+          "archived",
+          "createdAt",
+          "id",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "archived": {
+            "type": "boolean",
+            "description": "A boolean indicating whether the folder is archived."
+          },
+          "archivedAt": {
+            "type": "string",
+            "description": "The date and time when this folder was archived, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The date and time when this folder was created, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for this folder, represented as a string."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the folder, represented as a string."
+          },
+          "parentFolderId": {
+            "type": "string",
+            "description": "The unique identifier of the parent folder, represented as a string."
+          },
+          "path": {
+            "type": "string",
+            "description": "The path of the folder, represented as a string."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "The date and time when this folder was last updated, in ISO 8601 format.",
+            "format": "date-time"
+          }
+        }
+      },
+      "FolderActionResponse": {
+        "required": [
+          "completedAt",
+          "startedAt",
+          "status",
+          "taskId"
+        ],
+        "type": "object",
+        "properties": {
+          "completedAt": {
+            "type": "string",
+            "description": "A string representing the date and time when the operation was completed, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of StandardError objects detailing any errors that occurred during the operation.",
+            "items": {
+              "$ref": "#/components/schemas/StandardError"
+            }
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object containing key-value pairs of link names to their associated URIs, providing additional resources or documentation."
+          },
+          "numErrors": {
+            "type": "integer",
+            "description": "An integer representing the number of errors encountered during the operation.",
+            "format": "int32"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "A string representing the date and time when the operation was requested, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Folder"
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "A string representing the date and time when the operation started, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "description": "A string indicating the current status of the operation. Valid values include 'PENDING', 'PROCESSING', 'CANCELED', and 'COMPLETE'.",
+            "enum": [
+              "CANCELED",
+              "COMPLETE",
+              "PENDING",
+              "PROCESSING"
+            ]
+          },
+          "taskId": {
+            "type": "string",
+            "description": "A string representing the unique identifier for the task associated with this operation."
+          }
+        }
+      },
+      "FolderInput": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the folder to be created. It is a required property and must be a string."
+          },
+          "parentFolderId": {
+            "type": "string",
+            "description": "The ID of the parent folder under which the new folder will be created. It is an optional property and is represented as a string."
+          },
+          "parentPath": {
+            "type": "string",
+            "description": "The path of the parent folder where the new folder will be created. This is an optional property and is represented as a string."
+          }
+        }
+      },
+      "FolderUpdateInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The new name for the folder. It is a string value."
+          },
+          "parentFolderId": {
+            "type": "integer",
+            "description": "The ID of the parent folder to which this folder will be moved. It is an integer in int64 format.",
+            "format": "int64"
+          }
+        }
+      },
+      "FolderUpdateInputWithId": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the folder to be updated. It is a string value and is required."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the folder to be updated. It is a string value."
+          },
+          "parentFolderId": {
+            "type": "integer",
+            "description": "The ID of the parent folder where this folder is located. It is an integer in int64 format.",
+            "format": "int64"
+          }
+        }
+      },
+      "FolderUpdateTaskLocator": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A string representing the unique identifier for the folder update task."
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object containing additional properties, where each property is a string representing a URI related to the task."
+          }
+        }
+      },
+      "ImportFromUrlInput": {
+        "required": [
+          "access",
+          "duplicateValidationScope",
+          "duplicateValidationStrategy",
+          "overwrite"
+        ],
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string",
+            "description": "Specifies the access level of the file, with valid values including 'PUBLIC_INDEXABLE', 'PUBLIC_NOT_INDEXABLE', 'HIDDEN_INDEXABLE', 'HIDDEN_NOT_INDEXABLE', 'HIDDEN_PRIVATE', 'PRIVATE', 'HIDDEN_SENSITIVE', and 'SENSITIVE'.",
+            "enum": [
+              "HIDDEN_INDEXABLE",
+              "HIDDEN_NOT_INDEXABLE",
+              "HIDDEN_PRIVATE",
+              "HIDDEN_SENSITIVE",
+              "PRIVATE",
+              "PUBLIC_INDEXABLE",
+              "PUBLIC_NOT_INDEXABLE",
+              "SENSITIVE"
+            ]
+          },
+          "duplicateValidationScope": {
+            "type": "string",
+            "description": "Specifies the scope for duplicate validation, with valid options 'ENTIRE_PORTAL' and 'EXACT_FOLDER'.",
+            "enum": [
+              "ENTIRE_PORTAL",
+              "EXACT_FOLDER"
+            ]
+          },
+          "duplicateValidationStrategy": {
+            "type": "string",
+            "description": "Defines the strategy for handling duplicate files, with options 'NONE', 'REJECT', and 'RETURN_EXISTING'.",
+            "enum": [
+              "NONE",
+              "REJECT",
+              "RETURN_EXISTING"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "The date and time when the file will expire, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "folderId": {
+            "type": "string",
+            "description": "The ID of the folder where the file will be stored."
+          },
+          "folderPath": {
+            "type": "string",
+            "description": "The path of the folder where the file will be stored."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the file to be imported."
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "A boolean indicating whether to overwrite an existing file with the same name."
+          },
+          "ttl": {
+            "type": "string",
+            "description": "A string representing the time-to-live for the file."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL from which the file will be imported."
+          }
+        }
+      },
+      "ImportFromUrlTaskLocator": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for the import task. It is a string that helps in tracking the status of the task."
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object containing key-value pairs where each key is a link name and each value is a string representing a URI. These links provide additional information or actions related to the import task."
+          }
+        }
+      },
+      "NextPage": {
+        "required": [
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "string",
+            "description": "A string token used as a cursor to fetch the next page of results."
+          },
+          "link": {
+            "type": "string",
+            "description": "A string URL that points to the next page of results."
+          }
+        },
+        "description": "Specifies the paging information needed to retrieve the next set of results in a paginated API response"
+      },
+      "Paging": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "$ref": "#/components/schemas/NextPage"
+          },
+          "prev": {
+            "$ref": "#/components/schemas/PreviousPage"
+          }
+        },
+        "description": "Represents the pagination information for navigating through a list of results in the API. It provides details on how to access the previous or next set of results."
+      },
+      "PreviousPage": {
+        "required": [
+          "before"
+        ],
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "string",
+            "description": "A string token that indicates the position before the current page in the pagination sequence."
+          },
+          "link": {
+            "type": "string",
+            "description": "A string URL that provides the link to access the previous page of results."
+          }
+        },
+        "description": "specifies the paging information needed to retrieve the previous set of results in a paginated API response"
+      },
+      "SignedUrl": {
+        "required": [
+          "expiresAt",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "description": "The date and time when the URL will expire, in ISO 8601 format.",
+            "format": "date-time"
+          },
+          "extension": {
+            "type": "string",
+            "description": "The file extension as a string, indicating the file type."
+          },
+          "height": {
+            "type": "integer",
+            "description": "The height of the file in pixels, represented as an integer.",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the file as a string."
+          },
+          "size": {
+            "type": "integer",
+            "description": "The size of the file in bytes, represented as an integer.",
+            "format": "int64"
+          },
+          "type": {
+            "type": "string",
+            "description": "The MIME type of the file as a string."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL string that provides access to the file."
+          },
+          "width": {
+            "type": "integer",
+            "description": "The width of the file in pixels, represented as an integer.",
+            "format": "int32"
+          }
+        }
+      },
+      "StandardError": {
+        "required": [
+          "category",
+          "context",
+          "errors",
+          "links",
+          "message",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "A string categorizing the error."
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "An object containing additional context about the error condition, with keys as context names and values as arrays of strings."
+          },
+          "errors": {
+            "type": "array",
+            "description": "An array of ErrorDetail objects providing further information about the error.",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            }
+          },
+          "id": {
+            "type": "string",
+            "description": "A string representing the unique identifier of the error."
+          },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "An object mapping link names to associated URIs containing documentation about the error or recommended remediation steps."
+          },
+          "message": {
+            "type": "string",
+            "description": "A string containing a human-readable message describing the error."
+          },
+          "status": {
+            "type": "string",
+            "description": "A string indicating the status of the error."
+          },
+          "subCategory": {
+            "type": "object",
+            "properties": {},
+            "description": "An object providing more specific details about the error category."
+          }
+        },
+        "description": "Ye olde error"
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "An error occurred.",
+        "content": {
+          "*/*": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "developer_hapikey": {
+        "type": "apiKey",
+        "name": "hapikey",
+        "in": "query"
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://app.hubspot.com/oauth/authorize",
+            "tokenUrl": "https://api.hubapi.com/oauth/v1/token",
+            "scopes": {
+              "files": "",
+              "files.delete": "",
+              "files.read": "",
+              "files.ui_hidden.read": "",
+              "files.ui_hidden.write": "",
+              "files.write": ""
+            }
+          }
+        },
+        "x-hubspot-app-availability": {
+          "files": {
+            "developer": true
+          },
+          "files.delete": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "files.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public"
+            ],
+            "developer": false
+          },
+          "files.ui_hidden.read": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "files.ui_hidden.write": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "developer": false
+          },
+          "files.write": {
+            "portal": [
+              "public",
+              "private"
+            ],
+            "user": [
+              "public"
+            ],
+            "developer": false
+          }
+        }
+      }
+    }
+  },
+  "x-hubspot-available-client-libraries": [
+    "Node",
+    "Python",
+    "Ruby",
+    "PHP"
+  ],
+  "x-hubspot-product-tier-requirements": {
+    "marketing": "FREE",
+    "sales": "FREE",
+    "service": "FREE",
+    "cms": "FREE",
+    "commerce": "FREE",
+    "crmHub": "FREE",
+    "dataHub": "FREE"
+  }
+}
