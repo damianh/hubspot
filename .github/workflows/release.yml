@@ -102,7 +102,7 @@ jobs:
           -t:PublishContainer \
           -p:Version="$VERSION" \
           -p:ContainerRegistry=ghcr.io \
-          -p:ContainerImageTags="$VERSION%3Blatest"
+          -p:ContainerImageTags="$VERSION;latest"
 
     - name: Push to GitHub Packages
       run: |
