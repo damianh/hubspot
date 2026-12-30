@@ -11,7 +11,8 @@
     <PackageReadmePath />
     <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
     <ContainerRepository>damianh/hubspot-simulator</ContainerRepository>
-    <ContainerImageTag>latest</ContainerImageTag>
+    <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
+    <ContainerRuntimeIdentifiers>linux-x64;linux-arm64</ContainerRuntimeIdentifiers>
     <NoWarn>$(NoWarn);CA1031;CA1062;CA1305;CA1307;CA1308;CA1515;CA1848;CA1849;CA2007;IL2026</NoWarn>
   </PropertyGroup>
 
