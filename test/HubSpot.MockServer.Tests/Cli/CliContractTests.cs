@@ -64,6 +64,31 @@ public class CliContractTests
     }
 
     [Fact]
+    public async Task CommandsDescribesTheCliWithoutAToken()
+    {
+        var result = ReadSuccess(await RunAsync(["commands"]));
+
+        var output = result.GetProperty("globalOptions").EnumerateArray()
+            .Single(o => o.GetProperty("name").GetString() == "--output");
+        output.GetProperty("allowedValues").EnumerateArray().Select(v => v.GetString())
+            .ShouldBe(["json", "table", "csv"], ignoreOrder: true);
+
+        var commands = result.GetProperty("commands").EnumerateArray()
+            .ToDictionary(c => c.GetProperty("command").GetString()!);
+        var list = commands["crm companies list"];
+        list.GetProperty("paginated").GetBoolean().ShouldBeTrue();
+        list.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("name").GetString())
+            .ShouldContain("--after");
+        list.GetProperty("options").EnumerateArray().ShouldNotContain(o => o.GetProperty("name").GetString() == "--token");
+
+        var get = commands["crm companies get"];
+        get.GetProperty("paginated").GetBoolean().ShouldBeFalse();
+        var id = get.GetProperty("arguments")[0];
+        id.GetProperty("name").GetString().ShouldBe("id");
+        id.GetProperty("required").GetBoolean().ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task InvalidOwnerIdIsAnInputErrorWithoutMakingARequest()
     {
         AssertError(await RunAsync(["--token", "simulator-only", "crm", "owners", "get", "not-a-number"]),

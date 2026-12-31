@@ -5,6 +5,15 @@ or append `--help` to a command to discover its accepted arguments. For live
 HubSpot, provide `HUBSPOT_ACCESS_TOKEN` through your environment or secret manager
 rather than putting it in the command line.
 
+## Discover commands
+
+`hubspot commands` prints every runnable command as JSON without needing a token
+or network access. Each entry has `command` (the words to type), `description`,
+`paginated`, and `arguments`/`options` with `name`, `type`, `required`,
+`multiple`, and `allowedValues` for enumerations. `globalOptions` lists the
+options accepted by every command. Paginated commands accept `--after` and
+return the page shape described below.
+
 ## Try it locally without credentials
 
 From the repository, start the simulator in one terminal:

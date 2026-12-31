@@ -68,6 +68,7 @@ internal static class CliApplication
         root.Add(FilesCommand.Create());
         root.Add(WebhooksCommand.Create());
         root.Add(ConfigCommand.Create());
+        root.Add(CommandsCommand.Create());
         return root;
     }
 }
