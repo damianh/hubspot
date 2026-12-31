@@ -11,19 +11,23 @@ dotnet add package DamianH.HubSpot.KiotaClient.Extensions.DependencyInjection
 ## Quick Start
 
 ```csharp
+using DamianH.HubSpot.KiotaClient.V3.CRM;
+
 // Reads HubSpot section (HubSpot:BaseUrl, HubSpot:AccessToken)
 // and ConnectionStrings:hubspot (automatically injected by Aspire's .WithReference(hubspot))
 builder.Services.AddHubSpotClient(builder.Configuration);
 
 // Register specific generated Kiota API clients directly:
-builder.Services.AddHubSpotApiClient<HubSpotCRMContactsClient>();
-builder.Services.AddHubSpotApiClient<HubSpotCRMDealsClient>();
+builder.Services.AddHubSpotCRMContactsClientV3();
+builder.Services.AddHubSpotCRMDealsClientV3();
 
 // Optional health check:
 builder.Services.AddHealthChecks().AddHubSpotHealthCheck();
 ```
 
-Or inject `IHubSpotClientFactory` to instantiate any generated Kiota client on demand:
+The versioned registration methods come from the client packages. They construct clients directly from `IRequestAdapter`, without reflection. Use these methods for Native AOT rather than `AddHubSpotApiClient<TClient>()` or `IHubSpotClientFactory.Create<TClient>()`. This does not imply AOT compatibility for every Kiota feature, such as arbitrary objects in `AdditionalData`.
+
+In applications that do not use Native AOT, you can also inject `IHubSpotClientFactory` to instantiate clients on demand:
 
 ```csharp
 public class SyncService(IHubSpotClientFactory hubSpot)
@@ -46,5 +50,5 @@ public class SyncService(IHubSpotClientFactory hubSpot)
 
 ```csharp
 builder.Services.AddKeyedHubSpotClient("eu-portal", builder.Configuration);
-builder.Services.AddKeyedHubSpotApiClient<HubSpotCRMContactsClient>("eu-portal");
+builder.Services.AddKeyedHubSpotCRMContactsClientV3("eu-portal");
 ```

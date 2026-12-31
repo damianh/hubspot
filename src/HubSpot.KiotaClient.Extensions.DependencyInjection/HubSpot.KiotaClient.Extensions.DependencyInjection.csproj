@@ -8,6 +8,7 @@
     <Description>Dependency injection, HttpClientFactory, configuration, and health check extensions for DamianH.HubSpot.KiotaClient</Description>
     <PackageTags>hubspot;kiota;api;crm;dependency-injection;httpclient;healthchecks</PackageTags>
     <IsTrimmable>false</IsTrimmable>
+    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
 

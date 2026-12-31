@@ -103,6 +103,11 @@ public sealed class GeneratorTests
             .ShouldBe([Path.Join("V202603", "CRM", "Contacts", "kiota-lock.json")]);
         var report = await File.ReadAllTextAsync(Path.Join(workspace.Output, "generated-report.txt"));
         report.ShouldContain("Expected clients: 1");
+        var registrations = await File.ReadAllTextAsync(Path.Join(workspace.Output, "V202603", "CRM", "HubSpotClientServiceCollectionExtensions.cs"));
+        registrations.ShouldContain("namespace DamianH.HubSpot.KiotaClient.V202603.CRM;");
+        registrations.ShouldContain("AddHubSpotCRMContactsClientV202603(");
+        registrations.ShouldContain("AddKeyedHubSpotCRMContactsClientV202603(");
+        registrations.ShouldContain("new global::DamianH.HubSpot.KiotaClient.V202603.CRM.Contacts.HubSpotCRMContactsClient");
         report.ShouldContain($"V202603/CRM/Contacts: {SpecUrl}");
         report.ShouldEndWith($"Failed:{Environment.NewLine}");
         File.Exists(workspace.FailureReport).ShouldBeFalse();
