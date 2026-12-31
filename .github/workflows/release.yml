@@ -102,12 +102,14 @@ jobs:
           -t:PublishContainer \
           -p:Version="$VERSION" \
           -p:ContainerRegistry=ghcr.io \
+          -p:ContainerPublishInParallel=false \
           -p:ContainerImageTag="$VERSION"
         dotnet publish src/HubSpot.Simulator/HubSpot.Simulator.csproj \
           --configuration Release \
           -t:PublishContainer \
           -p:Version="$VERSION" \
           -p:ContainerRegistry=ghcr.io \
+          -p:ContainerPublishInParallel=false \
           -p:ContainerImageTag=latest
 
     - name: Push to GitHub Packages
