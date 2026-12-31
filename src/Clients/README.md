@@ -62,6 +62,12 @@ var company = await client.Crm.V3.Objects.Companies.PostAsync(new()
 
 Pair with `DamianH.HubSpot.MockServer` to test without calling the real HubSpot API.
 
+## Dependency injection
+
+Each version/domain package includes keyed and unkeyed registrations in the package's namespace. For example, `DamianH.HubSpot.KiotaClient.V3.CRM` provides `AddHubSpotCRMContactsClientV3()` and `AddKeyedHubSpotCRMContactsClientV3("portal")`. The methods resolve the corresponding `IRequestAdapter` from DI and call the client constructor directly.
+
+Register the adapter yourself or use the [shared DI package](../HubSpot.KiotaClient.Extensions.DependencyInjection/README.md) to configure HTTP, authentication, and portals.
+
 ## Generation notes
 
 Before generation, structurally identical inline `enum`/`oneOf`/`anyOf` schemas that HubSpot repeats within a

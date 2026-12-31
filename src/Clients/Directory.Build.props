@@ -46,6 +46,7 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsClientMetaPackage)' != 'true'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Kiota.Bundle" />
   </ItemGroup>
 </Project>

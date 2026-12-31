@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
+using DamianH.HubSpot.KiotaClient.V202609.CRM;
+using DamianH.HubSpot.KiotaClient.V3.CRM;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Contacts.Models;
 using DamianH.HubSpot.KiotaClient.V3.CRM.Models;
@@ -9,11 +11,26 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using ContactsV202609 = DamianH.HubSpot.KiotaClient.V202609.CRM.Contacts.HubSpotCRMContactsClient;
 
 namespace DamianH.HubSpot.Aspire;
 
 public class HubSpotDependencyInjectionTests
 {
+    [Fact]
+    public void GeneratedRegistrations_SupportMultipleVersionsWithoutDuplicateServices()
+    {
+        var services = new ServiceCollection()
+            .AddHubSpotClient(options => options.BaseUrl = new("https://example.test"))
+            .AddHubSpotCRMContactsClientV3()
+            .AddHubSpotCRMContactsClientV202609()
+            .AddHubSpotCRMContactsClientV3();
+
+        using var provider = services.BuildServiceProvider();
+        provider.GetServices<HubSpotCRMContactsClient>().Count().ShouldBe(1);
+        provider.GetServices<ContactsV202609>().Count().ShouldBe(1);
+    }
+
     [Fact]
     public void ApplyConnectionString_ParsesBareUri_AndKeyValuePairs_AndRejectsInvalidUri()
     {
@@ -140,7 +157,7 @@ public class HubSpotDependencyInjectionTests
 
         var services = new ServiceCollection();
         services.AddHubSpotClient(config);
-        services.AddHubSpotApiClient<HubSpotCRMContactsClient>();
+        services.AddHubSpotCRMContactsClientV3();
 
         await using var sp = services.BuildServiceProvider();
 
@@ -221,9 +238,9 @@ public class HubSpotDependencyInjectionTests
 
         var services = new ServiceCollection();
         services.AddKeyedHubSpotClient("us", config);
-        services.AddKeyedHubSpotApiClient<HubSpotCRMContactsClient>("us");
+        services.AddKeyedHubSpotCRMContactsClientV3("us");
         services.AddKeyedHubSpotClient("eu", config);
-        services.AddKeyedHubSpotApiClient<HubSpotCRMContactsClient>("eu");
+        services.AddKeyedHubSpotCRMContactsClientV3("eu");
 
         await using var sp = services.BuildServiceProvider();
         var usContacts = sp.GetRequiredKeyedService<HubSpotCRMContactsClient>("us");

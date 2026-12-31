@@ -174,8 +174,10 @@ builder.Build().Run();
 
 ```csharp
 // Consuming API / Worker Program.cs (works identically in production and Aspire)
+using DamianH.HubSpot.KiotaClient.V3.CRM;
+
 builder.Services.AddHubSpotClient(builder.Configuration, connectionName: "hubspot");
-builder.Services.AddHubSpotApiClient<HubSpotCRMContactsClient>();
+builder.Services.AddHubSpotCRMContactsClientV3();
 builder.Services.AddHealthChecks().AddHubSpotHealthCheck();
 ```
 
