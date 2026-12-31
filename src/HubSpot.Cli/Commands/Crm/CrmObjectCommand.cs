@@ -43,48 +43,31 @@ internal static class CrmObjectCommand
             var after = parseResult.GetValue(afterOption);
             var archived = parseResult.GetValue(archivedOption);
 
-            var cli = CreateCliContext(parseResult);
-            if (cli is null)
+            var cli = CliContext.FromParseResult(parseResult);
+
+            var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
+            var result = await client.Crm.V3.Objects[objectType].GetAsync(q =>
             {
-                return;
-            }
-
-            try
-            {
-                var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
-                var result = await client.Crm.V3.Objects[objectType].GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                q.QueryParameters.Archived = archived;
+                if (properties is { Length: > 0 })
                 {
-                    q.QueryParameters.Limit = limit;
-                    q.QueryParameters.Archived = archived;
-                    if (properties is { Length: > 0 })
-                    {
-                        q.QueryParameters.Properties = properties;
-                    }
-
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-                }, cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("No results", cli.Out);
-                    return;
+                    q.QueryParameters.Properties = properties;
                 }
 
-                var items = ResponseMapper.MapCollection(result);
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
+                if (after is not null)
                 {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
+                    q.QueryParameters.After = after;
                 }
-            }
-            catch (Exception ex)
+            }, cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
+
+            var items = ResponseMapper.MapCollection(result);
+            cli.WritePage(items, result.Paging?.Next?.After);
         });
 
         return command;
@@ -108,41 +91,29 @@ internal static class CrmObjectCommand
             var properties = parseResult.GetValue(propertiesOption);
             var associations = parseResult.GetValue(associationsOption);
 
-            var cli = CreateCliContext(parseResult);
-            if (cli is null)
+            var cli = CliContext.FromParseResult(parseResult);
+
+            var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
+            var result = await client.Crm.V3.Objects[objectType][id!].GetAsync(q =>
             {
-                return;
-            }
-
-            try
-            {
-                var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
-                var result = await client.Crm.V3.Objects[objectType][id!].GetAsync(q =>
+                if (properties is { Length: > 0 })
                 {
-                    if (properties is { Length: > 0 })
-                    {
-                        q.QueryParameters.Properties = properties;
-                    }
-
-                    if (associations is { Length: > 0 })
-                    {
-                        q.QueryParameters.Associations = associations;
-                    }
-                }, cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Not found", cli.Error);
-                    return;
+                    q.QueryParameters.Properties = properties;
                 }
 
-                var mapped = ResponseMapper.MapObject(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
+                if (associations is { Length: > 0 })
+                {
+                    q.QueryParameters.Associations = associations;
+                }
+            }, cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "not_found", "Not found");
             }
+
+            var mapped = ResponseMapper.MapObject(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -165,36 +136,30 @@ internal static class CrmObjectCommand
         {
             var properties = parseResult.GetValue(propertiesOption)!;
 
-            var cli = CreateCliContext(parseResult);
-            if (cli is null)
+            var cli = CliContext.FromParseResult(parseResult);
+
+            var parsed = PropertyParser.Parse(properties);
+            var input = new SimplePublicObjectInputForCreate
             {
-                return;
+                Properties = new SimplePublicObjectInputForCreate_properties
+                {
+                    AdditionalData = parsed,
+                },
+            };
+
+            var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
+            var result = await client.Crm.V3.Objects[objectType].PostAsync(input, cancellationToken: cancellationToken);
+
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
 
-            try
+            var mapped = ResponseMapper.MapObject(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
+            if (!cli.IsJson)
             {
-                var parsed = PropertyParser.Parse(properties);
-                var input = new SimplePublicObjectInputForCreate
-                {
-                    Properties = new SimplePublicObjectInputForCreate_properties
-                    {
-                        AdditionalData = parsed,
-                    },
-                };
-
-                var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
-                var result = await client.Crm.V3.Objects[objectType].PostAsync(input, cancellationToken: cancellationToken);
-
-                if (result is not null)
-                {
-                    var mapped = ResponseMapper.MapObject(result);
-                    cli.Formatter.WriteObject(mapped, cli.Out);
-                    cli.Formatter.WriteMessage($"Created (ID: {result.Id})", cli.Out);
-                }
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
+                cli.Formatter.WriteMessage($"Created (ID: {result.Id})", cli.Out);
             }
         });
 
@@ -221,39 +186,28 @@ internal static class CrmObjectCommand
             var id = parseResult.GetValue(idArgument);
             var properties = parseResult.GetValue(propertiesOption)!;
 
-            var cli = CreateCliContext(parseResult);
-            if (cli is null)
+            var cli = CliContext.FromParseResult(parseResult);
+
+            var parsed = PropertyParser.Parse(properties);
+            var input = new SimplePublicObjectInput
             {
-                return;
+                Properties = new SimplePublicObjectInput_properties
+                {
+                    AdditionalData = parsed,
+                },
+            };
+
+            var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
+            var result = await client.Crm.V3.Objects[objectType][id!].PatchAsync(input, cancellationToken: cancellationToken);
+
+            if (result is not null)
+            {
+                var mapped = ResponseMapper.MapObject(result);
+                cli.Formatter.WriteObject(mapped, cli.Out);
             }
-
-            try
+            else
             {
-                var parsed = PropertyParser.Parse(properties);
-                var input = new SimplePublicObjectInput
-                {
-                    Properties = new SimplePublicObjectInput_properties
-                    {
-                        AdditionalData = parsed,
-                    },
-                };
-
-                var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
-                var result = await client.Crm.V3.Objects[objectType][id!].PatchAsync(input, cancellationToken: cancellationToken);
-
-                if (result is not null)
-                {
-                    var mapped = ResponseMapper.MapObject(result);
-                    cli.Formatter.WriteObject(mapped, cli.Out);
-                }
-                else
-                {
-                    cli.Formatter.WriteMessage("Updated", cli.Out);
-                }
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
+                cli.Formatter.WriteMessage("Updated", cli.Out);
             }
         });
 
@@ -272,24 +226,13 @@ internal static class CrmObjectCommand
         {
             var id = parseResult.GetValue(idArgument);
 
-            var cli = CreateCliContext(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
+            var cli = CliContext.FromParseResult(parseResult);
 
-            try
-            {
-                var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
-                await client.Crm.V3.Objects[objectType][id!].DeleteAsync(cancellationToken: cancellationToken);
+            var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
+            await client.Crm.V3.Objects[objectType][id!].DeleteAsync(cancellationToken: cancellationToken);
 
-                var result = new Dictionary<string, object?> { ["deleted"] = true, ["id"] = id };
-                cli.Formatter.WriteObject(result, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var result = new Dictionary<string, object?> { ["deleted"] = true, ["id"] = id };
+            cli.Formatter.WriteObject(result, cli.Out);
         });
 
         return command;
@@ -322,98 +265,80 @@ internal static class CrmObjectCommand
             var after = parseResult.GetValue(afterOption);
             var sorts = parseResult.GetValue(sortOption);
 
-            var cli = CreateCliContext(parseResult);
-            if (cli is null)
+            var cli = CliContext.FromParseResult(parseResult);
+
+            var searchRequest = new PublicObjectSearchRequest
             {
-                return;
+                Limit = limit,
+            };
+
+            if (query is not null)
+            {
+                searchRequest.Query = query;
             }
 
-            try
+            if (after is not null)
             {
-                var searchRequest = new PublicObjectSearchRequest
-                {
-                    Limit = limit,
-                };
+                searchRequest.After = after;
+            }
 
-                if (query is not null)
-                {
-                    searchRequest.Query = query;
-                }
+            if (properties is { Length: > 0 })
+            {
+                searchRequest.Properties = [.. properties];
+            }
 
-                if (after is not null)
-                {
-                    searchRequest.After = after;
-                }
+            if (sorts is { Length: > 0 })
+            {
+                searchRequest.Sorts = [.. sorts];
+            }
 
-                if (properties is { Length: > 0 })
+            if (filters is { Length: > 0 })
+            {
+                var parsedFilters = new List<Filter>();
+                foreach (var filterExpr in filters)
                 {
-                    searchRequest.Properties = [.. properties];
-                }
-
-                if (sorts is { Length: > 0 })
-                {
-                    searchRequest.Sorts = [.. sorts];
-                }
-
-                if (filters is { Length: > 0 })
-                {
-                    var parsedFilters = new List<Filter>();
-                    foreach (var filterExpr in filters)
+                    var parts = filterExpr.Split(' ', 3);
+                    if (parts.Length < 3)
                     {
-                        var parts = filterExpr.Split(' ', 3);
-                        if (parts.Length < 3)
-                        {
-                            throw new ArgumentException(
-                                $"Invalid filter format: '{filterExpr}'. Expected: 'propertyName OPERATOR value'");
-                        }
-
-                        var filterOp = ParseOperator(parts[1]);
-                        parsedFilters.Add(new Filter
-                        {
-                            PropertyName = parts[0],
-                            Operator = filterOp,
-                            Value = parts[2],
-                        });
+                        throw new ArgumentException(
+                            $"Invalid filter format: '{filterExpr}'. Expected: 'propertyName OPERATOR value'");
                     }
 
-                    searchRequest.FilterGroups =
-                    [
-                        new FilterGroup { Filters = parsedFilters },
-                    ];
+                    var filterOp = ParseOperator(parts[1]);
+                    parsedFilters.Add(new Filter
+                    {
+                        PropertyName = parts[0],
+                        Operator = filterOp,
+                        Value = parts[2],
+                    });
                 }
 
-                var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
-                var result = await client.Crm.V3.Objects[objectType].Search.PostAsync(searchRequest, cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("No results", cli.Out);
-                    return;
-                }
-
-                var items = ResponseMapper.MapCollection(result);
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Total is { } total)
-                {
-                    cli.Error.WriteLine($"Total: {total}");
-                }
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
-                {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
-                }
+                searchRequest.FilterGroups =
+                [
+                    new FilterGroup { Filters = parsedFilters },
+                ];
             }
-            catch (Exception ex)
+
+            var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
+            var result = await client.Crm.V3.Objects[objectType].Search.PostAsync(searchRequest, cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            var items = ResponseMapper.MapCollection(result);
+            cli.WritePage(items, result.Paging?.Next?.After);
+
+            if (result.Total is { } total)
+            {
+                cli.WriteInfo($"Total: {total}");
             }
         });
 
         return command;
     }
 
-    private static CliContext? CreateCliContext(ParseResult parseResult) => CliContext.FromParseResult(parseResult);
 
     private static Filter_operator ParseOperator(string op) => op.ToUpperInvariant() switch
     {

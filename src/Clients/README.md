@@ -56,11 +56,31 @@ var client = new HubSpotCRMCompaniesClient(adapter);
 
 var company = await client.Crm.V3.Objects.Companies.PostAsync(new()
 {
-    Properties = new() { AdditionalData = new() { ["name"] = "Acme Corp" } }
+    Properties = new() { AdditionalData = new Dictionary<string, object> { ["name"] = "Acme Corp" } }
 });
 ```
 
 Pair with `DamianH.HubSpot.MockServer` to test without calling the real HubSpot API.
+
+For paginated operations, take `Paging.Next.After` from the response and pass it
+unchanged to the same operation. For example, using the `client` above:
+
+```csharp
+var companies = client.Crm.V3.Objects.Companies;
+var first = await companies.GetAsync(q => q.QueryParameters.Limit = 10);
+if (first?.Paging?.Next?.After is { } after)
+{
+    var next = await companies.GetAsync(q =>
+    {
+        q.QueryParameters.Limit = 10;
+        q.QueryParameters.After = after;
+    });
+    // Process next?.Results here.
+}
+```
+
+The [mock-server samples](../../sample/Sample/GettingStartedSamples.cs) exercise
+both pages without requiring credentials.
 
 ## Dependency injection
 

@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <PackageReference Include="System.CommandLine" />
+    <InternalsVisibleTo Include="HubSpot.MockServer.Tests" />
   </ItemGroup>
 
   <ItemGroup>

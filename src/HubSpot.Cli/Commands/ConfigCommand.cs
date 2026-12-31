@@ -1,5 +1,6 @@
 using System.CommandLine;
 using DamianH.HubSpot.Cli.Auth;
+using DamianH.HubSpot.Cli.Output;
 
 namespace DamianH.HubSpot.Cli.Commands;
 
@@ -19,20 +20,13 @@ internal static class ConfigCommand
     private static Command CreateSetTokenCommand()
     {
         var command = new Command("set-token", "Save an access token to ~/.hubspot/config.json");
-
         var tokenArg = new Argument<string>("token") { Description = "HubSpot access token to save" };
-
         command.Add(tokenArg);
 
-        command.SetAction((parseResult, _) =>
+        command.SetAction(parseResult =>
         {
-            var token = parseResult.GetValue(tokenArg)!;
-
-            ConfigFileLoader.SaveToken(token);
-
-            Console.Out.WriteLine($"Token saved to {ConfigFileLoader.GetConfigPath()}");
-
-            return Task.CompletedTask;
+            ConfigFileLoader.SaveToken(parseResult.GetValue(tokenArg)!);
+            WriteMessage(parseResult, $"Token saved to {ConfigFileLoader.GetConfigPath()}");
         });
 
         return command;
@@ -42,31 +36,28 @@ internal static class ConfigCommand
     {
         var command = new Command("show", "Display current configuration");
 
-        command.SetAction((_, _) =>
+        command.SetAction(parseResult =>
         {
             var configPath = ConfigFileLoader.GetConfigPath();
-            var token = ConfigFileLoader.LoadToken();
+            var tokenConfigured = !string.IsNullOrEmpty(ConfigFileLoader.LoadToken());
+            var environmentTokenSet = HubSpotAuth.HasEnvironmentToken;
+            var output = parseResult.InvocationConfiguration.Output;
 
-            Console.Out.WriteLine($"Config file: {configPath}");
-
-            if (token is null)
+            if (parseResult.GetValue(GlobalOptions.Output) == OutputFormat.Json)
             {
-                Console.Out.WriteLine("Token: (not set)");
+                new JsonOutputFormatter().WriteObject(new Dictionary<string, object?>
+                {
+                    ["configPath"] = configPath,
+                    ["tokenConfigured"] = tokenConfigured,
+                    ["environmentTokenSet"] = environmentTokenSet,
+                }, output);
             }
             else
             {
-                var masked = token.Length > 8
-                    ? string.Concat(token.AsSpan(0, 4), "****", token.AsSpan(token.Length - 4))
-                    : "****";
-                Console.Out.WriteLine($"Token: {masked}");
+                output.WriteLine($"Config file: {configPath}");
+                output.WriteLine(tokenConfigured ? "Token: set" : "Token: (not set)");
+                output.WriteLine(environmentTokenSet ? "Env var HUBSPOT_ACCESS_TOKEN: set" : "Env var HUBSPOT_ACCESS_TOKEN: not set");
             }
-
-            var envToken = Environment.GetEnvironmentVariable("HUBSPOT_ACCESS_TOKEN");
-            Console.Out.WriteLine(envToken is not null
-                ? "Env var HUBSPOT_ACCESS_TOKEN: set"
-                : "Env var HUBSPOT_ACCESS_TOKEN: (not set)");
-
-            return Task.CompletedTask;
         });
 
         return command;
@@ -76,14 +67,18 @@ internal static class ConfigCommand
     {
         var command = new Command("clear", "Remove the configuration file");
 
-        command.SetAction((_, _) =>
+        command.SetAction(parseResult =>
         {
             ConfigFileLoader.Clear();
-            Console.Out.WriteLine("Configuration cleared");
-
-            return Task.CompletedTask;
+            WriteMessage(parseResult, "Configuration cleared");
         });
 
         return command;
+    }
+
+    private static void WriteMessage(ParseResult parseResult, string message)
+    {
+        var formatter = OutputFormatterFactory.Create(parseResult.GetValue(GlobalOptions.Output));
+        formatter.WriteMessage(message, parseResult.InvocationConfiguration.Output);
     }
 }

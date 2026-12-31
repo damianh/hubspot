@@ -55,56 +55,39 @@ internal static class MarketingCommand
             var sort = parseResult.GetValue(sortOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
+            var result = await client.Marketing.V3.Campaigns.GetAsync(q =>
             {
-                return;
-            }
-
-            try
-            {
-                var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
-                var result = await client.Marketing.V3.Campaigns.GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                if (after is not null)
                 {
-                    q.QueryParameters.Limit = limit;
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-
-                    if (name is not null)
-                    {
-                        q.QueryParameters.Name = name;
-                    }
-
-                    if (properties is { Length: > 0 })
-                    {
-                        q.QueryParameters.Properties = properties;
-                    }
-
-                    if (sort is not null)
-                    {
-                        q.QueryParameters.Sort = sort;
-                    }
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No campaigns found", cli.Out);
-                    return;
+                    q.QueryParameters.After = after;
                 }
 
-                var items = result.Results.Select(MapCampaign).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
+                if (name is not null)
                 {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
+                    q.QueryParameters.Name = name;
                 }
-            }
-            catch (Exception ex)
+
+                if (properties is { Length: > 0 })
+                {
+                    q.QueryParameters.Properties = properties;
+                }
+
+                if (sort is not null)
+                {
+                    q.QueryParameters.Sort = sort;
+                }
+            }, cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
+
+            var items = result.Results?.Select(MapCampaign).ToList() ?? [];
+            cli.WritePage(items, result.Paging?.Next?.After, "No campaigns found");
         });
 
         return command;
@@ -126,35 +109,23 @@ internal static class MarketingCommand
             var properties = parseResult.GetValue(propertiesOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
+            var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
+            var result = await client.Marketing.V3.Campaigns[campaignGuid].GetAsync(q =>
             {
-                var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
-                var result = await client.Marketing.V3.Campaigns[campaignGuid].GetAsync(q =>
+                if (properties is { Length: > 0 })
                 {
-                    if (properties is { Length: > 0 })
-                    {
-                        q.QueryParameters.Properties = properties;
-                    }
-                }, cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Campaign not found", cli.Error);
-                    return;
+                    q.QueryParameters.Properties = properties;
                 }
+            }, cancellationToken);
 
-                var mapped = MapCampaignWithAssets(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "not_found", "Campaign not found");
             }
+
+            var mapped = MapCampaignWithAssets(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -173,28 +144,17 @@ internal static class MarketingCommand
             var campaignGuid = parseResult.GetValue(campaignGuidArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
-            {
-                var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
-                await client.Marketing.V3.Campaigns[campaignGuid].DeleteAsync(cancellationToken: cancellationToken);
+            var client = new HubSpotMarketingCampaignsPublicApiClient(cli.Adapter);
+            await client.Marketing.V3.Campaigns[campaignGuid].DeleteAsync(cancellationToken: cancellationToken);
 
-                var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["deleted"] = true,
-                    ["campaignGuid"] = campaignGuid,
-                };
-
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
+            var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ErrorHandler.Handle(ex, cli);
-            }
+                ["deleted"] = true,
+                ["campaignGuid"] = campaignGuid,
+            };
+
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -227,52 +187,35 @@ internal static class MarketingCommand
             var isPublished = parseResult.GetValue(isPublishedOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotMarketingMarketingEmailsClient(cli.Adapter);
+            var result = await client.Marketing.V3.Emails.GetAsync(q =>
             {
-                return;
-            }
-
-            try
-            {
-                var client = new HubSpotMarketingMarketingEmailsClient(cli.Adapter);
-                var result = await client.Marketing.V3.Emails.GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                q.QueryParameters.Archived = archived;
+                if (after is not null)
                 {
-                    q.QueryParameters.Limit = limit;
-                    q.QueryParameters.Archived = archived;
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-
-                    if (campaign is not null)
-                    {
-                        q.QueryParameters.Campaign = campaign;
-                    }
-
-                    if (isPublished.HasValue)
-                    {
-                        q.QueryParameters.IsPublished = isPublished.Value;
-                    }
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No emails found", cli.Out);
-                    return;
+                    q.QueryParameters.After = after;
                 }
 
-                var items = result.Results.Select(MapEmail).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
+                if (campaign is not null)
                 {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
+                    q.QueryParameters.Campaign = campaign;
                 }
-            }
-            catch (Exception ex)
+
+                if (isPublished.HasValue)
+                {
+                    q.QueryParameters.IsPublished = isPublished.Value;
+                }
+            }, cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
+
+            var items = result.Results?.Select(MapEmail).ToList() ?? [];
+            cli.WritePage(items, result.Paging?.Next?.After, "No emails found");
         });
 
         return command;
@@ -291,29 +234,17 @@ internal static class MarketingCommand
             var emailId = parseResult.GetValue(emailIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotMarketingMarketingEmailsClient(cli.Adapter);
+            var result = await client.Marketing.V3.Emails[emailId].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "Email not found");
             }
 
-            try
-            {
-                var client = new HubSpotMarketingMarketingEmailsClient(cli.Adapter);
-                var result = await client.Marketing.V3.Emails[emailId].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Email not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapEmail(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapEmail(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -351,74 +282,62 @@ internal static class MarketingCommand
             var customProps = parseResult.GetValue(customPropertiesOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
+            var request = new TransactionalModels.PublicSingleSendRequestEgg
             {
-                var request = new TransactionalModels.PublicSingleSendRequestEgg
-                {
-                    EmailId = emailId,
-                    Message = new TransactionalModels.PublicSingleSendEmail { To = to },
-                };
+                EmailId = emailId,
+                Message = new TransactionalModels.PublicSingleSendEmail { To = to },
+            };
 
-                if (contactProps is { Length: > 0 })
+            if (contactProps is { Length: > 0 })
+            {
+                var cp = new TransactionalModels.PublicSingleSendRequestEgg_contactProperties();
+                foreach (var prop in contactProps)
                 {
-                    var cp = new TransactionalModels.PublicSingleSendRequestEgg_contactProperties();
-                    foreach (var prop in contactProps)
+                    var parts = prop.Split('=', 2);
+                    if (parts.Length == 2)
                     {
-                        var parts = prop.Split('=', 2);
-                        if (parts.Length == 2)
-                        {
-                            cp.AdditionalData[parts[0]] = parts[1];
-                        }
+                        cp.AdditionalData[parts[0]] = parts[1];
                     }
-
-                    request.ContactProperties = cp;
                 }
 
-                if (customProps is { Length: > 0 })
-                {
-                    var cp = new TransactionalModels.PublicSingleSendRequestEgg_customProperties();
-                    foreach (var prop in customProps)
-                    {
-                        var parts = prop.Split('=', 2);
-                        if (parts.Length == 2)
-                        {
-                            cp.AdditionalData[parts[0]] = parts[1];
-                        }
-                    }
-
-                    request.CustomProperties = cp;
-                }
-
-                var client = new HubSpotMarketingTransactionalSingleSendClient(cli.Adapter);
-                var result = await client.Marketing.V3.Transactional.SingleEmail.Send.PostAsync(request, cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("No response received", cli.Error);
-                    return;
-                }
-
-                var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["statusId"] = result.StatusId,
-                    ["status"] = result.Status?.ToString(),
-                    ["sendResult"] = result.SendResult?.ToString(),
-                    ["requestedAt"] = result.RequestedAt?.ToString("O"),
-                    ["startedAt"] = result.StartedAt?.ToString("O"),
-                    ["completedAt"] = result.CompletedAt?.ToString("O"),
-                };
-
-                cli.Formatter.WriteObject(mapped, cli.Out);
+                request.ContactProperties = cp;
             }
-            catch (Exception ex)
+
+            if (customProps is { Length: > 0 })
             {
-                ErrorHandler.Handle(ex, cli);
+                var cp = new TransactionalModels.PublicSingleSendRequestEgg_customProperties();
+                foreach (var prop in customProps)
+                {
+                    var parts = prop.Split('=', 2);
+                    if (parts.Length == 2)
+                    {
+                        cp.AdditionalData[parts[0]] = parts[1];
+                    }
+                }
+
+                request.CustomProperties = cp;
             }
+
+            var client = new HubSpotMarketingTransactionalSingleSendClient(cli.Adapter);
+            var result = await client.Marketing.V3.Transactional.SingleEmail.Send.PostAsync(request, cancellationToken: cancellationToken);
+
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received");
+            }
+
+            var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["statusId"] = result.StatusId,
+                ["status"] = result.Status?.ToString(),
+                ["sendResult"] = result.SendResult?.ToString(),
+                ["requestedAt"] = result.RequestedAt?.ToString("O"),
+                ["startedAt"] = result.StartedAt?.ToString("O"),
+                ["completedAt"] = result.CompletedAt?.ToString("O"),
+            };
+
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -439,39 +358,28 @@ internal static class MarketingCommand
             var query = parseResult.GetValue(queryOption)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotMarketingMarketingEventsClient(cli.Adapter);
+            var result = await client.Marketing.V3.MarketingEvents.Events.Search.GetAsync(q =>
             {
+                q.QueryParameters.Q = query;
+            }, cancellationToken);
+
+            if (result?.Results is null or { Count: 0 })
+            {
+                cli.Formatter.WriteMessage("No marketing events found", cli.Out);
                 return;
             }
 
-            try
+            var items = result.Results.Select(r => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                var client = new HubSpotMarketingMarketingEventsClient(cli.Adapter);
-                var result = await client.Marketing.V3.MarketingEvents.Events.Search.GetAsync(q =>
-                {
-                    q.QueryParameters.Q = query;
-                }, cancellationToken);
+                ["externalEventId"] = r.ExternalEventId,
+                ["externalAccountId"] = r.ExternalAccountId,
+                ["objectId"] = r.ObjectId,
+                ["appId"] = r.AppId,
+            }).ToList();
 
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No marketing events found", cli.Out);
-                    return;
-                }
-
-                var items = result.Results.Select(r => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["externalEventId"] = r.ExternalEventId,
-                    ["externalAccountId"] = r.ExternalAccountId,
-                    ["objectId"] = r.ObjectId,
-                    ["appId"] = r.AppId,
-                }).ToList();
-
-                cli.Formatter.WriteCollection(items, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            cli.Formatter.WriteCollection(items, cli.Out);
         });
 
         return command;
@@ -493,32 +401,20 @@ internal static class MarketingCommand
             var externalAccountId = parseResult.GetValue(externalAccountIdOption)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotMarketingMarketingEventsClient(cli.Adapter);
+            var result = await client.Marketing.V3.MarketingEvents.Events[externalEventId].GetAsync(q =>
             {
-                return;
+                q.QueryParameters.ExternalAccountId = externalAccountId;
+            }, cancellationToken);
+
+            if (result is null)
+            {
+                throw new CliFailure(2, "not_found", "Event not found");
             }
 
-            try
-            {
-                var client = new HubSpotMarketingMarketingEventsClient(cli.Adapter);
-                var result = await client.Marketing.V3.MarketingEvents.Events[externalEventId].GetAsync(q =>
-                {
-                    q.QueryParameters.ExternalAccountId = externalAccountId;
-                }, cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Event not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapEvent(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapEvent(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;

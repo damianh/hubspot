@@ -11,53 +11,61 @@ internal sealed class CliContext
 
     public required IOutputFormatter Formatter { get; init; }
 
-    public required bool Verbose { get; init; }
-
     public required bool Quiet { get; init; }
+
+    public required bool IsJson { get; init; }
 
     public required TextWriter Out { get; init; }
 
     public required TextWriter Error { get; init; }
 
-    public static CliContext? Create(
-        string? token,
-        string? baseUrl,
-        OutputFormat outputFormat,
-        bool verbose,
-        bool quiet,
-        TextWriter stdout,
-        TextWriter stderr)
+    public void WritePage(IReadOnlyList<IDictionary<string, object?>> items, string? nextCursor, string? emptyMessage = null)
     {
-        var resolvedToken = HubSpotAuth.ResolveToken(token);
-        if (resolvedToken is null)
+        if (IsJson)
         {
-            stderr.WriteLine("Error: No access token found.");
-            stderr.WriteLine("Provide one via --token, HUBSPOT_ACCESS_TOKEN env var, or ~/.hubspot/config.json");
-            return null;
+            Formatter.WriteObject(new Dictionary<string, object?> { ["items"] = items, ["nextCursor"] = nextCursor }, Out);
+            return;
         }
 
-        var adapter = HubSpotAuth.CreateAdapter(resolvedToken, baseUrl);
-        var formatter = OutputFormatterFactory.Create(outputFormat);
+        if (items.Count == 0 && emptyMessage is not null)
+        {
+            Formatter.WriteMessage(emptyMessage, Out);
+        }
+        else
+        {
+            Formatter.WriteCollection(items, Out);
+        }
+
+        if (nextCursor is not null)
+        {
+            WriteInfo($"Next page cursor: {nextCursor}");
+        }
+    }
+
+    public void WriteInfo(string message)
+    {
+        if (!IsJson && !Quiet)
+        {
+            Error.WriteLine(message);
+        }
+    }
+
+    public static CliContext FromParseResult(ParseResult parseResult)
+    {
+        var token = HubSpotAuth.ResolveToken(parseResult.GetValue(GlobalOptions.Token))
+            ?? throw new CliFailure(3, "missing_token",
+                "No access token found. Set HUBSPOT_ACCESS_TOKEN, configure a token, or pass --token.");
+        var outputFormat = parseResult.GetValue(GlobalOptions.Output);
+        var config = parseResult.InvocationConfiguration;
 
         return new CliContext
         {
-            Adapter = adapter,
-            Formatter = formatter,
-            Verbose = verbose,
-            Quiet = quiet,
-            Out = stdout,
-            Error = stderr,
+            Adapter = HubSpotAuth.CreateAdapter(token, parseResult.GetValue(GlobalOptions.BaseUrl)),
+            Formatter = OutputFormatterFactory.Create(outputFormat),
+            IsJson = outputFormat == OutputFormat.Json,
+            Quiet = parseResult.GetValue(GlobalOptions.Quiet),
+            Out = config.Output,
+            Error = config.Error,
         };
-    }
-
-    public static CliContext? FromParseResult(ParseResult parseResult)
-    {
-        var token = parseResult.GetValue(GlobalOptions.Token);
-        var baseUrl = parseResult.GetValue(GlobalOptions.BaseUrl);
-        var outputFormat = parseResult.GetValue(GlobalOptions.Output);
-        var verbose = parseResult.GetValue(GlobalOptions.Verbose);
-        var quiet = parseResult.GetValue(GlobalOptions.Quiet);
-
-        return Create(token, baseUrl, outputFormat, verbose, quiet, Console.Out, Console.Error);
     }
 }

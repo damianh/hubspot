@@ -157,6 +157,19 @@ public class GettingStartedSamples : IAsyncLifetime
 
         results.ShouldNotBeNull();
         results.Results.ShouldNotBeNull();
-        results.Results.Count.ShouldBeGreaterThanOrEqualTo(2);
+        results.Results.Count.ShouldBe(2);
+
+        var after = results.Paging?.Next?.After;
+        after.ShouldNotBeNullOrEmpty();
+        var nextPage = await _client.Crm.V3.Objects.Companies.GetAsync(q =>
+        {
+            q.QueryParameters.Limit = 2;
+            q.QueryParameters.After = after;
+        }, cancellationToken: ct);
+
+        nextPage.ShouldNotBeNull();
+        nextPage.Results.ShouldNotBeNull();
+        nextPage.Results.Count.ShouldBe(1);
+        nextPage.Paging?.Next.ShouldBeNull();
     }
 }

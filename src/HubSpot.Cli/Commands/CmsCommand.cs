@@ -48,54 +48,34 @@ internal static class CmsCommand
             var sort = parseResult.GetValue(sortOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCMSPostsClient(cli.Adapter);
+            var result = await client.Cms.V3.Blogs.Posts.GetAsync(q =>
             {
-                return;
-            }
-
-            try
-            {
-                var client = new HubSpotCMSPostsClient(cli.Adapter);
-                var result = await client.Cms.V3.Blogs.Posts.GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                q.QueryParameters.Archived = archived;
+                if (after is not null)
                 {
-                    q.QueryParameters.Limit = limit;
-                    q.QueryParameters.Archived = archived;
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-
-                    if (sort is { Length: > 0 })
-                    {
-                        q.QueryParameters.Sort = sort;
-                    }
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No blog posts found", cli.Out);
-                    return;
+                    q.QueryParameters.After = after;
                 }
 
-                var items = result.Results.Select(MapPost).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet)
+                if (sort is { Length: > 0 })
                 {
-                    if (result.Total is { } total)
-                    {
-                        cli.Error.WriteLine($"Total: {total}");
-                    }
-
-                    if (result.Paging?.Next?.After is { } nextCursor)
-                    {
-                        cli.Error.WriteLine($"Next page cursor: {nextCursor}");
-                    }
+                    q.QueryParameters.Sort = sort;
                 }
-            }
-            catch (Exception ex)
+            }, cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            var items = result.Results?.Select(MapPost).ToList() ?? [];
+            cli.WritePage(items, result.Paging?.Next?.After, "No blog posts found");
+
+            if (result.Total is { } total)
+            {
+                cli.WriteInfo($"Total: {total}");
             }
         });
 
@@ -115,29 +95,17 @@ internal static class CmsCommand
             var postId = parseResult.GetValue(postIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCMSPostsClient(cli.Adapter);
+            var result = await client.Cms.V3.Blogs.Posts[postId].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "Blog post not found");
             }
 
-            try
-            {
-                var client = new HubSpotCMSPostsClient(cli.Adapter);
-                var result = await client.Cms.V3.Blogs.Posts[postId].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Blog post not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapPost(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapPost(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -162,42 +130,25 @@ internal static class CmsCommand
             var archived = parseResult.GetValue(archivedOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
+            var client = new HubSpotCMSDomainsClient(cli.Adapter);
+            var result = await client.Cms.V3.Domains.GetAsync(q =>
             {
-                var client = new HubSpotCMSDomainsClient(cli.Adapter);
-                var result = await client.Cms.V3.Domains.GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                q.QueryParameters.Archived = archived;
+                if (after is not null)
                 {
-                    q.QueryParameters.Limit = limit;
-                    q.QueryParameters.Archived = archived;
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No domains found", cli.Out);
-                    return;
+                    q.QueryParameters.After = after;
                 }
+            }, cancellationToken);
 
-                var items = result.Results.Select(MapDomain).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
-                {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
-                }
-            }
-            catch (Exception ex)
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
+
+            var items = result.Results?.Select(MapDomain).ToList() ?? [];
+            cli.WritePage(items, result.Paging?.Next?.After, "No domains found");
         });
 
         return command;
@@ -216,29 +167,17 @@ internal static class CmsCommand
             var domainId = parseResult.GetValue(domainIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCMSDomainsClient(cli.Adapter);
+            var result = await client.Cms.V3.Domains[domainId].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "Domain not found");
             }
 
-            try
-            {
-                var client = new HubSpotCMSDomainsClient(cli.Adapter);
-                var result = await client.Cms.V3.Domains[domainId].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Domain not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapDomain(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapDomain(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -263,42 +202,25 @@ internal static class CmsCommand
             var archived = parseResult.GetValue(archivedOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
+            var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
+            var result = await client.Cms.UrlRedirects.V3.GetAsync(q =>
             {
-                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
-                var result = await client.Cms.UrlRedirects.V3.GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                q.QueryParameters.Archived = archived;
+                if (after is not null)
                 {
-                    q.QueryParameters.Limit = limit;
-                    q.QueryParameters.Archived = archived;
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No URL redirects found", cli.Out);
-                    return;
+                    q.QueryParameters.After = after;
                 }
+            }, cancellationToken);
 
-                var items = result.Results.Select(MapRedirect).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
-                {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
-                }
-            }
-            catch (Exception ex)
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
+
+            var items = result.Results?.Select(MapRedirect).ToList() ?? [];
+            cli.WritePage(items, result.Paging?.Next?.After, "No URL redirects found");
         });
 
         return command;
@@ -317,29 +239,17 @@ internal static class CmsCommand
             var redirectId = parseResult.GetValue(redirectIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
+            var result = await client.Cms.V3.UrlRedirects[redirectId].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "URL redirect not found");
             }
 
-            try
-            {
-                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
-                var result = await client.Cms.V3.UrlRedirects[redirectId].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("URL redirect not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapRedirect(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapRedirect(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -364,36 +274,24 @@ internal static class CmsCommand
             var redirectStyle = parseResult.GetValue(redirectStyleOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var body = new RedirectModels.UrlMappingCreateRequestBody
             {
-                return;
+                RoutePrefix = routePrefix,
+                Destination = destination,
+                RedirectStyle = redirectStyle,
+            };
+
+            var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
+            var result = await client.Cms.UrlRedirects.V3.PostAsync(body, cancellationToken: cancellationToken);
+
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received");
             }
 
-            try
-            {
-                var body = new RedirectModels.UrlMappingCreateRequestBody
-                {
-                    RoutePrefix = routePrefix,
-                    Destination = destination,
-                    RedirectStyle = redirectStyle,
-                };
-
-                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
-                var result = await client.Cms.UrlRedirects.V3.PostAsync(body, cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("No response received", cli.Error);
-                    return;
-                }
-
-                var mapped = MapRedirect(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapRedirect(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -412,22 +310,11 @@ internal static class CmsCommand
             var redirectId = parseResult.GetValue(redirectIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
-            {
-                var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
-                await client.Cms.V3.UrlRedirects[redirectId].DeleteAsync(cancellationToken: cancellationToken);
+            var client = new HubSpotCMSUrlRedirectsClient(cli.Adapter);
+            await client.Cms.V3.UrlRedirects[redirectId].DeleteAsync(cancellationToken: cancellationToken);
 
-                cli.Formatter.WriteMessage($"URL redirect {redirectId} deleted", cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            cli.Formatter.WriteMessage($"URL redirect {redirectId} deleted", cli.Out);
         });
 
         return command;

@@ -32,40 +32,28 @@ internal static class WebhooksCommand
             var appId = parseResult.GetValue(appIdArg);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
+            var result = await client.Webhooks.V3[appId].Settings.GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "missing_response", "No webhook settings found");
             }
 
-            try
+            var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
-                var result = await client.Webhooks.V3[appId].Settings.GetAsync(cancellationToken: cancellationToken);
+                ["targetUrl"] = result.TargetUrl,
+                ["createdAt"] = result.CreatedAt?.ToString("O"),
+                ["updatedAt"] = result.UpdatedAt?.ToString("O"),
+            };
 
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("No webhook settings found", cli.Error);
-                    return;
-                }
-
-                var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["targetUrl"] = result.TargetUrl,
-                    ["createdAt"] = result.CreatedAt?.ToString("O"),
-                    ["updatedAt"] = result.UpdatedAt?.ToString("O"),
-                };
-
-                if (result.Throttling is { } throttling)
-                {
-                    mapped["throttling.maxConcurrentRequests"] = throttling.MaxConcurrentRequests;
-                }
-
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
+            if (result.Throttling is { } throttling)
             {
-                ErrorHandler.Handle(ex, cli);
+                mapped["throttling.maxConcurrentRequests"] = throttling.MaxConcurrentRequests;
             }
+
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -84,29 +72,18 @@ internal static class WebhooksCommand
             var appId = parseResult.GetValue(appIdArg);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
+            var result = await client.Webhooks.V3[appId].Subscriptions.GetAsync(cancellationToken: cancellationToken);
+
+            if (result?.Results is null or { Count: 0 })
             {
+                cli.Formatter.WriteMessage("No webhook subscriptions found", cli.Out);
                 return;
             }
 
-            try
-            {
-                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
-                var result = await client.Webhooks.V3[appId].Subscriptions.GetAsync(cancellationToken: cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No webhook subscriptions found", cli.Out);
-                    return;
-                }
-
-                var items = result.Results.Select(MapSubscription).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var items = result.Results.Select(MapSubscription).ToList();
+            cli.Formatter.WriteCollection(items, cli.Out);
         });
 
         return command;
@@ -128,29 +105,17 @@ internal static class WebhooksCommand
             var subscriptionId = parseResult.GetValue(subscriptionIdArg);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
+            var result = await client.Webhooks.V3[appId].Subscriptions[subscriptionId].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "Subscription not found");
             }
 
-            try
-            {
-                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
-                var result = await client.Webhooks.V3[appId].Subscriptions[subscriptionId].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Subscription not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapSubscription(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapSubscription(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -181,42 +146,30 @@ internal static class WebhooksCommand
             var propertyName = parseResult.GetValue(propertyNameOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var body = new WebhookModels.SubscriptionCreateRequest
             {
-                return;
+                Active = active,
+                ObjectTypeId = objectTypeId,
+                PropertyName = propertyName,
+            };
+
+            // Parse event type string to enum (e.g., "contact.creation" -> "ContactCreation")
+            if (Enum.TryParse<WebhookModels.EventType>(eventType.Replace(".", ""), ignoreCase: true, out var parsed))
+            {
+                body.EventType = parsed;
             }
 
-            try
+            var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
+            var result = await client.Webhooks.V3[appId].Subscriptions.PostAsync(body, cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                var body = new WebhookModels.SubscriptionCreateRequest
-                {
-                    Active = active,
-                    ObjectTypeId = objectTypeId,
-                    PropertyName = propertyName,
-                };
-
-                // Parse event type string to enum (e.g., "contact.creation" -> "ContactCreation")
-                if (Enum.TryParse<WebhookModels.EventType>(eventType.Replace(".", ""), ignoreCase: true, out var parsed))
-                {
-                    body.EventType = parsed;
-                }
-
-                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
-                var result = await client.Webhooks.V3[appId].Subscriptions.PostAsync(body, cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("No response received", cli.Error);
-                    return;
-                }
-
-                var mapped = MapSubscription(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
+                throw new CliFailure(2, "missing_response", "No response received");
             }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+
+            var mapped = MapSubscription(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -238,22 +191,11 @@ internal static class WebhooksCommand
             var subscriptionId = parseResult.GetValue(subscriptionIdArg);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
-            {
-                var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
-                await client.Webhooks.V3[appId].Subscriptions[subscriptionId].DeleteAsync(cancellationToken: cancellationToken);
+            var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
+            await client.Webhooks.V3[appId].Subscriptions[subscriptionId].DeleteAsync(cancellationToken: cancellationToken);
 
-                cli.Formatter.WriteMessage($"Subscription {subscriptionId} deleted", cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            cli.Formatter.WriteMessage($"Subscription {subscriptionId} deleted", cli.Out);
         });
 
         return command;

@@ -38,47 +38,30 @@ internal static class OwnersCommand
             var archived = parseResult.GetValue(archivedOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMCrmOwnersClient(cli.Adapter);
+            var result = await client.Crm.V3.Owners.GetAsync(q =>
             {
-                return;
-            }
-
-            try
-            {
-                var client = new HubSpotCRMCrmOwnersClient(cli.Adapter);
-                var result = await client.Crm.V3.Owners.GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                q.QueryParameters.Archived = archived;
+                if (after is not null)
                 {
-                    q.QueryParameters.Limit = limit;
-                    q.QueryParameters.Archived = archived;
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-
-                    if (email is not null)
-                    {
-                        q.QueryParameters.Email = email;
-                    }
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No owners found", cli.Out);
-                    return;
+                    q.QueryParameters.After = after;
                 }
 
-                var items = result.Results.Select(MapOwner).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
+                if (email is not null)
                 {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
+                    q.QueryParameters.Email = email;
                 }
-            }
-            catch (Exception ex)
+            }, cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
+
+            var items = result.Results?.Select(MapOwner).ToList() ?? [];
+            cli.WritePage(items, result.Paging?.Next?.After, "No owners found");
         });
 
         return command;
@@ -97,36 +80,23 @@ internal static class OwnersCommand
             var ownerId = parseResult.GetValue(ownerIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMCrmOwnersClient(cli.Adapter);
+            // The indexer accepts int, so parse the ID
+            if (!int.TryParse(ownerId, out var ownerIdInt))
             {
-                return;
+                throw new ArgumentException("Owner ID must be numeric.");
             }
 
-            try
+            var result = await client.Crm.V3.Owners[ownerIdInt].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                var client = new HubSpotCRMCrmOwnersClient(cli.Adapter);
-                // The indexer accepts int, so parse the ID
-                if (!int.TryParse(ownerId, out var ownerIdInt))
-                {
-                    cli.Error.WriteLine($"Invalid owner ID: '{ownerId}'. Must be a numeric ID.");
-                    return;
-                }
-
-                var result = await client.Crm.V3.Owners[ownerIdInt].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Owner not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapOwner(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
+                throw new CliFailure(2, "not_found", "Owner not found");
             }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+
+            var mapped = MapOwner(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;

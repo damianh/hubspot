@@ -9,6 +9,8 @@ internal static class HubSpotAuth
     private const string DefaultBaseUrl = "https://api.hubapi.com";
     private const string EnvVarName = "HUBSPOT_ACCESS_TOKEN";
 
+    public static bool HasEnvironmentToken => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(EnvVarName));
+
     public static string? ResolveToken(string? flagToken)
     {
         // 1. Explicit flag
