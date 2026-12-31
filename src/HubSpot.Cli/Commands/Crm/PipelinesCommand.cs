@@ -29,29 +29,23 @@ internal static class PipelinesCommand
             var objectType = parseResult.GetValue(objectTypeArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMPipelinesClient(cli.Adapter);
+            var result = await client.Crm.V3.Pipelines[objectType].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
+            {
+                cli.Formatter.WriteMessage("No pipelines found", cli.Out);
                 return;
             }
 
-            try
-            {
-                var client = new HubSpotCRMPipelinesClient(cli.Adapter);
-                var result = await client.Crm.V3.Pipelines[objectType].GetAsync(cancellationToken: cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No pipelines found", cli.Out);
-                    return;
-                }
-
-                var items = result.Results.Select(MapPipeline).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var items = result.Results.Select(MapPipeline).ToList();
+            cli.Formatter.WriteCollection(items, cli.Out);
         });
 
         return command;
@@ -73,29 +67,17 @@ internal static class PipelinesCommand
             var pipelineId = parseResult.GetValue(pipelineIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMPipelinesClient(cli.Adapter);
+            var result = await client.Crm.V3.Pipelines[objectType][pipelineId].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "Pipeline not found");
             }
 
-            try
-            {
-                var client = new HubSpotCRMPipelinesClient(cli.Adapter);
-                var result = await client.Crm.V3.Pipelines[objectType][pipelineId].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Pipeline not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapPipeline(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapPipeline(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;

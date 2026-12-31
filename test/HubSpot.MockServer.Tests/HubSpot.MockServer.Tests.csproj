@@ -26,6 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\HubSpot.KiotaClient.Extensions.DependencyInjection\HubSpot.KiotaClient.Extensions.DependencyInjection.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.MockServer\HubSpot.MockServer.csproj" />
+    <ProjectReference Include="..\..\src\HubSpot.Cli\HubSpot.Cli.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.Simulator\HubSpot.Simulator.csproj" />
     <ProjectReference Include="..\..\src\HubSpot.Simulator.Aspire.Hosting\HubSpot.Simulator.Aspire.Hosting.csproj" />
   </ItemGroup>

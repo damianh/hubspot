@@ -35,68 +35,62 @@ internal static class AssociationsCommand
             var ids = parseResult.GetValue(idsOption)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var batchInput = new BatchInputPublicFetchAssociationsBatchRequest
             {
+                Inputs = ids.Select(id => new PublicFetchAssociationsBatchRequest { Id = id }).ToList(),
+            };
+
+            var client = new HubSpotCRMAssociationsClient(cli.Adapter);
+            var result = await client.Crm.V4.Associations[fromType][toType].Batch.Read.PostAsync(
+                batchInput,
+                cancellationToken: cancellationToken);
+
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
+            {
+                cli.Formatter.WriteMessage("No associations found", cli.Out);
                 return;
             }
 
-            try
+            var items = result.Results.Select(r =>
             {
-                var batchInput = new BatchInputPublicFetchAssociationsBatchRequest
+                var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
                 {
-                    Inputs = ids.Select(id => new PublicFetchAssociationsBatchRequest { Id = id }).ToList(),
+                    ["fromObjectId"] = r.From?.Id,
                 };
 
-                var client = new HubSpotCRMAssociationsClient(cli.Adapter);
-                var result = await client.Crm.V4.Associations[fromType][toType].Batch.Read.PostAsync(
-                    batchInput,
-                    cancellationToken: cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
+                if (r.To is { Count: > 0 })
                 {
-                    cli.Formatter.WriteMessage("No associations found", cli.Out);
-                    return;
+                    mapped["associations"] = r.To.Select(a =>
+                    {
+                        var assoc = new Dictionary<string, object?>(StringComparer.Ordinal)
+                        {
+                            ["toObjectId"] = a.ToObjectId,
+                        };
+
+                        if (a.AssociationTypes is { Count: > 0 })
+                        {
+                            assoc["types"] = a.AssociationTypes.Select(t => new Dictionary<string, object?>(StringComparer.Ordinal)
+                            {
+                                ["category"] = t.Category?.ToString(),
+                                ["typeId"] = t.TypeId,
+                                ["label"] = t.Label,
+                            }).ToList();
+                        }
+
+                        return assoc;
+                    }).ToList();
                 }
 
-                var items = result.Results.Select(r =>
-                {
-                    var mapped = new Dictionary<string, object?>(StringComparer.Ordinal)
-                    {
-                        ["fromObjectId"] = r.From?.Id,
-                    };
+                return (IDictionary<string, object?>)mapped;
+            }).ToList();
 
-                    if (r.To is { Count: > 0 })
-                    {
-                        mapped["associations"] = r.To.Select(a =>
-                        {
-                            var assoc = new Dictionary<string, object?>(StringComparer.Ordinal)
-                            {
-                                ["toObjectId"] = a.ToObjectId,
-                            };
-
-                            if (a.AssociationTypes is { Count: > 0 })
-                            {
-                                assoc["types"] = a.AssociationTypes.Select(t => new Dictionary<string, object?>(StringComparer.Ordinal)
-                                {
-                                    ["category"] = t.Category?.ToString(),
-                                    ["typeId"] = t.TypeId,
-                                    ["label"] = t.Label,
-                                }).ToList();
-                            }
-
-                            return assoc;
-                        }).ToList();
-                    }
-
-                    return (IDictionary<string, object?>)mapped;
-                }).ToList();
-
-                cli.Formatter.WriteCollection(items, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            cli.Formatter.WriteCollection(items, cli.Out);
         });
 
         return command;
@@ -130,59 +124,53 @@ internal static class AssociationsCommand
             var category = parseResult.GetValue(categoryOption)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var parsedCategory = ParseCategory(category);
+            var batchInput = new BatchInputPublicAssociationMultiPost
             {
-                return;
-            }
-
-            try
-            {
-                var parsedCategory = ParseCategory(category);
-                var batchInput = new BatchInputPublicAssociationMultiPost
-                {
-                    Inputs =
-                    [
-                        new PublicAssociationMultiPost
-                        {
-                            From = new PublicObjectId { Id = fromId },
-                            To = new PublicObjectId { Id = toId },
-                            Types =
-                            [
-                                new AssociationSpec
-                                {
-                                    AssociationCategory = parsedCategory,
-                                    AssociationTypeId = typeId,
-                                },
-                            ],
-                        },
-                    ],
-                };
-
-                var client = new HubSpotCRMAssociationsClient(cli.Adapter);
-                var result = await client.Crm.V4.Associations[fromType][toType].Batch.Create.PostAsync(
-                    batchInput,
-                    cancellationToken: cancellationToken);
-
-                if (result?.Results is { Count: > 0 })
-                {
-                    var items = result.Results.Select(r => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
+                Inputs =
+                [
+                    new PublicAssociationMultiPost
                     {
-                        ["fromObjectId"] = r.FromObjectId,
-                        ["fromObjectTypeId"] = r.FromObjectTypeId,
-                        ["toObjectId"] = r.ToObjectId,
-                        ["toObjectTypeId"] = r.ToObjectTypeId,
-                    }).ToList();
+                        From = new PublicObjectId { Id = fromId },
+                        To = new PublicObjectId { Id = toId },
+                        Types =
+                        [
+                            new AssociationSpec
+                            {
+                                AssociationCategory = parsedCategory,
+                                AssociationTypeId = typeId,
+                            },
+                        ],
+                    },
+                ],
+            };
 
-                    cli.Formatter.WriteCollection(items, cli.Out);
-                }
-                else
-                {
-                    cli.Formatter.WriteMessage("Association created", cli.Out);
-                }
-            }
-            catch (Exception ex)
+            var client = new HubSpotCRMAssociationsClient(cli.Adapter);
+            var result = await client.Crm.V4.Associations[fromType][toType].Batch.Create.PostAsync(
+                batchInput,
+                cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is { Count: > 0 })
+            {
+                var items = result.Results.Select(r => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
+                {
+                    ["fromObjectId"] = r.FromObjectId,
+                    ["fromObjectTypeId"] = r.FromObjectTypeId,
+                    ["toObjectId"] = r.ToObjectId,
+                    ["toObjectTypeId"] = r.ToObjectTypeId,
+                }).ToList();
+
+                cli.Formatter.WriteCollection(items, cli.Out);
+            }
+            else
+            {
+                cli.Formatter.WriteMessage("Association created", cli.Out);
             }
         });
 

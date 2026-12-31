@@ -48,66 +48,49 @@ internal static class FilesCommand
             var sort = parseResult.GetValue(sortOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotFilesFilesClient(cli.Adapter);
+            var result = await client.Files.V3.Files.Search.GetAsync(q =>
             {
-                return;
-            }
-
-            try
-            {
-                var client = new HubSpotFilesFilesClient(cli.Adapter);
-                var result = await client.Files.V3.Files.Search.GetAsync(q =>
+                q.QueryParameters.Limit = limit;
+                if (name is not null)
                 {
-                    q.QueryParameters.Limit = limit;
-                    if (name is not null)
-                    {
-                        q.QueryParameters.Name = name;
-                    }
-
-                    if (type is not null)
-                    {
-                        q.QueryParameters.Type = type;
-                    }
-
-                    if (extension is not null)
-                    {
-                        q.QueryParameters.Extension = extension;
-                    }
-
-                    if (path is not null)
-                    {
-                        q.QueryParameters.Path = path;
-                    }
-
-                    if (after is not null)
-                    {
-                        q.QueryParameters.After = after;
-                    }
-
-                    if (sort is { Length: > 0 })
-                    {
-                        q.QueryParameters.Sort = sort;
-                    }
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No files found", cli.Out);
-                    return;
+                    q.QueryParameters.Name = name;
                 }
 
-                var items = result.Results.Select(MapFile).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-
-                if (!cli.Quiet && result.Paging?.Next?.After is { } nextCursor)
+                if (type is not null)
                 {
-                    cli.Error.WriteLine($"Next page cursor: {nextCursor}");
+                    q.QueryParameters.Type = type;
                 }
-            }
-            catch (Exception ex)
+
+                if (extension is not null)
+                {
+                    q.QueryParameters.Extension = extension;
+                }
+
+                if (path is not null)
+                {
+                    q.QueryParameters.Path = path;
+                }
+
+                if (after is not null)
+                {
+                    q.QueryParameters.After = after;
+                }
+
+                if (sort is { Length: > 0 })
+                {
+                    q.QueryParameters.Sort = sort;
+                }
+            }, cancellationToken);
+
+            if (result is null)
             {
-                ErrorHandler.Handle(ex, cli);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
+
+            var items = result.Results?.Select(MapFile).ToList() ?? [];
+            cli.WritePage(items, result.Paging?.Next?.After, "No files found");
         });
 
         return command;
@@ -126,29 +109,17 @@ internal static class FilesCommand
             var fileId = parseResult.GetValue(fileIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotFilesFilesClient(cli.Adapter);
+            var result = await client.Files.V3.Files[fileId].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "File not found");
             }
 
-            try
-            {
-                var client = new HubSpotFilesFilesClient(cli.Adapter);
-                var result = await client.Files.V3.Files[fileId].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("File not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapFile(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapFile(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -167,22 +138,11 @@ internal static class FilesCommand
             var fileId = parseResult.GetValue(fileIdArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
-            {
-                return;
-            }
 
-            try
-            {
-                var client = new HubSpotFilesFilesClient(cli.Adapter);
-                await client.Files.V3.Files[fileId].DeleteAsync(cancellationToken: cancellationToken);
+            var client = new HubSpotFilesFilesClient(cli.Adapter);
+            await client.Files.V3.Files[fileId].DeleteAsync(cancellationToken: cancellationToken);
 
-                cli.Formatter.WriteMessage($"File {fileId} deleted", cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            cli.Formatter.WriteMessage($"File {fileId} deleted", cli.Out);
         });
 
         return command;

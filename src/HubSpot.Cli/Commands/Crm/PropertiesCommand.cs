@@ -33,32 +33,26 @@ internal static class PropertiesCommand
             var archived = parseResult.GetValue(archivedOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMPropertiesClient(cli.Adapter);
+            var result = await client.Crm.V3.Properties[objectType].GetAsync(q =>
             {
+                q.QueryParameters.Archived = archived;
+            }, cancellationToken);
+
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
+            {
+                cli.Formatter.WriteMessage("No properties found", cli.Out);
                 return;
             }
 
-            try
-            {
-                var client = new HubSpotCRMPropertiesClient(cli.Adapter);
-                var result = await client.Crm.V3.Properties[objectType].GetAsync(q =>
-                {
-                    q.QueryParameters.Archived = archived;
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No properties found", cli.Out);
-                    return;
-                }
-
-                var items = result.Results.Select(MapProperty).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var items = result.Results.Select(MapProperty).ToList();
+            cli.Formatter.WriteCollection(items, cli.Out);
         });
 
         return command;
@@ -80,29 +74,17 @@ internal static class PropertiesCommand
             var propertyName = parseResult.GetValue(propertyNameArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMPropertiesClient(cli.Adapter);
+            var result = await client.Crm.V3.Properties[objectType][propertyName].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "Property not found");
             }
 
-            try
-            {
-                var client = new HubSpotCRMPropertiesClient(cli.Adapter);
-                var result = await client.Crm.V3.Properties[objectType][propertyName].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Property not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapProperty(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapProperty(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
@@ -121,36 +103,30 @@ internal static class PropertiesCommand
             var objectType = parseResult.GetValue(objectTypeArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMPropertiesClient(cli.Adapter);
+            var result = await client.Crm.V3.Properties[objectType].Groups.GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
+            {
+                cli.Formatter.WriteMessage("No property groups found", cli.Out);
                 return;
             }
 
-            try
+            var items = result.Results.Select(g => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                var client = new HubSpotCRMPropertiesClient(cli.Adapter);
-                var result = await client.Crm.V3.Properties[objectType].Groups.GetAsync(cancellationToken: cancellationToken);
+                ["name"] = g.Name,
+                ["label"] = g.Label,
+                ["displayOrder"] = g.DisplayOrder,
+                ["archived"] = g.Archived,
+            }).ToList();
 
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No property groups found", cli.Out);
-                    return;
-                }
-
-                var items = result.Results.Select(g => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    ["name"] = g.Name,
-                    ["label"] = g.Label,
-                    ["displayOrder"] = g.DisplayOrder,
-                    ["archived"] = g.Archived,
-                }).ToList();
-
-                cli.Formatter.WriteCollection(items, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            cli.Formatter.WriteCollection(items, cli.Out);
         });
 
         return command;

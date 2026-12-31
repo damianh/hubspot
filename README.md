@@ -56,67 +56,42 @@ integration tests use a fresh server and in-memory state for each test.
 
 ## Quick Start
 
-### Using the HubSpot Client
+### Using the .NET client with the mock server
+
+Install `DamianH.HubSpot.KiotaClient.V3.CRM` and `DamianH.HubSpot.MockServer` in a
+.NET 10 project. The mock server runs locally and does not need a HubSpot token.
 
 ```csharp
-using DamianH.HubSpot;
-
-// Create a client with your access token
-var client = new HubSpotClient("your-access-token");
-
-// Work with CRM objects
-var companies = await client.Crm.V3.Objects.Companies.GetAsync();
-var contacts = await client.Crm.V3.Objects.Contacts.GetAsync();
-
-// Create a new contact
-var newContact = await client.Crm.V3.Objects.Contacts.PostAsync(new SimplePublicObjectInputForCreate 
-{
-    Properties = new Dictionary<string, string>
-    {
-        ["email"] = "test@example.com",
-        ["firstname"] = "John",
-        ["lastname"] = "Doe"
-    }
-});
-```
-
-### Using the Mock Server in Tests
-
-```csharp
+using DamianH.HubSpot.KiotaClient.V3.CRM.Companies;
 using DamianH.HubSpot.MockServer;
+using Microsoft.Kiota.Abstractions.Authentication;
+using Microsoft.Kiota.Http.HttpClientLibrary;
 
-public class MyTests : IAsyncLifetime
+await using var server = await HubSpotMockServer.StartNew();
+var adapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider())
 {
-    private HubSpotMockServer _mockServer;
-    private HubSpotClient _client;
+    BaseUrl = server.Uri.ToString(),
+};
+var client = new HubSpotCRMCompaniesClient(adapter);
+var companies = client.Crm.V3.Objects.Companies;
 
-    public async Task InitializeAsync()
-    {
-        _mockServer = await HubSpotMockServer.StartNew();
-        _client = new HubSpotClient("mock-token", _mockServer.BaseUri);
-    }
+var created = await companies.PostAsync(new()
+{
+    Properties = new() { AdditionalData = new Dictionary<string, object> { ["name"] = "Example company" } },
+}) ?? throw new InvalidOperationException("No company was returned.");
 
-    [Fact]
-    public async Task CanCreateAndRetrieveContact()
-    {
-        // Create contact through mock server
-        var created = await _client.Crm.V3.Objects.Contacts.PostAsync(new() 
-        {
-            Properties = new Dictionary<string, string> 
-            { 
-                ["email"] = "test@example.com" 
-            }
-        });
-        
-        // Retrieve it back
-        var retrieved = await _client.Crm.V3.Objects.Contacts[created.Id].GetAsync();
-        
-        Assert.Equal("test@example.com", retrieved.Properties["email"]);
-    }
-
-    public async Task DisposeAsync() => await _mockServer.DisposeAsync();
-}
+var company = await companies[created.Id ?? throw new InvalidOperationException("Missing company ID.")].GetAsync();
+Console.WriteLine(company?.Properties?.AdditionalData["name"]);
 ```
+
+See the [client package guide](src/Clients/README.md) for version selection,
+authentication, and DI, and the [runnable samples](sample/Sample/GettingStartedSamples.cs)
+for create/read and cursor pagination.
+
+### Using the CLI in scripts and agents
+
+See the [CLI automation guide](src/HubSpot.Cli/README.md) for a simulator-only
+walkthrough, JSON output and exit codes, and migration notes for existing scripts.
 
 ### Running the Standalone HubSpot Simulator (Web UI + Container)
 

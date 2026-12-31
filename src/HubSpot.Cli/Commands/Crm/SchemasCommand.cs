@@ -29,32 +29,26 @@ internal static class SchemasCommand
             var archived = parseResult.GetValue(archivedOption);
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMSchemasClient(cli.Adapter);
+            var result = await client.CrmObjectSchemas.V3.Schemas.GetAsync(q =>
             {
+                q.QueryParameters.Archived = archived;
+            }, cancellationToken);
+
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
+            {
+                cli.Formatter.WriteMessage("No schemas found", cli.Out);
                 return;
             }
 
-            try
-            {
-                var client = new HubSpotCRMSchemasClient(cli.Adapter);
-                var result = await client.CrmObjectSchemas.V3.Schemas.GetAsync(q =>
-                {
-                    q.QueryParameters.Archived = archived;
-                }, cancellationToken);
-
-                if (result?.Results is null or { Count: 0 })
-                {
-                    cli.Formatter.WriteMessage("No schemas found", cli.Out);
-                    return;
-                }
-
-                var items = result.Results.Select(MapSchema).ToList();
-                cli.Formatter.WriteCollection(items, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var items = result.Results.Select(MapSchema).ToList();
+            cli.Formatter.WriteCollection(items, cli.Out);
         });
 
         return command;
@@ -73,29 +67,17 @@ internal static class SchemasCommand
             var objectType = parseResult.GetValue(objectTypeArg)!;
 
             var cli = CliContext.FromParseResult(parseResult);
-            if (cli is null)
+
+            var client = new HubSpotCRMSchemasClient(cli.Adapter);
+            var result = await client.CrmObjectSchemas.V3.Schemas[objectType].GetAsync(cancellationToken: cancellationToken);
+
+            if (result is null)
             {
-                return;
+                throw new CliFailure(2, "not_found", "Schema not found");
             }
 
-            try
-            {
-                var client = new HubSpotCRMSchemasClient(cli.Adapter);
-                var result = await client.CrmObjectSchemas.V3.Schemas[objectType].GetAsync(cancellationToken: cancellationToken);
-
-                if (result is null)
-                {
-                    cli.Formatter.WriteMessage("Schema not found", cli.Error);
-                    return;
-                }
-
-                var mapped = MapSchema(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
-            }
-            catch (Exception ex)
-            {
-                ErrorHandler.Handle(ex, cli);
-            }
+            var mapped = MapSchema(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;
