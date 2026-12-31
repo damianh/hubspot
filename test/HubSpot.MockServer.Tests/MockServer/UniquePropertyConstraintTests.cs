@@ -6,32 +6,33 @@ namespace DamianH.HubSpot.MockServer;
 
 public class UniquePropertyConstraintTests
 {
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task Contact_email_is_unique_by_default_and_returns_409_conflict_with_existing_id()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
 
         // Standard contact email property exposes hasUniqueValue: true
-        var propMeta = await http.GetFromJsonAsync<JsonElement>("/crm/v3/properties/contacts/email", ct);
+        var propMeta = await http.GetFromJsonAsync<JsonElement>("/crm/v3/properties/contacts/email", _ct);
         propMeta.GetProperty("hasUniqueValue").GetBoolean().ShouldBeTrue();
 
         // Create first contact
         var firstResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "alice@example.com", firstname = "Alice" }
-        }, ct);
+        }, _ct);
         firstResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var firstId = (await firstResp.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("id").GetString()!;
+        var firstId = (await firstResp.Content.ReadFromJsonAsync<JsonElement>(_ct)).GetProperty("id").GetString()!;
 
         // Duplicate create (case-insensitive) returns 409 Conflict with existing ID
         var dupResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "ALICE@example.com", firstname = "Duplicate" }
-        }, ct);
+        }, _ct);
         dupResp.StatusCode.ShouldBe(HttpStatusCode.Conflict);
-        var dupBody = await dupResp.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var dupBody = await dupResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         dupBody.GetProperty("category").GetString().ShouldBe("CONFLICT");
         dupBody.GetProperty("message").GetString()!.ShouldContain($"Existing ID: {firstId}");
         dupBody.GetProperty("errors")[0].GetProperty("name").GetString().ShouldBe("email");
@@ -41,45 +42,44 @@ public class UniquePropertyConstraintTests
         var selfUpdateResp = await http.PatchAsJsonAsync($"/crm/v3/objects/contacts/{firstId}", new
         {
             properties = new { email = "alice@example.com", lastname = "Liddell" }
-        }, ct);
+        }, _ct);
         selfUpdateResp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         // Multiple contacts with omitted or blank email are allowed
         var blank1 = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { firstname = "NoEmail1" }
-        }, ct);
+        }, _ct);
         blank1.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var secondId = (await blank1.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("id").GetString()!;
+        var secondId = (await blank1.Content.ReadFromJsonAsync<JsonElement>(_ct)).GetProperty("id").GetString()!;
 
         var blank2 = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "", firstname = "NoEmail2" }
-        }, ct);
+        }, _ct);
         blank2.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         // Updating another contact to a conflicting email returns 409 Conflict
         var conflictUpdate = await http.PatchAsJsonAsync($"/crm/v3/objects/contacts/{secondId}", new
         {
             properties = new { email = "alice@example.com" }
-        }, ct);
+        }, _ct);
         conflictUpdate.StatusCode.ShouldBe(HttpStatusCode.Conflict);
 
         // Archiving the original contact releases the unique email for reuse
-        var deleteResp = await http.DeleteAsync($"/crm/v3/objects/contacts/{firstId}", ct);
+        var deleteResp = await http.DeleteAsync($"/crm/v3/objects/contacts/{firstId}", _ct);
         deleteResp.StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         var recreated = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "alice@example.com", firstname = "Alice Reborn" }
-        }, ct);
+        }, _ct);
         recreated.StatusCode.ShouldBe(HttpStatusCode.Created);
     }
 
     [Fact]
     public async Task Custom_property_with_hasUniqueValue_enforced_across_create_update_batch_upsert_and_snapshots()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
 
@@ -92,24 +92,24 @@ public class UniquePropertyConstraintTests
             fieldType = "text",
             groupName = "companyinformation",
             hasUniqueValue = true
-        }, ct);
+        }, _ct);
         propResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var propBody = await propResp.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var propBody = await propResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         propBody.GetProperty("hasUniqueValue").GetBoolean().ShouldBeTrue();
 
         // Create initial company
         var createResp = await http.PostAsJsonAsync("/crm/v3/objects/companies", new
         {
             properties = new { name = "Acme", external_id = "EXT-100" }
-        }, ct);
+        }, _ct);
         createResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var firstId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("id").GetString()!;
+        var firstId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(_ct)).GetProperty("id").GetString()!;
 
         // Single create duplicate -> 409
         var dupSingle = await http.PostAsJsonAsync("/crm/v3/objects/companies", new
         {
             properties = new { name = "Acme Clone", external_id = "ext-100" }
-        }, ct);
+        }, _ct);
         dupSingle.StatusCode.ShouldBe(HttpStatusCode.Conflict);
 
         // Batch create duplicate -> 409
@@ -119,7 +119,7 @@ public class UniquePropertyConstraintTests
             {
                 new { properties = new Dictionary<string, string> { ["name"] = "Batch Dup", ["external_id"] = "EXT-100" } }
             }
-        }, ct);
+        }, _ct);
         dupBatch.StatusCode.ShouldBe(HttpStatusCode.Conflict);
 
         // Batch upsert updates existing EXT-100 and creates new EXT-200
@@ -140,9 +140,9 @@ public class UniquePropertyConstraintTests
                     properties = new Dictionary<string, string> { ["name"] = "Globex" }
                 }
             }
-        }, ct);
+        }, _ct);
         upsertResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var upsertBody = await upsertResp.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var upsertBody = await upsertResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var results = upsertBody.GetProperty("results");
         results.GetArrayLength().ShouldBe(2);
         results[0].GetProperty("id").GetString().ShouldBe(firstId);
@@ -158,14 +158,13 @@ public class UniquePropertyConstraintTests
         var dupAfterRestore = await restoredHttp.PostAsJsonAsync("/crm/v3/objects/companies", new
         {
             properties = new { name = "Restored Dup", external_id = "EXT-200" }
-        }, ct);
+        }, _ct);
         dupAfterRestore.StatusCode.ShouldBe(HttpStatusCode.Conflict);
     }
 
     [Fact]
     public async Task Custom_schema_property_with_hasUniqueValue_is_enforced()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
 
@@ -185,9 +184,9 @@ public class UniquePropertyConstraintTests
                     hasUniqueValue = true
                 }
             }
-        }, ct);
+        }, _ct);
         schemaResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var schemaBody = await schemaResp.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var schemaBody = await schemaResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         schemaBody.GetProperty("properties")
             .EnumerateArray()
             .Single(p => p.GetProperty("name").GetString() == "serial_number")
@@ -198,20 +197,19 @@ public class UniquePropertyConstraintTests
         var ok = await http.PostAsJsonAsync("/crm/v3/objects/devices", new
         {
             properties = new { serial_number = "SN-001" }
-        }, ct);
+        }, _ct);
         ok.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var conflict = await http.PostAsJsonAsync("/crm/v3/objects/devices", new
         {
             properties = new { serial_number = "sn-001" }
-        }, ct);
+        }, _ct);
         conflict.StatusCode.ShouldBe(HttpStatusCode.Conflict);
     }
 
     [Fact]
     public async Task Concurrent_creates_with_same_unique_value_allow_exactly_one_winner()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
 
@@ -222,7 +220,7 @@ public class UniquePropertyConstraintTests
             var resp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
             {
                 properties = new { email = "race@example.com", firstname = $"Contender-{i}" }
-            }, ct);
+            }, _ct);
             return resp.StatusCode;
         }).ToArray();
 

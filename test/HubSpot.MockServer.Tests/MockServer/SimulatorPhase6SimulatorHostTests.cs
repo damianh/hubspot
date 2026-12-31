@@ -7,6 +7,8 @@ namespace DamianH.HubSpot.MockServer;
 
 public class SimulatorPhase6SimulatorHostTests
 {
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public void ParseArguments_ParsesCliFlags()
     {
@@ -47,14 +49,14 @@ public class SimulatorPhase6SimulatorHostTests
                 b.Environment.WebRootFileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(clientWwwRoot);
             });
 
-        await app.StartAsync(TestContext.Current.CancellationToken);
+        await app.StartAsync(_ct);
         var baseUrl = app.Urls.First();
         using var http = new HttpClient { BaseAddress = new Uri(baseUrl) };
 
         // 1. Metadata endpoint returns seeded SaaS CRM objects and counts
-        var metaResp = await http.GetAsync("/_sim/ui/metadata", TestContext.Current.CancellationToken);
+        var metaResp = await http.GetAsync("/_sim/ui/metadata", _ct);
         metaResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var metaJson = await metaResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var metaJson = await metaResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         metaJson.GetProperty("portalId").GetInt64().ShouldBeGreaterThan(0);
         var objectTypes = metaJson.GetProperty("objectTypes").EnumerateArray().ToList();
         var contacts = objectTypes.First(o => o.GetProperty("objectTypeId").GetString() == "0-1");
@@ -77,25 +79,25 @@ public class SimulatorPhase6SimulatorHostTests
 
         foreach (var path in spaPaths)
         {
-            var resp = await http.GetAsync(path, TestContext.Current.CancellationToken);
+            var resp = await http.GetAsync(path, _ct);
             resp.StatusCode.ShouldBe(HttpStatusCode.OK);
-            var html = await resp.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            var html = await resp.Content.ReadAsStringAsync(_ct);
             html.ShouldContain("HubSpot Simulator");
         }
 
         // 2b. Worker script serves strict Content-Security-Policy header
-        var workerResp = await http.GetAsync("/js/ui-extension-worker.js", TestContext.Current.CancellationToken);
+        var workerResp = await http.GetAsync("/js/ui-extension-worker.js", _ct);
         workerResp.StatusCode.ShouldBe(HttpStatusCode.OK);
         workerResp.Headers.TryGetValues("Content-Security-Policy", out var cspValues).ShouldBeTrue();
         string.Join(" ", cspValues!).ShouldContain("connect-src 'none'");
 
         // 3. HubSpot API endpoints DO enforce the burst rate limit (1st OK, 2nd 429)
-        var api1 = await http.GetAsync("/crm/v3/objects/contacts", TestContext.Current.CancellationToken);
+        var api1 = await http.GetAsync("/crm/v3/objects/contacts", _ct);
         api1.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var api2 = await http.GetAsync("/crm/v3/objects/contacts", TestContext.Current.CancellationToken);
+        var api2 = await http.GetAsync("/crm/v3/objects/contacts", _ct);
         api2.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
 
-        await app.StopAsync(TestContext.Current.CancellationToken);
+        await app.StopAsync(_ct);
     }
 
     [Fact]
@@ -110,7 +112,7 @@ public class SimulatorPhase6SimulatorHostTests
                 b.Environment.WebRootFileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(clientWwwRoot);
             });
 
-        await app.StartAsync(TestContext.Current.CancellationToken);
+        await app.StartAsync(_ct);
         using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
 
         var missingApiPaths = new[]
@@ -123,11 +125,11 @@ public class SimulatorPhase6SimulatorHostTests
 
         foreach (var missingPath in missingApiPaths)
         {
-            var resp = await http.GetAsync(missingPath, TestContext.Current.CancellationToken);
+            var resp = await http.GetAsync(missingPath, _ct);
             resp.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         }
 
-        await app.StopAsync(TestContext.Current.CancellationToken);
+        await app.StopAsync(_ct);
     }
 
     private static string FindClientWwwRoot()

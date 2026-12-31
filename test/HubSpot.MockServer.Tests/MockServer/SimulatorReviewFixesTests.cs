@@ -18,6 +18,8 @@ namespace DamianH.HubSpot.MockServer;
 
 public class SimulatorReviewFixesTests
 {
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task SelfMerge_is_rejected_with_400_and_preserves_record()
     {
@@ -27,16 +29,16 @@ public class SimulatorReviewFixesTests
         var createResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "self@example.com", firstname = "Self" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createResp.EnsureSuccessStatusCode();
-        var id = (await createResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var id = (await createResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("id").GetString()!;
 
         var mergeResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/merge", new
         {
             primaryObjectId = id,
             objectIdToMerge = id
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
 
         mergeResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var record = server.Records.TryGet("0-1", id);
@@ -59,7 +61,7 @@ public class SimulatorReviewFixesTests
         {
             eventType = "contact.creation",
             active = true
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         subResp.EnsureSuccessStatusCode();
 
         // Create property validation rule
@@ -67,7 +69,7 @@ public class SimulatorReviewFixesTests
         {
             ruleType = "REGEX",
             ruleArguments = new[] { ".*@acme\\.test$" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         valResp.EnsureSuccessStatusCode();
 
         var snapshotJson = source.Portal.ExportJson();
@@ -85,10 +87,10 @@ public class SimulatorReviewFixesTests
         target.Portal.PortalId.ShouldBe(424242);
         target.Clock.GetUtcNow().ShouldBe(new DateTimeOffset(2026, 6, 15, 12, 0, 0, TimeSpan.Zero));
 
-        var restoredSubs = await tgtHttp.GetFromJsonAsync<JsonElement>("/webhooks/v3/999/subscriptions", TestContext.Current.CancellationToken);
+        var restoredSubs = await tgtHttp.GetFromJsonAsync<JsonElement>("/webhooks/v3/999/subscriptions", _ct);
         restoredSubs.GetProperty("results").GetArrayLength().ShouldBe(1);
 
-        var restoredVals = await tgtHttp.GetFromJsonAsync<JsonElement>("/crm/v3/properties/contacts/email/validations", TestContext.Current.CancellationToken);
+        var restoredVals = await tgtHttp.GetFromJsonAsync<JsonElement>("/crm/v3/properties/contacts/email/validations", _ct);
         restoredVals.GetProperty("results").GetArrayLength().ShouldBe(1);
     }
 
@@ -130,7 +132,7 @@ public class SimulatorReviewFixesTests
             fieldType = "calculation_equation",
             calculated = true,
             calculationFormula = "subtotal * 2"
-        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        }, _ct)).EnsureSuccessStatusCode();
 
         (await http.PostAsJsonAsync("/crm/v3/properties/deals", new
         {
@@ -140,15 +142,15 @@ public class SimulatorReviewFixesTests
             fieldType = "calculation_equation",
             calculated = true,
             calculationFormula = "amount + 50"
-        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        }, _ct)).EnsureSuccessStatusCode();
 
         var dealResp = await http.PostAsJsonAsync("/crm/v3/objects/deals", new
         {
             properties = new { dealname = "Topo Deal", amount = "100" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         dealResp.EnsureSuccessStatusCode();
 
-        var deal = await dealResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var deal = await dealResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         deal.GetProperty("properties").GetProperty("subtotal").GetString().ShouldBe("150");
         deal.GetProperty("properties").GetProperty("grand_total").GetString().ShouldBe("300");
     }
@@ -177,21 +179,21 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         listResp.EnsureSuccessStatusCode();
-        var listId = (await listResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var listId = (await listResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("listId").GetString()!;
 
         var c1 = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "p@test.com", ["firstname"] = "VIP" }, null, ChangeAttribution.Api).Value!;
         var c2 = server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "s@test.com", ["firstname"] = "VIP" }, null, ChangeAttribution.Api).Value!;
 
-        var membersBefore = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{listId}/memberships", TestContext.Current.CancellationToken);
+        var membersBefore = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{listId}/memberships", _ct);
         membersBefore.GetProperty("results").GetArrayLength().ShouldBe(2);
 
         // Merge c2 into c1 -> c2 should be removed from dynamic list
         server.Commands.MergeRecords("0-1", c1.Id, c2.Id, ChangeAttribution.Api).IsSuccess.ShouldBeTrue();
 
-        var membersAfterJson = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{listId}/memberships", TestContext.Current.CancellationToken);
+        var membersAfterJson = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{listId}/memberships", _ct);
         var memberIds = membersAfterJson.GetProperty("results").EnumerateArray().Select(r => r.GetString()!).ToList();
         memberIds.ShouldContain(c1.Id);
         memberIds.ShouldNotContain(c2.Id);
@@ -261,28 +263,28 @@ public class SimulatorReviewFixesTests
         var cResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "lookup@test.com", firstname = "Initial" }
-        }, TestContext.Current.CancellationToken);
-        var contactId = (await cResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        }, _ct);
+        var contactId = (await cResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("id").GetString()!;
 
         // Update firstname to create history entry
         (await http.PatchAsJsonAsync($"/crm/v3/objects/contacts/{contactId}", new
         {
             properties = new { firstname = "Updated" }
-        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        }, _ct)).EnsureSuccessStatusCode();
 
         var coResp = await http.PostAsJsonAsync("/crm/v3/objects/companies", new
         {
             properties = new { name = "Default Assoc Co" }
-        }, TestContext.Current.CancellationToken);
-        var companyId = (await coResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        }, _ct);
+        var companyId = (await coResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("id").GetString()!;
 
         // PUT V4 default association route
         var defaultAssocResp = await http.PutAsync(
             $"/crm/v4/objects/contacts/{contactId}/associations/default/companies/{companyId}",
             content: null,
-            TestContext.Current.CancellationToken);
+            _ct);
         defaultAssocResp.EnsureSuccessStatusCode();
 
         var assocList = server.Associations.GetAssociations("0-1", contactId, "0-2");
@@ -296,10 +298,10 @@ public class SimulatorReviewFixesTests
             properties = new[] { "email", "firstname" },
             propertiesWithHistory = new[] { "firstname" },
             inputs = new[] { new { id = "lookup@test.com" } }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         batchResp.EnsureSuccessStatusCode();
 
-        var batchJson = await batchResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var batchJson = await batchResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var results = batchJson.GetProperty("results");
         results.GetArrayLength().ShouldBe(1);
         var rec = results[0];
@@ -317,16 +319,16 @@ public class SimulatorReviewFixesTests
         {
             ruleType = "REGEX",
             ruleArguments = new[] { "^Engineer$" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createValResp.EnsureSuccessStatusCode();
-        var valId = (await createValResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var valId = (await createValResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("id").GetString()!;
 
         // Blocked by initial regex
         var blockedResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "a@v.test", jobtitle = "Director" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         blockedResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // Update regex to allow Director
@@ -334,22 +336,22 @@ public class SimulatorReviewFixesTests
         {
             ruleType = "REGEX",
             ruleArguments = new[] { "^Director$" }
-        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        }, _ct)).EnsureSuccessStatusCode();
 
         var allowedAfterUpdate = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "b@v.test", jobtitle = "Director" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         allowedAfterUpdate.EnsureSuccessStatusCode();
 
         // Delete validation -> arbitrary jobtitle now accepted
-        (await http.DeleteAsync($"/crm/v3/properties/contacts/jobtitle/validations/{valId}", TestContext.Current.CancellationToken))
+        (await http.DeleteAsync($"/crm/v3/properties/contacts/jobtitle/validations/{valId}", _ct))
             .EnsureSuccessStatusCode();
 
         var allowedAfterDelete = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "c@v.test", jobtitle = "Anything Else" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         allowedAfterDelete.EnsureSuccessStatusCode();
     }
 
@@ -374,8 +376,8 @@ public class SimulatorReviewFixesTests
             appId = "sec-app",
             url = "https://api.example.com.evil.test/v1/data",
             method = "GET"
-        }, TestContext.Current.CancellationToken);
-        var spoofBody = await spoofResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        }, _ct);
+        var spoofBody = await spoofResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         spoofBody.GetProperty("status").GetInt32().ShouldBe(403);
 
         // Localhost must be rejected when AllowLocalhost is false and not in PermittedUrls
@@ -384,8 +386,8 @@ public class SimulatorReviewFixesTests
             appId = "sec-app",
             url = "http://127.0.0.1:9999/secret",
             method = "GET"
-        }, TestContext.Current.CancellationToken);
-        var localBody = await localResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        }, _ct);
+        var localBody = await localResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         localBody.GetProperty("status").GetInt32().ShouldBe(403);
     }
 
@@ -423,7 +425,7 @@ public class SimulatorReviewFixesTests
         var resp = await http.PutAsync(
             $"/crm/v4/objects/contacts/{contactId}/associations/default/companies/{secondaryCoId}",
             content: null,
-            TestContext.Current.CancellationToken);
+            _ct);
         resp.EnsureSuccessStatusCode();
 
         var edges = server.Associations.GetAssociations("0-1", contactId, "0-2");
@@ -519,7 +521,7 @@ public class SimulatorReviewFixesTests
             fieldType = "calculation_equation",
             calculated = true,
             calculationFormula = "amount * 2"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createV202509.EnsureSuccessStatusCode();
 
         server.Records.TryGet("0-3", dealId)!.Properties["double_amount"].ShouldBe("200");
@@ -527,7 +529,7 @@ public class SimulatorReviewFixesTests
         var patchV3 = await http.PatchAsJsonAsync("/crm/v3/properties/deals/double_amount", new
         {
             calculationFormula = "amount * 3"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         patchV3.EnsureSuccessStatusCode();
 
         server.Records.TryGet("0-3", dealId)!.Properties["double_amount"].ShouldBe("300");
@@ -634,7 +636,7 @@ public class SimulatorReviewFixesTests
             """;
 
         using var content = new StringContent(invalidSnapshot, System.Text.Encoding.UTF8, "application/json");
-        var resp = await http.PostAsync("/_sim/snapshot", content, TestContext.Current.CancellationToken);
+        var resp = await http.PostAsync("/_sim/snapshot", content, _ct);
         resp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         server.Portal.PortalId.ShouldNotBe(99999999);
@@ -647,7 +649,7 @@ public class SimulatorReviewFixesTests
     public async Task ExtensionRegistration_rejects_filesystem_paths_and_GetExtensionSource_enforces_ExtensionsDirectory()
     {
         var tempFile = Path.Combine(Path.GetTempPath(), $"hs-secret-{Guid.NewGuid():N}.txt");
-        await File.WriteAllTextAsync(tempFile, "TOP_SECRET_HOST_FILE", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(tempFile, "TOP_SECRET_HOST_FILE", _ct);
         try
         {
             await using var server = await HubSpotMockServer.StartNew();
@@ -663,13 +665,13 @@ public class SimulatorReviewFixesTests
                     location = "crm.record.tab",
                     entrypointFilePath = tempFile
                 }
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
             postResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
             var loadDirResp = await http.PostAsJsonAsync("/_sim/extensions/load-directory", new
             {
                 path = Path.GetTempPath()
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
             loadDirResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
             // Even if registered programmatically without ExtensionsDirectory configured, GetExtensionSource must not read host files
@@ -707,26 +709,26 @@ public class SimulatorReviewFixesTests
             name = "contacts",
             labels = new Dictionary<string, string> { ["singular"] = "Contact", ["plural"] = "Contacts" },
             primaryDisplayProperty = "custom_name"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         conflictResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // PATCH and DELETE on built-in "contacts" schema must be rejected with 404 and leave contacts intact
         var patchBuiltin = await http.PatchAsJsonAsync("/crm/v3/schemas/contacts", new
         {
             labels = new Dictionary<string, string> { ["singular"] = "Hijacked", ["plural"] = "Hijackeds" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         patchBuiltin.StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
-        var deleteBuiltin = await http.DeleteAsync("/crm/v3/schemas/contacts", TestContext.Current.CancellationToken);
+        var deleteBuiltin = await http.DeleteAsync("/crm/v3/schemas/contacts", _ct);
         deleteBuiltin.StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
         // Existing contact is still readable and writable via /crm/v3/objects/contacts
-        var getContact = await http.GetAsync($"/crm/v3/objects/contacts/{contactId}", TestContext.Current.CancellationToken);
+        var getContact = await http.GetAsync($"/crm/v3/objects/contacts/{contactId}", _ct);
         getContact.StatusCode.ShouldBe(HttpStatusCode.OK);
         var createContact = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new Dictionary<string, string> { ["email"] = "stillworks@example.com" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createContact.StatusCode.ShouldBe(HttpStatusCode.Created);
     }
 
@@ -744,7 +746,7 @@ public class SimulatorReviewFixesTests
             type = "string",
             fieldType = "text",
             groupName = "contactinformation"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         conflictV3.StatusCode.ShouldBe(HttpStatusCode.Conflict);
 
         var conflictV202509 = await http.PostAsJsonAsync("/crm/properties/2025-09/contacts", new
@@ -754,7 +756,7 @@ public class SimulatorReviewFixesTests
             type = "string",
             fieldType = "text",
             groupName = "contactinformation"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         conflictV202509.StatusCode.ShouldBe(HttpStatusCode.Conflict);
 
         var prop = server.Registry.GetProperty("0-1", "hs_object_id");
@@ -769,7 +771,7 @@ public class SimulatorReviewFixesTests
                 ["email"] = "readonly-check@example.com",
                 ["hs_object_id"] = "99999"
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         writeResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
@@ -786,7 +788,7 @@ public class SimulatorReviewFixesTests
         });
         upstream.MapGet("/whoami", (HttpContext ctx) =>
             Results.Ok(new { cookie = ctx.Request.Headers.Cookie.ToString() }));
-        await upstream.StartAsync(TestContext.Current.CancellationToken);
+        await upstream.StartAsync(_ct);
         var upstreamBase = upstream.Urls.First();
 
         await using var server = await HubSpotMockServer.StartNew();
@@ -814,7 +816,7 @@ public class SimulatorReviewFixesTests
             appId = "app-a",
             url = $"{upstreamBase}/login",
             method = "GET"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         loginResp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var whoamiResp = await http.PostAsJsonAsync("/_sim/extensions/proxy", new
@@ -822,9 +824,9 @@ public class SimulatorReviewFixesTests
             appId = "app-b",
             url = $"{upstreamBase}/whoami",
             method = "GET"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         whoamiResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var body = await whoamiResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var body = await whoamiResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var receivedCookie = JsonDocument.Parse(body.GetProperty("body").GetString()!).RootElement.GetProperty("cookie").GetString();
         receivedCookie.ShouldBeEmpty();
     }
@@ -877,18 +879,18 @@ public class SimulatorReviewFixesTests
         var byEmailResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
         {
             query = "searchable@example.com"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         byEmailResp.EnsureSuccessStatusCode();
-        var byEmail = await byEmailResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var byEmail = await byEmailResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         byEmail.GetProperty("total").GetInt32().ShouldBe(1);
         byEmail.GetProperty("results")[0].GetProperty("id").GetString().ShouldBe(contact.Id);
 
         var byCityResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts/search", new
         {
             query = "UniqueNonSearchableCityToken"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         byCityResp.EnsureSuccessStatusCode();
-        var byCity = await byCityResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var byCity = await byCityResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         byCity.GetProperty("total").GetInt32().ShouldBe(0);
     }
 
@@ -931,7 +933,7 @@ public class SimulatorReviewFixesTests
             receivedUri = $"{ctx.Request.Scheme}://{ctx.Request.Host}{ctx.Request.Path}{ctx.Request.QueryString}";
             return Results.Ok(new { ok = true });
         });
-        await upstream.StartAsync(TestContext.Current.CancellationToken);
+        await upstream.StartAsync(_ct);
         var upstreamBase = upstream.Urls.First();
 
         await using var server = await HubSpotMockServer.StartNew();
@@ -953,7 +955,7 @@ public class SimulatorReviewFixesTests
             url = $"{upstreamBase}/check-sig",
             method = "GET",
             body = "{\"ignored\":true}"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         resp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         WebhookSignatureV3.Verify(clientSecret, "GET", receivedUri, string.Empty, receivedTs, receivedSig).ShouldBeTrue();
@@ -1026,7 +1028,7 @@ public class SimulatorReviewFixesTests
         while (DateTimeOffset.UtcNow < deadline &&
                server.Records.TryGet("0-1", contact.Id)?.Properties.GetValueOrDefault("city") != "Resumed")
         {
-            await Task.Delay(50, TestContext.Current.CancellationToken);
+            await Task.Delay(50, _ct);
         }
 
         server.Records.TryGet("0-1", contact.Id)!.Properties.GetValueOrDefault("city").ShouldBe("Resumed");
@@ -1120,9 +1122,9 @@ public class SimulatorReviewFixesTests
                         }
                     }
                 }
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
             resp.EnsureSuccessStatusCode();
-            var ids = (await resp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            var ids = (await resp.Content.ReadFromJsonAsync<JsonElement>(_ct))
                 .GetProperty("results").EnumerateArray().Select(r => r.GetProperty("id").GetString()!).ToList();
 
             ids.ShouldContain(withAmount);
@@ -1162,7 +1164,7 @@ public class SimulatorReviewFixesTests
         var putResp = await srcHttp.PutAsJsonAsync("/crm/v3/property-validations/contacts/email/rule-type/REGEX", new
         {
             ruleArguments = new[] { ".*@example\\.com$" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         putResp.EnsureSuccessStatusCode();
 
         var snapshot = source.Portal.ExportJson();
@@ -1171,7 +1173,7 @@ public class SimulatorReviewFixesTests
         target.Portal.ImportJson(snapshot);
         using var tgtHttp = new HttpClient { BaseAddress = target.Uri };
 
-        var getResp = await tgtHttp.GetAsync("/crm/v3/property-validations/contacts/email/rule-type/REGEX", TestContext.Current.CancellationToken);
+        var getResp = await tgtHttp.GetAsync("/crm/v3/property-validations/contacts/email/rule-type/REGEX", _ct);
         getResp.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
@@ -1209,7 +1211,7 @@ public class SimulatorReviewFixesTests
 
             return Results.Ok();
         });
-        await receiver.StartAsync(TestContext.Current.CancellationToken);
+        await receiver.StartAsync(_ct);
         var hookUrl = $"{receiver.Urls.First()}/hook";
 
         await using var server = await HubSpotMockServer.StartNew(opts =>
@@ -1219,9 +1221,9 @@ public class SimulatorReviewFixesTests
         });
         using var http = new HttpClient { BaseAddress = server.Uri };
 
-        (await http.PutAsJsonAsync("/webhooks/v3/777/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+        (await http.PutAsJsonAsync("/webhooks/v3/777/settings", new { targetUrl = hookUrl }, _ct))
             .EnsureSuccessStatusCode();
-        (await http.PostAsJsonAsync("/webhooks/v3/777/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+        (await http.PostAsJsonAsync("/webhooks/v3/777/subscriptions", new { eventType = "contact.creation", active = true }, _ct))
             .EnsureSuccessStatusCode();
 
         server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "retry@example.com" });
@@ -1233,7 +1235,7 @@ public class SimulatorReviewFixesTests
             {
                 if (receivedAttemptNumbers.Count >= 2) break;
             }
-            await Task.Delay(25, TestContext.Current.CancellationToken);
+            await Task.Delay(25, _ct);
         }
 
         List<int> retryAttempts;
@@ -1242,7 +1244,7 @@ public class SimulatorReviewFixesTests
 
         var deliveries = server.Outbox.GetWebhookDeliveries();
         var secondDelivery = deliveries.First(d => d.AttemptNumber == 1);
-        var replayResp = await http.PostAsync($"/_sim/webhooks/deliveries/{secondDelivery.DeliveryId}/replay", content: null, TestContext.Current.CancellationToken);
+        var replayResp = await http.PostAsync($"/_sim/webhooks/deliveries/{secondDelivery.DeliveryId}/replay", content: null, _ct);
         replayResp.EnsureSuccessStatusCode();
 
         List<int> allAttempts;
@@ -1254,7 +1256,7 @@ public class SimulatorReviewFixesTests
     public async Task SimulatorHostBuilder_respects_urls_argument_without_overwriting_with_default_port()
     {
         await using var app = SimulatorHostBuilder.BuildSimulatorApp(["--urls", "http://127.0.0.1:0"]);
-        await app.StartAsync(TestContext.Current.CancellationToken);
+        await app.StartAsync(_ct);
         try
         {
             app.Urls.ShouldContain(u => u.StartsWith("http://127.0.0.1:", StringComparison.OrdinalIgnoreCase));
@@ -1262,7 +1264,7 @@ public class SimulatorReviewFixesTests
         }
         finally
         {
-            await app.StopAsync(TestContext.Current.CancellationToken);
+            await app.StopAsync(_ct);
         }
     }
 
@@ -1339,7 +1341,7 @@ public class SimulatorReviewFixesTests
                     ["lifecyclestage"] = "lead",
                     ["jobtitle"] = $"role-{i}"
                 });
-            }, TestContext.Current.CancellationToken))
+            }, _ct))
             .ToArray();
 
         barrier.Set();
@@ -1404,7 +1406,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         searchResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // V2025-09 search rejects misspelled operator with 400
@@ -1420,7 +1422,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         v202509SearchResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // Dynamic list creation rejects unsupported operator with 400 and does not persist list
@@ -1442,7 +1444,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         listResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // Workflow creation rejects unsupported operator with 400 and does not persist workflow
@@ -1465,7 +1467,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         wfResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         server.Workflows.GetAllWorkflows().ShouldNotContain(w => w.Name == "Invalid Op Workflow");
     }
@@ -1486,7 +1488,7 @@ public class SimulatorReviewFixesTests
                 new { name = "vin", label = "VIN", type = "string", fieldType = "text" },
                 new { name = "hs_object_id", label = "Hijacked ID", type = "string", fieldType = "text" }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         reservedResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // Failed creation must not leave behind a partially registered schema
@@ -1503,7 +1505,7 @@ public class SimulatorReviewFixesTests
                 new { name = "vin", label = "VIN", type = "string", fieldType = "text" },
                 new { name = "VIN", label = "Duplicate VIN", type = "string", fieldType = "text" }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         duplicateResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         server.Registry.GetObjectType("vehicles").ShouldBeNull();
 
@@ -1517,7 +1519,7 @@ public class SimulatorReviewFixesTests
             {
                 new { name = "vin", label = "VIN", type = "string", fieldType = "text" }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         validResp.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var schemaDef = server.Registry.GetObjectType("vehicles");
@@ -1542,9 +1544,9 @@ public class SimulatorReviewFixesTests
             name = "VIP Customers",
             objectTypeId = "0-1",
             processingType = "MANUAL"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createResp.EnsureSuccessStatusCode();
-        var created = await createResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var created = await createResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var listId = created.GetProperty("listId").GetString()!;
 
         var api = new DamianH.HubSpot.Simulator.Client.Services.SimulatorApiClient(http);
@@ -1587,9 +1589,9 @@ public class SimulatorReviewFixesTests
                 ["pipeline"] = "default",
                 ["dealstage"] = "appointmentscheduled"
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var dealId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var dealId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("id").GetString()!;
 
         // Pipeline-only PATCH must fail because existing stage 'appointmentscheduled' does not exist in the enterprise pipeline
@@ -1599,7 +1601,7 @@ public class SimulatorReviewFixesTests
             {
                 ["pipeline"] = enterprisePipeline.Id
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         invalidPatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // Updating pipeline together with a valid stage in the target pipeline must succeed
@@ -1610,7 +1612,7 @@ public class SimulatorReviewFixesTests
                 ["pipeline"] = enterprisePipeline.Id,
                 ["dealstage"] = enterpriseStageId
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         validPatch.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
@@ -1697,25 +1699,25 @@ public class SimulatorReviewFixesTests
             }
             return Results.Ok();
         });
-        await receiver.StartAsync(TestContext.Current.CancellationToken);
+        await receiver.StartAsync(_ct);
         var hookUrl = $"{receiver.Urls.First()}/hooks";
 
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
 
-        (await http.PutAsJsonAsync("/webhooks/v3/901/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+        (await http.PutAsJsonAsync("/webhooks/v3/901/settings", new { targetUrl = hookUrl }, _ct))
             .EnsureSuccessStatusCode();
         (await http.PostAsJsonAsync("/webhooks/v3/901/subscriptions", new
         {
             eventType = "contact.creation",
             active = true
-        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        }, _ct)).EnsureSuccessStatusCode();
         (await http.PostAsJsonAsync("/webhooks/v3/901/subscriptions", new
         {
             eventType = "contact.propertyChange",
             propertyName = "jobtitle",
             active = true
-        }, TestContext.Current.CancellationToken)).EnsureSuccessStatusCode();
+        }, _ct)).EnsureSuccessStatusCode();
 
         // Trigger creation from CRM_UI and property change from WORKFLOW
         var contact = server.Commands.CreateRecord(
@@ -1732,7 +1734,7 @@ public class SimulatorReviewFixesTests
         var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
         while (DateTimeOffset.UtcNow < deadline && receivedPayloads.Count < 2)
         {
-            await Task.Delay(50, TestContext.Current.CancellationToken);
+            await Task.Delay(50, _ct);
         }
 
         var items = receivedPayloads.ToArray();
@@ -1780,9 +1782,9 @@ public class SimulatorReviewFixesTests
         {
             name = "unrelated_custom",
             label = "Unrelated Custom"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         unrelatedLabelResp.EnsureSuccessStatusCode();
-        var unrelatedLabelBody = await unrelatedLabelResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var unrelatedLabelBody = await unrelatedLabelResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var unrelatedTypeId = unrelatedLabelBody.GetProperty("typeId").GetInt32();
 
         // Create custom schema "cars" with an inline associatedObjects entry for companies
@@ -1796,9 +1798,9 @@ public class SimulatorReviewFixesTests
             {
                 new { name = "model", label = "Model", type = "string", fieldType = "text" }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         schemaResp.EnsureSuccessStatusCode();
-        var schemaBody = await schemaResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var schemaBody = await schemaResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var carTypeId = schemaBody.GetProperty("objectTypeId").GetString()!;
 
         // Inline associatedObjects must register both forward and reciprocal specs in AssociationGraph
@@ -1820,9 +1822,9 @@ public class SimulatorReviewFixesTests
             toObjectTypeId = "contacts",
             name = "car_to_owner",
             label = "Car Owner"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         assocDefResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var assocDefBody = await assocDefResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var assocDefBody = await assocDefResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var assocTypeIdStr = assocDefBody.GetProperty("id").GetString()!;
         var assocTypeId = int.Parse(assocTypeIdStr, System.Globalization.CultureInfo.InvariantCulture);
 
@@ -1872,9 +1874,9 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createCarResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var carBody = await createCarResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var carBody = await createCarResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var carId = carBody.GetProperty("id").GetString()!;
 
         // Forward and reciprocal edges must target 0-1 and 0-2 (not fall back to self-type carTypeId)
@@ -1906,9 +1908,9 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         createCompanyResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-        var secondCompanyId = (await createCompanyResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var secondCompanyId = (await createCompanyResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("id").GetString()!;
         server.Associations.GetAssociations("0-2", secondCompanyId, carTypeId).Count.ShouldBe(1);
 
@@ -1921,22 +1923,22 @@ public class SimulatorReviewFixesTests
         server.Associations.GetAssociationType(inverseTypeId).ShouldNotBeNull();
 
         // Deleting an unrelated or standard or non-numeric association ID under cars must return 404 without removing it
-        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/{unrelatedTypeId}", TestContext.Current.CancellationToken))
+        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/{unrelatedTypeId}", _ct))
             .StatusCode.ShouldBe(HttpStatusCode.NotFound);
         server.Associations.GetAssociationType(unrelatedTypeId).ShouldNotBeNull();
-        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/1", TestContext.Current.CancellationToken))
+        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/1", _ct))
             .StatusCode.ShouldBe(HttpStatusCode.NotFound);
         server.Associations.GetAssociationType(1).ShouldNotBeNull();
-        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/not-an-int", TestContext.Current.CancellationToken))
+        (await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/not-an-int", _ct))
             .StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
         // Deleting the schema association must remove both forward and reciprocal specs from AssociationGraph and GET schema
-        var deleteResp = await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/{assocTypeIdStr}", TestContext.Current.CancellationToken);
+        var deleteResp = await http.DeleteAsync($"/crm/v3/schemas/{carTypeId}/associations/{assocTypeIdStr}", _ct);
         deleteResp.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         server.Associations.GetAssociationType(assocTypeId).ShouldBeNull();
         server.Associations.GetAssociationType(inverseTypeId).ShouldBeNull();
 
-        var schemaAfterDelete = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/schemas/{carTypeId}", TestContext.Current.CancellationToken);
+        var schemaAfterDelete = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/schemas/{carTypeId}", _ct);
         schemaAfterDelete.GetProperty("associations").EnumerateArray()
             .Select(a => a.GetProperty("id").GetString())
             .ShouldNotContain(assocTypeIdStr);
@@ -1973,7 +1975,7 @@ public class SimulatorReviewFixesTests
 
             return Results.Ok(new { seq });
         });
-        await receiver.StartAsync(TestContext.Current.CancellationToken);
+        await receiver.StartAsync(_ct);
         var hookUrl = $"{receiver.Urls.First()}/slow-hook";
 
         await using var server = await HubSpotMockServer.StartNew(opts =>
@@ -1986,44 +1988,44 @@ public class SimulatorReviewFixesTests
         var emptySnapshot = server.Portal.ExportJson();
 
         // Phase 1: in-flight delivery + queued event across POST /_sim/reset
-        (await http.PutAsJsonAsync("/webhooks/v3/991/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+        (await http.PutAsJsonAsync("/webhooks/v3/991/settings", new { targetUrl = hookUrl }, _ct))
             .EnsureSuccessStatusCode();
-        (await http.PostAsJsonAsync("/webhooks/v3/991/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+        (await http.PostAsJsonAsync("/webhooks/v3/991/subscriptions", new { eventType = "contact.creation", active = true }, _ct))
             .EnsureSuccessStatusCode();
 
         server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "inflight-reset@example.com" });
         server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "queued-reset@example.com" });
 
-        await firstRequestArrived.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await firstRequestArrived.Task.WaitAsync(TimeSpan.FromSeconds(5), _ct);
 
-        var resetResp = await http.PostAsync("/_sim/reset", content: null, TestContext.Current.CancellationToken);
+        var resetResp = await http.PostAsync("/_sim/reset", content: null, _ct);
         resetResp.EnsureSuccessStatusCode();
 
         releaseFirstRequest.TrySetResult();
-        await Task.Delay(250, TestContext.Current.CancellationToken);
+        await Task.Delay(250, _ct);
 
         server.Outbox.GetWebhookDeliveries().ShouldBeEmpty();
         Volatile.Read(ref requestCount).ShouldBe(1);
 
         // Phase 2: in-flight delivery across snapshot import
-        (await http.PutAsJsonAsync("/webhooks/v3/992/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+        (await http.PutAsJsonAsync("/webhooks/v3/992/settings", new { targetUrl = hookUrl }, _ct))
             .EnsureSuccessStatusCode();
-        (await http.PostAsJsonAsync("/webhooks/v3/992/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+        (await http.PostAsJsonAsync("/webhooks/v3/992/subscriptions", new { eventType = "contact.creation", active = true }, _ct))
             .EnsureSuccessStatusCode();
 
         server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "inflight-import@example.com" });
-        await secondPhaseArrived.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await secondPhaseArrived.Task.WaitAsync(TimeSpan.FromSeconds(5), _ct);
 
         server.Portal.ImportJson(emptySnapshot);
         releaseSecondPhase.TrySetResult();
-        await Task.Delay(250, TestContext.Current.CancellationToken);
+        await Task.Delay(250, _ct);
 
         server.Outbox.GetWebhookDeliveries().ShouldBeEmpty();
 
         // Phase 3: verify WebhookDeliveryService continues delivering for the new generation
-        (await http.PutAsJsonAsync("/webhooks/v3/993/settings", new { targetUrl = hookUrl }, TestContext.Current.CancellationToken))
+        (await http.PutAsJsonAsync("/webhooks/v3/993/settings", new { targetUrl = hookUrl }, _ct))
             .EnsureSuccessStatusCode();
-        (await http.PostAsJsonAsync("/webhooks/v3/993/subscriptions", new { eventType = "contact.creation", active = true }, TestContext.Current.CancellationToken))
+        (await http.PostAsJsonAsync("/webhooks/v3/993/subscriptions", new { eventType = "contact.creation", active = true }, _ct))
             .EnsureSuccessStatusCode();
 
         server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "after-reset@example.com" });
@@ -2031,7 +2033,7 @@ public class SimulatorReviewFixesTests
         var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
         while (server.Outbox.GetWebhookDeliveries().Count == 0 && DateTimeOffset.UtcNow < deadline)
         {
-            await Task.Delay(50, TestContext.Current.CancellationToken);
+            await Task.Delay(50, _ct);
         }
 
         var deliveries = server.Outbox.GetWebhookDeliveries();
@@ -2123,9 +2125,9 @@ public class SimulatorReviewFixesTests
         {
             sorts = new[] { new { propertyName = "zip", direction = "ASCENDING" } },
             properties = new[] { "zip" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         sortResp.EnsureSuccessStatusCode();
-        var sortedZips = (await sortResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var sortedZips = (await sortResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("results")
             .EnumerateArray()
             .Select(r => r.GetProperty("properties").GetProperty("zip").GetString()!)
@@ -2145,9 +2147,9 @@ public class SimulatorReviewFixesTests
                 }
             },
             properties = new[] { "zip" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         betweenResp.EnsureSuccessStatusCode();
-        var betweenZips = (await betweenResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var betweenZips = (await betweenResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("results")
             .EnumerateArray()
             .Select(r => r.GetProperty("properties").GetProperty("zip").GetString()!)
@@ -2163,9 +2165,9 @@ public class SimulatorReviewFixesTests
         {
             sorts = new[] { new { propertyName = "amount", direction = "ASCENDING" } },
             properties = new[] { "amount" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         dealSortResp.EnsureSuccessStatusCode();
-        var sortedAmounts = (await dealSortResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var sortedAmounts = (await dealSortResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("results")
             .EnumerateArray()
             .Select(r => r.GetProperty("properties").GetProperty("amount").GetString()!)
@@ -2185,9 +2187,9 @@ public class SimulatorReviewFixesTests
                 }
             },
             properties = new[] { "amount" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         dealBetweenResp.EnsureSuccessStatusCode();
-        var dealBetweenAmounts = (await dealBetweenResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        var dealBetweenAmounts = (await dealBetweenResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("results")
             .EnumerateArray()
             .Select(r => r.GetProperty("properties").GetProperty("amount").GetString()!)
@@ -2209,22 +2211,22 @@ public class SimulatorReviewFixesTests
         var highWriteResp = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals", new
         {
             properties = new { dealname = "Overflow High", closedate = overflowHigh }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         highWriteResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        var highWriteBody = await highWriteResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var highWriteBody = await highWriteResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         highWriteBody.GetProperty("errors")[0].GetProperty("error").GetString().ShouldBe("INVALID_DATE");
 
         var lowWriteResp = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals", new
         {
             properties = new { dealname = "Overflow Low", closedate = overflowLow }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         lowWriteResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // Valid boundary timestamp succeeds
         var validWriteResp = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals", new
         {
             properties = new { dealname = "Valid Boundary", closedate = maxValidMs }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         validWriteResp.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         // Search filters with out-of-range Unix timestamps fail cleanly with 400 instead of 500
@@ -2240,7 +2242,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         invalidGtSearch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         var invalidBetweenSearch = await strictHttp.PostAsJsonAsync("/crm/v3/objects/deals/search", new
@@ -2255,7 +2257,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         invalidBetweenSearch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // Non-strict records storing out-of-range timestamps must not crash sorting or filtering with 500
@@ -2277,9 +2279,9 @@ public class SimulatorReviewFixesTests
         {
             sorts = new[] { new { propertyName = "closedate", direction = "ASCENDING" } },
             properties = new[] { "dealname", "closedate" }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         sortResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var sortBody = await sortResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var sortBody = await sortResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         sortBody.GetProperty("total").GetInt32().ShouldBe(2);
 
         var filterResp = await relaxedHttp.PostAsJsonAsync("/crm/v3/objects/deals/search", new
@@ -2294,7 +2296,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         filterResp.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
@@ -2315,30 +2317,29 @@ public class SimulatorReviewFixesTests
         Directory.CreateDirectory(goodExtDir);
         Directory.CreateDirectory(escapeParentExtDir);
 
-        var ct = TestContext.Current.CancellationToken;
-        await File.WriteAllTextAsync(outsideSecretFile, "console.log('TOP_SECRET_OUTSIDE');", ct);
+        await File.WriteAllTextAsync(outsideSecretFile, "console.log('TOP_SECRET_OUTSIDE');", _ct);
         await File.WriteAllTextAsync(
             Path.Combine(outsideExtDir, "card-hsmeta.json"),
             """{"uid":"outside-card","type":"card","config":{"name":"Outside","location":"crm.record.tab","entrypoint":"card.js"}}""",
-            ct);
+            _ct);
         await File.WriteAllTextAsync(
             Path.Combine(outsideExtDir, "card.js"),
             "console.log('OUTSIDE_EXT_SECRET');",
-            ct);
+            _ct);
 
         await File.WriteAllTextAsync(
             Path.Combine(goodExtDir, "card-hsmeta.json"),
             """{"uid":"good-card","type":"card","config":{"name":"Good","location":"crm.record.tab","entrypoint":"card.js"}}""",
-            ct);
+            _ct);
         await File.WriteAllTextAsync(
             Path.Combine(goodExtDir, "card.js"),
             "console.log('LEGITIMATE_EXTENSION');",
-            ct);
+            _ct);
 
         await File.WriteAllTextAsync(
             Path.Combine(escapeParentExtDir, "card-hsmeta.json"),
             """{"uid":"escape-parent-card","type":"card","config":{"name":"EscapeParent","location":"crm.record.tab","entrypoint":"linked-dir/secret.js"}}""",
-            ct);
+            _ct);
 
         var linkedSubDir = Path.Combine(extensionsDir, "linked-outside-ext");
         var linkedParentDir = Path.Combine(escapeParentExtDir, "linked-dir");
@@ -2358,18 +2359,18 @@ public class SimulatorReviewFixesTests
             using var http = new HttpClient { BaseAddress = server.Uri };
 
             // Legitimate extension inside ExtensionsDirectory still loads and serves
-            var goodResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/good-card", ct);
+            var goodResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/good-card", _ct);
             goodResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-            (await goodResp.Content.ReadAsStringAsync(ct)).ShouldContain("LEGITIMATE_EXTENSION");
+            (await goodResp.Content.ReadAsStringAsync(_ct)).ShouldContain("LEGITIMATE_EXTENSION");
 
             // Escaping directory link during startup directory scan must not load outside-card
             server.Extensions.GetExtensionSource("local-extensions", "outside-card").ShouldBeNull();
-            var outsideBundleResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/outside-card", ct);
+            var outsideBundleResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/outside-card", _ct);
             outsideBundleResp.StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
             // Manifest inside ExtensionsDirectory whose entrypoint traverses a linked parent dir outside root must be rejected
             server.Extensions.GetExtensionSource("local-extensions", "escape-parent-card").ShouldBeNull();
-            var escapeParentResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/escape-parent-card", ct);
+            var escapeParentResp = await http.GetAsync("/_sim/extensions/bundle/local-extensions/escape-parent-card", _ct);
             escapeParentResp.StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
             // Direct programmatic registration pointing through a linked parent directory must also be blocked
@@ -2382,7 +2383,7 @@ public class SimulatorReviewFixesTests
                 EntrypointFilePath = Path.Combine(linkedParentDir, "secret.js")
             });
             server.Extensions.GetExtensionSource("evil-app", "linked-parent-reader").ShouldBeNull();
-            (await http.GetAsync("/_sim/extensions/bundle/evil-app/linked-parent-reader", ct))
+            (await http.GetAsync("/_sim/extensions/bundle/evil-app/linked-parent-reader", _ct))
                 .StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
             if (fileLinkCreated)
@@ -2396,7 +2397,7 @@ public class SimulatorReviewFixesTests
                     EntrypointFilePath = fileLinkPath
                 });
                 server.Extensions.GetExtensionSource("evil-app", "file-symlink-reader").ShouldBeNull();
-                (await http.GetAsync("/_sim/extensions/bundle/evil-app/file-symlink-reader", ct))
+                (await http.GetAsync("/_sim/extensions/bundle/evil-app/file-symlink-reader", _ct))
                     .StatusCode.ShouldBe(HttpStatusCode.NotFound);
             }
 
@@ -2404,14 +2405,14 @@ public class SimulatorReviewFixesTests
             var escapeLoadDirResp = await http.PostAsJsonAsync(
                 "/_sim/extensions/load-directory",
                 new { path = linkedSubDir },
-                ct);
+                _ct);
             escapeLoadDirResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
             // POST /_sim/extensions/load-directory still accepts a legitimate subdirectory inside ExtensionsDirectory
             var validLoadDirResp = await http.PostAsJsonAsync(
                 "/_sim/extensions/load-directory",
                 new { path = goodExtDir },
-                ct);
+                _ct);
             validLoadDirResp.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
         finally
@@ -2447,7 +2448,6 @@ public class SimulatorReviewFixesTests
         server.Clock.Freeze(frozenNow);
 
         using var http = new HttpClient { BaseAddress = server.Uri };
-        var ct = TestContext.Current.CancellationToken;
 
         var historicalResp = await http.PostAsJsonAsync("/crm/v3/timeline/events", new
         {
@@ -2456,7 +2456,7 @@ public class SimulatorReviewFixesTests
             objectId = "101",
             tokens = new Dictionary<string, string> { ["summary"] = "Backfilled event" },
             timestamp = historicalTimestamp
-        }, ct);
+        }, _ct);
         historicalResp.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var currentResp = await http.PostAsJsonAsync("/crm/v3/timeline/events", new
@@ -2465,7 +2465,7 @@ public class SimulatorReviewFixesTests
             objectType = "contacts",
             objectId = "101",
             tokens = new Dictionary<string, string> { ["summary"] = "Live event" }
-        }, ct);
+        }, _ct);
         currentResp.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var outboxEntries = server.Outbox.GetTimelineEvents();
@@ -2475,7 +2475,7 @@ public class SimulatorReviewFixesTests
         var currentEntry = outboxEntries.Single(e => e.EventTemplateId == "tpl-current");
         currentEntry.OccurredAt.ShouldBe(frozenNow);
 
-        var outboxHttpResp = await http.GetFromJsonAsync<JsonElement>("/_sim/outbox/timeline", ct);
+        var outboxHttpResp = await http.GetFromJsonAsync<JsonElement>("/_sim/outbox/timeline", _ct);
         var results = outboxHttpResp.GetProperty("results").EnumerateArray().ToList();
         var historicalJson = results.Single(e => e.GetProperty("eventTemplateId").GetString() == "tpl-historical");
         historicalJson.GetProperty("occurredAt").GetDateTimeOffset().ShouldBe(historicalTimestamp);
@@ -2486,7 +2486,6 @@ public class SimulatorReviewFixesTests
     {
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
-        var ct = TestContext.Current.CancellationToken;
 
         var companyId = server.Commands.CreateRecord("0-2", new Dictionary<string, string?> { ["name"] = "Acme" }).Value!.Id;
         var dealId1 = server.Commands.CreateRecord("0-3", new Dictionary<string, string?> { ["dealname"] = "Deal 1" }).Value!.Id;
@@ -2497,7 +2496,7 @@ public class SimulatorReviewFixesTests
         var v4SingleMismatch = await http.PutAsJsonAsync(
             $"/crm/v4/objects/companies/{companyId}/associations/deals/{dealId1}",
             new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 1 } },
-            ct);
+            _ct);
         v4SingleMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         server.Associations.GetAssociations("companies", companyId).ShouldBeEmpty();
         server.Associations.GetAssociations("deals", dealId1).ShouldBeEmpty();
@@ -2523,7 +2522,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             },
-            ct);
+            _ct);
         v4BatchMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         server.Associations.GetAssociations("companies", companyId).ShouldBeEmpty();
         server.Associations.GetAssociations("deals", dealId1).ShouldBeEmpty();
@@ -2533,7 +2532,7 @@ public class SimulatorReviewFixesTests
         var v4CategoryMismatch = await http.PutAsJsonAsync(
             $"/crm/v4/objects/contacts/{contactId}/associations/companies/{companyId}",
             new[] { new { associationCategory = "USER_DEFINED", associationTypeId = 1 } },
-            ct);
+            _ct);
         v4CategoryMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         server.Associations.GetAssociations("contacts", contactId).ShouldBeEmpty();
 
@@ -2541,13 +2540,13 @@ public class SimulatorReviewFixesTests
         var v3ObjectPutNumeric = await http.PutAsync(
             $"/crm/v3/objects/companies/{companyId}/associations/deals/{dealId1}/1",
             null,
-            ct);
+            _ct);
         v3ObjectPutNumeric.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         var v3ObjectPutNamed = await http.PutAsync(
             $"/crm/v3/objects/companies/{companyId}/associations/deals/{dealId1}/contact_to_company",
             null,
-            ct);
+            _ct);
         v3ObjectPutNamed.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         var v3BatchMismatch = await http.PostAsJsonAsync(
@@ -2559,7 +2558,7 @@ public class SimulatorReviewFixesTests
                     new { from = new { id = companyId }, to = new { id = dealId1 }, type = "1" }
                 }
             },
-            ct);
+            _ct);
         v3BatchMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
 
         // V202509 batch create must also reject mismatched types
@@ -2577,7 +2576,7 @@ public class SimulatorReviewFixesTests
                     }
                 }
             },
-            ct);
+            _ct);
         v202509BatchMismatch.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         server.Associations.GetAssociations("companies", companyId).ShouldBeEmpty();
 
@@ -2585,7 +2584,7 @@ public class SimulatorReviewFixesTests
         var validPut = await http.PutAsJsonAsync(
             $"/crm/v4/objects/companies/{companyId}/associations/deals/{dealId1}",
             new[] { new { associationCategory = "HUBSPOT_DEFINED", associationTypeId = 342 } },
-            ct);
+            _ct);
         validPut.StatusCode.ShouldBe(HttpStatusCode.OK);
         var forwardEdges = server.Associations.GetAssociations("companies", companyId, "deals");
         forwardEdges.Count.ShouldBe(1);
@@ -2598,7 +2597,6 @@ public class SimulatorReviewFixesTests
     [Fact]
     public async Task DynamicList_explicit_null_filterBranch_does_not_match_all_on_create_or_overwrite_on_patch()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
 
@@ -2620,12 +2618,12 @@ public class SimulatorReviewFixesTests
             objectTypeId = "0-1",
             processingType = "DYNAMIC",
             filterBranch = (object?)null
-        }, ct);
+        }, _ct);
         createNullResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var createdNull = await createNullResp.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var createdNull = await createNullResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         var nullListId = createdNull.GetProperty("listId").GetString()!;
 
-        var nullMembersResp = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{nullListId}/memberships", ct);
+        var nullMembersResp = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{nullListId}/memberships", _ct);
         nullMembersResp.GetProperty("results").GetArrayLength().ShouldBe(0);
 
         // 2. PATCH with explicit "filterBranch": null must preserve the existing filter and membership
@@ -2647,18 +2645,18 @@ public class SimulatorReviewFixesTests
                     }
                 }
             }
-        }, ct);
+        }, _ct);
         createFilteredResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var filteredListId = (await createFilteredResp.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("listId").GetString()!;
+        var filteredListId = (await createFilteredResp.Content.ReadFromJsonAsync<JsonElement>(_ct)).GetProperty("listId").GetString()!;
 
         var patchNullResp = await http.PatchAsJsonAsync($"/crm/v3/lists/{filteredListId}", new
         {
             name = "VIP Contacts Renamed",
             filterBranch = (object?)null
-        }, ct);
+        }, _ct);
         patchNullResp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var membersAfterPatch = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{filteredListId}/memberships", ct);
+        var membersAfterPatch = await http.GetFromJsonAsync<JsonElement>($"/crm/v3/lists/{filteredListId}/memberships", _ct);
         var memberIds = membersAfterPatch.GetProperty("results").EnumerateArray()
             .Select(e => e.ValueKind == JsonValueKind.String ? e.GetString()! : e.GetProperty("recordId").GetString()!)
             .ToList();
@@ -2669,7 +2667,6 @@ public class SimulatorReviewFixesTests
     [Fact]
     public async Task Timeline_event_with_objectType_alias_triggers_canonical_contact_workflow()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
         using var http = new HttpClient { BaseAddress = server.Uri };
 
@@ -2696,7 +2693,7 @@ public class SimulatorReviewFixesTests
             objectType = "contacts",
             objectId = contactId,
             tokens = new Dictionary<string, object> { ["detail"] = "clicked" }
-        }, ct);
+        }, _ct);
         resp.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         var updated = server.Records.TryGet("0-1", contactId)!;
@@ -2706,7 +2703,6 @@ public class SimulatorReviewFixesTests
     [Fact]
     public async Task Frozen_historical_clock_uses_wall_clock_for_v3_signature_timestamps_while_preserving_virtual_log_timestamps()
     {
-        var ct = TestContext.Current.CancellationToken;
         var historicalTime = new DateTimeOffset(2020, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
         string? webhookTs = null;
@@ -2726,7 +2722,7 @@ public class SimulatorReviewFixesTests
             webhookTs = ctx.Request.Headers["X-HubSpot-Request-Timestamp"].ToString();
             webhookSig = ctx.Request.Headers["X-HubSpot-Signature-v3"].ToString();
             using var reader = new StreamReader(ctx.Request.Body);
-            webhookBody = await reader.ReadToEndAsync(ct);
+            webhookBody = await reader.ReadToEndAsync(_ct);
             webhookReceived.TrySetResult();
             return Results.Ok();
         });
@@ -2737,7 +2733,7 @@ public class SimulatorReviewFixesTests
             proxyUri = $"{ctx.Request.Scheme}://{ctx.Request.Host}{ctx.Request.Path}{ctx.Request.QueryString}";
             return Results.Ok(new { ok = true });
         });
-        await receiver.StartAsync(ct);
+        await receiver.StartAsync(_ct);
         var receiverBase = receiver.Urls.First();
 
         const string secret = "frozen-clock-secret";
@@ -2755,20 +2751,20 @@ public class SimulatorReviewFixesTests
         {
             targetUrl = hookUrl,
             throttling = new { maxConcurrentRequests = 10 }
-        }, ct);
+        }, _ct);
         settingsResp.EnsureSuccessStatusCode();
 
         var subResp = await http.PostAsJsonAsync("/webhooks/v3/9001/subscriptions", new
         {
             eventType = "contact.creation",
             active = true
-        }, ct);
+        }, _ct);
         subResp.EnsureSuccessStatusCode();
 
         var beforeWall = DateTimeOffset.UtcNow.AddSeconds(-30);
         server.Commands.CreateRecord("0-1", new Dictionary<string, string?> { ["email"] = "frozen@example.com" });
 
-        await webhookReceived.Task.WaitAsync(TimeSpan.FromSeconds(5), ct);
+        await webhookReceived.Task.WaitAsync(TimeSpan.FromSeconds(5), _ct);
         var afterWall = DateTimeOffset.UtcNow.AddSeconds(30);
 
         webhookTs.ShouldNotBeNullOrWhiteSpace();
@@ -2782,7 +2778,7 @@ public class SimulatorReviewFixesTests
         var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
         while (deliveryLog is null && DateTimeOffset.UtcNow < deadline)
         {
-            await Task.Delay(25, ct);
+            await Task.Delay(25, _ct);
             deliveryLog = server.Outbox.GetWebhookDeliveries(10).FirstOrDefault();
         }
 
@@ -2805,7 +2801,7 @@ public class SimulatorReviewFixesTests
             appId = "frozen-ext-app",
             url = $"{receiverBase}/ext",
             method = "GET"
-        }, ct);
+        }, _ct);
         proxyResp.EnsureSuccessStatusCode();
 
         proxyTs.ShouldNotBeNullOrWhiteSpace();
@@ -2841,7 +2837,7 @@ public class SimulatorReviewFixesTests
                     }
                   }
                 }
-                """, TestContext.Current.CancellationToken);
+                """, _ct);
 
             await File.WriteAllTextAsync(Path.Combine(appCardsDir, "owned-card-hsmeta.json"), """
                 {
@@ -2853,7 +2849,7 @@ public class SimulatorReviewFixesTests
                     "objectTypes": ["contacts"]
                   }
                 }
-                """, TestContext.Current.CancellationToken);
+                """, _ct);
 
             await File.WriteAllTextAsync(Path.Combine(orphanDir, "orphan-card-hsmeta.json"), """
                 {
@@ -2865,7 +2861,7 @@ public class SimulatorReviewFixesTests
                     "objectTypes": ["contacts"]
                   }
                 }
-                """, TestContext.Current.CancellationToken);
+                """, _ct);
 
             var clock = new SimulatorClock();
             var options = new HubSpotSimulatorOptions();
@@ -2936,7 +2932,6 @@ public class SimulatorReviewFixesTests
     [Fact]
     public async Task ExtensionRoutes_do_not_expose_clientSecret_in_app_responses_while_preserving_snapshots()
     {
-        var ct = TestContext.Current.CancellationToken;
         var tempRoot = Path.Combine(Path.GetTempPath(), $"hs-sim-ext-secret-{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempRoot);
         const string secret = "super-sensitive-signing-secret-xyz";
@@ -2956,24 +2951,24 @@ public class SimulatorReviewFixesTests
                     name = "Secret App",
                     clientSecret = secret
                 }
-            }, ct);
+            }, _ct);
             postResp.StatusCode.ShouldBe(HttpStatusCode.Created);
-            var postBody = await postResp.Content.ReadAsStringAsync(ct);
+            var postBody = await postResp.Content.ReadAsStringAsync(_ct);
             postBody.ShouldNotContain(secret);
             postBody.ShouldNotContain("clientSecret", Case.Insensitive);
             postBody.ShouldContain("secret-app");
 
             // GET /_sim/extensions response must omit clientSecret (including built-in demo app)
-            var getBody = await http.GetStringAsync("/_sim/extensions", ct);
+            var getBody = await http.GetStringAsync("/_sim/extensions", _ct);
             getBody.ShouldNotContain(secret);
             getBody.ShouldNotContain("sim-demo-app-secret");
             getBody.ShouldNotContain("clientSecret", Case.Insensitive);
             getBody.ShouldContain("secret-app");
 
             // POST /_sim/extensions/load-directory response must omit clientSecret
-            var loadResp = await http.PostAsJsonAsync("/_sim/extensions/load-directory", new { path = tempRoot }, ct);
+            var loadResp = await http.PostAsJsonAsync("/_sim/extensions/load-directory", new { path = tempRoot }, _ct);
             loadResp.EnsureSuccessStatusCode();
-            var loadBody = await loadResp.Content.ReadAsStringAsync(ct);
+            var loadBody = await loadResp.Content.ReadAsStringAsync(_ct);
             loadBody.ShouldNotContain(secret);
             loadBody.ShouldNotContain("sim-demo-app-secret");
             loadBody.ShouldNotContain("clientSecret", Case.Insensitive);
@@ -3021,7 +3016,7 @@ public class SimulatorReviewFixesTests
                     ["pipeline"] = pipelineBId,
                     ["dealstage"] = stageB1Id
                 });
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
 
             var advanceStageInDefault = Task.Run(() =>
             {
@@ -3030,7 +3025,7 @@ public class SimulatorReviewFixesTests
                 {
                     ["dealstage"] = "qualifiedtobuy"
                 });
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
 
             await Task.WhenAll(movePipeline, advanceStageInDefault);
 
@@ -3085,13 +3080,13 @@ public class SimulatorReviewFixesTests
             {
                 barrier.SignalAndWait();
                 return server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["quantity"] = valA });
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
 
             var t2 = Task.Run(() =>
             {
                 barrier.SignalAndWait();
                 return server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["quantity"] = valB });
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
 
             await Task.WhenAll(t1, t2);
 
@@ -3130,10 +3125,10 @@ public class SimulatorReviewFixesTests
                     }
                 }
             },
-            TestContext.Current.CancellationToken);
+            _ct);
         createListResponse.IsSuccessStatusCode.ShouldBeTrue();
 
-        using var listDoc = JsonDocument.Parse(await createListResponse.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        using var listDoc = JsonDocument.Parse(await createListResponse.Content.ReadAsStringAsync(_ct));
         var listId = listDoc.RootElement.GetProperty("listId").GetString()!;
 
         var created = server.Commands.CreateRecord("0-1", new Dictionary<string, string?>
@@ -3151,13 +3146,13 @@ public class SimulatorReviewFixesTests
             {
                 barrier.SignalAndWait();
                 server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["lifecyclestage"] = "customer" });
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
 
             var t2 = Task.Run(() =>
             {
                 barrier.SignalAndWait();
                 server.Commands.UpdateRecord("0-1", contactId, new Dictionary<string, string?> { ["lifecyclestage"] = "lead" });
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
 
             var t3 = Task.Run(async () =>
             {
@@ -3180,9 +3175,9 @@ public class SimulatorReviewFixesTests
                             }
                         }
                     },
-                    TestContext.Current.CancellationToken);
+                    _ct);
                 patchResp.IsSuccessStatusCode.ShouldBeTrue();
-            }, TestContext.Current.CancellationToken);
+            }, _ct);
 
             await Task.WhenAll(t1, t2, t3);
 
@@ -3190,7 +3185,7 @@ public class SimulatorReviewFixesTests
             finalContact.ShouldNotBeNull();
             var expectedMember = string.Equals(finalContact.Properties["lifecyclestage"], "customer", StringComparison.Ordinal);
 
-            var membersJson = await http.GetStringAsync($"/crm/v3/lists/{listId}/memberships", TestContext.Current.CancellationToken);
+            var membersJson = await http.GetStringAsync($"/crm/v3/lists/{listId}/memberships", _ct);
             using var membersDoc = JsonDocument.Parse(membersJson);
             var memberIds = membersDoc.RootElement.GetProperty("results")
                 .EnumerateArray()
@@ -3211,7 +3206,7 @@ public class SimulatorReviewFixesTests
         var customSpec = server.Associations.CreateCustomAssociationType("0-1", "0-2", "initial_label", "Initial Label");
         server.Associations.Create("0-1", contact.Id, "0-2", company.Id, customSpec.TypeId, out _, customSpec.Category, customSpec.Label);
 
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(_ct);
         var writer = Task.Run(() =>
         {
             for (var i = 0; i < 100 && !cts.IsCancellationRequested; i++)
@@ -3271,7 +3266,7 @@ public class SimulatorReviewFixesTests
         {
             barrier.SignalAndWait();
             return server.Workflows.EnrollManually(wf.Id, contact.Id);
-        }, TestContext.Current.CancellationToken)).ToArray();
+        }, _ct)).ToArray();
 
         var executions = await Task.WhenAll(tasks);
         executions.All(e => e is not null && e.Status == "Completed").ShouldBeTrue();

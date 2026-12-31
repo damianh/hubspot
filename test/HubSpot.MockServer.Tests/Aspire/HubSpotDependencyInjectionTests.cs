@@ -14,6 +14,8 @@ namespace DamianH.HubSpot.Aspire;
 
 public class HubSpotDependencyInjectionTests
 {
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public void ApplyConnectionString_ParsesBareUri_AndKeyValuePairs_AndRejectsInvalidUri()
     {
@@ -128,7 +130,6 @@ public class HubSpotDependencyInjectionTests
     [Fact]
     public async Task AddHubSpotClient_AndTypedApiClient_PerformsCrudAgainstMockServer()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
 
         var config = new ConfigurationBuilder()
@@ -157,7 +158,7 @@ public class HubSpotDependencyInjectionTests
                     }
                 }
             },
-            cancellationToken: ct);
+            cancellationToken: _ct);
 
         created.ShouldNotBeNull();
         created.Id.ShouldNotBeNullOrEmpty();
@@ -165,7 +166,7 @@ public class HubSpotDependencyInjectionTests
         // Also verify resolving via IHubSpotClientFactory
         var factory = sp.GetRequiredService<IHubSpotClientFactory>();
         var factoryContacts = factory.Create<HubSpotCRMContactsClient>();
-        var fetched = await factoryContacts.Crm.V3.Objects.Contacts[created.Id].GetAsync(cancellationToken: ct);
+        var fetched = await factoryContacts.Crm.V3.Objects.Contacts[created.Id].GetAsync(cancellationToken: _ct);
 
         fetched.ShouldNotBeNull();
         fetched.Properties!.AdditionalData.ShouldContainKeyAndValue("email", "di.test@example.com");
@@ -174,7 +175,6 @@ public class HubSpotDependencyInjectionTests
     [Fact]
     public async Task AddHubSpotClient_WithAccessToken_SendsBearerAuthorizationHeader()
     {
-        var ct = TestContext.Current.CancellationToken;
         AuthenticationHeaderValue? capturedAuth = null;
 
         var handler = new CapturingHttpMessageHandler(req =>
@@ -197,7 +197,7 @@ public class HubSpotDependencyInjectionTests
 
         await using var sp = services.BuildServiceProvider();
         var contacts = sp.GetRequiredService<HubSpotCRMContactsClient>();
-        await contacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: ct);
+        await contacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: _ct);
 
         capturedAuth.ShouldNotBeNull();
         capturedAuth.Scheme.ShouldBe("Bearer");
@@ -207,7 +207,6 @@ public class HubSpotDependencyInjectionTests
     [Fact]
     public async Task AddKeyedHubSpotClient_IsolatesMultiplePortals()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var usServer = await HubSpotMockServer.StartNew();
         await using var euServer = await HubSpotMockServer.StartNew();
 
@@ -240,10 +239,10 @@ public class HubSpotDependencyInjectionTests
                     }
                 }
             },
-            cancellationToken: ct);
+            cancellationToken: _ct);
 
-        var usList = await usContacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: ct);
-        var euList = await euContacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: ct);
+        var usList = await usContacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: _ct);
+        var euList = await euContacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: _ct);
 
         var usEmails = usList!.Results!
             .Select(c => c.Properties!.AdditionalData.TryGetValue("email", out var e) ? e?.ToString() : null)
@@ -259,7 +258,6 @@ public class HubSpotDependencyInjectionTests
     [Fact]
     public async Task AddHubSpotHealthCheck_ReportsHealthyWhenReachable_AndUnhealthyWhenDown()
     {
-        var ct = TestContext.Current.CancellationToken;
         await using var server = await HubSpotMockServer.StartNew();
 
         var services = new ServiceCollection();
@@ -285,7 +283,7 @@ public class HubSpotDependencyInjectionTests
 
         await using var sp = services.BuildServiceProvider();
         var healthChecks = sp.GetRequiredService<HealthCheckService>();
-        var report = await healthChecks.CheckHealthAsync(ct);
+        var report = await healthChecks.CheckHealthAsync(_ct);
 
         report.Entries["hubspot-default"].Status.ShouldBe(HealthStatus.Healthy);
         report.Entries["hubspot-sim"].Status.ShouldBe(HealthStatus.Healthy);
@@ -295,7 +293,6 @@ public class HubSpotDependencyInjectionTests
     [Fact]
     public async Task AddHubSpotClient_RestrictsBearerTokenToConfiguredBaseUrlHost()
     {
-        var ct = TestContext.Current.CancellationToken;
         var seenAuthByHost = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
         var handler = new CapturingHttpMessageHandler(req =>
@@ -319,8 +316,8 @@ public class HubSpotDependencyInjectionTests
         await using var sp = services.BuildServiceProvider();
         var contacts = sp.GetRequiredService<HubSpotCRMContactsClient>();
 
-        await contacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: ct);
-        await contacts.Crm.V3.Objects.Contacts.WithUrl("https://untrusted.example.test/crm/v3/objects/contacts").GetAsync(cancellationToken: ct);
+        await contacts.Crm.V3.Objects.Contacts.GetAsync(cancellationToken: _ct);
+        await contacts.Crm.V3.Objects.Contacts.WithUrl("https://untrusted.example.test/crm/v3/objects/contacts").GetAsync(cancellationToken: _ct);
 
         seenAuthByHost["api.hubapi.com"].ShouldBe("Bearer pat-secret-token");
         seenAuthByHost["untrusted.example.test"].ShouldBeNull();
@@ -334,7 +331,6 @@ public class HubSpotDependencyInjectionTests
     [InlineData("https://user:pass@api.hubapi.com/health")]
     public async Task AddHubSpotHealthCheck_RejectsCrossOriginHealthCheckPath_WithoutSendingBearerToken(string maliciousPath)
     {
-        var ct = TestContext.Current.CancellationToken;
         var requestsSent = 0;
 
         var handler = new CapturingHttpMessageHandler(_ =>
@@ -356,7 +352,7 @@ public class HubSpotDependencyInjectionTests
 
         await using var sp = services.BuildServiceProvider();
         var healthChecks = sp.GetRequiredService<HealthCheckService>();
-        var report = await healthChecks.CheckHealthAsync(ct);
+        var report = await healthChecks.CheckHealthAsync(_ct);
 
         report.Entries["hubspot-origin-check"].Status.ShouldBe(HealthStatus.Unhealthy);
         requestsSent.ShouldBe(0);
