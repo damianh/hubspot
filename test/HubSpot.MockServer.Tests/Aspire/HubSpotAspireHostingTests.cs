@@ -14,6 +14,8 @@ namespace DamianH.HubSpot.Aspire;
 
 public class HubSpotAspireHostingTests
 {
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public void AddHubSpotSimulator_ConfiguresImageEndpointHealthCheckAndCommands()
     {
@@ -125,7 +127,6 @@ public class HubSpotAspireHostingTests
     [Fact]
     public async Task AddHubSpotInProcessSimulator_RunsEndToEndWithKiotaDiClient()
     {
-        var ct = TestContext.Current.CancellationToken;
         var builder = DistributedApplication.CreateBuilder(new DistributedApplicationOptions
         {
             Args = [],
@@ -153,21 +154,21 @@ public class HubSpotAspireHostingTests
             // Publish Aspire's InitializeResourceEvent directly (avoids needing DCP binaries in unit tests).
             await eventing.PublishAsync(
                 new InitializeResourceEvent(hubspot.Resource, eventing, loggerService, notifications, app.Services),
-                ct);
+                _ct);
 
             readyFired.ShouldBeTrue();
             hubspot.Resource.BoundUri.ShouldNotBeNull();
 
-            var connectionString = await hubspot.Resource.ConnectionStringExpression.GetValueAsync(ct);
+            var connectionString = await hubspot.Resource.ConnectionStringExpression.GetValueAsync(_ct);
             connectionString.ShouldNotBeNullOrWhiteSpace();
             connectionString.ShouldStartWith("Endpoint=http://localhost:");
 
             // Verify simulator health and configured portal metadata directly
             using var http = new HttpClient { BaseAddress = hubspot.Resource.BoundUri };
-            var healthResp = await http.GetAsync("/_sim/health", ct);
+            var healthResp = await http.GetAsync("/_sim/health", _ct);
             healthResp.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-            var metaResp = await http.GetFromJsonAsync<JsonElement>("/_sim/ui/metadata", ct);
+            var metaResp = await http.GetFromJsonAsync<JsonElement>("/_sim/ui/metadata", _ct);
             metaResp.GetProperty("portalId").GetInt64().ShouldBe(777888);
 
             // Wire consuming app DI using the exact Aspire connection string
@@ -198,12 +199,12 @@ public class HubSpotAspireHostingTests
                         }
                     }
                 },
-                cancellationToken: ct);
+                cancellationToken: _ct);
 
             created.ShouldNotBeNull();
             created.Id.ShouldNotBeNullOrEmpty();
 
-            var fetched = await contactsClient.Crm.V3.Objects.Contacts[created.Id].GetAsync(cancellationToken: ct);
+            var fetched = await contactsClient.Crm.V3.Objects.Contacts[created.Id].GetAsync(cancellationToken: _ct);
             fetched.ShouldNotBeNull();
             fetched.Properties!.AdditionalData.ShouldContainKeyAndValue("email", "aspire.user@example.com");
         }

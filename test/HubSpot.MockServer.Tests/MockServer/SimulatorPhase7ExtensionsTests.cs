@@ -11,6 +11,8 @@ namespace DamianH.HubSpot.MockServer;
 
 public class SimulatorPhase7ExtensionsTests
 {
+    private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
+
     [Fact]
     public async Task ManifestDiscovery_LoadsHsMetaFiles_NormalizesObjectTypes_AndServesBundle()
     {
@@ -29,7 +31,7 @@ public class SimulatorPhase7ExtensionsTests
                     }
                   }
                 }
-                """, TestContext.Current.CancellationToken);
+                """, _ct);
 
             await File.WriteAllTextAsync(Path.Combine(tempDir, "billing-card-hsmeta.json"), """
                 {
@@ -42,12 +44,12 @@ public class SimulatorPhase7ExtensionsTests
                     "objectTypes": ["CONTACT", "DEAL"]
                   }
                 }
-                """, TestContext.Current.CancellationToken);
+                """, _ct);
 
             await File.WriteAllTextAsync(
                 Path.Combine(tempDir, "billing-card.js"),
                 "hubspot.extend(() => h('Text', {}, ['Hello Billing']));",
-                TestContext.Current.CancellationToken);
+                _ct);
 
             await using var server = await HubSpotMockServer.StartNew(opts =>
             {
@@ -56,16 +58,16 @@ public class SimulatorPhase7ExtensionsTests
 
             using var http = new HttpClient { BaseAddress = server.Uri };
 
-            var list = await http.GetFromJsonAsync<JsonElement>("/_sim/extensions?location=crm.record.tab&objectTypeId=0-1", TestContext.Current.CancellationToken);
+            var list = await http.GetFromJsonAsync<JsonElement>("/_sim/extensions?location=crm.record.tab&objectTypeId=0-1", _ct);
             var exts = list.GetProperty("extensions").EnumerateArray().ToList();
             exts.Any(e => e.GetProperty("appId").GetString() == "acme-billing-app" && e.GetProperty("uid").GetString() == "billing-card").ShouldBeTrue();
 
             // Company (0-2) should NOT match CONTACT/DEAL card
-            var compList = await http.GetFromJsonAsync<JsonElement>("/_sim/extensions?location=crm.record.tab&objectTypeId=0-2", TestContext.Current.CancellationToken);
+            var compList = await http.GetFromJsonAsync<JsonElement>("/_sim/extensions?location=crm.record.tab&objectTypeId=0-2", _ct);
             compList.GetProperty("extensions").EnumerateArray()
                 .Any(e => e.GetProperty("uid").GetString() == "billing-card").ShouldBeFalse();
 
-            var bundle = await http.GetStringAsync("/_sim/extensions/bundle/acme-billing-app/billing-card", TestContext.Current.CancellationToken);
+            var bundle = await http.GetStringAsync("/_sim/extensions/bundle/acme-billing-app/billing-card", _ct);
             bundle.ShouldContain("Hello Billing");
         }
         finally
@@ -109,7 +111,7 @@ public class SimulatorPhase7ExtensionsTests
             return Results.Ok(new { pong = true, attempt });
         });
 
-        await upstream.StartAsync(TestContext.Current.CancellationToken);
+        await upstream.StartAsync(_ct);
         var upstreamBase = upstream.Urls.First();
 
         await using var server = await HubSpotMockServer.StartNew(opts => opts.PortalId = 778899);
@@ -133,7 +135,7 @@ public class SimulatorPhase7ExtensionsTests
             appId = "strict-app",
             url = "https://evil.example.net/steal",
             method = "GET"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
 
         blocked.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         blocked.Headers.GetValues("X-HubSpot-Fetch-Error-Source").First().ShouldBe("proxy");
@@ -145,7 +147,7 @@ public class SimulatorPhase7ExtensionsTests
             url = $"{upstreamBase}/api/ping",
             method = "POST",
             body = new string('x', ExtensionFetchProxy.MaxBodyBytes + 10)
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         tooBig.StatusCode.ShouldBe(HttpStatusCode.RequestEntityTooLarge);
 
         // 3. Permitted URL succeeds on retry after initial 503, strips custom headers except Authorization, signs v3
@@ -163,10 +165,10 @@ public class SimulatorPhase7ExtensionsTests
             body = "{\"hello\":\"world\"}",
             userId = "42",
             userEmail = "alice@acme.test"
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
 
         okResp.StatusCode.ShouldBe(HttpStatusCode.OK);
-        var envelope = await okResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var envelope = await okResp.Content.ReadFromJsonAsync<JsonElement>(_ct);
         envelope.GetProperty("ok").GetBoolean().ShouldBeTrue();
         envelope.GetProperty("status").GetInt32().ShouldBe(200);
         envelope.GetProperty("body").GetString()!.ShouldContain("\"attempt\":2");
@@ -187,10 +189,10 @@ public class SimulatorPhase7ExtensionsTests
             receivedHeaders["X-HubSpot-Signature-v3"]).ShouldBeTrue();
 
         // 4. Logs are inspectable via /_sim/extensions/logs
-        var logs = await http.GetFromJsonAsync<JsonElement>("/_sim/extensions/logs", TestContext.Current.CancellationToken);
+        var logs = await http.GetFromJsonAsync<JsonElement>("/_sim/extensions/logs", _ct);
         logs.GetProperty("results").GetArrayLength().ShouldBeGreaterThanOrEqualTo(3);
 
-        await upstream.StopAsync(TestContext.Current.CancellationToken);
+        await upstream.StopAsync(_ct);
     }
 
     [Fact]
@@ -216,7 +218,7 @@ public class SimulatorPhase7ExtensionsTests
             });
         });
 
-        await upstream.StartAsync(TestContext.Current.CancellationToken);
+        await upstream.StartAsync(_ct);
         var cardUrl = $"{upstream.Urls.First()}/legacy-card";
 
         await using var server = await HubSpotMockServer.StartNew();
@@ -226,8 +228,8 @@ public class SimulatorPhase7ExtensionsTests
         var createResp = await http.PostAsJsonAsync("/crm/v3/objects/contacts", new
         {
             properties = new { email = "legacy@acme.test", firstname = "Legacy" }
-        }, TestContext.Current.CancellationToken);
-        var contactId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+        }, _ct);
+        var contactId = (await createResp.Content.ReadFromJsonAsync<JsonElement>(_ct))
             .GetProperty("id").GetString()!;
 
         // Register a legacy CRM card via HubSpot CRM Extensions Cards API
@@ -242,13 +244,13 @@ public class SimulatorPhase7ExtensionsTests
                     new { name = "contacts", propertiesToSend = new[] { "email" } }
                 }
             }
-        }, TestContext.Current.CancellationToken);
+        }, _ct);
         cardResp.EnsureSuccessStatusCode();
 
         // Simulator UI fetches legacy cards for the contact
         var cards = await http.GetFromJsonAsync<JsonElement>(
             $"/_sim/extensions/legacy-cards?objectTypeId=0-1&objectId={contactId}",
-            TestContext.Current.CancellationToken);
+            _ct);
 
         var list = cards.GetProperty("results").EnumerateArray().ToList();
         list.Count.ShouldBe(1);
@@ -259,6 +261,6 @@ public class SimulatorPhase7ExtensionsTests
         receivedEmailParam.ShouldBe("legacy@acme.test");
         hasV3Sig.ShouldBeTrue();
 
-        await upstream.StopAsync(TestContext.Current.CancellationToken);
+        await upstream.StopAsync(_ct);
     }
 }
