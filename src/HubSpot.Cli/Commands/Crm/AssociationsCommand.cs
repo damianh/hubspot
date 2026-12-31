@@ -46,7 +46,12 @@ internal static class AssociationsCommand
                 batchInput,
                 cancellationToken: cancellationToken);
 
-            if (result?.Results is null or { Count: 0 })
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
             {
                 cli.Formatter.WriteMessage("No associations found", cli.Out);
                 return;
@@ -146,7 +151,12 @@ internal static class AssociationsCommand
                 batchInput,
                 cancellationToken: cancellationToken);
 
-            if (result?.Results is { Count: > 0 })
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is { Count: > 0 })
             {
                 var items = result.Results.Select(r => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
                 {

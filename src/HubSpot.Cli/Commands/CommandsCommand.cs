@@ -1,4 +1,5 @@
 using System.CommandLine;
+using System.Text.Json;
 using DamianH.HubSpot.Cli.Output;
 
 namespace DamianH.HubSpot.Cli.Commands;
@@ -101,7 +102,7 @@ internal static class CommandsCommand
         var enumType = Nullable.GetUnderlyingType(type) ?? type;
         if (enumType.IsEnum)
         {
-            result["allowedValues"] = Enum.GetNames(enumType).Select(n => n.ToLowerInvariant()).ToList();
+            result["allowedValues"] = Enum.GetNames(enumType).Select(JsonNamingPolicy.CamelCase.ConvertName).ToList();
         }
     }
 

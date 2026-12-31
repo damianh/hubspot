@@ -365,7 +365,12 @@ internal static class MarketingCommand
                 q.QueryParameters.Q = query;
             }, cancellationToken);
 
-            if (result?.Results is null or { Count: 0 })
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
             {
                 cli.Formatter.WriteMessage("No marketing events found", cli.Out);
                 return;

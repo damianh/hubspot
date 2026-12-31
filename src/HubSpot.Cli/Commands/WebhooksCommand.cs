@@ -76,7 +76,12 @@ internal static class WebhooksCommand
             var client = new HubSpotWebhooksWebhooksClient(cli.Adapter);
             var result = await client.Webhooks.V3[appId].Subscriptions.GetAsync(cancellationToken: cancellationToken);
 
-            if (result?.Results is null or { Count: 0 })
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
             {
                 cli.Formatter.WriteMessage("No webhook subscriptions found", cli.Out);
                 return;

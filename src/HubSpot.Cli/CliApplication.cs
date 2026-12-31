@@ -36,6 +36,12 @@ internal static class CliApplication
             return 3;
         }
 
+        if (parsed.Action is not null && parsed.Action != parsed.CommandResult.Command.Action)
+        {
+            // Option actions such as --help and --version run even when other options are invalid.
+            return await parsed.InvokeAsync(config, cancellationToken);
+        }
+
         var outputFormat = parsed.GetValue(GlobalOptions.Output);
         if (outputFormat is not (OutputFormat.Json or OutputFormat.Table or OutputFormat.Csv))
         {

@@ -200,15 +200,13 @@ internal static class CrmObjectCommand
             var client = new HubSpotCRMCustomObjectsClient(cli.Adapter);
             var result = await client.Crm.V3.Objects[objectType][id!].PatchAsync(input, cancellationToken: cancellationToken);
 
-            if (result is not null)
+            if (result is null)
             {
-                var mapped = ResponseMapper.MapObject(result);
-                cli.Formatter.WriteObject(mapped, cli.Out);
+                throw new CliFailure(2, "missing_response", "No response received.");
             }
-            else
-            {
-                cli.Formatter.WriteMessage("Updated", cli.Out);
-            }
+
+            var mapped = ResponseMapper.MapObject(result);
+            cli.Formatter.WriteObject(mapped, cli.Out);
         });
 
         return command;

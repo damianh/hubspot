@@ -40,7 +40,12 @@ internal static class PropertiesCommand
                 q.QueryParameters.Archived = archived;
             }, cancellationToken);
 
-            if (result?.Results is null or { Count: 0 })
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
             {
                 cli.Formatter.WriteMessage("No properties found", cli.Out);
                 return;
@@ -102,7 +107,12 @@ internal static class PropertiesCommand
             var client = new HubSpotCRMPropertiesClient(cli.Adapter);
             var result = await client.Crm.V3.Properties[objectType].Groups.GetAsync(cancellationToken: cancellationToken);
 
-            if (result?.Results is null or { Count: 0 })
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
             {
                 cli.Formatter.WriteMessage("No property groups found", cli.Out);
                 return;

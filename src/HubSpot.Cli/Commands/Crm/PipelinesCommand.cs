@@ -33,7 +33,12 @@ internal static class PipelinesCommand
             var client = new HubSpotCRMPipelinesClient(cli.Adapter);
             var result = await client.Crm.V3.Pipelines[objectType].GetAsync(cancellationToken: cancellationToken);
 
-            if (result?.Results is null or { Count: 0 })
+            if (result is null)
+            {
+                throw new CliFailure(2, "missing_response", "No response received.");
+            }
+
+            if (result.Results is null or { Count: 0 })
             {
                 cli.Formatter.WriteMessage("No pipelines found", cli.Out);
                 return;

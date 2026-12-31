@@ -53,13 +53,16 @@ public class CliContractTests
         AssertError(await RunAsync(["crm", "companies", action]), exitCode, code);
     }
 
-    [Fact]
-    public async Task RootHelpSucceedsWithHumanReadableText()
+    [Theory]
+    [InlineData("--help")]
+    [InlineData("--help", "--output", "invalid")]
+    [InlineData("crm", "companies", "list", "--help", "--output", "invalid")]
+    public async Task HelpSucceedsWithHumanReadableText(params string[] args)
     {
-        var result = await RunAsync(["--help"]);
+        var result = await RunAsync(args);
 
         result.ExitCode.ShouldBe(0);
-        result.Stdout.ShouldContain("HubSpot CLI");
+        result.Stdout.ShouldContain("Usage:");
         result.Stderr.ShouldBeEmpty();
     }
 
