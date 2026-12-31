@@ -62,7 +62,7 @@ existing shapes. Paginated commands return `{ "items": [...], "nextCursor": ... 
 even for empty or final pages. A `null` cursor means there is no next page. Pass
 any returned cursor as-is to `--after` with the same command and filters.
 
-On failure, stdout is empty and stderr gets one JSON object with `code`,
+On failure in JSON mode, stdout is empty and stderr gets one JSON object with `code`,
 `message`, and `httpStatus` when the upstream response provides one. Check the
 exit status before reading stdout. `--quiet` does not suppress errors or cursors.
 `--help` and `--version` still emit human-readable text.
@@ -83,5 +83,6 @@ exit status before reading stdout. `--quiet` does not suppress errors or cursors
   `environmentTokenSet` without revealing any part of the token. `config
   set-token` and `config clear` emit a single confirmation object in JSON.
 - `--output table` and `--output csv` still render collections in their original
-  formats and send pagination hints to stderr unless `--quiet` is set. Failures
-  now return nonzero exit statuses in those formats too.
+  formats and send pagination hints to stderr unless `--quiet` is set. They are
+  for people, so failures write human-readable errors to stderr (invalid
+  arguments also print usage help), but now return the nonzero exit statuses above.
