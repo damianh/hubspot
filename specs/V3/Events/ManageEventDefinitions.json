@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "Events Manage Event Definitions",
-    "description": "Basepom for all HubSpot Projects",
+    "description": "Endpoint to create, delete and get behavioral event definitions",
     "version": "v3",
     "x-hubspot-product-tier-requirements": {
       "marketing": "ENTERPRISE",
@@ -2838,9 +2838,8 @@
         },
         "x-hubspot-sub-type-impl": true
       },
-      "Option": {
+      "OptionInput": {
         "required": [
-          "description",
           "displayOrder",
           "hidden",
           "label",
@@ -2849,32 +2848,25 @@
         "type": "object",
         "properties": {
           "description": {
-            "type": "string",
-            "description": "A description of the option."
+            "type": "string"
           },
           "displayOrder": {
             "type": "integer",
-            "description": "The position of the item relative to others in the list.",
             "format": "int32"
           },
           "hidden": {
-            "type": "boolean",
-            "description": "Whether the option is displayed in HubSpot's UI."
+            "type": "boolean"
           },
           "label": {
-            "type": "string",
-            "description": "A user-friendly label that identifies the option."
+            "type": "string"
           },
           "value": {
-            "type": "string",
-            "description": "The actual value of the option."
+            "type": "string"
           }
-        },
-        "description": "A HubSpot property option"
+        }
       },
-      "OptionInput": {
+      "Option_1": {
         "required": [
-          "displayOrder",
           "hidden",
           "label",
           "value"
@@ -3053,7 +3045,7 @@
             "type": "array",
             "description": "A list of valid options for the property. This field is required for enumerated properties.",
             "items": {
-              "$ref": "#/components/schemas/Option"
+              "$ref": "#/components/schemas/Option_1"
             }
           },
           "referencedObjectType": {
